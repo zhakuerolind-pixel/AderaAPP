@@ -532,26 +532,36 @@
         var t = h('span', { class: 'itm__t' });
         function retitle() { var s = title(it, i); t.textContent = s || '(noch ohne Titel)'; t.classList.toggle('is-empty', !s); }
         retitle();
-        var th = o.thumb && o.thumb(it) ? h('img', { class: 'itm__th', src: thumb(o.thumb(it)), alt: '' }) : null;
-        var tog = h('button', { type: 'button', class: 'itm__tog', 'aria-expanded': String(open) }, [o.num ? h('span', { class: 'itm__no', text: String(i + 1) }) : null, th, t]);
+        var th = h('img', { class: 'itm__th', alt: '', hidden: true });
+        function rethumb() { var u = o.thumb && o.thumb(it); th.hidden = !u; if (u) th.src = thumb(u); else th.removeAttribute('src'); }
+        if (o.thumb) rethumb();
+        var tog = h('button', { type: 'button', class: 'itm__tog', 'aria-expanded': String(open) }, [o.num ? h('span', { class: 'itm__no', text: String(i + 1) }) : null, o.thumb ? th : null, t]);
         tog.addEventListener('click', function () { var on = !card.classList.contains('is-open'); card.classList.toggle('is-open', on); tog.setAttribute('aria-expanded', String(on)); if (on) growAll(card); });
+        /* Position erst beim Klick bestimmen, die Liste kann sich seither verändert haben */
         card.appendChild(h('div', { class: 'itm__sum' }, [tog, o.fixed ? null : h('div', { class: 'itm__act' }, [
-          ibtn('up', 'Nach oben', function () { move(i, -1); }, i === 0),
-          ibtn('down', 'Nach unten', function () { move(i, 1); }, i === a.length - 1),
-          ibtn('trash', 'Entfernen', function () { remove(i); }, a.length <= (o.min || 0), 'ibtn--del')
+          ibtn('up', 'Nach oben', function () { move(a.indexOf(it), -1); }, i === 0),
+          ibtn('down', 'Nach unten', function () { move(a.indexOf(it), 1); }, i === a.length - 1),
+          ibtn('trash', 'Entfernen', function () { remove(a.indexOf(it)); }, a.length <= (o.min || 0), 'ibtn--del')
         ])]));
-        var body = h('div', { class: 'itm__body' }, o.fields(it, i, function () { retitle(); if (th && o.thumb) th.src = thumb(o.thumb(it)); }));
+        var body = h('div', { class: 'itm__body' }, o.fields(it, i, function () { retitle(); if (o.thumb) rethumb(); }));
         body.addEventListener('input', retitle);
         card.appendChild(body);
         wrap.appendChild(card);
       });
       setTimeout(function () { growAll(wrap); }, 0);
     }
-    function move(i, d) { var j = i + d, x = a[i]; a[i] = a[j]; a[j] = x; changed(); draw(j); }
+    var home = S.sec;
+    function move(i, d) { var j = i + d; if (i < 0 || j < 0 || j >= a.length) return; var x = a[i]; a[i] = a[j]; a[j] = x; changed(); draw(j); }
     function remove(i) {
+      if (i < 0) return;
       var x = a.splice(i, 1)[0];
       changed(); draw(-1);
-      toast('«' + (title(x, i) || o.item) + '» entfernt.', { action: 'Rückgängig', onAction: function () { a.splice(i, 0, x); changed(); draw(i); } });
+      toast('«' + (title(x, i) || o.item) + '» entfernt.', { action: 'Rückgängig', onAction: function () {
+        if (a.indexOf(x) >= 0) return;
+        a.splice(Math.min(i, a.length), 0, x); changed();
+        /* wurde der Bereich inzwischen neu aufgebaut, die sichtbare Liste neu zeichnen */
+        if (wrap.isConnected) draw(i); else if (S.sec === home) show(S.sec, true);
+      } });
     }
     draw();
     return wrap;
@@ -649,21 +659,32 @@
   }
 
   /* Video oder Fotos in eine Bildfolge umwandeln */
+  /* Laufende Bildfolgen pro Firma. Sie überleben einen Neuaufbau des Bereichs,
+     die Anzeige wird dann wieder angehängt. */
+  var JOBS = {};
+  function revokeFrames(bf) { if (bf && bf.lokal && bf.urls) bf.urls.forEach(function (u) { try { URL.revokeObjectURL(u); } catch (e) { /* egal */ } }); }
   function framesTool(k, s) {
     var o = { count: '120', width: '1280' };
     var bf = s.bilderfolge;
     var has = bf && (bf.count || (bf.urls && bf.urls.length));
     var first = has ? (bf.urls ? bf.urls[0] : bf.base + pad4(0) + '.' + (bf.ext || 'jpg')) : '';
     var bar = h('span'), barBox = h('div', { class: 'bar', hidden: true }, bar), stateTxt = h('p', { class: 'muted', hidden: true });
-    var cancel = { on: false };
-    var stopBtn = btn('Abbrechen', function () { cancel.on = true; }, 'btn--sm btn--ghost'); stopBtn.hidden = true;
+    var stopBtn = btn('Abbrechen', function () { if (JOBS[k]) JOBS[k].cancel = true; }, 'btn--sm btn--ghost'); stopBtn.hidden = true;
     var b1 = btn('Video umwandeln', function () { chooseRaw('video/*,.mp4,.mov,.m4v', false, function (f) { run('video', f); }); }, 'btn--sm', 'film');
     var b2 = btn('Fotos verwenden', function () { chooseRaw('image/*', true, function (f) { run('fotos', f); }); }, 'btn--sm btn--ghost', 'image');
-    function prog(text, p) { stateTxt.hidden = false; stateTxt.textContent = text; barBox.hidden = false; bar.style.width = Math.round(p * 100) + '%'; }
-    function busy(on) { b1.disabled = b2.disabled = on; stopBtn.hidden = !on; }
+    var view = { bar: bar, barBox: barBox, stateTxt: stateTxt, b1: b1, b2: b2, stopBtn: stopBtn };
+    function paint(job) {
+      var v = job.view;
+      v.b1.disabled = v.b2.disabled = job.running; v.stopBtn.hidden = !job.running;
+      v.barBox.hidden = !job.running; v.bar.style.width = Math.round(job.p * 100) + '%';
+      v.stateTxt.hidden = !job.text; v.stateTxt.textContent = job.text; v.stateTxt.className = job.err ? 'err' : 'muted';
+    }
     function run(kind, files) {
-      cancel.on = false; busy(true);
-      var count = parseInt(o.count, 10), width = parseInt(o.width, 10), isC = function () { return cancel.on; };
+      if (JOBS[k] && JOBS[k].running) return;
+      var job = JOBS[k] = { running: true, cancel: false, p: 0, text: 'Wird vorbereitet …', err: false, view: view };
+      function prog(text, p) { job.text = text; job.p = p; paint(job); }
+      paint(job);
+      var count = parseInt(o.count, 10), width = parseInt(o.width, 10), isC = function () { return job.cancel; };
       var make = kind === 'video'
         ? extractVideo(files[0], count, width, function (p) { prog('Bilder aus dem Video holen … ' + Math.round(p * 100) + ' %', p * 0.5); }, isC)
         : extractPhotos(files, width, function (p) { prog('Fotos vorbereiten … ' + Math.round(p * 100) + ' %', p * 0.5); }, isC);
@@ -676,20 +697,24 @@
           return { base: d.base, count: d.count, width: d.width, height: d.height, ext: d.ext, pad: d.pad };
         });
       }).then(function (m) {
-        busy(false);
-        s.bilderfolge = m;
-        s.medium = 'bilder';
-        changed('redo');
+        job.running = false; job.text = ''; paint(job);
+        /* in den aktuellen Inhalten ablegen; die gewählte Darstellung bleibt, wie sie ist */
+        var live = obj(S.c[k], 'story');
+        if (live.bilderfolge !== m) revokeFrames(live.bilderfolge);
+        live.bilderfolge = m;
+        changed();
+        if (S.sec === k + '-ablauf') show(S.sec, true);
         toast(S.mode === 'lokal' ? 'Bildfolge erstellt. Ohne Server bleibt sie nur, bis diese Seite neu geladen wird.' : 'Bildfolge mit ' + m.count + ' Bildern erstellt. Zum Veröffentlichen speichern.');
       }, function (e) {
-        busy(false); barBox.hidden = true;
-        stateTxt.hidden = false; stateTxt.textContent = e.cancelled ? 'Abgebrochen.' : e.message;
-        stateTxt.className = e.cancelled ? 'muted' : 'err';
+        job.running = false; job.cancel = false; job.text = e.cancelled ? 'Abgebrochen.' : (e.message || 'Das ging nicht.'); job.err = !e.cancelled; paint(job);
       });
     }
+    /* läuft noch eine Bildfolge (Bereich neu aufgebaut): Anzeige wieder anhängen */
+    var cur = JOBS[k];
+    if (cur && cur.running) { cur.view = view; paint(cur); }
     var info = has
       ? h('div', { class: 'frm__state' }, [h('img', { src: src(first), alt: '' }), h('div', null, [h('b', { text: 'Bildfolge vorhanden' }), h('p', { class: 'muted', text: (bf.count || bf.urls.length) + ' Bilder, ' + bf.width + ' × ' + bf.height + ' Pixel' + (bf.lokal ? ', nur in diesem Browser' : '') }),
-        btn('Entfernen', function () { s.bilderfolge = null; changed('redo'); }, 'btn--sm btn--ghost')])])
+        btn('Entfernen', function () { revokeFrames(s.bilderfolge); s.bilderfolge = null; changed('redo'); }, 'btn--sm btn--ghost')])])
       : h('div', { class: 'frm__state' }, h('p', { class: 'muted', text: 'Noch keine Bildfolge. Bis dahin zeigt die Website die gezeichnete Animation.' }));
     return h('section', { class: 'frm' }, [
       h('h2', { class: 'grp__t', text: 'Bildfolge' }),
@@ -719,9 +744,19 @@
   function extractVideo(file, count, maxW, onP, isC) {
     return new Promise(function (resolve, reject) {
       var v = h('video', { muted: true, playsinline: true, preload: 'auto', style: 'position:fixed;left:-9999px;top:0;width:2px;height:2px;opacity:0' });
-      var url = URL.createObjectURL(file), out = [], i = 0, cv, ctx, w, hh, dur, done = false;
+      var url = URL.createObjectURL(file), out = [], i = 0, cv, ctx, w, hh, dur, done = false, tmo = 0;
       v.muted = true; v.playsInline = true;
-      function end(err, res) { if (done) return; done = true; v.removeAttribute('src'); v.load(); v.remove(); URL.revokeObjectURL(url); if (err) reject(err); else resolve(res); }
+      /* Abbrechen wirkt sofort, nicht erst nach dem nächsten Bild */
+      var poll = setInterval(function () { if (isC()) end(cancelled()); }, 250);
+      function end(err, res) {
+        if (done) return;
+        done = true; clearInterval(poll); clearTimeout(tmo);
+        v.onseeked = v.onerror = v.onloadedmetadata = null;
+        v.removeAttribute('src'); v.load(); v.remove(); URL.revokeObjectURL(url);
+        if (err) reject(err); else resolve(res);
+      }
+      function wait(ms, text) { clearTimeout(tmo); tmo = setTimeout(function () { end(new Error(text)); }, ms); }
+      var STUCK = 'Das Video lässt sich in diesem Browser nicht durchspulen. Bitte als MP4 (H.264) speichern oder einen anderen Browser verwenden.';
       v.onerror = function () { end(new Error('Dieses Video kann der Browser nicht öffnen. Bitte als MP4 speichern und nochmals versuchen.')); };
       v.onloadedmetadata = function () {
         dur = v.duration;
@@ -730,20 +765,26 @@
         cv = D.createElement('canvas'); cv.width = w; cv.height = hh; ctx = cv.getContext('2d');
         next();
       };
-      v.onseeked = function () {
+      v.onseeked = grab;
+      function grab() {
         if (done) return;
+        /* Bild noch nicht da: auf die Daten warten (die Zeitgrenze läuft weiter) */
+        if (v.readyState < 2) { v.addEventListener('loadeddata', grab, { once: true }); return; }
         ctx.drawImage(v, 0, 0, w, hh);
         cv.toBlob(function (b) {
-          if (!b) return end(new Error('Ein Einzelbild konnte nicht erstellt werden.'));
+          if (done) return;
+          if (!b) return end(new Error('Ein Einzelbild konnte nicht erstellt werden. Bitte eine kleinere Breite wählen.'));
           out.push(b); i++; onP(i / count); next();
         }, 'image/jpeg', 0.82);
-      };
+      }
       function next() {
         if (isC()) return end(cancelled());
         if (i >= count) return end(null, { blobs: out, width: w, height: hh });
+        wait(8000, STUCK);
         v.currentTime = Math.max(0.001, count < 2 ? 0 : i * (dur - 0.08) / (count - 1));
       }
       D.body.appendChild(v);
+      wait(20000, 'Das Video lässt sich nicht öffnen. Bitte als MP4 (H.264) speichern und nochmals versuchen.');
       v.src = url;
       v.load();
     });
@@ -778,7 +819,9 @@
         ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, w, hh);
         ctx.drawImage(im, (w - dw) / 2, (hh - dh) / 2, dw, dh);
         if (im.close) im.close();
-        return new Promise(function (r) { cv.toBlob(r, 'image/jpeg', 0.85); });
+        return new Promise(function (r, j) {
+          cv.toBlob(function (b) { if (b) r(b); else j(new Error('«' + list[i].name + '» konnte nicht verarbeitet werden. Bitte eine kleinere Breite wählen.')); }, 'image/jpeg', 0.85);
+        });
       }).then(function (b) { out.push(b); onP((i + 1) / list.length); return one(i + 1); });
     }
     return one(0);
@@ -795,13 +838,17 @@
         if (done === n) resolve();
       }
       function start(i, tries) {
-        active++;
+        if (failed) return;
+        if (isC()) return fail(cancelled());
         var f = new FormData();
-        f.append('file', res.blobs[i], pad4(i) + '.jpg');
+        try { f.append('file', res.blobs[i], pad4(i) + '.jpg'); } catch (e) { return fail(new Error('Ein Einzelbild fehlt. Bitte nochmals versuchen.')); }
+        active++;
         up('upload.php?action=frame&set=' + set + '&i=' + i, f).then(function () {
           active--; done++; onP(done / n); pump();
         }, function (e) {
           active--;
+          if (failed) return;
+          if (isC()) return fail(cancelled());
           if (tries < 2 && (e.offline || e.status >= 500)) setTimeout(function () { start(i, tries + 1); }, 900);
           else fail(e);
         });
@@ -974,7 +1021,9 @@
       ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, cv.width, cv.height);
       ctx.drawImage(im, 0, 0, cv.width, cv.height);
       if (im.close) im.close();
-      return new Promise(function (r) { cv.toBlob(function (b) { r({ blob: b, canvas: cv }); }, 'image/jpeg', quality); });
+      return new Promise(function (r, j) {
+        cv.toBlob(function (b) { if (b) r({ blob: b, canvas: cv }); else j(new Error('Das Bild ist zu gross für diesen Browser. Bitte zuerst verkleinern und nochmals hochladen.')); }, 'image/jpeg', quality);
+      });
     });
   }
   function baseName(n) { return String(n || 'datei').replace(/\.[^.]+$/, ''); }
@@ -1076,8 +1125,10 @@
   function contentJs() { return 'window.ADERA_CONTENT = ' + JSON.stringify(cleanCopy(), null, 2) + ';\n'; }
   function download() {
     try {
-      var a = h('a', { href: URL.createObjectURL(new Blob([contentJs()], { type: 'text/javascript' })), download: 'content.js' });
+      var u = URL.createObjectURL(new Blob([contentJs()], { type: 'text/javascript' }));
+      var a = h('a', { href: u, download: 'content.js' });
       D.body.appendChild(a); a.click(); a.remove();
+      setTimeout(function () { URL.revokeObjectURL(u); }, 60000);
       toast('content.js wird heruntergeladen.');
     } catch (e) { toast('Herunterladen geht hier nicht. Bitte «Kopieren» verwenden.', { err: true }); }
   }
@@ -1213,7 +1264,11 @@
   }
   function saveDraft() {
     if (!dirty()) { drop(KEY_DRAFT); return; }
-    writeJSON(KEY_DRAFT, { mode: S.mode, base: S.savedAt, at: Date.now(), content: cleanCopy() });
+    if (writeJSON(KEY_DRAFT, { mode: S.mode, base: S.savedAt, at: Date.now(), content: cleanCopy() })) { S.draftFull = false; return; }
+    if (!S.draftFull) {
+      S.draftFull = true;
+      toast('Der Speicher im Browser ist voll. Nicht gespeicherte Änderungen gehen verloren, wenn das Fenster zugeht. Bitte jetzt speichern.', { err: true });
+    }
   }
   function status() {
     if (!ui.status) return;
@@ -1226,22 +1281,41 @@
     if (S.saving || !dirty()) return;
     S.c.stand = today();
     if (S.mode === 'lokal') {
-      if (!writeJSON(KEY_LOCAL, { at: Date.now(), content: cleanCopy() })) {
+      /* zuerst den Entwurf wegräumen (eine zweite Kopie), sonst reicht der Platz oft nicht */
+      var at = Date.now(), draft = null;
+      try { draft = W.localStorage.getItem(KEY_DRAFT); } catch (e) { /* egal */ }
+      drop(KEY_DRAFT);
+      if (!writeJSON(KEY_LOCAL, { at: at, content: cleanCopy() })) {
+        if (draft) try { W.localStorage.setItem(KEY_DRAFT, draft); } catch (e) { /* egal */ }
         toast('Speichern ging nicht: Dieser Browser lässt hier nichts speichern, oder der Speicher ist voll. Grosse Bilder entfernen oder content.js herunterladen.', { err: true });
         return;
       }
-      S.saved = JSON.stringify(S.c); S.savedAt = new Date().toISOString(); drop(KEY_DRAFT); status();
+      /* dieselbe Zeit wie im Speicher, sonst meldet der Entwurf später fälschlich einen neueren Stand */
+      S.saved = JSON.stringify(S.c); S.savedAt = new Date(at).toISOString(); S.draftFull = false; status();
       toast('Gespeichert, in diesem Browser. Zum Veröffentlichen content.js herunterladen.');
       return;
     }
     S.saving = true; status();
-    var body = cleanCopy(), snap = JSON.stringify(S.c);
-    guard(function () { return api('content.php', { method: 'POST', json: { content: body } }); })().then(function (d) {
-      S.saving = false; S.saved = snap; S.savedAt = d.savedAt; drop(KEY_DRAFT);
-      if (dirty()) saveDraft();
-      status();
-      toast('Gespeichert. Die Website ist aktualisiert.');
-    }, function (e) { S.saving = false; status(); errToast(e); });
+    var body = cleanCopy(), snap = JSON.stringify(S.c), base = S.savedAt, going = false;
+    function go() {
+      going = true;
+      guard(function () { return api('content.php', { method: 'POST', json: { content: body } }); })().then(function (d) {
+        S.saving = false; S.saved = snap; S.savedAt = d.savedAt; drop(KEY_DRAFT);
+        if (dirty()) saveDraft();
+        status();
+        toast('Gespeichert. Die Website ist aktualisiert.');
+      }, function (e) { S.saving = false; status(); errToast(e); });
+    }
+    /* Wurde inzwischen anderswo gespeichert (anderes Fenster, anderes Gerät)? Dann nicht still überschreiben. */
+    api('content.php').then(function (d) { return d.savedAt; }, function () { return base; }).then(function (now) {
+      if (!base || !now || now === base) return go();
+      dialog({
+        title: 'Inzwischen anderswo gespeichert',
+        text: 'Die Inhalte wurden am ' + fmtTime(now) + ' in einem anderen Fenster oder auf einem anderen Gerät gespeichert. Wer jetzt speichert, überschreibt diesen Stand. Er bleibt unter «Sicherungen» erhalten.',
+        buttons: [['Abbrechen', null], ['Trotzdem speichern', go, 'primary']],
+        onClose: function () { if (!going) { S.saving = false; status(); } }
+      });
+    });
   }
 
   function navItem(sec) {
@@ -1305,7 +1379,7 @@
   function preview(page, ziel) {
     S.goto = ziel || 'top';
     if (page !== S.page) {
-      S.page = page; S.ready = false;
+      S.page = page; S.ready = false; S.loading = page;
       ui.pageSel.value = page;
       ui.load.hidden = false;
       ui.frame.src = '../' + page + '.html?vorschau=1';
@@ -1316,9 +1390,12 @@
     if (!ui.frame || e.source !== ui.frame.contentWindow) return;
     var d = e.data;
     if (!d || d.type !== 'adera:ready') return;
+    var p = d.page === 'start' ? 'index' : d.page;
+    /* «bereit» der Seite, die gerade ersetzt wird (schnell umgeschaltet): nicht beachten, sonst geht das Ziel verloren */
+    if (S.loading && p !== S.loading) return;
+    S.loading = '';
     S.ready = true;
     ui.load.hidden = true;
-    var p = d.page === 'start' ? 'index' : d.page;
     if (p && p !== S.page) { S.page = p; ui.pageSel.value = p; ui.open.href = '../' + p + '.html'; S.goto = ''; }
     post({ type: 'adera:content', content: S.c });
     if (S.goto) { var z = S.goto; setTimeout(function () { post({ type: 'adera:goto', ziel: z }); }, 80); }
@@ -1397,7 +1474,7 @@
     if (S.mode === 'lokal') app.style.gridTemplateRows = 'auto auto minmax(0,1fr)';
     r.appendChild(app);
     wire();
-    S.page = ''; S.ready = false;
+    S.page = ''; S.ready = false; S.loading = '';
     if (W.ResizeObserver) new ResizeObserver(fit).observe(ui.pvBox); else W.addEventListener('resize', fit);
     renderNav();
     setDevice(S.device);

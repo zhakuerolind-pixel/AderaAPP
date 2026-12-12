@@ -100,7 +100,7 @@
     var m = /^(assets\/img\/.+)-(600|900|1200)\.jpg$/.exec(src);
     var a = ' alt="' + esc(alt || '') + '" loading="' + (eager ? 'eager' : 'lazy') + '" decoding="async"';
     if (!m) return '<img src="' + esc(src) + '"' + a + '>';
-    var b = m[1];
+    var b = esc(m[1]);
     var set = function (ext) { return [600, 900, 1200].map(function (w) { return b + '-' + w + '.' + ext + ' ' + w + 'w'; }).join(', '); };
     var img = '<img src="' + b + (big ? '-1200' : '-900') + '.jpg" srcset="' + set('jpg') + '" sizes="' + sizes + '"' + a + '>';
     return DEMO ? img : '<picture><source type="image/avif" srcset="' + set('avif') + '" sizes="' + sizes + '">' + img + '</picture>';
@@ -389,7 +389,7 @@
   function contactList(f) {
     return '<div class="contact__list">' +
       '<a href="' + telHref(f.telefon) + '">' + icon('phone') + '<span>' + esc(f.telefon) + (f.hinweis ? '<small>' + esc(f.hinweis) + '</small>' : '') + '</span></a>' +
-      '<a href="' + mailHref(f.email) + '">' + icon('mail') + '<span>' + esc(f.email) + '</span></a>' +
+      '<a href="' + esc(mailHref(f.email)) + '">' + icon('mail') + '<span>' + esc(f.email) + '</span></a>' +
       '<a href="' + maps(f) + '" target="_blank" rel="noopener">' + icon('pin') + '<span>' + esc(f.strasse) + ', ' + esc(f.plz + ' ' + f.ort) + '<small>Route planen</small></span></a>' +
       '</div>';
   }
@@ -426,7 +426,7 @@
       var H = C.haustechnik, I = C.immobilien;
       var box = function (k, c) {
         return '<div><h4>' + esc(c.firma.name) + '</h4>' + addr(c.firma) + '<ul style="margin-top:12px"><li><a href="' + telHref(c.firma.telefon) + '">' + esc(c.firma.telefon) + '</a></li>' +
-          '<li><a href="' + mailHref(c.firma.email) + '">' + esc(c.firma.email) + '</a></li><li><a href="' + pageOf(k) + '">Zur Website</a></li></ul></div>';
+          '<li><a href="' + esc(mailHref(c.firma.email)) + '">' + esc(c.firma.email) + '</a></li><li><a href="' + pageOf(k) + '">Zur Website</a></li></ul></div>';
       };
       return '<footer class="ftr" id="fuss"><div class="wrap"><div class="ftr__grid"><div>' + brandLink(null, 'index.html', 'Adera, zur Startseite') +
         '<p>' + esc(C.start.adresseText) + '</p></div>' + box('haustechnik', H) + box('immobilien', I) + '</div>' +
@@ -435,7 +435,7 @@
     var f = co.firma, o = C[other(key)];
     return '<footer class="ftr" id="fuss"><div class="wrap"><div class="ftr__grid">' +
       '<div>' + brandLink(co, pageOf(key), f.name) + addr(f) +
-      '<ul style="margin-top:12px"><li><a href="' + telHref(f.telefon) + '">' + esc(f.telefon) + '</a>' + (f.hinweis ? ' · ' + esc(f.hinweis) : '') + '</li><li><a href="' + mailHref(f.email) + '">' + esc(f.email) + '</a></li></ul></div>' +
+      '<ul style="margin-top:12px"><li><a href="' + telHref(f.telefon) + '">' + esc(f.telefon) + '</a>' + (f.hinweis ? ' · ' + esc(f.hinweis) : '') + '</li><li><a href="' + esc(mailHref(f.email)) + '">' + esc(f.email) + '</a></li></ul></div>' +
       '<div><h4>Seite</h4><ul>' + navItems(key, co).map(function (x) { return '<li><a href="' + x.href + '">' + esc(x.t) + '</a></li>'; }).join('') + '</ul></div>' +
       '<div><h4>Auch an dieser Adresse</h4><a class="ftr__sister" href="' + pageOf(other(key)) + '"><small>Schwesterfirma</small><b>' + esc(o.firma.name) + '</b><span>' + esc(C.start[other(key)] ? C.start[other(key)].titel : '') + '</span></a></div>' +
       '</div><div class="ftr__bottom"><span>© ' + year + ' ' + esc(f.name) + '</span>' + legalLinks() + '</div></div></footer>';
@@ -492,14 +492,15 @@
         return '<div class="legal__box"><h2>' + esc(f.name) + '</h2><dl>' + rows.map(function (r) {
           if (!r[1]) return PREVIEW || DEMO ? '<dt>' + r[0] + '</dt><dd>' + todo('fehlt noch') + '</dd>' : '';
           var v = esc(r[1]);
-          if (r[0] === 'E-Mail') v = '<a href="' + mailHref(r[1]) + '">' + v + '</a>';
+          if (r[0] === 'E-Mail') v = '<a href="' + esc(mailHref(r[1])) + '">' + v + '</a>';
           if (r[0] === 'Telefon') v = '<a href="' + telHref(r[1]) + '">' + v + '</a>';
           return '<dt>' + r[0] + '</dt><dd>' + v + '</dd>';
         }).join('') + '</dl></div>';
       };
       body = '<h1>Impressum</h1><div class="legal__cols">' + box(C.haustechnik) + box(C.immobilien) + '</div><div class="prose">' + md(R.impressumText) + '</div>';
     } else {
-      var hoster = R.hoster ? R.hoster : (PREVIEW || DEMO ? { html: todo('Hoster eintragen') } : 'unserem Hosting-Anbieter');
+      /* nur Text vom Admin; HTML nur, wenn es von hier kommt */
+      var hoster = typeof R.hoster === 'string' && R.hoster.trim() ? R.hoster : (PREVIEW || DEMO ? { html: todo('Hoster eintragen') } : 'unserem Hosting-Anbieter');
       body = '<h1>Datenschutzerklärung</h1><div class="prose">' + md(R.datenschutz, { hoster: hoster }) + '</div>';
     }
     return header('start', null) + '<main id="inhalt" class="legal"><div class="wrap">' + body +
@@ -916,8 +917,9 @@
 
   /* Vorschau im Admin: neue Inhalte kommen per postMessage */
   if (PREVIEW) {
+    /* nur der Admin auf derselben Domain darf Inhalte schicken */
     W.addEventListener('message', function (e) {
-      if (e.source !== W.parent) return;
+      if (W.parent === W || e.source !== W.parent || e.origin !== location.origin) return;
       var d = e.data;
       if (!d || typeof d !== 'object') return;
       if (d.type === 'adera:content' && d.content) {
@@ -939,7 +941,9 @@
       e.preventDefault();
       location.href = href.replace('.html', '.html?vorschau=1');
     }, true);
-    try { W.parent.postMessage({ type: 'adera:ready', page: PAGE }, '*'); } catch (err) { /* kein Admin */ }
+    try {
+      if (W.parent !== W) W.parent.postMessage({ type: 'adera:ready', page: PAGE }, location.origin && location.origin !== 'null' ? location.origin : '*');
+    } catch (err) { /* kein Admin */ }
   }
 
   /* stories(): laufende Scroll-Animationen, gebraucht von werkzeuge/videos-erzeugen.js */

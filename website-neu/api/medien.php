@@ -28,6 +28,10 @@ foreach (is_array($hochgeladen) ? $hochgeladen : [] as $pfad) {
     if (!isset(MEDIEN_TYPEN[$endung]) || !is_file($pfad)) {
         continue;
     }
+    // Dateinamen, die nicht UTF-8 sind (z.B. per FTP von Windows), lassen sich nicht als JSON ausgeben
+    if (!preg_match('//u', $pfad)) {
+        continue;
+    }
     $dateien[] = [
         'url'     => 'uploads/' . str_replace('\\', '/', substr($pfad, strlen(UPLOAD_DIR) + 1)),
         'typ'     => MEDIEN_TYPEN[$endung],
@@ -41,6 +45,9 @@ usort($dateien, function (array $a, array $b): int {
 
 $mitgeliefert = glob(SITE_ROOT . '/assets/img/*-900.jpg');
 foreach (is_array($mitgeliefert) ? $mitgeliefert : [] as $pfad) {
+    if (!preg_match('//u', $pfad)) {
+        continue;
+    }
     $dateien[] = [
         'url'          => 'assets/img/' . basename($pfad),
         'typ'          => 'image',
