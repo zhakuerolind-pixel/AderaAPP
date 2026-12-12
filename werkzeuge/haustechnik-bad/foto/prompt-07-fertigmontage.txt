@@ -1,0 +1,5 @@
+Turn this 3D render into a real, unedited photograph of a newly finished bathroom in a Swiss apartment, taken at the handover with a full-frame camera (24 mm lens, f/8), slightly warm natural daylight.
+Keep exactly the same camera position, perspective, framing and room geometry. Keep every wall, window, tile layout, fixture, fitting and object exactly where it is, with the same size, shape and colour. Do not add, remove or move anything. Do not change the layout.
+Only make materials, light and surfaces look photographic: real ceramic, glass, wood and metal, natural daylight from the window, soft bounce light, realistic reflections and contact shadows, very slight sensor noise, natural colours.
+No text, no logos, no watermark, no people, no CGI look, no illustration look, no HDR look, no oversaturated colours.
+Scene details: finished modern bathroom with large-format light beige porcelain tiles, wall-hung white WC with black flush plate, round white washbasin on an oak vanity with black tap, frameless glass walk-in shower with black shower set and floor-level drain, round mirror with warm LED backlight, black towel radiator, white window frame.

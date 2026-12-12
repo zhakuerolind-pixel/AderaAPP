@@ -34,6 +34,7 @@ Stand: 12.12.2026. Für den Informatiker, der die zwei Websites online bringt un
 - Browser, Git (oder GitHub Desktop), Python 3 für das DNS-Skript, ein Texteditor (z.B. VS Code).
 - Plesk ist im Hosting dabei.
 - Blender (gratis, blender.org) nur, wenn die Bad-Bilder neu gerechnet werden sollen, siehe `werkzeuge/haustechnik-bad/`.
+- KI-Bilder und KI-Filme laufen über fal.ai mit Guthaben im Voraus. Nur nötig für neue Visualisierungen. Ablauf und Kosten: `werkzeuge/ki-medien.js` (Kopf der Datei) und `werkzeuge/haustechnik-bad/README.md`. Zum Ausrichten der Fotos: `werkzeuge/foto-ausrichten.py` (Python 3 mit `pip install opencv-python-headless numpy`).
 
 ## Kosten
 
