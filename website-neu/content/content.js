@@ -75,7 +75,13 @@ window.ADERA_CONTENT = {
       "medium": "phasen",
       "video": "",
       "bilderfolge": null,
-      "phasen": [
+      "kapitel": [
+        {
+          "name": "Bad",
+          "titel": "Ein Bad vom Rohbau bis zur Fertigmontage",
+          "text": "So bauen wir Heizung, Lüftung und Sanitär ein, vom nackten Beton bis zum fertigen Bad.",
+          "thema": "Badumbau",
+          "phasen": [
         { "bild": "assets/adera-haustechnik/01-rohbau.webp", "titel": "Rohbau", "text": "Wände und Decke stehen. Wir zeichnen an, wo WC, Lavabo und Dusche hinkommen. Jetzt kommt die Haustechnik, lange bevor der Plattenleger da ist.", "alt": "Rohbau eines Badezimmers mit Backsteinwänden, Kernbohrung im Boden sowie Achs- und Höhenmarkierungen für WC, Lavabo und Dusche" },
         { "bild": "assets/adera-haustechnik/02-abwasser.webp", "titel": "Abwasser", "text": "Zuerst das Abwasser: Fallleitung und die Anschlüsse für WC, Lavabo und Dusche, alles mit dem richtigen Gefälle.", "alt": "Badezimmer im Rohbau mit schwarzer Fallleitung, Abwasseranschlüssen für WC und Lavabo und Duschrinne", "uebergang": "blende" },
         { "bild": "assets/adera-haustechnik/03-wasser.webp", "titel": "Wasserleitungen", "text": "Installationselemente für WC und Lavabo, dann Kalt- und Warmwasser bis zu jeder Entnahmestelle. Bevor etwas zugemacht wird, machen wir die Druckprobe.", "alt": "Vorwand-Montageelemente für WC und Lavabo mit Rohr-in-Rohr-Leitungen und Druckprüfpumpe", "uebergang": "blende" },
@@ -83,6 +89,8 @@ window.ADERA_CONTENT = {
         { "bild": "assets/adera-haustechnik/05-lueftung.webp", "titel": "Lüftung", "text": "Die Komfortlüftung bringt frische Luft in die Zimmer und zieht die feuchte Luft aus dem Bad ab. Ohne dass Sie die Fenster aufreissen müssen.", "alt": "Lüftungsrohr der Komfortlüftung in der Vorwand oberhalb des WC-Elements", "uebergang": "oben" },
         { "bild": "assets/adera-haustechnik/06-ausbau.webp", "titel": "Ausbau", "text": "Unterlagsboden, Vorwand, Abdichtung und Platten. Die Anschlüsse sind schon da, wo später WC, Lavabo und Dusche hinkommen.", "alt": "Bad im Ausbau mit gespachtelter Vorwand, Abdichtung im Duschbereich und ersten Grossformatplatten", "uebergang": "unten" },
         { "bild": "assets/adera-haustechnik/07-fertigmontage.webp", "titel": "Fertigmontage", "text": "Zum Schluss montieren wir WC, Lavabo, Dusche und Armaturen. Dann gehört das Bad Ihnen.", "alt": "Fertiges Badezimmer mit Wand-WC, Waschtisch aus Eiche, rundem LED-Spiegel und bodenebener Dusche", "uebergang": "blende" }
+          ]
+        }
       ],
       "hinweis": "Visualisierung",
       "schlussbild": "assets/img/bad-marmor-schwarz-900.jpg",
@@ -235,11 +243,19 @@ window.ADERA_CONTENT = {
       "medium": "phasen",
       "video": "",
       "bilderfolge": null,
-      "phasen": [
+      "kapitel": [
+        {
+          "name": "Neubau",
+          "titel": "Vom leeren Grundstück zum Zuhause",
+          "text": "",
+          "thema": "",
+          "phasen": [
         { "bild": "assets/adera-bauablauf/01-grundstueck.webp", "titel": "Grundstück", "text": "Am Anfang steht eine leere Wiese. Wir prüfen Lage, Zone und Baurecht und sagen offen, was auf dem Grundstück möglich ist.", "alt": "Das Grundstück vor dem Baustart" },
         { "bild": "assets/adera-bauablauf/02-rohbau.webp", "titel": "Rohbau", "text": "Geschoss für Geschoss wächst das Haus. Wir behalten Termine, Kosten und Qualität im Blick.", "alt": "Das Gebäude im Rohbau", "uebergang": "unten" },
         { "bild": "assets/adera-bauablauf/03-ausbau.webp", "titel": "Ausbau", "text": "Fenster, Fassade und Balkone. Innen arbeiten jetzt Haustechnik, Elektriker, Gipser und Schreiner.", "alt": "Das Gebäude während des Ausbaus", "uebergang": "unten" },
         { "bild": "assets/adera-bauablauf/04-uebergabe.webp", "titel": "Übergabe", "text": "Zum Schluss kommen Abnahme und Übergabe. Sie bekommen die Schlüssel und alle Unterlagen.", "alt": "Das fertiggestellte Gebäude mit Umgebung", "uebergang": "oben" }
+          ]
+        }
       ],
       "hinweis": "Visualisierung",
       "schlussbild": "",

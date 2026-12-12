@@ -25,7 +25,8 @@
     ['haustechnik', 'immobilien'].forEach(function (key) {
       var s = c[key] && c[key].story, d = def && def[key] && def[key].story;
       if (!s) return;
-      var p = d && Array.isArray(d.phasen) ? d.phasen.filter(function (x) { return x && x.bild; }) : [];
+      var dp = d && (Array.isArray(d.phasen) ? d.phasen : Array.isArray(d.kapitel) && d.kapitel[0] && d.kapitel[0].phasen);
+      var p = Array.isArray(dp) ? dp.filter(function (x) { return x && x.bild; }) : [];
       var eigene = Array.isArray(s.phasen) && s.phasen.some(function (x) { return x && x.bild; });
       if ((s.phasen === undefined || (!eigene && !s.phasenGeprueft)) && p.length) {
         s.phasen = JSON.parse(JSON.stringify(p));
@@ -46,6 +47,7 @@
           if (x.alt === undefined && m.alt) x.alt = m.alt;
         });
       }
+      kapitelUpgrade(s, d);
     });
     /* Startbild Immobilien: Fotos statt Zeichnung, solange das Feld noch nie gespeichert wurde */
     var ih = c.immobilien && c.immobilien.hero, di = def && def.immobilien && def.immobilien.hero;
@@ -67,7 +69,33 @@
     if (c.immobilien && c.immobilien.objekt3d === undefined && def && def.immobilien && def.immobilien.objekt3d) c.immobilien.objekt3d = JSON.parse(JSON.stringify(def.immobilien.objekt3d));
     return c;
   }
-  var MAPS = 'https://www.google.com/maps/search/?api=1&query=';
+  /* Mehrere Abläufe pro Seite (story.kapitel). Ältere Inhalte haben nur die Liste «phasen»:
+     Sind darin eigene, hochgeladene Bilder, wird sie zum ersten Ablauf. Sonst gelten die Abläufe aus content.js.
+     Gleiche Funktion im Admin (admin.js). */
+  function kapitelUpgrade(s, d) {
+    var dk = d && Array.isArray(d.kapitel) ? d.kapitel : null;
+    if (!Array.isArray(s.kapitel)) {
+      var alt = Array.isArray(s.phasen) ? s.phasen.filter(function (x) { return x && x.bild; }) : [];
+      var eigene = alt.some(function (x) { return !/^assets\//.test(x.bild); });
+      s.kapitel = dk ? JSON.parse(JSON.stringify(dk)) : [];
+      if (alt.length && (eigene || !s.kapitel.length)) {
+        if (s.kapitel.length) s.kapitel[0].phasen = alt;
+        else s.kapitel = [{ name: '', titel: '', text: '', phasen: alt }];
+      }
+    }
+    s.kapitel = s.kapitel.filter(function (k) { return k && typeof k === 'object'; });
+    /* Text, Übergang und Bildbeschrieb aus content.js ergänzen, wenn das Bild dasselbe ist */
+    var vorlage = [];
+    (dk || []).forEach(function (k) { if (k && Array.isArray(k.phasen)) vorlage = vorlage.concat(k.phasen.filter(Boolean)); });
+    s.kapitel.forEach(function (k) {
+      if (!Array.isArray(k.phasen)) k.phasen = [];
+      k.phasen.forEach(function (x) {
+        var m = x && vorlage.filter(function (y) { return y.bild === x.bild; })[0];
+        if (m) ['text', 'uebergang', 'alt'].forEach(function (f) { if (x[f] === undefined && m[f]) x[f] = m[f]; });
+      });
+    });
+  }
+  var MAPS ='https://www.google.com/maps/search/?api=1&query=';
   var running = [];   /* Story- und Still-Instanzen */
   var offs = [];      /* Listener, die beim Neuaufbau entfernt werden */
   D.documentElement.classList.add('js');
@@ -348,8 +376,30 @@
   function phasenOf(s) { return list(s.phasen).filter(function (p) { return p.bild; }); }
   function artOf(p, i, n) {
     var a = p.uebergang;
-    if (a === 'unten' || a === 'oben' || a === 'blende') return a;
+    if (a === 'unten' || a === 'oben' || a === 'blende' || a === 'licht') return a;
     return i === n - 1 && n > 2 ? 'oben' : 'unten';
+  }
+  /* Abläufe (story.kapitel): jeder mit eigenen Bildern, Name, Titel und Text */
+  function kapitelOf(s) {
+    if (Array.isArray(s.kapitel)) return s.kapitel.filter(function (k) { return k && k.aktiv !== false && phasenOf(k).length; });
+    return phasenOf(s).length ? [{ name: '', titel: '', text: '', phasen: s.phasen }] : [];
+  }
+  function kapitelId(i) { return 'ablauf-' + (i + 1); }
+  function kapitelName(k, i) { return String(k.name || k.titel || 'Ablauf ' + (i + 1)); }
+  /* Übersicht oben: pro Ablauf das fertige Bild, Name und Anzahl Schritte */
+  function kapitelWahl(K) {
+    return '<nav class="wrap kap" aria-label="Abläufe"><ol class="kap__liste">' + K.map(function (k, i) {
+      var p = phasenOf(k), last = p[p.length - 1];
+      return '<li><a class="kap__link" href="#' + kapitelId(i) + '">' +
+        '<span class="kap__bild"><img src="' + esc(last.bild) + '" alt="" loading="lazy" decoding="async"></span>' +
+        '<span class="kap__txt"><b>' + pad(i + 1) + '</b><span>' + esc(kapitelName(k, i)) + '</span><em>' + p.length + ' Schritte' + icon('arrow') + '</em></span></a></li>';
+    }).join('') + '</ol></nav>';
+  }
+  function kapitelBlock(co, s, k, i, K) {
+    return '<div class="kap__block" id="' + kapitelId(i) + '">' +
+      '<div class="wrap kap__intro"><p class="kicker">Ablauf ' + (i + 1) + ' von ' + K.length + '</p>' +
+      '<h3>' + esc(k.titel || kapitelName(k, i)) + '</h3>' + (k.text ? '<p class="lead">' + esc(k.text) + '</p>' : '') + '</div>' +
+      phasen(co, k, s, { i: i, K: K }) + '</div>';
   }
   /* Titel in Wörter und Buchstaben zerlegen, damit sie beim Wechsel einzeln einlaufen */
   function zeichen(t) {
@@ -358,11 +408,18 @@
       return '<span class="bau__w">' + Array.from(w).map(function (z) { return '<span class="bau__z" style="--i:' + (k++) + '">' + esc(z) + '</span>'; }).join('') + '</span>';
     }).join(' ');
   }
-  function phasen(co, s) {
-    var items = phasenOf(s), n = items.length, note = String(s.hinweis || '').trim(), cta = co.hero && co.hero.button;
+  /* s: ein Ablauf (Bilder, Hinweis, Thema); story: der ganze Bereich; nav: Nummer und Liste aller Abläufe */
+  function phasen(co, s, story, nav) {
+    story = story || s;
+    var items = phasenOf(s), n = items.length, note = String(s.hinweis || story.hinweis || '').trim(), cta = co.hero && co.hero.button;
     var tag = note ? '<span class="bau__tag">' + esc(note) + '</span>' : '';
-    return '<div class="bau" data-adera-bauablauf role="group" aria-label="Bauablauf in ' + n + ' Bildern" style="--n:' + n + '">' +
-      '<div class="bau__buehne"><div class="bau__kamera">' +
+    var name = nav ? kapitelName(s, nav.i) : '';
+    var thema = s.thema ? ' data-thema="' + esc(s.thema) + '"' : '';
+    var wahl = nav && nav.K.length > 1 ? '<div class="bau__kap" role="navigation" aria-label="Abläufe">' + nav.K.map(function (k, j) {
+      return '<a href="#' + kapitelId(j) + '"' + (j === nav.i ? ' class="is-on" aria-current="true"' : '') + '>' + esc(kapitelName(k, j)) + '</a>';
+    }).join('') + '</div>' : '';
+    return '<div class="bau" data-adera-bauablauf role="group" aria-label="' + esc((name ? 'Ablauf ' + name : 'Bauablauf') + ' in ' + n + ' Bildern') + '" style="--n:' + n + '">' +
+      '<div class="bau__buehne">' + wahl + '<div class="bau__kamera">' +
       items.map(function (p, i) {
         return '<figure class="bau__bild" data-art="' + (i ? artOf(p, i, n) : 'start') + '">' +
           '<img src="' + esc(p.bild) + '" alt="' + esc(p.alt || p.titel || '') + '" loading="lazy" decoding="async">' + tag +
@@ -376,7 +433,7 @@
       '<div class="bau__phasen">' + items.map(function (p, i) {
         return '<article class="bau__phase" aria-hidden="true"><h3 aria-label="' + esc(p.titel || '') + '"><span aria-hidden="true">' + zeichen(p.titel) + '</span></h3>' +
           (p.text ? '<p>' + esc(p.text) + '</p>' : '') +
-          (i === n - 1 && n > 1 && cta ? '<a class="btn" href="#kontakt">' + esc(cta) + icon('arrow') + '</a>' : '') + '</article>';
+          (i === n - 1 && n > 1 && cta ? '<a class="btn" href="#kontakt"' + thema + '>' + esc(cta) + icon('arrow') + '</a>' : '') + '</article>';
       }).join('') + '</div>' +
       '<div class="bau__leiste">' + items.map(function (p, i) {
         return '<button type="button" data-bau-ziel="' + i + '" aria-label="Phase ' + (i + 1) + ': ' + esc(p.titel || '') + '"><i><span></span></i><em>' + esc(p.titel || '') + '</em></button>';
@@ -387,7 +444,10 @@
     var s = co.story || {};
     if (!s.aktiv) return '';
     var intro = '<div class="wrap story__intro">' + kicker(s.kicker) + '<h2>' + esc(s.titel) + '</h2>' + (s.text ? '<p class="lead">' + esc(s.text) + '</p>' : '') + '</div>';
-    if (s.medium === 'phasen' && phasenOf(s).length) return '<section class="story story--phasen" id="ablauf">' + intro + phasen(co, s) + '</section>';
+    var K = s.medium === 'phasen' ? kapitelOf(s) : [];
+    if (K.length === 1) return '<section class="story story--phasen" id="ablauf">' + intro + phasen(co, K[0], s) + '</section>';
+    if (K.length > 1) return '<section class="story story--phasen story--kapitel" id="ablauf">' + intro + kapitelWahl(K) +
+      K.map(function (k, i) { return kapitelBlock(co, s, k, i, K); }).join('') + '</section>';
     var steps = storySteps(key, s), n = steps.length;
     return '<section class="story story--' + key + '" id="ablauf" data-story="' + key + '">' + intro +
       '<div class="story__track" data-story-track style="--n:' + n + '">' +
@@ -945,14 +1005,29 @@
       }
       return u;
     }
-    /* Unterschied, ohne die allgemeine Helligkeit (das KI-Foto ist pro Phase etwas anders belichtet) */
-    var sa = 0, sb = 0, dif = new Float32Array(N);
-    for (i = 0; i < N; i++) { sa += A[i * 4] + A[i * 4 + 1] + A[i * 4 + 2]; sb += B[i * 4] + B[i * 4 + 1] + B[i * 4 + 2]; }
-    var off = (sb - sa) / N / 3;
-    for (i = 0; i < N; i++) { var o = i * 4; dif[i] = Math.abs(B[o] - A[o] - off) + Math.abs(B[o + 1] - A[o + 1] - off) + Math.abs(B[o + 2] - A[o + 2] - off); }
-    dif = glatt(dif, 1);
-    var m = new Uint8Array(N), m2;
-    for (i = 0; i < N; i++) m[i] = dif[i] > 48 ? 1 : 0;
+    var m = new Uint8Array(N), m2, licht = art === 'licht', dk = null, o;
+    if (licht) {
+      /* Abend: alles wird dunkler (dk = Faktor pro Farbkanal). Wo B trotzdem hell und warm ist, brennt Licht. */
+      var sA = [1, 1, 1], sB = [0, 0, 0];
+      for (i = 0; i < N; i++) for (o = 0; o < 3; o++) { sA[o] += A[i * 4 + o]; sB[o] += B[i * 4 + o]; }
+      dk = sA.map(function (v, k) { return clamp(sB[k] / v, 0.05, 1.2); });
+      var hell = new Float32Array(N);
+      for (i = 0; i < N; i++) {
+        o = i * 4;
+        var erwartet = 0.3 * A[o] * dk[0] + 0.59 * A[o + 1] * dk[1] + 0.11 * A[o + 2] * dk[2];
+        hell[i] = B[o] > B[o + 2] + 6 ? 0.3 * B[o] + 0.59 * B[o + 1] + 0.11 * B[o + 2] - erwartet * 1.2 : 0;
+      }
+      hell = glatt(hell, 1);
+      for (i = 0; i < N; i++) m[i] = hell[i] > 34 ? 1 : 0;
+    } else {
+      /* Unterschied, ohne die allgemeine Helligkeit (das KI-Foto ist pro Phase etwas anders belichtet) */
+      var sa = 0, sb = 0, dif = new Float32Array(N);
+      for (i = 0; i < N; i++) { sa += A[i * 4] + A[i * 4 + 1] + A[i * 4 + 2]; sb += B[i * 4] + B[i * 4 + 1] + B[i * 4 + 2]; }
+      var off = (sb - sa) / N / 3;
+      for (i = 0; i < N; i++) { o = i * 4; dif[i] = Math.abs(B[o] - A[o] - off) + Math.abs(B[o + 1] - A[o + 1] - off) + Math.abs(B[o + 2] - A[o + 2] - off); }
+      dif = glatt(dif, 1);
+      for (i = 0; i < N; i++) m[i] = dif[i] > 48 ? 1 : 0;
+    }
     function morph(v, wachsen) {   /* ausdehnen oder schrumpfen um eine Zelle */
       var o2 = new Uint8Array(N);
       for (var y = 0; y < R; y++) for (var q = 0; q < G; q++) {
@@ -984,12 +1059,20 @@
     }
     /* winzige Teile (Rauschen) blenden einfach mit */
     var klein = Math.max(4, N * 0.0004);
+    /* Bei Licht: riesige Flächen (Himmel, ganze Fassade) sind keine Leuchten, die gehen mit der Dämmerung */
+    var riesig = licht ? N * 0.05 : Infinity;
+    function zaehlt(T) { return T.n >= klein && T.n <= riesig; }
     m2 = new Uint8Array(N);
-    for (i = 0; i < N; i++) if (m[i] && teile[lab[i]].n >= klein) m2[i] = 1;
-    var gross = teile.filter(function (T) { return T.n >= klein; });
+    for (i = 0; i < N; i++) if (m[i] && zaehlt(teile[lab[i]])) m2[i] = 1;
+    var gross = teile.filter(zaehlt);
     var ord = new Float32Array(N), y0 = R, y1 = 0;
     gross.forEach(function (T) { if (T.y0 < y0) y0 = T.y0; if (T.y1 > y1) y1 = T.y1; });
-    var hoehe = Math.max(1, y1 - y0), montage = art !== 'unten' && art !== 'oben';
+    var hoehe = Math.max(1, y1 - y0), montage = art !== 'unten' && art !== 'oben' && !licht;
+    if (licht) {   /* Lichter gehen nacheinander an, in gemischter, aber immer gleicher Reihenfolge */
+      var L = gross.length;
+      gross.forEach(function (T) { var z = Math.sin(T.sx / T.n * 12.9898 + T.y0 * 78.233) * 43758.5453; T.zz = z - Math.floor(z); });
+      gross.slice().sort(function (P, Q) { return P.zz - Q.zz; }).forEach(function (T, k) { T.start = 0.42 + 0.5 * (L > 1 ? k / (L - 1) : 0); });
+    }
     if (montage) {   /* Reihenfolge der Teile: von links nach rechts */
       gross.sort(function (P, Q) { return P.sx / P.n - Q.sx / Q.n; });
       var K = gross.length, dauer = K > 1 ? Math.min(0.6, Math.max(0.35, 2.2 / K)) : 1;
@@ -998,12 +1081,31 @@
     for (i = 0; i < N; i++) {
       if (!m2[i]) continue;
       var yy = (i / G) | 0, qq = i - yy * G, r;
-      if (art === 'oben') r = (yy - y0) / hoehe;
+      if (licht) r = teile[lab[i]].start;   /* eine Leuchte geht als Ganzes an */
+      else if (art === 'oben') r = (yy - y0) / hoehe;
       else if (art === 'unten') r = (y1 - yy) / hoehe;
       else { var P = teile[lab[i]]; r = P.start + P.dauer * (P.y1 - yy) / Math.max(1, P.y1 - P.y0); }
       /* unruhige Kante, damit es nicht wie ein Lineal aussieht */
-      r += (Math.sin(qq * 0.9 + yy * 0.37) * Math.cos(qq * 0.23 - yy * 0.71)) * 0.025;
+      if (!licht) r += (Math.sin(qq * 0.9 + yy * 0.37) * Math.cos(qq * 0.23 - yy * 0.71)) * 0.025;
       ord[i] = r < 0 ? 0 : r > 1 ? 1 : r;
+    }
+    /* Weicher Rand rund um ein Teil: Zeitpunkt vom Nachbarn übernehmen (den spätesten).
+       Sonst erscheint der Rand schon am Anfang, als heller oder dunkler Umriss. */
+    var gesetzt = Uint8Array.from(m2);
+    for (var runde = 0; runde < 3; runde++) {
+      var neu = [];
+      for (i = 0; i < N; i++) {
+        if (gesetzt[i]) continue;
+        var ry = (i / G) | 0, rx = i - ry * G, best = -1;
+        for (var dy = -1; dy <= 1; dy++) for (var dx = -1; dx <= 1; dx++) {
+          var ny = ry + dy, nx = rx + dx;
+          if (ny < 0 || ny >= R || nx < 0 || nx >= G) continue;
+          var nj = ny * G + nx;
+          if (gesetzt[nj] && ord[nj] > best) best = ord[nj];
+        }
+        if (best >= 0) neu.push(i, best);
+      }
+      for (var z = 0; z < neu.length; z += 2) { ord[neu[z]] = neu[z + 1]; gesetzt[neu[z]] = 1; }
     }
     var fl = new Float32Array(N);
     for (i = 0; i < N; i++) fl[i] = m2[i];
@@ -1011,7 +1113,7 @@
     var daten = new Uint8Array(N * 4);
     for (i = 0; i < N; i++) { daten[i * 4] = Math.round(ord[i] * 255); daten[i * 4 + 1] = Math.round(Math.min(1, fl[i] * 1.6) * 255); daten[i * 4 + 3] = 255; }
     /* schmale Kante bei Montage (Rohre, Apparate), etwas weicher, wenn ganze Flächen kommen */
-    return { g: G, r: R, daten: daten, ord: ord, maske: m2, w: montage ? 0.035 : 0.05 };
+    return { g: G, r: R, daten: daten, ord: ord, maske: m2, w: licht ? 0.03 : montage ? 0.035 : 0.05, licht: licht, dk: dk, teile: gross.length };
   }
 
   /* Zeichnet zwei Bauphasen mit WebGL übereinander, gesteuert von der Einbau-Karte. Gibt null zurück ohne WebGL. */
@@ -1020,12 +1122,17 @@
     try { gl = cv.getContext('webgl', { alpha: false, antialias: false, depth: false, stencil: false, premultipliedAlpha: false }); } catch (e) { gl = null; }
     if (!gl) return null;
     var VS = 'attribute vec2 p;varying vec2 v;void main(){v=vec2(p.x*.5+.5,.5-p.y*.5);gl_Position=vec4(p,0.,1.);}';
-    var FS = 'precision mediump float;varying vec2 v;uniform sampler2D A,B,K;uniform vec4 ua,ub;uniform float t,w;' +
+    /* Licht (lm): zuerst wird es überall Abend (a mal dk), dann geht Leuchte um Leuchte an, mit kurzem Aufglühen */
+    var FS = 'precision mediump float;varying vec2 v;uniform sampler2D A,B,K;uniform vec4 ua,ub;uniform float t,w,lm;uniform vec3 dk;' +
       'void main(){vec2 pa=v*ua.xy+ua.zw,pb=v*ub.xy+ub.zw;vec3 a=texture2D(A,pa).rgb,b=texture2D(B,pb).rgb;vec2 k=texture2D(K,v).rg;' +
-      'float tl=t*(1.+2.*w)-w,lo=smoothstep(k.r-w,k.r+w,tl),gx=smoothstep(0.,1.,t),m=smoothstep(.15,.65,k.g);' +
+      'float m=smoothstep(.15,.65,k.g);' +
+      'if(lm>.5){float d=smoothstep(0.,.55,t),an=smoothstep(k.r-w,k.r+w,t);' +
+      'vec3 c=mix(mix(a,b,d),mix(mix(a,a*dk,d),b,an),m);' +
+      'gl_FragColor=vec4(c+m*an*(1.-an)*.7*vec3(1.,.82,.55),1.);}' +
+      'else{float tl=t*(1.+2.*w)-w,lo=smoothstep(k.r-w,k.r+w,tl),gx=smoothstep(0.,1.,t);' +
       'float f=mix(gx,lo,m);vec3 c=mix(a,b,f);' +
       'float fr=m*(1.-smoothstep(0.,w*1.3,abs(tl-k.r)))*step(.002,t)*step(t,.998);' +
-      'gl_FragColor=vec4(c+fr*vec3(.07,.065,.055),1.);}';
+      'gl_FragColor=vec4(c+fr*vec3(.07,.065,.055),1.);}}';
     function shader(typ, src) { var s = gl.createShader(typ); gl.shaderSource(s, src); gl.compileShader(s); return gl.getShaderParameter(s, gl.COMPILE_STATUS) ? s : null; }
     var vs = shader(gl.VERTEX_SHADER, VS), fs = shader(gl.FRAGMENT_SHADER, FS);
     if (!vs || !fs) return null;
@@ -1038,7 +1145,7 @@
     gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]), gl.STATIC_DRAW);
     var lp = gl.getAttribLocation(pr, 'p');
     gl.enableVertexAttribArray(lp); gl.vertexAttribPointer(lp, 2, gl.FLOAT, false, 0, 0);
-    var U = {}; ['A', 'B', 'K', 'ua', 'ub', 't', 'w'].forEach(function (k) { U[k] = gl.getUniformLocation(pr, k); });
+    var U = {}; ['A', 'B', 'K', 'ua', 'ub', 't', 'w', 'lm', 'dk'].forEach(function (k) { U[k] = gl.getUniformLocation(pr, k); });
     gl.uniform1i(U.A, 0); gl.uniform1i(U.B, 1); gl.uniform1i(U.K, 2);
     function neuTex() {
       var tx = gl.createTexture();
@@ -1083,8 +1190,15 @@
         gl.viewport(0, 0, cv.width, cv.height);
         gl.uniform4fv(U.ua, abb(aa)); gl.uniform4fv(U.ub, abb(ab));
         gl.uniform1f(U.t, t); gl.uniform1f(U.w, karte.w || 0.05);
+        gl.uniform1f(U.lm, karte.licht ? 1 : 0); gl.uniform3fv(U.dk, karte.dk || [1, 1, 1]);
         gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
         return true;
+      },
+      /* Ablauf weit weg vom Bildschirm: Bilder aus der Grafikkarte nehmen (mehrere Abläufe pro Seite) */
+      leeren: function () {
+        if (weg || gl.isContextLost()) return;
+        cache.forEach(function (c) { gl.deleteTexture(c.tx); });
+        cache = []; kNow = null;
       }
     };
   }
@@ -1103,7 +1217,12 @@
       var ziele = [].slice.call(bereich.querySelectorAll('[data-bau-ziel]'));
       var kante = bereich.querySelector('.bau__kante'), cv = bereich.querySelector('.bau__staub');
       var staub = cv && cv.getContext ? Staub(cv) : null;
-      var glc = bereich.querySelector('.bau__gl'), einbau = glc && W.WebGLRenderingContext ? Einbau(glc) : null, kartenGL = {}, glVorher = null, glKey = '';
+      /* WebGL erst, wenn der Ablauf in die Nähe kommt; bei mehreren Abläufen pro Seite spart das Speicher */
+      var glc = bereich.querySelector('.bau__gl'), einbau = null, glVersucht = false, weit = true, kartenGL = {}, glVorher = null, glKey = '';
+      function glBereit() {
+        if (!glVersucht) { glVersucht = true; einbau = glc && W.WebGLRenderingContext ? Einbau(glc) : null; }
+        return einbau;
+      }
       var n = bilder.length, HALT = 0.16, FEDER = 18;
       var aktiv = -1, geplant = false, vorher = [], maps = [], fokus = null;
       function setAktiv(k) {
@@ -1187,7 +1306,7 @@
       function glStaub(g) {
         var alt = glVorher && glVorher.key === g.key ? glVorher.t : null;
         glVorher = { key: g.key, t: g.t };
-        if (!staub || alt === null || Math.abs(g.t - alt) < 0.002 || g.t <= 0 || g.t >= 1) return;
+        if (!staub || g.art === 'licht' || alt === null || Math.abs(g.t - alt) < 0.002 || g.t <= 0 || g.t >= 1) return;
         var k = g.karte, w = k.w || 0.05, lo = Math.min(alt, g.t) * (1 + 2 * w) - w - 0.01, hi = Math.max(alt, g.t) * (1 + 2 * w) - w + 0.01;
         var menge = Math.min(70, Math.round(Math.abs(g.t - alt) * 900)), art = g.art === 'oben' ? 'oben' : 'unten', z = 0;
         for (var v = 0; v < menge * 14 && z < menge; v++) {
@@ -1201,18 +1320,24 @@
       function zeichnen() {
         geplant = false;
         if (!bereich.hasAttribute('data-scroll')) return;
-        var r = bereich.getBoundingClientRect(), strecke = r.height - buehne.offsetHeight;
+        var r = bereich.getBoundingClientRect(), strecke = r.height - buehne.offsetHeight, vh = W.innerHeight || 800;
         if (strecke <= 0) return;
+        /* Ablauf ausserhalb des Bildschirms: nichts zeichnen; weit weg auch die Bilder aus der Grafikkarte nehmen */
+        if (r.bottom < -vh * 0.25 || r.top > vh * 1.25) {
+          if (!weit && (r.bottom < -vh * 2 || r.top > vh * 3)) { weit = true; if (einbau) { einbau.leeren(); kartenGL = {}; glKey = ''; } }
+          return;
+        }
+        weit = false;
         var anteil = clamp(-r.top / strecke, 0, 1), phase = anteil * (n - 1);
         kamera.style.setProperty('--bau-zoom', (1 + 0.07 * anteil).toFixed(4));
-        var g = einbau ? glZeichnen(phase) : null;
+        var g = glBereit() ? glZeichnen(phase) : null;
         bereich.toggleAttribute('data-gl', !!g);
         if (g) glStaub(g);
         var glanz = 0, kanteY = 0, kanteX = null;
         for (var i = 1; i < n && !g; i++) {
           var t = clamp((phase - (i - 1) - HALT) / (1 - 2 * HALT), 0, 1), e = weich(t), b = bilder[i], art = arten[i];
           b.style.visibility = t > 0 ? 'visible' : 'hidden';
-          if (art === 'blende') {
+          if (art === 'blende' || art === 'licht') {
             b.style.opacity = e.toFixed(3);
           } else {
             var p = e * (100 + FEDER), m = t <= 0 || t >= 1 ? 'none' : 'linear-gradient(' + (art === 'oben' ? 'to bottom' : 'to top') + ', #000 ' + (p - FEDER).toFixed(2) + '%, transparent ' + p.toFixed(2) + '%)';

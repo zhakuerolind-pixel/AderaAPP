@@ -72,6 +72,31 @@
   function $(sel, root) { return (root || D).querySelector(sel); }
   function val(v) { return v == null ? '' : String(v); }
   function clone(o) { return JSON.parse(JSON.stringify(o)); }
+  /* Mehrere Abläufe pro Seite (story.kapitel). Ältere Inhalte haben nur die Liste «phasen»:
+     Sind darin eigene, hochgeladene Bilder, wird sie zum ersten Ablauf. Sonst gelten die Abläufe aus content.js.
+     Gleiche Funktion auf der Website (site.js). */
+  function kapitelUpgrade(s, d) {
+    var dk = d && Array.isArray(d.kapitel) ? d.kapitel : null;
+    if (!Array.isArray(s.kapitel)) {
+      var alt = Array.isArray(s.phasen) ? s.phasen.filter(function (x) { return x && x.bild; }) : [];
+      var eigene = alt.some(function (x) { return !/^assets\//.test(x.bild); });
+      s.kapitel = dk ? clone(dk) : [];
+      if (alt.length && (eigene || !s.kapitel.length)) {
+        if (s.kapitel.length) s.kapitel[0].phasen = alt;
+        else s.kapitel = [{ name: '', titel: '', text: '', phasen: alt }];
+      }
+    }
+    s.kapitel = s.kapitel.filter(function (k) { return k && typeof k === 'object'; });
+    var vorlage = [];
+    (dk || []).forEach(function (k) { if (k && Array.isArray(k.phasen)) vorlage = vorlage.concat(k.phasen.filter(Boolean)); });
+    s.kapitel.forEach(function (k) {
+      if (!Array.isArray(k.phasen)) k.phasen = [];
+      k.phasen.forEach(function (x) {
+        var m = x && vorlage.filter(function (y) { return y.bild === x.bild; })[0];
+        if (m) ['text', 'uebergang', 'alt'].forEach(function (f) { if (x[f] === undefined && m[f]) x[f] = m[f]; });
+      });
+    });
+  }
   /* Ältere gespeicherte Inhalte: neue Felder ergänzen. Hat content.js für Immobilien Bauphasen
      und stand dort noch die gezeichnete Animation, werden die Bauphasen übernommen (gleich wie in site.js). */
   function upgrade(c) {
@@ -82,7 +107,8 @@
     ['haustechnik', 'immobilien'].forEach(function (key) {
       var s = c[key] && c[key].story, d = def && def[key] && def[key].story;
       if (!s) return;
-      var p = d && Array.isArray(d.phasen) ? d.phasen.filter(function (x) { return x && x.bild; }) : [];
+      var dp = d && (Array.isArray(d.phasen) ? d.phasen : Array.isArray(d.kapitel) && d.kapitel[0] && d.kapitel[0].phasen);
+      var p = Array.isArray(dp) ? dp.filter(function (x) { return x && x.bild; }) : [];
       var eigene = Array.isArray(s.phasen) && s.phasen.some(function (x) { return x && x.bild; });
       if ((s.phasen === undefined || (!eigene && !s.phasenGeprueft)) && p.length) {
         s.phasen = clone(p);
@@ -103,6 +129,7 @@
           if (x.alt === undefined && m.alt) x.alt = m.alt;
         });
       }
+      kapitelUpgrade(s, d);
     });
     /* Startbild Immobilien: Fotos statt Zeichnung, solange das Feld noch nie gespeichert wurde */
     var ih = c.immobilien && c.immobilien.hero, di = def && def.immobilien && def.immobilien.hero;
@@ -501,7 +528,7 @@
   function sw(o2, key, label, o) {
     o = o || {};
     var cb = h('input', { type: 'checkbox', class: 'sw__in' });
-    cb.checked = !!o2[key];
+    cb.checked = o2[key] === undefined ? !!o.def : !!o2[key];
     cb.addEventListener('change', function () { o2[key] = cb.checked; changed(o.redo === false ? '' : 'redo'); });
     return h('label', { class: 'sw' + (o.main ? ' sw--main' : '') }, [cb, h('span', { class: 'sw__ui', 'aria-hidden': 'true' }),
       h('span', { class: 'sw__t' }, [label, o.hint ? h('small', { text: o.hint }) : null])]);
@@ -695,6 +722,22 @@
   }
 
   /* ---------- Bauablauf ---------- */
+  /* Bilder eines Ablaufs: gleicher Standort, jedes neue Bild wird über dem alten aufgedeckt */
+  function phasenListe(kap, re) {
+    return listEd(kap, 'phasen', 'Bilder', {
+      item: 'Bild', num: true, min: 0, limit: 10, open: false,
+      hint: 'Höchstens zehn Bilder, alle vom gleichen Standort. Titel und Text stehen gross neben dem Bild, die Bildbeschreibung ist für Screenreader und Google.',
+      empty: 'Noch keine Bilder. Ohne Bilder wird dieser Ablauf nicht gezeigt.',
+      thumb: function (it) { return it.bild; },
+      make: function () { return { bild: '', titel: '', text: '', alt: '' }; },
+      fields: function (it, i, re2) {
+        return [media(it, 'bild', 'Bild', 'image', { on: function () { re2(); if (re) re(); } }), txt(it, 'titel', 'Titel', { ph: 'z.B. Rohbau' }),
+          area(it, 'text', 'Text', { rows: 2, max: 180, hint: 'Ein bis zwei kurze Sätze.' }),
+          i > 0 ? pick(it, 'uebergang', 'So kommt das Bild', [['', 'Automatisch (letztes Bild von oben, sonst von unten)'], ['unten', 'Von unten nach oben (das Haus wächst)'], ['oben', 'Von oben nach unten (z.B. Gerüst kommt weg)'], ['blende', 'Teil um Teil, dort wo es eingebaut wird'], ['licht', 'Abend: es wird dunkel, dann gehen die Lichter an']]) : null,
+          txt(it, 'alt', 'Bildbeschreibung', { ph: 'z.B. Das Gebäude im Rohbau' })];
+      }
+    });
+  }
   function buildStory(k) {
     var co = S.c[k], s = obj(co, 'story');
     if (!s.medium) s.medium = 'animation';
@@ -714,17 +757,24 @@
     ]));
     if (s.medium === 'bilder') out.push(framesTool(k, s));
     if (phasen) {
-      out.push(listEd(s, 'phasen', 'Bauphasen', {
-        item: 'Phase', num: true, min: 1, limit: 8, open: false,
-        hint: 'Höchstens acht Bilder. Titel und Text stehen gross neben dem Bild, die Bildbeschreibung ist für Screenreader und Google.',
-        empty: 'Noch keine Bilder. Bis dahin läuft die gezeichnete Animation.',
-        thumb: function (it) { return it.bild; },
-        make: function () { return { bild: '', titel: '', text: '', alt: '' }; },
+      if (!Array.isArray(s.kapitel)) s.kapitel = [{ name: '', titel: '', text: '', thema: '', phasen: arr(s, 'phasen') }];
+      var themen = val(obj(co, 'kontakt').themen).split('\n').map(function (t) { return t.trim(); }).filter(Boolean);
+      out.push(listEd(s, 'kapitel', 'Abläufe', {
+        item: 'Ablauf', num: true, min: 1, limit: 6, open: false,
+        hint: 'Jeder Ablauf hat eigene Bilder, zum Beispiel Bad, Heizung und Lüftung. Gibt es mehr als einen, steht oben eine Auswahl und die Abläufe kommen nacheinander. Ein Ablauf ohne Bilder wird nicht gezeigt.',
+        title: function (it) { return it.name || it.titel; },
+        thumb: function (it) { var p = (it.phasen || []).filter(function (x) { return x && x.bild; }); return p.length ? p[p.length - 1].bild : ''; },
+        make: function () { return { name: '', titel: '', text: '', thema: '', phasen: [] }; },
         fields: function (it, i, re) {
-          return [media(it, 'bild', 'Bild', 'image', { on: re }), txt(it, 'titel', 'Titel', { ph: 'z.B. Rohbau' }),
-            area(it, 'text', 'Text', { rows: 2, max: 180, hint: 'Ein bis zwei kurze Sätze.' }),
-            i > 0 ? pick(it, 'uebergang', 'So kommt das Bild', [['', 'Automatisch (letztes Bild von oben, sonst von unten)'], ['unten', 'Von unten nach oben (das Haus wächst)'], ['oben', 'Von oben nach unten (z.B. Gerüst kommt weg)'], ['blende', 'Einfach überblenden']]) : null,
-            txt(it, 'alt', 'Bildbeschreibung', { ph: 'z.B. Das Gebäude im Rohbau' })];
+          return [
+            sw(it, 'aktiv', 'Diesen Ablauf zeigen', { redo: false, def: true }),
+            txt(it, 'name', 'Name in der Auswahl', { ph: k === 'haustechnik' ? 'z.B. Heizung' : 'z.B. Umbau Wohnung', on: re }),
+            txt(it, 'titel', 'Titel über dem Ablauf', { ph: 'z.B. Von der Ölheizung zur Wärmepumpe' }),
+            area(it, 'text', 'Text', { rows: 2, max: 220 }),
+            themen.length ? pick(it, 'thema', 'Thema im Kontaktformular', [['', 'Keins vorauswählen']].concat(themen.map(function (t) { return [t, t]; })), { hint: 'Wird beim Button im letzten Bild vorausgewählt.' }) : null,
+            txt(it, 'hinweis', 'Hinweis im Bild', { ph: 'leer = wie oben', hint: 'Nur ausfüllen, wenn es für diesen Ablauf anders ist als oben.' }),
+            phasenListe(it, re)
+          ];
         }
       }));
       return out;
@@ -1294,8 +1344,12 @@
       if (miss.length) w(k + '-impressum', n + ': Im Impressum fehlt ' + joinDe(miss) + '.');
       if (s.aktiv && s.medium === 'bilder' && !(s.bilderfolge && (s.bilderfolge.count || s.bilderfolge.urls))) w(k + '-ablauf', n + ': Bauablauf steht auf Bildfolge, aber es gibt noch keine. Bis dahin läuft die gezeichnete Animation.');
       if (s.aktiv && s.medium === 'video' && !s.video) w(k + '-ablauf', n + ': Bauablauf steht auf Video, aber es ist keins hochgeladen.');
-      if (s.aktiv && s.medium === 'phasen' && !(s.phasen || []).some(function (p) { return p && p.bild; })) w(k + '-ablauf', n + ': Bauablauf steht auf Bauphasen, aber es gibt noch keine Bilder. Bis dahin läuft die gezeichnete Animation.');
-      if (s.aktiv && s.medium === 'phasen' && (s.phasen || []).filter(function (p) { return p && p.bild; }).length === 1) w(k + '-ablauf', n + ': Bei den Bauphasen gibt es erst ein Bild. Zum Überblenden braucht es mindestens zwei.', true);
+      var kap = (Array.isArray(s.kapitel) ? s.kapitel : [{ phasen: s.phasen }]).filter(function (x) { return x && x.aktiv !== false; });
+      var bilderIn = function (x) { return (x.phasen || []).filter(function (p) { return p && p.bild; }).length; };
+      if (s.aktiv && s.medium === 'phasen' && !kap.some(bilderIn)) w(k + '-ablauf', n + ': Bauablauf steht auf Bauphasen, aber es gibt noch keine Bilder. Bis dahin läuft die gezeichnete Animation.');
+      if (s.aktiv && s.medium === 'phasen') kap.forEach(function (x, i) {
+        if (bilderIn(x) === 1) w(k + '-ablauf', n + ': Im Ablauf «' + (x.name || x.titel || i + 1) + '» gibt es erst ein Bild. Zum Aufdecken braucht es mindestens zwei.', true);
+      });
       if (val(seo.titel).length > 60) w(k + '-google', n + ': Der Titel für Google ist länger als 60 Zeichen.', true);
       if (val(seo.beschreibung).length > 160) w(k + '-google', n + ': Die Beschreibung für Google ist länger als 160 Zeichen.', true);
       if (contrast(d.farbeDunkel, '#ffffff') < 4.5) w(k + '-firma', n + ': Die dunkle Farbe ist auf Weiss schlecht lesbar.', true);
