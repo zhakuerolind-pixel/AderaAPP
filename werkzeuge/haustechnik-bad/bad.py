@@ -14,6 +14,7 @@ def parse_args():
     ap.add_argument('--preview', action='store_true')
     ap.add_argument('--cache', default=os.path.expanduser('~/.cache/adera-bad'))
     ap.add_argument('--samples', type=int, default=0)
+    ap.add_argument('--pct', type=int, default=0)
     return ap.parse_args(argv)
 
 
@@ -304,21 +305,27 @@ def m_brick():
     br.inputs['Brick Width'].default_value = 0.30
     br.inputs['Row Height'].default_value = 0.20
     br.inputs['Bias'].default_value = 0.0
-    br.inputs['Color1'].default_value = (0.56, 0.25, 0.15, 1)
-    br.inputs['Color2'].default_value = (0.66, 0.33, 0.21, 1)
-    br.inputs['Mortar'].default_value = (0.47, 0.46, 0.44, 1)
+    br.inputs['Color1'].default_value = (0.50, 0.22, 0.13, 1)
+    br.inputs['Color2'].default_value = (0.66, 0.34, 0.22, 1)
+    br.inputs['Mortar'].default_value = (0.36, 0.35, 0.33, 1)
     br.offset = 0.5
     br.offset_frequency = 2
     mort = br.outputs['Fac']
     # Moertelbatzen: Rauschen in Fugennaehe
-    smear = MR(nt, NOISE(nt, MAP(nt, TC(nt), (1, 1, 3)), 9.0, 8.0, 0.7), 0.62, 0.70)
-    mort2 = MATH(nt, 'MAXIMUM', mort, MATH(nt, 'MULTIPLY', smear, 0.85))
+    smear = MR(nt, NOISE(nt, MAP(nt, TC(nt), (1, 1, 2.5)), 7.0, 8.0, 0.72), 0.60, 0.68)
+    near = MR(nt, NOISE(nt, TC(nt), 22.0, 4.0, 0.6), 0.45, 0.62)
+    mort2 = MATH(nt, 'MAXIMUM', mort, MATH(nt, 'MULTIPLY', MATH(nt, 'MAXIMUM', smear, MATH(nt, 'MULTIPLY', mort, near)), 0.9))
     grain = IMG(nt, TEX[('rough_concrete', 'diff')], MAP(nt, TC(nt), (1 / 0.6,) * 3), proj='BOX', blend=0.3)
     gval = SEP(nt, grain.outputs['Color'])[0]
-    patch = MR(nt, NOISE(nt, TC(nt), 1.6, 4.0), 0.3, 0.7, 0.82, 1.12)
+    patch = MR(nt, NOISE(nt, TC(nt), 1.6, 4.0), 0.3, 0.7, 0.80, 1.10)
+    burn = MR(nt, NOISE(nt, TC(nt), 6.0, 3.0), 0.55, 0.75, 1.0, 0.78)
     brickc = MIX(nt, 1.0, br.outputs['Color'], COMB(nt, patch, patch, patch), 'MULTIPLY')
-    brickc = MIX(nt, 0.55, brickc, grain.outputs['Color'], 'OVERLAY')
-    mortc = MIX(nt, 0.5, (0.50, 0.49, 0.46, 1), grain.outputs['Color'], 'OVERLAY')
+    brickc = MIX(nt, 1.0, brickc, COMB(nt, burn, burn, burn), 'MULTIPLY')
+    brickc = MIX(nt, 0.7, brickc, grain.outputs['Color'], 'OVERLAY')
+    # Staubschleier unten an der Wand
+    low = MR(nt, o[2], 0.0, 0.6, 0.35, 0.0)
+    brickc = MIX(nt, MATH(nt, 'MULTIPLY', low, MR(nt, NOISE(nt, TC(nt), 3.0, 4.0), 0.3, 0.7)), brickc, (0.55, 0.50, 0.46, 1))
+    mortc = MIX(nt, 0.6, (0.40, 0.39, 0.37, 1), grain.outputs['Color'], 'OVERLAY')
     col = MIX(nt, mort2, brickc, mortc)
     put(nt, b.inputs['Base Color'], col)
     put(nt, b.inputs['Roughness'], MR(nt, gval, 0.2, 0.8, 0.82, 0.97))
@@ -326,7 +333,7 @@ def m_brick():
     groove = MATH(nt, 'SINE', MATH(nt, 'MULTIPLY', o[2], 2 * math.pi / 0.0125))
     h = MATH(nt, 'ADD', MATH(nt, 'MULTIPLY', MATH(nt, 'SUBTRACT', 1.0, mort2), 1.0),
              MATH(nt, 'ADD', MATH(nt, 'MULTIPLY', groove, 0.10), MATH(nt, 'MULTIPLY', gval, 0.35)))
-    put(nt, b.inputs['Normal'], BUMP(nt, h, 0.55, 0.004))
+    put(nt, b.inputs['Normal'], BUMP(nt, h, 0.7, 0.005))
     return m
 
 
@@ -573,7 +580,7 @@ def board_image():
 
 
 def m_board():
-    m, nt, b = new_mat('Gipsfaser', (0.74, 0.72, 0.68), 0.85)
+    m, nt, b = new_mat('Gipsfaser', (0.62, 0.60, 0.565), 0.85)
     tc = TC(nt)
     o = SEP(nt, tc)
     img = nt.nodes.new('ShaderNodeTexImage')
@@ -581,9 +588,10 @@ def m_board():
     img.extension = 'CLIP'
     put(nt, img.inputs['Vector'], COMB(nt, MATH(nt, 'DIVIDE', o[0], 2.4), MATH(nt, 'DIVIDE', o[2], 2.7), 0))
     sp = SEP(nt, img.outputs['Color'])[0]
-    fib = MR(nt, NOISE(nt, tc, 90.0, 6.0, 0.7), 0.3, 0.7, 0.93, 1.05)
-    base = MIX(nt, 1.0, (0.74, 0.72, 0.68, 1), COMB(nt, fib, fib, fib), 'MULTIPLY')
-    put(nt, b.inputs['Base Color'], MIX(nt, MATH(nt, 'MULTIPLY', sp, 0.9), base, (0.90, 0.89, 0.86, 1)))
+    fib = MR(nt, NOISE(nt, tc, 90.0, 6.0, 0.7), 0.3, 0.7, 0.90, 1.06)
+    blot = MR(nt, NOISE(nt, tc, 2.5, 5.0, 0.6), 0.35, 0.7, 0.92, 1.04)
+    base = MIX(nt, 1.0, (0.62, 0.60, 0.565, 1), COMB(nt, MATH(nt, 'MULTIPLY', fib, blot), MATH(nt, 'MULTIPLY', fib, blot), MATH(nt, 'MULTIPLY', fib, blot)), 'MULTIPLY')
+    put(nt, b.inputs['Base Color'], MIX(nt, MATH(nt, 'MULTIPLY', sp, 0.95), base, (0.83, 0.82, 0.79, 1)))
     put(nt, b.inputs['Normal'], BUMP(nt, MATH(nt, 'ADD', sp, MATH(nt, 'MULTIPLY', fib, 0.3)), 0.12, 0.001))
     dustify(m, 0.2, side=0.0)
     return m
@@ -594,7 +602,7 @@ def m_seal():
     tc = TC(nt)
     streak = NOISE(nt, MAP(nt, tc, (8.0, 8.0, 1.2)), 6.0, 5.0, 0.6)
     put(nt, b.inputs['Normal'], BUMP(nt, streak, 0.35, 0.0015))
-    c = MR(nt, NOISE(nt, tc, 4.0, 4.0), 0.3, 0.7, 0.88, 1.08)
+    c = MR(nt, NOISE(nt, tc, 5.0, 6.0, 0.65), 0.3, 0.7, 0.80, 1.10)
     put(nt, b.inputs['Base Color'], MIX(nt, 1.0, (0.40, 0.53, 0.66, 1), COMB(nt, c, c, c), 'MULTIPLY'))
     return m
 
@@ -617,8 +625,8 @@ def tile_mat(name, orient):
         vec = COMB(nt, MATH(nt, 'ADD', o[0], o[1]), MATH(nt, 'SUBTRACT', o[2], FFB), 0)
         bw, rh = 0.6, 1.2
     br = node(nt, 'ShaderNodeTexBrick', Vector=vec, Scale=1.0)
-    br.inputs['Mortar Size'].default_value = 0.0025
-    br.inputs['Mortar Smooth'].default_value = 0.1
+    br.inputs['Mortar Size'].default_value = 0.0034
+    br.inputs['Mortar Smooth'].default_value = 0.15
     br.inputs['Brick Width'].default_value = bw
     br.inputs['Row Height'].default_value = rh
     br.inputs['Bias'].default_value = 0.0
@@ -629,12 +637,12 @@ def tile_mat(name, orient):
     grout = br.outputs['Fac']
     cl = IMG(nt, TEX[('white_plaster_02', 'diff')], MAP(nt, vec, (1 / 1.3,) * 3))
     cloud = HSV(nt, cl.outputs['Color'], 0.5, 0.15, 1.0)
-    base = (0.80, 0.775, 0.735, 1)
-    stone = MIX(nt, 0.45, base, cloud, 'OVERLAY')
+    base = (0.74, 0.715, 0.675, 1)
+    stone = MIX(nt, 0.75, base, cloud, 'OVERLAY')
     vein = MR(nt, NOISE(nt, MAP(nt, vec, (1, 3, 1)), 3.5, 8.0, 0.7), 0.58, 0.64, 0.0, 0.12)
     stone = MIX(nt, vein, stone, (0.6, 0.58, 0.55, 1))
     stone = MIX(nt, 1.0, stone, br.outputs['Color'], 'MULTIPLY')
-    col = MIX(nt, grout, stone, (0.66, 0.65, 0.62, 1))
+    col = MIX(nt, grout, stone, (0.50, 0.49, 0.465, 1))
     put(nt, b.inputs['Base Color'], col)
     put(nt, b.inputs['Roughness'], MIXF(nt, grout, MR(nt, NOISE(nt, tc, 8.0, 4.0), 0.3, 0.7, 0.32, 0.46), 0.9))
     put(nt, b.inputs['Normal'], BUMP(nt, MATH(nt, 'ADD', MATH(nt, 'SUBTRACT', 1.0, grout), MATH(nt, 'MULTIPLY', NOISE(nt, tc, 40.0, 4.0), 0.04)), 0.4, 0.0015))
@@ -717,12 +725,14 @@ def build_materials():
     MAT['msv'] = plastic('MSV-Rohr weiss', (0.84, 0.84, 0.82), 0.32, 0.25)
     MAT['foam'] = plastic('PE-Schaum', (0.86, 0.87, 0.87), 0.75, 0.2)
     MAT['rubber'] = plastic('Gummi schwarz', (0.03, 0.03, 0.03), 0.65, 0.6)
-    MAT['mortar'] = dustify(new_mat('Moertel', (0.52, 0.51, 0.49), 0.95)[0], 0.3)
+    MAT['mortar'] = new_mat('Moertel', (0.40, 0.395, 0.38), 0.95)[0]
+    _nt = MAT['mortar'].node_tree
+    put(_nt, _nt.nodes['Principled BSDF'].inputs['Normal'], BUMP(_nt, NOISE(_nt, TC(_nt), 60.0, 5.0, 0.7), 0.8, 0.003))
     MAT['brass'] = new_mat('Messing', (0.78, 0.58, 0.32), 0.32, 1.0)[0]
     MAT['glass'] = new_mat('Glas', (0.97, 0.99, 0.985), 0.0, 0.0, **{'Transmission Weight': 1.0, 'IOR': 1.52})[0]
     MAT['mirror'] = new_mat('Spiegel', (0.93, 0.93, 0.92), 0.015, 1.0)[0]
     MAT['steel'] = new_mat('Chromstahl gebuerstet', (0.70, 0.70, 0.70), 0.27, 1.0, **{'Anisotropic': 0.6})[0]
-    MAT['towel'] = new_mat('Frottee', (0.62, 0.60, 0.57), 1.0, 0.0, **{'Sheen Weight': 0.6})[0]
+    MAT['towel'] = new_mat('Frottee', (0.42, 0.40, 0.37), 1.0, 0.0, **{'Sheen Weight': 0.6})[0]
     put(MAT['towel'].node_tree, MAT['towel'].node_tree.nodes['Principled BSDF'].inputs['Normal'],
         BUMP(MAT['towel'].node_tree, NOISE(MAT['towel'].node_tree, TC(MAT['towel'].node_tree), 400.0, 2.0), 0.6, 0.002))
     MAT['led'] = new_mat('LED', (1, 1, 1), 0.5, **{'Emission Color': (1.0, 0.80, 0.58, 1), 'Emission Strength': 14.0})[0]
@@ -1080,13 +1090,13 @@ def build_window():
     fm = MAT['frame']
     box('Rahmen u', xo, xo + t, y0, y1, z0, z0 + f, fm, 0.004)
     box('Rahmen o', xo, xo + t, y0, y1, z1 - f, z1, fm, 0.004)
-    box('Rahmen l', xo, xo + t, y0, y0 + f, z0, z1, fm, 0.004)
-    box('Rahmen r', xo, xo + t, y1 - f, y1, z0, z1, fm, 0.004)
+    box('Rahmen l', xo + 0.002, xo + t - 0.002, y0, y0 + f, z0 + f, z1 - f, fm, 0.004)
+    box('Rahmen r', xo + 0.002, xo + t - 0.002, y1 - f, y1, z0 + f, z1 - f, fm, 0.004)
     s = 0.05
     box('Fluegel u', xo - 0.01, xo + 0.05, y0 + f, y1 - f, z0 + f, z0 + f + s, fm, 0.004)
     box('Fluegel o', xo - 0.01, xo + 0.05, y0 + f, y1 - f, z1 - f - s, z1 - f, fm, 0.004)
-    box('Fluegel l', xo - 0.01, xo + 0.05, y0 + f, y0 + f + s, z0 + f, z1 - f, fm, 0.004)
-    box('Fluegel r', xo - 0.01, xo + 0.05, y1 - f - s, y1 - f, z0 + f, z1 - f, fm, 0.004)
+    box('Fluegel l', xo - 0.008, xo + 0.048, y0 + f, y0 + f + s, z0 + f + s, z1 - f - s, fm, 0.004)
+    box('Fluegel r', xo - 0.008, xo + 0.048, y1 - f - s, y1 - f, z0 + f + s, z1 - f - s, fm, 0.004)
     box('Glas i', xo + 0.012, xo + 0.016, y0 + f + s - 0.01, y1 - f - s + 0.01, z0 + f + s - 0.01, z1 - f - s + 0.01, MAT['glass'], 0)
     box('Glas a', xo + 0.036, xo + 0.040, y0 + f + s - 0.01, y1 - f - s + 0.01, z0 + f + s - 0.01, z1 - f - s + 0.01, MAT['glass'], 0)
     box('Griff', xo - 0.035, xo - 0.01, y1 - f - 0.035, y1 - f - 0.015, (z0 + z1) / 2 - 0.08, (z0 + z1) / 2 + 0.02, MAT['frame'], 0.004)
@@ -1147,7 +1157,7 @@ def build_site():
             bmesh.ops.create_icosphere(bm, subdivisions=2, radius=1.0)
             s = _r.uniform(0.015, 0.04)
             for v in bm.verts:
-                v.co = Vector((x + v.co.x * s * _r.uniform(0.8, 1.6), y + v.co.y * s * _r.uniform(0.8, 1.6), max(0.0, v.co.z * s * 0.45 + s * 0.15)))
+                v.co = Vector((x + v.co.x * s * _r.uniform(0.9, 1.8), y + v.co.y * s * _r.uniform(0.9, 1.8), max(0.0, v.co.z * s * 0.3 + s * 0.05)))
             me = bpy.data.meshes.new('Moertelbatzen')
             bm.to_mesh(me)
             bm.free()
@@ -1238,20 +1248,20 @@ def build_water():
         build_wall_stubs()
         return
     # Montagerahmen raumhoch
-    for x in (0.02, 0.91, 2.355):
-        rail('Profil vertikal', x, x + 0.045, 0.0, H, )
-        box('Wandwinkel', x, x + 0.045, VW + 0.04, D, H - 0.12, H - 0.08, MAT['galv'], 0.002)
-        box('Fussplatte', x - 0.02, x + 0.065, VW - 0.01, VW + 0.07, 0.0, 0.005, MAT['galv'], 0.001)
+    for x in (0.02, 0.91, 2.345):
+        rail('Profil vertikal', x, x + 0.045, 0.0005, H - 0.0005, )
+        box('Wandwinkel', x + 0.004, x + 0.041, VW + 0.04, D - 0.001, H - 0.12, H - 0.08, MAT['galv'], 0.002)
+        box('Fussplatte', x - 0.02, x + 0.065, VW - 0.01, VW + 0.07, 0.0005, 0.005, MAT['galv'], 0.001)
     for z in (FFB + 1.14, H - 0.09):
-        rail('Profil horizontal', 0.0, W, z, z + 0.045)
-    rail('Traverse Mischer', 0.065, 0.91, FFB + 0.94, FFB + 0.985)
-    rail('Traverse Brause', 0.065, 0.91, FFB + 2.12, FFB + 2.165)
+        rail('Profil horizontal', 0.003, W - 0.003, z, z + 0.045, VW + 0.004, VW + 0.044)
+    rail('Traverse Mischer', 0.065, 0.91, FFB + 0.94, FFB + 0.985, VW + 0.004, VW + 0.044)
+    rail('Traverse Brause', 0.065, 0.91, FFB + 2.12, FFB + 2.165, VW + 0.004, VW + 0.044)
     # WC-Element 112 cm
     for x in (1.085, 1.535):
         rail('WC Stiel', x, x + 0.04, 0.10, FFB + 1.12, VW, VW + 0.035)
         box('WC Fuss', x + 0.008, x + 0.032, VW + 0.005, VW + 0.03, 0.0, 0.11, MAT['galv'], 0.002)
-        box('WC Fussplatte', x - 0.015, x + 0.055, VW - 0.02, VW + 0.05, 0.0, 0.005, MAT['galv'], 0.001)
-    rail('WC Traverse o', 1.085, 1.575, FFB + 1.08, FFB + 1.12, VW, VW + 0.035)
+        box('WC Fussplatte', x - 0.015, x + 0.055, VW - 0.02, VW + 0.05, 0.0005, 0.005, MAT['galv'], 0.001)
+    rail('WC Traverse o', 1.085, 1.575, FFB + 1.08, FFB + 1.12, VW + 0.003, VW + 0.033)
     box('WC Montageplatte', 1.10, 1.56, VW + 0.002, VW + 0.012, FFB + 0.12, FFB + 0.38, MAT['galv'], 0.002)
     # UP-Spuelkasten mit Bauschutz
     box('Spuelkasten', 1.14, 1.52, VW + 0.01, VW + 0.13, FFB + 0.50, FFB + 1.06, MAT['white_pl'], 0.012)
@@ -1269,10 +1279,10 @@ def build_water():
     for x in (1.785, 2.235):
         rail('Lav Stiel', x, x + 0.04, 0.10, FFB + 1.12, VW, VW + 0.035)
         box('Lav Fuss', x + 0.008, x + 0.032, VW + 0.005, VW + 0.03, 0.0, 0.11, MAT['galv'], 0.002)
-        box('Lav Fussplatte', x - 0.015, x + 0.055, VW - 0.02, VW + 0.05, 0.0, 0.005, MAT['galv'], 0.001)
-    rail('Lav Traverse o', 1.785, 2.275, FFB + 1.08, FFB + 1.12, VW, VW + 0.035)
+        box('Lav Fussplatte', x - 0.015, x + 0.055, VW - 0.02, VW + 0.05, 0.0005, 0.005, MAT['galv'], 0.001)
+    rail('Lav Traverse o', 1.785, 2.275, FFB + 1.08, FFB + 1.12, VW + 0.003, VW + 0.033)
     rail('Lav Traverse Wasser', 1.785, 2.275, FFB + 0.555, FFB + 0.585, VW + 0.03, VW + 0.06)
-    rail('Lav Traverse Befestigung', 1.785, 2.275, FFB + 0.84, FFB + 0.88, VW, VW + 0.035)
+    rail('Lav Traverse Befestigung', 1.785, 2.275, FFB + 0.84, FFB + 0.88, VW + 0.003, VW + 0.033)
     for s in (-1, 1):
         cyl('Lav Gewindestange', (X_LAV + s * 0.09, VW, FFB + 0.86), (X_LAV + s * 0.09, 2.66, FFB + 0.86), 0.005, MAT['galv_clean'], 12)
         cyl('Lav Schutzhuelse', (X_LAV + s * 0.09, 2.78, FFB + 0.86), (X_LAV + s * 0.09, 2.70, FFB + 0.86), 0.0075, MAT['cover'], 14)
@@ -1424,21 +1434,29 @@ def build_heating():
 
 
 # ----------------------------------------------------------------------------- Phase 5: Lueftung
-X_DUCT = 1.20
+X_DUCT = 1.22
+Z_DUCT = FFB + 1.95
 
 
 def build_vent():
     if P >= 6:
         if P == 6:
-            disc('Lueftung Deckel', (X_DUCT, VB - 0.006, FFB + 2.20), (0, 1, 0), 0.0675, 0.012, MAT['red_pl'], 40)
+            cyl('Lueftung Stutzen', (X_DUCT, VB + 0.01, Z_DUCT), (X_DUCT, VB - 0.018, Z_DUCT), 0.0645, MAT['galv_clean'], 40)
+            disc('Lueftung Deckel', (X_DUCT, VB - 0.022, Z_DUCT), (0, 1, 0), 0.068, 0.01, MAT['cover'], 40)
         return
     r = 0.0625
-    path = rounded([(X_DUCT, 2.925, H + 0.3), (X_DUCT, 2.925, FFB + 2.20), (X_DUCT, 2.70, FFB + 2.20)], 0.16, 12)
+    x0 = 0.64
+    path = rounded([(x0, 2.925, H + 0.3), (x0, 2.925, Z_DUCT), (X_DUCT, 2.925, Z_DUCT), (X_DUCT, 2.70, Z_DUCT)], 0.15, 12)
     sweep('Abluftrohr', path, r, MAT['spiral'], 28)
-    ring('Muffe', (X_DUCT, 2.925, FFB + 2.42), (0, 0, 1), r + 0.003, 0.004, MAT['spiral'], 8, 36)
-    cyl('Ventilstutzen', (X_DUCT, 2.79, FFB + 2.20), (X_DUCT, 2.735, FFB + 2.20), r + 0.004, MAT['galv_clean'], 36)
-    disc('Schutzdeckel', (X_DUCT, 2.729, FFB + 2.20), (0, 1, 0), r + 0.009, 0.012, MAT['red_pl'], 40)
-    clamp_wall('Lueftungsschelle', (X_DUCT, 2.925, FFB + 2.48), r)
+    ring('Muffe', (x0, 2.925, FFB + 2.32), (0, 0, 1), r + 0.003, 0.004, MAT['spiral'], 8, 36)
+    ring('Muffe', (0.98, 2.925, Z_DUCT), (1, 0, 0), r + 0.003, 0.004, MAT['spiral'], 8, 36)
+    cyl('Ventilstutzen', (X_DUCT, 2.79, Z_DUCT), (X_DUCT, 2.735, Z_DUCT), r + 0.004, MAT['galv_clean'], 36)
+    disc('Schutzdeckel', (X_DUCT, 2.729, Z_DUCT), (0, 1, 0), r + 0.009, 0.012, MAT['red_pl'], 40)
+    for xc in (0.86, 1.08):
+        ring('Lueftungsschelle', (xc, 2.925, Z_DUCT), (1, 0, 0), r + 0.006, 0.0045, MAT['galv'], 8, 36)
+        cyl('Lueftungsschelle Stange', (xc, 2.925, Z_DUCT + r + 0.006), (xc, 2.925, Z_DUCT + 0.16), 0.005, MAT['galv'], 10)
+        box('Lueftungsschelle Winkel', xc - 0.02, xc + 0.02, 2.925, D - 0.001, Z_DUCT + 0.155, Z_DUCT + 0.165, MAT['galv'], 0.001)
+    clamp_wall('Lueftungsschelle v', (x0, 2.925, FFB + 2.45), r)
 
 
 # ----------------------------------------------------------------------------- Phase 6: Ausbau
@@ -1490,6 +1508,15 @@ def build_ausbau():
     box('Kleberbett', 0.97, 2.168, yb - 1.20, yb - 0.602, 0.12, 0.126, MAT['adhesive'], 0.0)
     for (x, y) in ((1.4, yb - 0.6), (1.9, yb - 0.6), (2.17, yb - 0.3)):
         box('Nivellierclip', x - 0.012, x + 0.012, y - 0.004, y + 0.004, FFB, FFB + 0.02, MAT['red_pl'], 0.002)
+    # Kuebel mit Fliesenkleber + Zahnkelle, Wasserwaage
+    cx, cy = 2.16, 2.05
+    rings_ = []
+    for rr, zz in ((0.135, 0.12), (0.142, 0.125), (0.165, 0.40), (0.172, 0.405), (0.172, 0.415), (0.160, 0.41), (0.13, 0.13)):
+        rings_.append([Vector((cx + rr * math.cos(2 * math.pi * j / 40), cy + rr * math.sin(2 * math.pi * j / 40), zz)) for j in range(40)])
+    loft('Kuebel', rings_, MAT['white_pl'], True, True, 1)
+    disc('Kleber im Kuebel', (cx, cy, 0.33), (0, 0, 1), 0.158, 0.01, MAT['adhesive'], 40)
+    obox('Zahnkelle Blatt', (cx + 0.05, cy - 0.02, 0.36), (0.26, 0.11, 0.002), 0.4, MAT['steel'], 0.0005, ry=0.9)
+    cyl('Zahnkelle Griff', (cx + 0.02, cy - 0.03, 0.40), (cx - 0.02, cy - 0.05, 0.52), 0.014, MAT['dark_pl'], 16)
     # Plattenkartons
     for k, (x, y, rz) in enumerate(((2.05, 1.62, 0.05), (2.06, 1.63, -0.02))):
         obox('Plattenkarton', (x, y, 0.12 + 0.025 + k * 0.05), (0.62, 0.30, 0.05), rz, MAT['carton'], 0.004)
@@ -1556,7 +1583,7 @@ def build_final():
     box('Wandplatten rechts2', W - 0.012, W, 0.0, WIN[0], FFB, FFB + 1.20, t, 0.0)
     box('Wandplatten rechts3', W - 0.012, W, WIN[0], WIN[1], FFB, WIN[2], t, 0.0)
     # Fensterbank
-    box('Fensterbank', W - 0.012, W + 0.125, WIN[0], WIN[1], WIN[2] - 0.02, WIN[2], MAT['tile_w'], 0.002)
+    box('Fensterbank', W - 0.014, W + 0.118, WIN[0] + 0.001, WIN[1] - 0.001, WIN[2] + 0.0005, WIN[2] + 0.02, MAT['tile_w'], 0.002)
     # Tuerzarge (fuer Spiegelbild)
     d0, d1, dh = DOOR
     for x0 in (d0 - 0.06, d1):
@@ -1625,17 +1652,23 @@ def build_final():
     for yy in (1.30, 1.70):
         cyl('HT Halter', (rx, yy, FFB + 0.75), (W, yy, FFB + 0.75), 0.006, MAT['black'], 10)
     tw = [Vector((rx - 0.012, y, FFB + 0.80)) for y in (1.34, 1.66)]
-    box('Tuch vorne', rx - 0.03, rx - 0.015, 1.33, 1.67, FFB + 0.36, FFB + 0.81, MAT['towel'], 0.008)
-    box('Tuch hinten', rx + 0.015, rx + 0.03, 1.33, 1.67, FFB + 0.50, FFB + 0.81, MAT['towel'], 0.008)
-    sweep('Tuch Bug', [(rx, 1.33, FFB + 0.81), (rx, 1.67, FFB + 0.81)], 0.024, MAT['towel'], 16)
+    tb = box('Tuch vorne', rx - 0.042, rx - 0.016, 1.34, 1.66, FFB + 0.40, FFB + 0.81, MAT['towel'], 0.012)
+    tb.modifiers['Fase'].segments = 4
+    tb = box('Tuch hinten', rx + 0.016, rx + 0.04, 1.34, 1.66, FFB + 0.52, FFB + 0.81, MAT['towel'], 0.012)
+    tb.modifiers['Fase'].segments = 4
+    sweep('Tuch Bug', [(rx, 1.34, FFB + 0.81), (rx, 1.66, FFB + 0.81)], 0.029, MAT['towel'], 20)
     # Abluftventil
-    disc('Abluftventil', (X_DUCT, VB - 0.006, FFB + 2.20), (0, 1, 0), 0.075, 0.012, MAT['white_pl2'], 48)
-    disc('Abluftventil Teller', (X_DUCT, VB - 0.02, FFB + 2.20), (0, 1, 0), 0.06, 0.008, MAT['white_pl2'], 48)
-    # Accessoires
+    disc('Abluftventil', (X_DUCT, VB - 0.018, Z_DUCT), (0, 1, 0), 0.075, 0.012, MAT['white_pl2'], 48)
+    disc('Abluftventil Teller', (X_DUCT, VB - 0.03, Z_DUCT), (0, 1, 0), 0.06, 0.008, MAT['white_pl2'], 48)
+    # Accessoires: Papierhalter links vom WC
+    px_, pz_ = 1.075, FFB + 0.72
+    disc('Papierhalter Rosette', (px_, ty - 0.004, pz_), (0, 1, 0), 0.018, 0.008, MAT['black'], 24)
+    sweep('Papierhalter', rounded([(px_, ty - 0.004, pz_), (px_, ty - 0.07, pz_), (px_ + 0.07, ty - 0.07, pz_)], 0.015), 0.005, MAT['black'], 12)
+    cyl('Papierrolle', (px_ + 0.002, ty - 0.07, pz_ - 0.0), (px_ + 0.10, ty - 0.07, pz_), 0.05, MAT['white_pl2'], 40)
     cyl('Seifenspender', (X_LAV - 0.28, ty - 0.08, zt), (X_LAV - 0.28, ty - 0.08, zt + 0.16), 0.032, MAT['ceramic'], 32)
     cyl('Pumpkopf', (X_LAV - 0.28, ty - 0.08, zt + 0.16), (X_LAV - 0.28, ty - 0.08, zt + 0.19), 0.009, MAT['black'], 16)
     # Deckeneinbauleuchten
-    for (x, y) in ((0.48, 2.20), (1.70, 1.85), (1.10, 0.75)):
+    for (x, y) in ((0.50, 1.62), (1.70, 1.85), (1.10, 0.75)):
         disc('Downlight Ring', (x, y, H - 0.002), (0, 0, 1), 0.045, 0.004, MAT['white_pl2'], 40)
         disc('Downlight', (x, y, H - 0.006), (0, 0, 1), 0.032, 0.004, MAT['downlight'], 40)
 
@@ -1679,18 +1712,18 @@ def build_lights():
         bd = bpy.data.lights.new('Baustrahler', 'AREA')
         bd.shape = 'RECTANGLE'
         bd.size, bd.size_y = 0.22, 0.16
-        bd.energy = 55.0
+        bd.energy = 26.0 if P <= 5 else 11.0
         bd.color = (1.0, 0.93, 0.84)
         bd.spread = math.radians(110)
         bo = bpy.data.objects.new('Baustrahler', bd)
         COL.objects.link(bo)
-        bo.location = (0.25, 0.25, 1.55)
-        dvec = Vector((1.3, 3.0, 2.3)) - Vector(bo.location)
+        bo.location = (0.18, 0.30, 1.25)
+        dvec = Vector((1.6, 3.0, 2.6)) - Vector(bo.location)
         bo.rotation_euler = (-dvec).to_track_quat('Z', 'Y').to_euler()
     else:
-        for (x, y) in ((0.48, 2.20), (1.70, 1.85), (1.10, 0.75)):
+        for (x, y) in ((0.50, 1.62), (1.70, 1.85), (1.10, 0.75)):
             sd2 = bpy.data.lights.new('Spot', 'SPOT')
-            sd2.energy = 9.0
+            sd2.energy = 11.0
             sd2.spot_size = math.radians(95)
             sd2.spot_blend = 0.9
             sd2.shadow_soft_size = 0.03
@@ -1728,19 +1761,19 @@ def setup_render():
     r.engine = 'CYCLES'
     sc.cycles.device = 'CPU'
     r.resolution_x, r.resolution_y = 1920, 1278
-    r.resolution_percentage = 50 if A.preview else 100
-    sc.cycles.samples = A.samples or (40 if A.preview else 360)
+    r.resolution_percentage = A.pct or (50 if A.preview else 100)
+    sc.cycles.samples = A.samples or (40 if A.preview else 48)
     sc.cycles.use_adaptive_sampling = True
-    sc.cycles.adaptive_threshold = 0.04 if A.preview else 0.012
+    sc.cycles.adaptive_threshold = 0.04 if A.preview else 0.03
     sc.cycles.use_denoising = True
     for k, v in (('denoiser', 'OPENIMAGEDENOISE'), ('denoising_input_passes', 'RGB_ALBEDO_NORMAL'), ('denoising_prefilter', 'ACCURATE')):
         try:
             setattr(sc.cycles, k, v)
         except Exception as e:
             print('render opt', k, e)
-    sc.cycles.max_bounces = 10
-    sc.cycles.diffuse_bounces = 4
-    sc.cycles.glossy_bounces = 4
+    sc.cycles.max_bounces = 8
+    sc.cycles.diffuse_bounces = 3
+    sc.cycles.glossy_bounces = 3
     sc.cycles.transmission_bounces = 8
     sc.cycles.transparent_max_bounces = 8
     sc.cycles.caustics_reflective = False
@@ -1753,7 +1786,7 @@ def setup_render():
         vs.look = 'AgX - Medium High Contrast'
     except Exception:
         pass
-    vs.exposure = {1: 1.55, 2: 1.55, 3: 1.5, 4: 1.45, 5: 1.45, 6: 1.35, 7: 0.95}[P]
+    vs.exposure = {1: 1.45, 2: 1.45, 3: 1.4, 4: 1.25, 5: 1.25, 6: 1.6, 7: 1.55}[P]
     r.image_settings.file_format = 'PNG'
     r.image_settings.color_depth = '8'
     r.film_transparent = False
@@ -1771,6 +1804,9 @@ def postprocess(png, out):
     rr = np.hypot((xx - w / 2) / (w / 2), (yy - h / 2) / (h / 2)) / math.sqrt(2)
     vig = 1.0 - 0.10 * np.clip(rr - 0.35, 0, 1) ** 1.6 / (0.65 ** 1.6)
     px[..., :3] *= vig[..., None]
+    rng = np.random.default_rng(P)
+    g = rng.normal(0.0, 0.009, (h, w)).astype(np.float32)
+    px[..., :3] = np.clip(px[..., :3] + g[..., None] * (0.4 + 0.6 * px[..., :3]), 0, 1)
     im.pixels.foreach_set(px.ravel())
     if out.lower().endswith('.webp'):
         im.file_format = 'WEBP'
