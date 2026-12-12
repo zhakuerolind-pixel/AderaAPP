@@ -38,8 +38,8 @@ Keine Cookies, keine Tracker, keine fremden Schriften oder Skripte.
 
 ### 2. Hosting bei hosttech
 
-1. Webhosting «Hosting L» bestellen (SSH, SFTP und Git in Plesk). Hauptdomain: aderapartner.ch. aderaimmobilien.ch in Plesk als **Domain-Alias** dazunehmen (gleiche Website).
-2. PHP 8.3 oder neuer einstellen.
+1. Webhosting «Hosting L» bestellen (Plesk mit Git). Den Zusatz «SFTP/SSH Zugriff» (CHF 1.–) gleich mitbestellen, später kostet er zusätzlich CHF 9.90. Für Git in Plesk braucht es kein SSH. Hauptdomain: aderapartner.ch. aderaimmobilien.ch in Plesk als **Domain-Alias** dazunehmen (gleiche Website).
+2. PHP 8.4 oder 8.5 einstellen. hosttech stellt PHP 8.2 und 8.3 Ende 2026 ab. Der Code ist für 8.4 und 8.5 geprüft.
 3. In Plesk unter **Git** das Repository verbinden:
    - Remote-Repository: `https://github.com/zhakuerolind-pixel/AderaAPP.git`
    - Zweig: `live`
