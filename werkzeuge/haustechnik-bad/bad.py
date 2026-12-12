@@ -1,8 +1,9 @@
 # Adera Partner GmbH - Haustechnik "Ablauf": ein Badezimmer, 7 Bauphasen, identische Kamera.
 #   blender -b -t 3 -P bad.py -- --phase 3 --out /pfad/03.png [--preview] [--cache DIR]
 # --out *.webp schreibt direkt WebP (Qualitaet 80). Texturen/HDRI: Poly Haven (CC0).
-import bpy, bmesh, math, os, sys, json, hashlib, argparse, urllib.request, tempfile
+import bpy, bmesh, math, os, sys, json, hashlib, argparse, urllib.request, tempfile, random
 from mathutils import Vector, Matrix
+from bpy_extras.object_utils import world_to_camera_view
 import numpy as np
 
 
@@ -164,6 +165,14 @@ def MIXF(nt, f, a, b):
     return _sock(n.outputs, 'Result', 'VALUE')
 
 
+def VADD(nt, a, b):
+    n = nt.nodes.new('ShaderNodeVectorMath')
+    n.operation = 'ADD'
+    put(nt, n.inputs[0], a)
+    put(nt, n.inputs[1], b)
+    return n.outputs[0]
+
+
 def SEP(nt, v):
     n = nt.nodes.new('ShaderNodeSeparateXYZ')
     put(nt, n.inputs[0], v)
@@ -305,8 +314,8 @@ def m_brick():
     br.inputs['Brick Width'].default_value = 0.30
     br.inputs['Row Height'].default_value = 0.20
     br.inputs['Bias'].default_value = 0.0
-    br.inputs['Color1'].default_value = (0.50, 0.22, 0.13, 1)
-    br.inputs['Color2'].default_value = (0.66, 0.34, 0.22, 1)
+    br.inputs['Color1'].default_value = (0.44, 0.175, 0.09, 1)
+    br.inputs['Color2'].default_value = (0.58, 0.27, 0.145, 1)
     br.inputs['Mortar'].default_value = (0.36, 0.35, 0.33, 1)
     br.offset = 0.5
     br.offset_frequency = 2
@@ -337,6 +346,113 @@ def m_brick():
     return m
 
 
+def m_block():
+    """Modulbackstein (Sicht 29 x 19 cm): eigene Brennfarbe/Rauheit pro Stein, Rillen, Abplatzer, Moertelreste, Staub."""
+    m, nt, b = new_mat('Backstein', rough=0.88)
+    tc = TC(nt)                                   # lokal: x Laenge, z Hoehe, Sichtflaeche bei y=0
+    o = SEP(nt, tc)
+    rnd = nt.nodes.new('ShaderNodeObjectInfo').outputs['Random']
+    r2 = MATH(nt, 'FRACT', MATH(nt, 'MULTIPLY', rnd, 7.31))
+    r3 = MATH(nt, 'FRACT', MATH(nt, 'MULTIPLY', rnd, 13.71))
+    lv = VADD(nt, tc, COMB(nt, MATH(nt, 'MULTIPLY', rnd, 23.0), MATH(nt, 'MULTIPLY', r2, 17.0), MATH(nt, 'MULTIPLY', r3, 11.0)))
+    geo = nt.nodes.new('ShaderNodeNewGeometry')
+    gp = SEP(nt, geo.outputs['Position'])
+    ramp = nt.nodes.new('ShaderNodeValToRGB')
+    cr = ramp.color_ramp
+    stops = ((0.0, (0.30, 0.10, 0.05)), (0.2, (0.40, 0.14, 0.065)), (0.48, (0.47, 0.175, 0.08)),
+             (0.75, (0.53, 0.215, 0.10)), (0.92, (0.57, 0.26, 0.13)), (1.0, (0.52, 0.27, 0.16)))
+    cr.elements[0].position, cr.elements[0].color = stops[0][0], (*stops[0][1], 1)
+    cr.elements[1].position, cr.elements[1].color = stops[-1][0], (*stops[-1][1], 1)
+    for pos, c in stops[1:-1]:
+        cr.elements.new(pos).color = (*c, 1)
+    nt.links.new(rnd, ramp.inputs['Fac'])
+    col = ramp.outputs['Color']
+    cloud = MR(nt, NOISE(nt, lv, 7.0, 5.0, 0.6), 0.3, 0.7, 0.84, 1.12)
+    burn = MR(nt, NOISE(nt, lv, 3.5, 3.0, 0.5), 0.6, 0.76, 1.0, 0.70)
+    col = MIX(nt, 1.0, col, COMB(nt, cloud, cloud, cloud), 'MULTIPLY')
+    col = MIX(nt, 1.0, col, COMB(nt, burn, burn, burn), 'MULTIPLY')
+    grain = IMG(nt, TEX[('rough_concrete', 'diff')], MAP(nt, lv, (1 / 0.45,) * 3), proj='BOX', blend=0.3)
+    gval = SEP(nt, grain.outputs['Color'])[0]
+    col = MIX(nt, 0.5, col, grain.outputs['Color'], 'OVERLAY')
+    # Rillen (waagrecht, ca. 13.5 mm), stellenweise abgerieben
+    ph = MATH(nt, 'FRACT', MATH(nt, 'DIVIDE', gp[2], 0.0135))
+    tri = MATH(nt, 'ABSOLUTE', MATH(nt, 'SUBTRACT', ph, 0.5))
+    rib = MR(nt, tri, 0.24, 0.38, 1.0, 0.0)
+    worn = MR(nt, NOISE(nt, lv, 12.0, 4.0, 0.6), 0.56, 0.74, 1.0, 0.3)
+    ribh = MATH(nt, 'MULTIPLY', rib, worn)
+    gro = MR(nt, ribh, 0.0, 1.0, 0.80, 1.0)
+    col = MIX(nt, 1.0, col, COMB(nt, gro, gro, gro), 'MULTIPLY')
+    # Abplatzer an den Kanten (frischer, heller Scherben)
+    ex = MATH(nt, 'SUBTRACT', 0.145, MATH(nt, 'ABSOLUTE', o[0]))
+    ez = MATH(nt, 'SUBTRACT', 0.095, MATH(nt, 'ABSOLUTE', o[2]))
+    ed = MATH(nt, 'MINIMUM', ex, ez)
+    reach = MATH(nt, 'MULTIPLY', MR(nt, NOISE(nt, lv, 30.0, 3.0, 0.6), 0.52, 0.78, 0.0, 1.0), 0.016)
+    chip = MR(nt, MATH(nt, 'SUBTRACT', ed, reach), -0.001, 0.001, 1.0, 0.0)
+    chip = MATH(nt, 'MULTIPLY', chip, MR(nt, reach, 0.0005, 0.002, 0.0, 1.0))
+    col = MIX(nt, MATH(nt, 'MULTIPLY', chip, 0.85), col, (0.66, 0.34, 0.20, 1))
+    # Moertelreste: an Lagerfugen herausgedrueckt und verstrichen, vereinzelte Flecken
+    bedz = MATH(nt, 'SUBTRACT', 0.095, MATH(nt, 'ABSOLUTE', o[2]))
+    sreach = MATH(nt, 'MULTIPLY', MR(nt, NOISE(nt, lv, 16.0, 5.0, 0.65), 0.45, 0.78, 0.0, 1.0), 0.035)
+    smear = MR(nt, MATH(nt, 'SUBTRACT', bedz, sreach), -0.002, 0.002, 1.0, 0.0)
+    smear = MATH(nt, 'MULTIPLY', smear, MR(nt, sreach, 0.001, 0.004, 0.0, 1.0))
+    smear = MATH(nt, 'MULTIPLY', smear, MR(nt, r2, 0.15, 0.6, 0.25, 1.0))
+    blot = MR(nt, NOISE(nt, lv, 4.0, 6.0, 0.7), 0.67, 0.71, 0.0, 0.8)
+    smear = MATH(nt, 'MAXIMUM', smear, MATH(nt, 'MULTIPLY', blot, MR(nt, r3, 0.5, 0.9, 0.0, 1.0)))
+    film = MR(nt, NOISE(nt, lv, 60.0, 3.0, 0.6), 0.35, 0.65, 0.55, 0.95)
+    col = MIX(nt, MATH(nt, 'MULTIPLY', smear, MATH(nt, 'MULTIPLY', film, 0.85)), col, (0.36, 0.35, 0.325, 1))
+    # Baustaub: fleckiger Schleier, unten staerker
+    dn = MR(nt, NOISE(nt, geo.outputs['Position'], 2.2, 4.0, 0.6), 0.35, 0.72, 0.03, 0.15)
+    low = MR(nt, gp[2], 0.0, 0.55, 0.30, 0.0)
+    dust = MATH(nt, 'MINIMUM', MATH(nt, 'ADD', dn, low), 0.6)
+    col = MIX(nt, dust, col, (0.60, 0.555, 0.50, 1))
+    put(nt, b.inputs['Base Color'], col)
+    rough = MR(nt, r3, 0.0, 1.0, 0.76, 0.92)
+    rough = MIXF(nt, MATH(nt, 'MAXIMUM', chip, smear), rough, 0.97)
+    rough = MIXF(nt, dust, rough, 0.95)
+    put(nt, b.inputs['Roughness'], rough)
+    hgt = MATH(nt, 'ADD', MATH(nt, 'MULTIPLY', ribh, 0.9), MATH(nt, 'MULTIPLY', gval, 0.35))
+    hgt = MATH(nt, 'SUBTRACT', hgt, MATH(nt, 'MULTIPLY', chip, 1.2))
+    hgt = MATH(nt, 'ADD', hgt, MATH(nt, 'MULTIPLY', smear, MATH(nt, 'ADD', 0.4, MATH(nt, 'MULTIPLY', film, 0.6))))
+    put(nt, b.inputs['Normal'], BUMP(nt, hgt, 0.85, 0.0016))
+    return m
+
+
+def m_wallmortar():
+    """Mauermoertel in den zurueckliegenden Fugen: grau, sandig, klumpig."""
+    m, nt, b = new_mat('Mauermoertel', (0.30, 0.295, 0.28), 0.95)
+    tc = TC(nt)
+    grain = IMG(nt, TEX[('rough_concrete', 'diff')], MAP(nt, tc, (1 / 0.3,) * 3), proj='BOX', blend=0.3)
+    col = MIX(nt, 0.75, (0.29, 0.285, 0.265, 1), grain.outputs['Color'], 'OVERLAY')
+    patch = MR(nt, NOISE(nt, tc, 5.0, 4.0), 0.3, 0.7, 0.78, 1.12)
+    col = MIX(nt, 1.0, col, COMB(nt, patch, patch, patch), 'MULTIPLY')
+    put(nt, b.inputs['Base Color'], col)
+    h = MATH(nt, 'ADD', NOISE(nt, tc, 90.0, 5.0, 0.7), MATH(nt, 'MULTIPLY', NOISE(nt, tc, 14.0, 3.0), 1.6))
+    put(nt, b.inputs['Normal'], BUMP(nt, h, 0.9, 0.003))
+    return m
+
+
+def m_mark(name, col, soft=0.5, gaps=0.0, amax=0.85, fade=False):
+    """Matte Markierung ohne Emission (Kreide/Spray): weicher, unregelmaessiger Rand, Pulverkorn."""
+    m, nt, b = new_mat(name, col, 0.93)
+    put(nt, b.inputs['Specular IOR Level'], 0.2)
+    uv = SEP(nt, TC(nt, 'UV'))                       # x quer 0..1, y Laenge in m
+    across = MATH(nt, 'MULTIPLY', MATH(nt, 'ABSOLUTE', MATH(nt, 'SUBTRACT', uv[0], 0.5)), 2.0)
+    along = COMB(nt, uv[1], 0.0, 0.0)
+    wob = MR(nt, NOISE(nt, along, 8.0, 3.0, 0.6), 0.3, 0.7, 0.40, 0.85)
+    core = MR(nt, MATH(nt, 'DIVIDE', across, wob), 1.0 - soft, 1.0, 1.0, 0.0)
+    pw = MR(nt, NOISE(nt, TC(nt), 700.0, 2.0, 0.5), 0.35, 0.65, 0.45, 1.0)
+    a = MATH(nt, 'MULTIPLY', core, pw)
+    if gaps > 0:
+        a = MATH(nt, 'MULTIPLY', a, MR(nt, NOISE(nt, along, 5.0, 2.0, 0.5), 0.32, 0.32 + gaps, 0.5, 1.0))
+    if fade:
+        uvm = nt.nodes.new('ShaderNodeUVMap')
+        uvm.uv_map = 'Ends'
+        f = SEP(nt, uvm.outputs['UV'])[0]
+        a = MATH(nt, 'MULTIPLY', a, MR(nt, MATH(nt, 'MINIMUM', f, MATH(nt, 'SUBTRACT', 1.0, f)), 0.0, 0.10, 0.15, 1.0))
+    put(nt, b.inputs['Alpha'], MATH(nt, 'MULTIPLY', a, amax, clamp=True))
+    return m
+
+
 def m_concrete_ceiling():
     m, nt, b = new_mat('Betondecke', rough=0.8)
     v = MAP(nt, TC(nt), (1 / 2.71,) * 3, rot=(0, 0, 0.0))
@@ -355,8 +471,13 @@ def m_concrete_wallband():
     return m
 
 
+FP_CACHE = {}
+
+
 def footprint_image():
     """Schuhabdruecke im Baustaub, Bild deckt x 0..2.4, y -0.2..3.0 ab."""
+    if 'fp' in FP_CACHE:
+        return FP_CACHE['fp']
     Wp, Hp = 960, 1280
     X0, X1, Y0, Y1 = 0.0, 2.4, -0.2, 3.0
     yy, xx = np.mgrid[0:Hp, 0:Wp].astype(np.float32)
@@ -407,7 +528,18 @@ def footprint_image():
     rgba[..., 3] = 1
     img.colorspace_settings.name = 'Non-Color'  # vor den Pixeln setzen, sonst wird der Puffer verworfen
     img.pixels.foreach_set(rgba.ravel())
-    return img, (X0, X1, Y0, Y1)
+    FP_CACHE['fp'] = (img, (X0, X1, Y0, Y1))
+    return FP_CACHE['fp']
+
+
+def fp_mask(nt, tc):
+    img, (X0, X1, Y0, Y1) = footprint_image()
+    fv = MAP(nt, tc, (1 / (X1 - X0), 1 / (Y1 - Y0), 1), loc=(-X0 / (X1 - X0), -Y0 / (Y1 - Y0), 0))
+    n = nt.nodes.new('ShaderNodeTexImage')
+    n.image = img
+    n.extension = 'CLIP'
+    put(nt, n.inputs['Vector'], fv)
+    return SEP(nt, n.outputs['Color'])[0]
 
 
 def m_slab():
@@ -418,16 +550,7 @@ def m_slab():
     r = IMG(nt, TEX[('concrete_floor_02', 'rough')], v, 'Non-Color')
     n = IMG(nt, TEX[('concrete_floor_02', 'nor')], v, 'Non-Color')
     base = HSV(nt, d.outputs['Color'], 0.5, 0.25, 1.55)
-    if P >= 3:  # Fussabdruecke im Staub erst ab der Sanitaermontage
-        fpimg, (X0, X1, Y0, Y1) = footprint_image()
-        fv = MAP(nt, tc, (1 / (X1 - X0), 1 / (Y1 - Y0), 1), loc=(-X0 / (X1 - X0), -Y0 / (Y1 - Y0), 0))
-        fpn = nt.nodes.new('ShaderNodeTexImage')
-        fpn.image = fpimg
-        fpn.extension = 'CLIP'
-        put(nt, fpn.inputs['Vector'], fv)
-        fp = SEP(nt, fpn.outputs['Color'])[0]
-    else:
-        fp = 0.0
+    fp = fp_mask(nt, tc) if P <= 5 else 0.0
     # Staub: grossflaechig fleckig + mehr an den Waenden
     o = SEP(nt, tc)
     edge = MATH(nt, 'MINIMUM', MATH(nt, 'MINIMUM', o[0], MATH(nt, 'SUBTRACT', W, o[0])), MATH(nt, 'SUBTRACT', D, o[1]))
@@ -440,19 +563,6 @@ def m_slab():
     put(nt, b.inputs['Base Color'], col)
     put(nt, b.inputs['Roughness'], MIXF(nt, dust, MR(nt, SEP(nt, r.outputs['Color'])[0], 0, 1, 0.7, 0.92), 0.97))
     put(nt, b.inputs['Normal'], NMAP(nt, n.outputs['Color'], 1.2))
-    return m
-
-
-def m_spray(col=(1.0, 0.10, 0.03)):
-    m, nt, b = new_mat('Spray', col, 0.75)
-    uv = SEP(nt, TC(nt, 'UV'))
-    across = MATH(nt, 'ABSOLUTE', MATH(nt, 'SUBTRACT', uv[0], 0.5))
-    core = MR(nt, across, 0.18, 0.5, 1.0, 0.0)
-    speck = MR(nt, NOISE(nt, MAP(nt, TC(nt), (1, 1, 1)), 160.0, 2.0, 0.5), 0.35, 0.65, 0.0, 1.0)
-    overs = MATH(nt, 'MULTIPLY', MR(nt, across, 0.3, 0.5, 0.5, 0.0), speck)
-    a = MATH(nt, 'MAXIMUM', MATH(nt, 'POWER', core, 0.6), overs)
-    a = MATH(nt, 'MULTIPLY', a, MR(nt, NOISE(nt, TC(nt), 30.0, 3.0), 0.2, 0.6, 0.55, 0.95), clamp=True)
-    put(nt, b.inputs['Alpha'], a)
     return m
 
 
@@ -521,6 +631,8 @@ def m_foil():
     g2 = MATH(nt, 'MAXIMUM', line(o[0], 0.10, 0.0025), line(o[1], 0.10, 0.0025))
     col = MIX(nt, MATH(nt, 'MULTIPLY', g1, 0.7), (0.80, 0.81, 0.82, 1), (0.25, 0.40, 0.70, 1))
     col = MIX(nt, g2, col, (0.12, 0.25, 0.62, 1))
+    if P in (4, 5):
+        col = MIX(nt, MATH(nt, 'MULTIPLY', fp_mask(nt, TC(nt)), 0.32), col, (0.42, 0.40, 0.37, 1))
     put(nt, b.inputs['Base Color'], col)
     put(nt, b.inputs['Normal'], BUMP(nt, NOISE(nt, TC(nt), 7.0, 3.0), 0.12, 0.002))
     dustify(m, 0.3, side=0.0)
@@ -600,7 +712,7 @@ def m_board():
     put(nt, img.inputs['Vector'], COMB(nt, MATH(nt, 'DIVIDE', o[0], 2.4), MATH(nt, 'DIVIDE', o[2], 2.7), 0))
     sp = SEP(nt, img.outputs['Color'])[0]
     fib = MR(nt, NOISE(nt, tc, 90.0, 6.0, 0.7), 0.3, 0.7, 0.90, 1.06)
-    blot = MR(nt, NOISE(nt, tc, 2.5, 5.0, 0.6), 0.35, 0.7, 0.92, 1.04)
+    blot = MR(nt, NOISE(nt, tc, 2.5, 5.0, 0.6), 0.35, 0.7, 0.88, 1.06)
     base = MIX(nt, 1.0, (0.62, 0.60, 0.565, 1), COMB(nt, MATH(nt, 'MULTIPLY', fib, blot), MATH(nt, 'MULTIPLY', fib, blot), MATH(nt, 'MULTIPLY', fib, blot)), 'MULTIPLY')
     put(nt, b.inputs['Base Color'], MIX(nt, MATH(nt, 'MULTIPLY', sp, 0.85), base, (0.80, 0.795, 0.77, 1)))
     put(nt, b.inputs['Normal'], BUMP(nt, MATH(nt, 'ADD', sp, MATH(nt, 'MULTIPLY', fib, 0.3)), 0.12, 0.001))
@@ -609,12 +721,19 @@ def m_board():
 
 
 def m_seal():
+    """Dichtschlaemme: zwei Lagen, gerollt/gestrichen, duenne Stellen heller, leichter Glanz."""
     m, nt, b = new_mat('Dichtschlaemme', (0.40, 0.53, 0.66), 0.55)
     tc = TC(nt)
-    streak = NOISE(nt, MAP(nt, tc, (8.0, 8.0, 1.2)), 6.0, 5.0, 0.6)
-    put(nt, b.inputs['Normal'], BUMP(nt, streak, 0.35, 0.0015))
-    c = MR(nt, NOISE(nt, tc, 5.0, 6.0, 0.65), 0.3, 0.7, 0.80, 1.10)
-    put(nt, b.inputs['Base Color'], MIX(nt, 1.0, (0.40, 0.53, 0.66, 1), COMB(nt, c, c, c), 'MULTIPLY'))
+    streak = NOISE(nt, MAP(nt, tc, (9.0, 9.0, 1.4)), 5.0, 6.0, 0.65)
+    stip = NOISE(nt, tc, 160.0, 4.0, 0.7)
+    lay = MR(nt, NOISE(nt, tc, 2.0, 5.0, 0.62), 0.36, 0.64, 0.0, 1.0)
+    base = MIX(nt, lay, (0.50, 0.60, 0.69, 1), (0.31, 0.44, 0.58, 1))
+    c = MR(nt, NOISE(nt, tc, 6.0, 6.0, 0.65), 0.3, 0.7, 0.86, 1.10)
+    st = MR(nt, streak, 0.3, 0.7, 0.93, 1.05)
+    col = MIX(nt, 1.0, base, COMB(nt, MATH(nt, 'MULTIPLY', c, st), MATH(nt, 'MULTIPLY', c, st), MATH(nt, 'MULTIPLY', c, st)), 'MULTIPLY')
+    put(nt, b.inputs['Base Color'], col)
+    put(nt, b.inputs['Roughness'], MIXF(nt, lay, 0.74, 0.46))
+    put(nt, b.inputs['Normal'], BUMP(nt, MATH(nt, 'ADD', streak, MATH(nt, 'MULTIPLY', stip, 0.35)), 0.55, 0.002))
     return m
 
 
@@ -721,8 +840,12 @@ def build_materials():
     MAT['brick'] = m_brick()
     MAT['ceil'] = m_concrete_ceiling()
     MAT['slab'] = m_slab()
-    MAT['spray'] = m_spray()
-    MAT['spray_b'] = m_spray((0.05, 0.25, 1.0))
+    MAT['block'] = m_block()
+    MAT['wallmortar'] = m_wallmortar()
+    MAT['mark_r'] = m_mark('Markierspray rot', (0.36, 0.055, 0.045), 0.55, 0.0, 0.85, True)
+    MAT['chalk_r'] = m_mark('Schlagschnur rot', (0.40, 0.10, 0.07), 0.5, 0.2, 0.92)
+    MAT['chalk_b'] = m_mark('Schlagschnur blau', (0.04, 0.19, 0.44), 0.5, 0.2, 0.92)
+    MAT['mark_b'] = m_mark('Markierung blau', (0.04, 0.17, 0.40), 0.55, 0.0, 0.85, True)
     MAT['galv'] = m_galv()
     MAT['galv_clean'] = m_galv('Stahl blank', (0.62, 0.63, 0.65), dust=0.0)
     MAT['pe'] = m_pe()
@@ -759,7 +882,7 @@ def build_materials():
     put(_nt, _nt.nodes['Principled BSDF'].inputs['Normal'], BUMP(_nt, NOISE(_nt, TC(_nt), 60.0, 5.0, 0.7), 0.8, 0.003))
     MAT['brass'] = new_mat('Messing', (0.78, 0.58, 0.32), 0.32, 1.0)[0]
     MAT['glass'] = new_mat('Glas', (0.97, 0.99, 0.985), 0.0, 0.0, **{'Transmission Weight': 1.0, 'IOR': 1.52})[0]
-    MAT['winglass'] = MAT['glass'] if P < 7 else m_winglass()
+    MAT['winglass'] = m_winglass()   # duenne Scheibe: Tageslicht kommt herein, schwache Spiegelung
     MAT['mirror'] = new_mat('Spiegel', (0.93, 0.93, 0.92), 0.015, 1.0)[0]
     MAT['steel'] = new_mat('Chromstahl gebuerstet', (0.70, 0.70, 0.70), 0.27, 1.0, **{'Anisotropic': 0.6})[0]
     MAT['towel'] = new_mat('Frottee', (0.42, 0.40, 0.37), 1.0, 0.0, **{'Sheen Weight': 0.6})[0]
@@ -995,6 +1118,34 @@ def decal_line(name, p0, p1, w, mat, normal=(0, 0, 1)):
     return link_obj(name, me, mat)
 
 
+def stroke(name, p0, p1, w, mat, normal=(0, 0, 1), wob=0.0, seed=0, nseg=16):
+    """Markierungsstrich als Band: UV x quer, y Laenge (m); UV 'Ends' x = 0..1 entlang (fuer weiche Enden)."""
+    rng = random.Random(seed)
+    p0, p1, nrm = Vector(p0), Vector(p1), Vector(normal)
+    d = p1 - p0
+    L = d.length
+    side = d.normalized().cross(nrm).normalized()
+    b1, b2, b3 = (rng.uniform(-1, 1) * wob for _ in range(3))
+    verts, uvs, ends = [], [], []
+    for i in range(nseg + 1):
+        f = i / nseg
+        off = b1 * math.sin(math.pi * f) + b2 * 0.5 * math.sin(2 * math.pi * f + b3 * 40)
+        c = p0 + d * f + side * off
+        verts += [tuple(c - side * w / 2), tuple(c + side * w / 2)]
+        uvs += [(0.0, L * f), (1.0, L * f)]
+        ends += [(f, 0.0), (f, 0.0)]
+    faces = [(2 * i, 2 * i + 1, 2 * i + 3, 2 * i + 2) for i in range(nseg)]
+    me = bpy.data.meshes.new(name)
+    me.from_pydata(verts, [], faces)
+    uv = me.uv_layers.new(name='UVMap')
+    ue = me.uv_layers.new(name='Ends')
+    for f in me.polygons:
+        for li, vi in zip(f.loop_indices, f.vertices):
+            uv.data[li].uv = uvs[vi]
+            ue.data[li].uv = ends[vi]
+    return link_obj(name, me, mat)
+
+
 def decal_circle(name, c, R, w, mat, normal=(0, 0, 1), segs=40):
     c, nrm = Vector(c), Vector(normal).normalized()
     ref = Vector((1, 0, 0)) if abs(nrm.x) < 0.9 else Vector((0, 1, 0))
@@ -1011,9 +1162,11 @@ def decal_circle(name, c, R, w, mat, normal=(0, 0, 1), segs=40):
     me = bpy.data.meshes.new(name)
     me.from_pydata(verts, [], faces)
     uv = me.uv_layers.new(name='UVMap')
+    ue = me.uv_layers.new(name='Ends')
     for f in me.polygons:
         for li, vi in zip(f.loop_indices, f.vertices):
-            uv.data[li].uv = (vi % 2, (vi // 2) * 0.05)
+            uv.data[li].uv = (vi % 2, (vi // 2) * 2 * math.pi * R / segs)
+            ue.data[li].uv = (0.5, 0.0)
     return link_obj(name, me, mat)
 
 
@@ -1060,6 +1213,176 @@ def superellipse(cx, cy, z, a, b, n=2.5, segs=48, front_only_n=None):
 
 
 # ----------------------------------------------------------------------------- Raum
+BL, BHT, BT = 0.29, 0.19, 0.035     # Modulbackstein: Sichtflaeche 29 x 19 cm
+RECESS = 0.011                      # Fugen liegen hinter der Steinflaeche
+
+
+def place(me, name, loc, rot, scale, mat=None):
+    ob = bpy.data.objects.new(name, me)
+    COL.objects.link(ob)
+    ob.location = loc
+    ob.rotation_euler = rot
+    ob.scale = scale
+    if mat is not None:
+        ob.material_slots[0].link = 'OBJECT'
+        ob.material_slots[0].material = mat
+    return ob
+
+
+def block_meshes():
+    """Drei Steinvarianten mit unterschiedlich gebrochenen Kanten. Lokal: x Laenge, z Hoehe, Sicht bei y=0 (Normale -y)."""
+    rng = random.Random(7)
+    out = []
+    for k, bw in enumerate((0.0016, 0.0028, 0.0042)):
+        bm = bmesh.new()
+        bmesh.ops.create_cube(bm, size=1.0)
+        for v in bm.verts:
+            v.co = Vector((v.co.x * BL, (v.co.y + 0.5) * BT, v.co.z * BHT))
+        bmesh.ops.bevel(bm, geom=list(bm.verts) + list(bm.edges), offset=bw, segments=2, affect='EDGES', profile=0.5)
+        for v in bm.verts:
+            if v.co.y < 0.0001:
+                v.co.x += rng.uniform(-0.0005, 0.0005)
+                v.co.z += rng.uniform(-0.0005, 0.0005)
+            elif v.co.y < bw + 0.0005:
+                v.co.y += rng.uniform(-0.0003, 0.0007)
+        me = bpy.data.meshes.new('Backstein %d' % k)
+        bm.to_mesh(me)
+        bm.free()
+        me.materials.append(MAT['block'])
+        out.append(me)
+    return out
+
+
+def lump_meshes(n=4, seed=9, mat=None, smooth=True):
+    """Unregelmaessige Klumpen (Moertelwulst, Bauschutt), Radius ~1."""
+    rng = random.Random(seed)
+    out = []
+    for k in range(n):
+        bm = bmesh.new()
+        bmesh.ops.create_icosphere(bm, subdivisions=2, radius=1.0)
+        for v in bm.verts:
+            v.co *= 1.0 + rng.uniform(-0.22, 0.22)
+        me = bpy.data.meshes.new('Klumpen %d' % k)
+        bm.to_mesh(me)
+        bm.free()
+        for p in me.polygons:
+            p.use_smooth = smooth
+        me.materials.append(mat)
+        out.append(me)
+    return out
+
+
+def build_blockwalls():
+    """Sichtbare Mauerflaechen aus einzelnen Modulbacksteinen mit Laeuferverband, Eckverband und Moertelwuelsten."""
+    rng = random.Random(1234)
+    blocks = block_meshes()
+    beads = lump_meshes(3, 9, MAT['wallmortar'])
+    y0, y1, z0, z1 = WIN
+    walls = (  # Name, Ursprung, Laufrichtung, Drehung, sichtbarer Bereich s
+        ('links', Vector((0, 0, 0)), Vector((0, 1, 0)), math.radians(90), 1.45, D),
+        ('hinten', Vector((0, D, 0)), Vector((1, 0, 0)), 0.0, 0.0, W),
+        ('rechts', Vector((W, D, 0)), Vector((0, -1, 0)), math.radians(-90), 0.0, 2.45),
+    )
+    hs0, hs1 = D - y1, D - y0           # Fensteroeffnung (rechte Wand) in s
+    up = Vector((0, 0, 1))
+    for wname, O, t, rz, sa, sb in walls:
+        nrm = Vector((math.sin(rz), -math.cos(rz), 0))
+        for k in range(14):
+            za = 0.012 + k * 0.20
+            zb = min(za + BHT, H - 0.004)
+            if zb - za < 0.03:
+                continue
+            odd = k % 2
+            lo, hi = sa, sb
+            if wname == 'hinten' and not odd:
+                lo, hi = 0.010, W - 0.010
+            elif wname == 'links' and odd:
+                hi = D - 0.010
+            elif wname == 'rechts' and odd:
+                lo = 0.010
+            off = 0.15 * odd
+            spans = []
+            if wname == 'links':
+                bpos = hi + off
+                while bpos > lo:
+                    spans.append((max(bpos - BL, lo), min(bpos, hi)))
+                    bpos -= 0.30
+            else:
+                a = lo - off
+                while a < hi:
+                    spans.append((max(a, lo), min(a + BL, hi)))
+                    a += 0.30
+            for (s0, s1) in spans:
+                pieces = [(s0, s1, za, zb)]
+                if wname == 'rechts' and not (s1 <= hs0 or s0 >= hs1 or zb <= z0):
+                    pieces = []
+                    ov = 0.001 if za < z1 - 0.01 else -0.004   # neben der Leibung 1 mm vorstehend, neben dem Sturz Fuge
+                    if s0 < hs0:
+                        pieces.append((s0, hs0 + ov, za, zb))
+                    if s1 > hs1:
+                        pieces.append((hs1 - ov, s1, za, zb))
+                    if za < z0:
+                        pieces.append((max(s0, hs0 + 0.009 if s0 < hs0 else hs0 - 0.001),
+                                       min(s1, hs1 - 0.009 if s1 > hs1 else hs1 + 0.001), za, z0 + 0.001))
+                for (p0, p1, q0, q1) in pieces:
+                    L, hh = p1 - p0, q1 - q0
+                    if L < 0.035 or hh < 0.03:
+                        continue
+                    c = O + t * ((p0 + p1) / 2 + rng.uniform(-0.0018, 0.0018)) + up * ((q0 + q1) / 2 + rng.uniform(-0.0012, 0.0012))
+                    c += nrm * rng.uniform(-0.0018, 0.0006)
+                    rot = (rng.uniform(-0.0025, 0.0025), rng.uniform(-0.002, 0.002), rz + rng.uniform(-0.0032, 0.0032))
+                    sc_ = ((L - rng.uniform(0.0, 0.003)) / BL, 1.0, (hh - rng.uniform(0.0, 0.002)) / BHT)
+                    place(blocks[rng.randrange(3)], 'Backstein', c, rot, sc_)
+                    # herausgedrueckter Moertel in der Lagerfuge darunter / Stossfuge daneben
+                    if q0 > 0.05 and rng.random() < 0.38:
+                        bl = rng.uniform(0.04, max(0.045, min(0.17, L * 0.8)))
+                        bs = rng.uniform(p0 + bl / 2, max(p0 + bl / 2, p1 - bl / 2))
+                        bd, bh = 0.006, rng.uniform(0.004, 0.0075)
+                        cc = O + t * bs + up * (q0 - 0.005 + rng.uniform(-0.001, 0.001)) + nrm * (rng.uniform(-0.007, 0.0012) - bd)
+                        place(beads[rng.randrange(3)], 'Moertelwulst', cc, (0, 0, rz + rng.uniform(-0.05, 0.05)), (bl / 2, bd, bh))
+                    if rng.random() < 0.14 and p1 < hi - 0.02:
+                        bl = rng.uniform(0.03, 0.10)
+                        cc = O + t * (p1 + 0.005) + up * rng.uniform(q0 + bl / 2, max(q0 + bl / 2, q1 - bl / 2)) + nrm * (rng.uniform(-0.0045, 0.001) - 0.006)
+                        place(beads[rng.randrange(3)], 'Moertelwulst', cc, (0, 0, rz), (rng.uniform(0.004, 0.006), 0.006, bl / 2))
+
+
+def mortar_face(ob, nrm):
+    """Raumseitige Flaeche eines Wandkoerpers bekommt Moertel (sichtbar nur in den Fugen)."""
+    me = ob.data
+    me.materials.append(MAT['wallmortar'])
+    n = Vector(nrm)
+    for p in me.polygons:
+        if p.normal.dot(n) > 0.9:
+            p.material_index = 1
+
+
+def build_rubble():
+    """Kleiner Bauschutt am Wandfuss (Phasen 1-3 auf der Rohdecke, 4-5 wenige Kruemel auf der Folie)."""
+    if P > 5:
+        return
+    rng = random.Random(77)
+    shapes = lump_meshes(5, 31, MAT['mortar'], smooth=False)
+    zf = 0.0 if P <= 3 else 0.06
+    n = 46 if P <= 3 else 12
+    for i in range(n):
+        wall = rng.choice(('l', 'h', 'h', 'h', 'r'))
+        dd = rng.uniform(0.008, 0.06) if rng.random() < 0.8 else rng.uniform(0.06, 0.16)
+        if P >= 4:
+            dd += 0.10
+        if wall == 'l':
+            x, y = dd, rng.uniform(2.0, D - 0.03)
+        elif wall == 'h':
+            x, y = rng.uniform(0.03, W - 0.03), D - dd
+        else:
+            x, y = W - dd, rng.uniform(1.95, D - 0.03)
+        sz = rng.uniform(0.004, 0.02) * (1.0 if P <= 3 else 0.7)
+        r = rng.random()
+        mat = MAT['block'] if r < 0.45 else (MAT['eps'] if P >= 4 and r > 0.75 else MAT['mortar'])
+        place(rng.choice(shapes), 'Bauschutt', (x, y, zf + sz * 0.25),
+              (rng.uniform(-0.3, 0.3), rng.uniform(-0.3, 0.3), rng.uniform(0, 6.28)),
+              (sz * rng.uniform(0.8, 1.5), sz * rng.uniform(0.6, 1.1), sz * rng.uniform(0.35, 0.7)), mat)
+
+
 def wall_mat():
     if P <= 5:
         return MAT['brick']
@@ -1082,15 +1405,20 @@ def build_room():
     # dunkler Schacht unter der Kernbohrung
     box('Untergeschoss', X_FL - 0.3, X_FL + 0.3, Y_FL - 0.3, Y_FL + 0.3, -0.9, -0.26, MAT['ceil'], 0)
     box('Decke', -0.6, 3.2, -1.6, 3.4, H, H + 0.25, MAT['ceil'] if P < 7 else MAT['ceil_paint'], 0.0)
-    # Waende
-    box('Wand links', -0.15, 0.0, -0.125, D + 0.15, 0, H, wm, 0.002)
-    box('Wand hinten', -0.15, W + 0.175, D, D + 0.15, 0, H, wm, 0.002)
+    # Waende (Rohbau: Steine einzeln davor, Wandkoerper mit Moertel um RECESS zurueck)
+    rc = RECESS if P <= 5 else 0.0
+    wl = box('Wand links', -0.15, -rc, -0.125, D + 0.15, 0, H, wm, 0.002)
+    wh = box('Wand hinten', -0.15, W + 0.175, D + rc, D + 0.15, 0, H, wm, 0.002)
     y0, y1, z0, z1 = WIN
-    xr0, xr1 = W, W + 0.175
-    box('Wand rechts a', xr0, xr1, -0.125, y0, 0, H, wm, 0.004)
-    box('Wand rechts b', xr0, xr1, y1, D + 0.15, 0, H, wm, 0.004)
-    box('Bruestung', xr0, xr1, y0, y1, 0, z0, wm, 0.004)
-    box('Sturz', xr0, xr1, y0, y1, z1, H, MAT['ceil'] if P < 6 else wm, 0.004)
+    xr0, xr1 = W + rc, W + 0.175
+    wra = box('Wand rechts a', xr0, xr1, -0.125, y0, 0, H, wm, 0.004)
+    wrb = box('Wand rechts b', xr0, xr1, y1, D + 0.15, 0, H, wm, 0.004)
+    bru = box('Bruestung', xr0, xr1, y0, y1, 0, z0, wm, 0.004)
+    box('Sturz', W, xr1, y0, y1, z1, H, MAT['ceil'] if P < 6 else wm, 0.004)
+    if P <= 5:
+        for ob, nv in ((wl, (1, 0, 0)), (wh, (0, -1, 0)), (wra, (-1, 0, 0)), (wrb, (-1, 0, 0)), (bru, (-1, 0, 0))):
+            mortar_face(ob, nv)
+        build_blockwalls()
     d0, d1, dh = DOOR
     box('Wand vorne a', -0.15, d0, -0.125, 0.0, 0, H, wm, 0.004)
     box('Wand vorne b', d1, W + 0.175, -0.125, 0.0, 0, H, wm, 0.004)
@@ -1135,37 +1463,45 @@ def build_window():
 
 # ----------------------------------------------------------------------------- Phase 1: Rohbau-Details
 def build_site():
-    # Meterriss (FFB + 1.00 m) an allen sichtbaren Waenden
+    # Meterriss (FFB + 1.00 m): blaue Schlagschnur, 2 mm vor der Steinflaeche
     zr = FFB + 1.0
+    wy = D - 0.002
     if P <= 5:
-        decal_line('Meterriss h', (0.0, D - 0.0012, zr), (W, D - 0.0012, zr), 0.012, MAT['spray_b'], (0, -1, 0))
-        decal_line('Meterriss l', (0.0012, 0.2, zr), (0.0012, D, zr), 0.012, MAT['spray_b'], (1, 0, 0))
-        decal_line('Meterriss r', (W - 0.0012, WIN[1], zr), (W - 0.0012, D, zr), 0.012, MAT['spray_b'], (-1, 0, 0))
-        decal_line('Meterriss r2', (W - 0.0012, 0.2, zr), (W - 0.0012, WIN[0], zr), 0.012, MAT['spray_b'], (-1, 0, 0))
-        for xx in (0.3, 1.0, 1.9):
-            decal_line('Meterriss tick', (xx, D - 0.0012, zr), (xx, D - 0.0012, zr - 0.06), 0.012, MAT['spray_b'], (0, -1, 0))
+        cb = MAT['chalk_b']
+        stroke('Meterriss h', (0.0, wy, zr), (W, wy, zr), 0.011, cb, (0, -1, 0), seed=1)
+        stroke('Meterriss l', (0.002, 1.45, zr), (0.002, D, zr), 0.011, cb, (1, 0, 0), seed=2)
+        stroke('Meterriss r', (W - 0.002, WIN[1], zr), (W - 0.002, D, zr), 0.011, cb, (-1, 0, 0), seed=3)
+        stroke('Meterriss r2', (W - 0.002, 0.6, zr), (W - 0.002, WIN[0], zr), 0.011, cb, (-1, 0, 0), seed=4)
+        for i, xx in enumerate((0.3, 1.0, 1.9)):
+            stroke('Meterriss Strich', (xx + 0.003, wy, zr + 0.012), (xx - 0.002, wy, zr - 0.075), 0.009, MAT['mark_b'], (0, -1, 0), 0.0015, 10 + i)
+
+    def hmark(name, x, z, half, seed):
+        a = random.Random(seed).uniform(-0.05, 0.05)
+        dx, dz = half * math.cos(a), half * math.sin(a)
+        stroke(name, (x - dx, wy, z - dz), (x + dx, wy, z + dz), 0.010, MAT['mark_r'], (0, -1, 0), 0.002, seed)
     if P <= 2:
-        # Achsen der Apparate an der Rueckwand (Spray rot)
-        wy = D - 0.0015
-        for x in (X_WC, X_LAV):
-            decal_line('Achse', (x, wy, 0.25), (x, wy, 1.45), 0.022, MAT['spray'], (0, -1, 0))
-        decal_line('WC Hoehe', (X_WC - 0.12, wy, FFB + 0.23), (X_WC + 0.12, wy, FFB + 0.23), 0.02, MAT['spray'], (0, -1, 0))
-        decal_line('Lav Hoehe', (X_LAV - 0.12, wy, FFB + 0.55), (X_LAV + 0.12, wy, FFB + 0.55), 0.02, MAT['spray'], (0, -1, 0))
-        decal_line('Dusche Achse', (X_SH, wy, 0.85), (X_SH, wy, 2.40), 0.022, MAT['spray'], (0, -1, 0))
-        decal_line('Dusche Mischer', (X_SH - 0.1, wy, FFB + 1.05), (X_SH + 0.1, wy, FFB + 1.05), 0.02, MAT['spray'], (0, -1, 0))
-        decal_line('Dusche Brause', (X_SH - 0.1, wy, FFB + 2.2), (X_SH + 0.1, wy, FFB + 2.2), 0.02, MAT['spray'], (0, -1, 0))
-        decal_line('Vorwand Kante', (0.05, wy, 2.55), (W - 0.05, wy, 2.55), 0.016, MAT['spray'], (0, -1, 0))
+        # Achsen der Apparate an der Rueckwand: von Hand gespruehte Linien und Kreuze
+        for i, x in enumerate((X_WC, X_LAV)):
+            stroke('Achse', (x + 0.003, wy, 0.25), (x - 0.002, wy, 1.45), 0.010, MAT['mark_r'], (0, -1, 0), 0.003, 20 + i)
+        hmark('WC Hoehe', X_WC, FFB + 0.23, 0.12, 31)
+        hmark('Lav Hoehe', X_LAV, FFB + 0.55, 0.12, 32)
+        stroke('Dusche Achse', (X_SH - 0.002, wy, 0.85), (X_SH + 0.003, wy, 2.40), 0.010, MAT['mark_r'], (0, -1, 0), 0.003, 33)
+        hmark('Dusche Mischer', X_SH, FFB + 1.05, 0.10, 34)
+        hmark('Dusche Brause', X_SH, FFB + 2.2, 0.10, 35)
+        stroke('Vorwand Kante', (0.05, wy, 2.55), (W - 0.05, wy, 2.55), 0.011, MAT['chalk_r'], (0, -1, 0), seed=36)
     if P <= 3:
         fz = 0.0012
-        # Boden: Vorwandflucht, Duschbereich, Rinne, Achsen
-        decal_line('Flucht Vorwand', (0.05, VB, fz), (W - 0.05, VB, fz), 0.02, MAT['spray'])
-        decal_line('Dusche Rand', (0.97, VB - 0.05, fz), (0.97, 1.62, fz), 0.02, MAT['spray'])
-        decal_line('Dusche vorn', (0.97, 1.62, fz), (0.05, 1.62, fz), 0.02, MAT['spray'])
-        decal_line('Rinne', (0.08, 2.70, fz), (0.87, 2.70, fz), 0.018, MAT['spray'])
-        for x in (X_WC, X_LAV):
-            decal_line('Achse Boden', (x, VB - 0.02, fz), (x, VB - 0.32, fz), 0.02, MAT['spray'])
-            decal_line('Achse Boden q', (x - 0.06, VB - 0.25, fz), (x + 0.06, VB - 0.25, fz), 0.02, MAT['spray'])
-        decal_circle('Kernbohrung Markierung', (X_FL, Y_FL, fz), 0.13, 0.018, MAT['spray'])
+        cr = MAT['chalk_r']
+        # Boden: Schlagschnur fuer Vorwandflucht, Duschbereich, Rinne; Achsen von Hand
+        stroke('Flucht Vorwand', (0.02, VB, fz), (W - 0.02, VB, fz), 0.011, cr, seed=40)
+        stroke('Dusche Rand', (0.97, VB - 0.03, fz), (0.97, 1.62, fz), 0.011, cr, seed=41)
+        stroke('Dusche vorn', (1.0, 1.62, fz), (0.03, 1.62, fz), 0.011, cr, seed=42)
+        stroke('Rinne', (0.08, 2.70, fz), (0.87, 2.70, fz), 0.011, cr, seed=43)
+        for i, x in enumerate((X_WC, X_LAV)):
+            stroke('Achse Boden', (x, VB - 0.02, fz), (x + 0.004, VB - 0.34, fz), 0.011, MAT['mark_r'], (0, 0, 1), 0.002, 50 + i)
+            a = random.Random(60 + i).uniform(-0.08, 0.08)
+            stroke('Achse Boden q', (x - 0.07, VB - 0.25 - 0.07 * a, fz), (x + 0.07, VB - 0.25 + 0.07 * a, fz), 0.011, MAT['mark_r'], (0, 0, 1), 0.002, 60 + i)
+        decal_circle('Kernbohrung Markierung', (X_FL, Y_FL, fz), 0.13, 0.012, MAT['mark_r'])
     if P <= 2:
         # Maurerkessel mit Restmoertel
         cx, cy = 0.42, 2.05
@@ -1194,11 +1530,13 @@ def build_site():
             bm.free()
             link_obj('Moertelbatzen', me, MAT['mortar'], True)
         for (x, y, rz, s) in ((0.12, 2.55, 0.4, 0.13), (2.22, 2.15, 1.1, 0.09), (0.75, 2.62, 2.2, 0.07)):
-            obox('Backsteinstueck', (x, y, s * 0.35), (s, s * 0.62, s * 0.7), rz, MAT['brick'], 0.006)
-    if P <= 3:
-        # Baukabel vom Korridor
-        pts = [(1.9, -0.6, 0.008), (1.95, 0.6, 0.008), (2.15, 1.4, 0.008), (2.18, 2.1, 0.008), (2.05, 2.62, 0.008), (2.30, 2.75, 0.008), (2.36, 2.95, 0.3)]
+            obox('Backsteinstueck', (x, y, s * 0.35), (s, s * 0.62, s * 0.7), rz, MAT['block'], 0.006)
+    if P <= 5:
+        # Baukabel vom Korridor (ab Phase 4 auf Folie und Heizrohren)
+        zc = 0.008 if P <= 3 else 0.06 + 0.0225
+        pts = [(1.9, -0.6, zc), (1.95, 0.6, zc), (2.15, 1.4, zc), (2.18, 2.1, zc), (2.05, 2.62, zc), (2.30, 2.75, zc), (2.36, 2.95, 0.3)]
         sweep('Baukabel', rounded(pts, 0.25, 8), 0.0055, MAT['orange_pl'], 10)
+    build_rubble()
 
 
 # ----------------------------------------------------------------------------- Phase 2: Abwasser
@@ -1747,13 +2085,16 @@ def build_lights():
         bd = bpy.data.lights.new('Baustrahler', 'AREA')
         bd.shape = 'RECTANGLE'
         bd.size, bd.size_y = 0.22, 0.16
-        bd.energy = 26.0 if P <= 5 else 11.0
+        bd.energy = 26.0 if P <= 5 else 12.0
         bd.color = (1.0, 0.93, 0.84)
-        bd.spread = math.radians(110)
+        bd.spread = math.radians(110 if P <= 5 else 120)
         bo = bpy.data.objects.new('Baustrahler', bd)
         COL.objects.link(bo)
-        bo.location = (0.18, 0.30, 1.25)
-        dvec = Vector((1.6, 3.0, 2.6)) - Vector(bo.location)
+        if P <= 5:
+            bo.location, aim = (0.18, 0.30, 1.25), Vector((1.6, 3.0, 2.6))
+        else:   # Phase 6: seitlich, streift die Vorwand -> Lichtabfall und Oberflaechenstruktur sichtbar
+            bo.location, aim = (0.15, 1.35, 1.75), Vector((1.9, 3.0, 1.3))
+        dvec = aim - Vector(bo.location)
         bo.rotation_euler = (-dvec).to_track_quat('Z', 'Y').to_euler()
     else:
         for (x, y) in ((0.50, 1.62), (1.70, 1.85), (1.10, 0.75)):
@@ -1821,27 +2162,100 @@ def setup_render():
         vs.look = 'AgX - Medium High Contrast'
     except Exception:
         pass
-    vs.exposure = {1: 1.45, 2: 1.45, 3: 1.4, 4: 1.25, 5: 1.25, 6: 1.6, 7: 1.55}[P]
+    vs.exposure = {1: 1.65, 2: 1.65, 3: 1.55, 4: 1.4, 5: 1.4, 6: 1.5, 7: 1.55}[P]
     r.image_settings.file_format = 'PNG'
     r.image_settings.color_depth = '8'
     r.film_transparent = False
     print('view', vs.view_transform, vs.look, 'exp', vs.exposure)
 
 
+def window_quad():
+    """Sichtbare Aussenflaeche im Fenster als Viereck in Bildkoordinaten (0..1)."""
+    y0, y1, z0, z1 = WIN
+    if P <= 2:
+        x, ya, yb, za, zb = W + 0.175, y0, y1, z0, z1
+    else:
+        f, s_ = 0.068, 0.05
+        x, ya, yb, za, zb = W + 0.13, y0 + f + s_, y1 - f - s_, z0 + f + s_, z1 - f - s_
+    return [tuple(world_to_camera_view(sc, sc.camera, Vector((x, yy, zz)))[:2]) for (yy, zz) in ((ya, za), (yb, za), (yb, zb), (ya, zb))]
+
+
+def _blur(a, r, passes=3):
+    """Mehrfacher Boxfilter (separierbar) ~ Gauss."""
+    for _ in range(passes):
+        for ax in (0, 1):
+            c = np.cumsum(np.pad(a, [(r + 1, r) if k == ax else (0, 0) for k in range(a.ndim)], mode='edge'), axis=ax)
+            hi = np.take(c, np.arange(2 * r + 1, c.shape[ax]), axis=ax)
+            lo = np.take(c, np.arange(0, c.shape[ax] - 2 * r - 1), axis=ax)
+            a = (hi - lo) / (2 * r + 1)
+    return a
+
+
+def _bilinear(img, sx, sy):
+    h, w = img.shape
+    sx = np.clip(sx, 0, w - 1.001)
+    sy = np.clip(sy, 0, h - 1.001)
+    x0 = np.floor(sx).astype(np.int32)
+    y0 = np.floor(sy).astype(np.int32)
+    fx, fy = sx - x0, sy - y0
+    top = img[y0, x0] * (1 - fx) + img[y0, x0 + 1] * fx
+    bot = img[y0 + 1, x0] * (1 - fx) + img[y0 + 1, x0 + 1] * fx
+    return top * (1 - fy) + bot * fy
+
+
 def postprocess(png, out):
-    """Sehr leichte Vignette; Ausgabe als PNG oder WebP (q80)."""
+    """Fotolook: Fenster leicht ausgebrannt mit Ueberstrahlung, warmer Weissabgleich, leichte Tonnenverzeichnung,
+    sehr schwache chromatische Aberration, leichte Vignette, feines Sensorrauschen. Ausgabe PNG oder WebP (q80)."""
     im = bpy.data.images.load(png)
     w, h = im.size
     px = np.empty(w * h * 4, np.float32)
     im.pixels.foreach_get(px)
     px = px.reshape(h, w, 4)
+    k = w / 1920.0
+    rgb = np.clip(px[..., :3], 0, 1)
+    lin = np.where(rgb <= 0.04045, rgb / 12.92, ((rgb + 0.055) / 1.055) ** 2.4)
+    # Fenster: wie bei einer Belichtung auf den Innenraum etwas ueberbelichtet (Zeilen von unten)
+    q = np.array(window_quad(), np.float32) * np.array([w, h], np.float32)
     yy, xx = np.mgrid[0:h, 0:w].astype(np.float32)
-    rr = np.hypot((xx - w / 2) / (w / 2), (yy - h / 2) / (h / 2)) / math.sqrt(2)
-    vig = 1.0 - 0.10 * np.clip(rr - 0.35, 0, 1) ** 1.6 / (0.65 ** 1.6)
-    px[..., :3] *= vig[..., None]
+    xx += 0.5
+    yy += 0.5
+    sgn = []
+    for i in range(4):
+        a, b = q[i], q[(i + 1) % 4]
+        sgn.append((b[0] - a[0]) * (yy - a[1]) - (b[1] - a[1]) * (xx - a[0]))
+    inside = (np.minimum.reduce(sgn) >= 0) | (np.maximum.reduce(sgn) <= 0)
+    mask = _blur(inside.astype(np.float32), max(1, int(round(1.5 * k))), 2)
+    lum = lin @ np.array([0.2126, 0.7152, 0.0722], np.float32)
+    gain = 1.0 + 1.1 * mask * np.clip((lum - 0.02) / 0.10, 0, 1)
+    lin = lin * gain[..., None]
+    hot = np.clip(lin - 0.85, 0, None) * mask[..., None]
+    glow = np.stack([_blur(hot[..., c], max(2, int(round(9 * k)))) for c in range(3)], -1)
+    lin = np.clip(lin, 0, 1) + 0.22 * glow
+    # leicht warmer Weissabgleich
+    lin *= np.array([1.035, 1.0, 0.945], np.float32)
+    rgb = np.where(lin <= 0.0031308, lin * 12.92, 1.055 * np.clip(lin, 0, None) ** (1 / 2.4) - 0.055)
+    rgb = np.clip(rgb, 0, 1)
+    # Objektiv: Tonnenverzeichnung (Ecken fix) + laterale chromatische Aberration
+    cx, cy = (w - 1) / 2.0, (h - 1) / 2.0
+    nx, ny = (xx - 0.5 - cx) / cx, (yy - 0.5 - cy) / cx
+    r2 = nx * nx + ny * ny
+    kd = 0.018
+    base = (1 + kd * r2) / (1 + kd * (1 + (cy / cx) ** 2))
+    outc = np.empty_like(rgb)
+    for c, ca in ((0, 1.0007), (1, 1.0), (2, 0.9993)):
+        outc[..., c] = _bilinear(rgb[..., c], cx + nx * cx * base * ca, cy + ny * cx * base * ca)
+    rgb = outc
+    # Vignette (leicht)
+    rr = np.sqrt(r2 / (1 + (cy / cx) ** 2))
+    rgb *= (1.0 - 0.12 * np.clip((rr - 0.3) / 0.7, 0, 1) ** 1.7)[..., None]
+    # feines Sensorrauschen: Luminanz + wenig Farbe, leicht verklumpt
     rng = np.random.default_rng(P)
-    g = rng.normal(0.0, 0.009, (h, w)).astype(np.float32)
-    px[..., :3] = np.clip(px[..., :3] + g[..., None] * (0.4 + 0.6 * px[..., :3]), 0, 1)
+    g = 0.8 * rng.normal(0, 1, (h, w)).astype(np.float32) + 0.9 * _blur(rng.normal(0, 1, (h, w)).astype(np.float32), 1, 1)
+    gc = rng.normal(0, 1, (h, w, 3)).astype(np.float32)
+    amp = 0.0105 * (0.35 + 0.65 * np.sqrt(rgb))
+    rgb = np.clip(rgb + amp * (g[..., None] + 0.35 * gc), 0, 1)
+    px[..., :3] = rgb
+    px[..., 3] = 1.0
     im.pixels.foreach_set(px.ravel())
     if out.lower().endswith('.webp'):
         im.file_format = 'WEBP'
