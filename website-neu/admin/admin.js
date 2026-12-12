@@ -1,0 +1,1411 @@
+/* ==========================================================================
+   ADERA – Admin
+   Inhalte der Website bearbeiten, mit Live-Vorschau rechts.
+   Mit Server (PHP): Anmelden, Speichern, Sicherungen, Bilder hochladen.
+   Ohne Server: Änderungen bleiben in diesem Browser, content.js zum Herunterladen.
+   ========================================================================== */
+(function (W, D) {
+  'use strict';
+
+  var API = '../api/';
+  var KEY_DRAFT = 'adera-admin-entwurf';
+  var KEY_LOCAL = 'adera-admin-lokal';
+  var KEY_UI = 'adera-admin-ansicht';
+  var FIRMEN = ['haustechnik', 'immobilien'];
+  var NAME = { haustechnik: 'Adera Partner GmbH', immobilien: 'Adera Immobilien AG' };
+  var KURZ = { haustechnik: 'Haustechnik', immobilien: 'Immobilien' };
+  var MAIL = { haustechnik: 'info@aderapartner.ch', immobilien: 'info@aderaimmobilien.ch' };
+  /* mitgelieferte Fotos (assets/img/<name>-600|900|1200.jpg) */
+  var FOTOS = ['bad-beton', 'bad-hell-dusche', 'bad-marmor-schwarz', 'bad-rundspiegel-dusche', 'baugrube-leitungen',
+    'doppellavabo-rundspiegel', 'dusche-armatur-bronze', 'dusche-nischen', 'gaeste-wc-holz', 'heizraum', 'kueche-quooker',
+    'kueche-spuele', 'lavabo-rundspiegel-blau', 'service-technik', 'wanne-ecke-hell', 'wanne-marmor', 'waschtisch-blau-led',
+    'waschtisch-rundspiegel-hell', 'waschtisch-schale-messing', 'wc-schwarz-nische', 'wc-waschtisch-bronze'];
+  var ICONS = [['heizung', 'Heizung'], ['lueftung', 'Lüftung'], ['sanitaer', 'Sanitär'], ['bad', 'Bad'], ['planung', 'Planung'],
+    ['service', 'Service'], ['grundstueck', 'Grundstück'], ['verkauf', 'Verkauf'], ['vermietung', 'Vermietung'],
+    ['bewertung', 'Bewertung'], ['phone', 'Telefon'], ['doc', 'Dokument'], ['route', 'Route'], ['clock', 'Uhr'], ['check', 'Haken']];
+  var PAGES = [['index', 'Startseite'], ['haustechnik', 'Haustechnik'], ['immobilien', 'Immobilien'], ['impressum', 'Impressum'], ['datenschutz', 'Datenschutz']];
+
+  var S = {
+    mode: '',            // 'server' | 'lokal'
+    note: '',            // warum ohne Server
+    csrf: '',
+    status: null,
+    c: null,             // Inhalte (Arbeitskopie)
+    saved: '',           // JSON des gespeicherten Stands
+    savedAt: '',
+    saving: false,
+    sec: '',
+    device: 'computer',
+    page: '',
+    ready: false,
+    goto: 'top',
+    medien: null,
+    lokalDateien: []
+  };
+  var ui = {};
+  var uid = 0;
+
+  /* ======================================================================
+     Hilfen
+     ====================================================================== */
+  function h(tag, attrs, kids) {
+    var el = D.createElement(tag);
+    if (attrs) {
+      for (var k in attrs) {
+        var v = attrs[k];
+        if (v == null || v === false) continue;
+        if (k === 'class') el.className = v;
+        else if (k === 'text') el.textContent = v;
+        else if (k === 'html') el.innerHTML = v; /* nur feste Zeichenfolgen (Symbole) */
+        else if (k.slice(0, 2) === 'on') el.addEventListener(k.slice(2), v);
+        else el.setAttribute(k, v === true ? '' : v);
+      }
+    }
+    add(el, kids);
+    return el;
+  }
+  function add(el, kids) {
+    if (kids == null || kids === false) return;
+    if (Array.isArray(kids)) { kids.forEach(function (k) { add(el, k); }); return; }
+    el.appendChild(typeof kids === 'string' ? D.createTextNode(kids) : kids);
+  }
+  function $(sel, root) { return (root || D).querySelector(sel); }
+  function val(v) { return v == null ? '' : String(v); }
+  function clone(o) { return JSON.parse(JSON.stringify(o)); }
+  function lines(s) { return String(s || '').split(/\r?\n/).map(function (x) { return x.trim(); }).filter(Boolean); }
+  function obj(parent, key) { if (!parent[key] || typeof parent[key] !== 'object' || Array.isArray(parent[key])) parent[key] = {}; return parent[key]; }
+  function arr(parent, key) { if (!Array.isArray(parent[key])) parent[key] = []; return parent[key]; }
+  function pad4(i) { var s = String(i); while (s.length < 4) s = '0' + s; return s; }
+  function two(n) { return (n < 10 ? '0' : '') + n; }
+  function today() { var d = new Date(); return d.getFullYear() + '-' + two(d.getMonth() + 1) + '-' + two(d.getDate()); }
+  function fmtTime(v) {
+    var d = v ? new Date(v) : null;
+    if (!d || isNaN(d)) return '';
+    return two(d.getDate()) + '.' + two(d.getMonth() + 1) + '.' + d.getFullYear() + ', ' + two(d.getHours()) + ':' + two(d.getMinutes());
+  }
+  function kb(n) { return n > 1048576 ? (n / 1048576).toFixed(1).replace('.', ',') + ' MB' : Math.max(1, Math.round(n / 1024)) + ' KB'; }
+  function joinDe(a) { return a.length < 2 ? a.join('') : a.slice(0, -1).join(', ') + ' und ' + a[a.length - 1]; }
+  function readJSON(key) { try { return JSON.parse(W.localStorage.getItem(key) || 'null'); } catch (e) { return null; } }
+  function writeJSON(key, v) { try { W.localStorage.setItem(key, JSON.stringify(v)); return true; } catch (e) { return false; } }
+  function drop(key) { try { W.localStorage.removeItem(key); } catch (e) { /* egal */ } }
+  /* Pfad aus den Inhalten (relativ zur Website) für den Admin auflösen */
+  function src(u) { u = val(u); return /^(data:|blob:|https?:)/.test(u) ? u : '../' + u; }
+  function thumb(u) { u = val(u); return /^assets\/img\/.+-(900|1200)\.jpg$/.test(u) ? '../' + u.replace(/-(900|1200)\.jpg$/, '-600.jpg') : src(u); }
+  function fileName(u) { u = val(u); if (/^data:/.test(u)) return 'Bild aus diesem Browser'; if (/^blob:/.test(u)) return 'Datei aus diesem Browser'; return u.split('/').pop(); }
+  function bytes(s) { var m = /^(\d+(?:\.\d+)?)\s*([kmg]?)/i.exec(String(s || '')); if (!m) return 0; var n = parseFloat(m[1]), u = m[2].toLowerCase(); return Math.round(n * (u === 'g' ? 1073741824 : u === 'm' ? 1048576 : u === 'k' ? 1024 : 1)); }
+  function rgb(hex) { var m = /^#?([0-9a-f]{6})$/i.exec(val(hex)); if (!m) return null; var n = parseInt(m[1], 16); return [n >> 16 & 255, n >> 8 & 255, n & 255]; }
+  function lum(c) { return c.map(function (v) { v /= 255; return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); }).reduce(function (a, v, i) { return a + v * [0.2126, 0.7152, 0.0722][i]; }, 0); }
+  function contrast(a, b) { var x = rgb(a), y = rgb(b); if (!x || !y) return 21; var l1 = lum(x), l2 = lum(y); return (Math.max(l1, l2) + 0.05) / (Math.min(l1, l2) + 0.05); }
+
+  var PATHS = {
+    plus: 'M12 5v14M5 12h14', up: 'M12 19V5M6 11l6-6 6 6', down: 'M12 5v14M6 13l6 6 6-6',
+    trash: 'M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3', upload: 'M12 16V4M7 9l5-5 5 5M5 20h14',
+    image: 'M4 5h16v14H4zM4 16l5-5 4 4 3-3 4 4M15 9h.01', close: 'M6 6l12 12M18 6L6 18', check: 'M5 12l5 5 9-10',
+    desktop: 'M3 5h18v11H3zM8 20h8M12 16v4', mobile: 'M7 3h10v18H7zM11 18h2', ext: 'M14 4h6v6M20 4l-9 9M18 14v6H4V6h6',
+    menu: 'M4 7h16M4 12h16M4 17h16', eye: 'M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12zM12 9.5a2.5 2.5 0 1 0 0 5 2.5 2.5 0 0 0 0-5z',
+    film: 'M4 4h16v16H4zM8 4v16M16 4v16M4 9h4M4 15h4M16 9h4M16 15h4', doc: 'M6 3h8l4 4v14H6zM14 3v4h4',
+    download: 'M12 4v12M7 11l5 5 5-5M5 20h14', copy: 'M8 8h12v12H8zM4 16V4h12', save: 'M5 4h11l3 3v13H5zM8 4v5h7V4M8 20v-6h8v6',
+    warn: 'M12 4l9 16H3zM12 10v4M12 17v.01', logout: 'M14 4h5v16h-5M10 8l-4 4 4 4M6 12h10'
+  };
+  function ic(n) { return '<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="' + (PATHS[n] || '') + '"/></svg>'; }
+  function icn(n) { return h('span', { html: ic(n), style: 'display:contents' }); }
+  function btn(text, onclick, cls, iconName) { return h('button', { type: 'button', class: 'btn' + (cls ? ' ' + cls : ''), onclick: onclick }, [iconName ? icn(iconName) : null, text]); }
+  function ibtn(iconName, label, onclick, disabled, cls) { return h('button', { type: 'button', class: 'ibtn' + (cls ? ' ' + cls : ''), title: label, 'aria-label': label, disabled: !!disabled, onclick: onclick, html: ic(iconName) }); }
+
+  /* ======================================================================
+     Meldungen und Dialoge
+     ====================================================================== */
+  function toast(text, o) {
+    o = o || {};
+    if (!ui.toasts) { ui.toasts = h('div', { class: 'tsts' }); D.body.appendChild(ui.toasts); }
+    var t = h('span', { class: 'tst__t', text: text });
+    var el = h('div', { class: 'tst' + (o.err ? ' tst--err' : ''), role: o.err ? 'alert' : 'status' }, [t]);
+    var bar = null, timer = 0;
+    if (o.action) el.appendChild(h('button', { type: 'button', text: o.action, onclick: function () { close(); o.onAction(); } }));
+    if (!o.sticky) el.appendChild(h('button', { type: 'button', 'aria-label': 'Schliessen', html: ic('close'), onclick: close }));
+    if (o.progress != null) { bar = h('span'); el.appendChild(h('div', { class: 'bar' }, bar)); }
+    ui.toasts.appendChild(el);
+    function close() { clearTimeout(timer); if (el.parentNode) el.parentNode.removeChild(el); }
+    if (!o.sticky) timer = setTimeout(close, o.ms || (o.err ? 9000 : o.action ? 7000 : 3500));
+    var api = {
+      set: function (text2, p) { if (text2) t.textContent = text2; if (bar && p != null) bar.style.width = Math.round(p * 100) + '%'; },
+      close: close
+    };
+    if (bar) api.set(null, o.progress);
+    return api;
+  }
+  function errToast(e) { toast(e && e.message ? e.message : 'Unbekannter Fehler.', { err: true }); }
+
+  function dialog(o) {
+    var prev = D.activeElement;
+    var box = h('div', { class: 'dlg__box' + (o.wide ? ' dlg__box--wide' : ''), role: 'dialog', 'aria-modal': 'true', 'aria-label': o.title });
+    var back = h('div', { class: 'dlg', onmousedown: function (e) { if (e.target === back && o.esc !== false) close(); } }, box);
+    if (o.head) box.appendChild(h('div', { class: 'dlg__head' }, [h('h2', { text: o.title }), ibtn('close', 'Schliessen', close)]));
+    else box.appendChild(h('h2', { text: o.title }));
+    if (o.text) box.appendChild(h('p', { text: o.text }));
+    if (o.body) add(box, o.body);
+    if (o.buttons) {
+      box.appendChild(h('div', { class: 'dlg__btns' }, o.buttons.map(function (b) {
+        return btn(b[0], function () { if (b[1] && b[1]() === false) return; close(); }, b[2] === 'primary' ? '' : b[2] === 'danger' ? 'btn--danger' : 'btn--ghost');
+      })));
+    }
+    function key(e) { if (e.key === 'Escape' && o.esc !== false) { e.preventDefault(); close(); } }
+    function close() {
+      D.removeEventListener('keydown', key, true);
+      if (back.parentNode) back.parentNode.removeChild(back);
+      if (prev && prev.focus) try { prev.focus(); } catch (e) { /* egal */ }
+      if (o.onClose) o.onClose();
+    }
+    D.addEventListener('keydown', key, true);
+    D.body.appendChild(back);
+    var f = box.querySelector('input, select, textarea') || box.querySelector('.dlg__btns .btn') || box.querySelector('button');
+    if (f) setTimeout(function () { f.focus(); }, 30);
+    return { close: close, box: box };
+  }
+
+  /* ======================================================================
+     Server
+     ====================================================================== */
+  function noServer(msg) { var e = new Error(msg || 'Kein Server'); e.noServer = true; return e; }
+  function api(path, o) {
+    o = o || {};
+    var init = { method: o.method || 'GET', credentials: 'same-origin', headers: { Accept: 'application/json' }, cache: 'no-store' };
+    if (o.json !== undefined) { init.headers['Content-Type'] = 'application/json'; init.body = JSON.stringify(o.json); }
+    if (init.method !== 'GET' && S.csrf) init.headers['X-CSRF-Token'] = S.csrf;
+    return fetch(API + path, init).then(function (r) {
+      var ct = r.headers.get('content-type') || '';
+      if (ct.indexOf('json') < 0) throw noServer('Der Server antwortet nicht wie erwartet (HTTP ' + r.status + ').');
+      return r.json().then(function (d) {
+        if (!d || typeof d.ok !== 'boolean') throw noServer('Der Server antwortet nicht wie erwartet.');
+        if (r.ok && d.ok) return d;
+        var e = new Error(d.error || ('Fehler ' + r.status)); e.status = r.status; e.data = d; throw e;
+      }, function () { throw noServer('Der Server antwortet nicht wie erwartet.'); });
+    }, function () { var e = noServer('Keine Verbindung zum Server.'); e.offline = true; throw e; });
+  }
+  /* Upload mit Fortschritt */
+  function send(path, form, onP) {
+    return new Promise(function (resolve, reject) {
+      var x = new XMLHttpRequest();
+      x.open('POST', API + path);
+      x.withCredentials = true;
+      if (S.csrf) x.setRequestHeader('X-CSRF-Token', S.csrf);
+      x.setRequestHeader('Accept', 'application/json');
+      if (onP) x.upload.onprogress = function (e) { if (e.lengthComputable) onP(e.loaded / e.total); };
+      x.onload = function () {
+        var d = null;
+        try { d = JSON.parse(x.responseText); } catch (e) { /* kein JSON */ }
+        if (d && d.ok) return resolve(d);
+        var err = new Error(d && d.error ? d.error : 'Hochladen fehlgeschlagen (HTTP ' + x.status + ').');
+        err.status = x.status; err.data = d;
+        reject(err);
+      };
+      x.onerror = function () { var e = new Error('Keine Verbindung zum Server. Bitte nochmals versuchen.'); e.offline = true; reject(e); };
+      x.send(form);
+    });
+  }
+  /* abgelaufene Anmeldung: neu anmelden und weitermachen */
+  function guard(fn) {
+    return function () {
+      var args = arguments;
+      return fn.apply(null, args).catch(function (e) {
+        if (e.status === 401 && e.data && e.data.loginRequired) return relogin().then(function () { return fn.apply(null, args); });
+        if (e.status === 403 && /CSRF/.test(e.message)) {
+          return api('auth.php?action=status').then(function (st) {
+            if (!st.loggedIn) return relogin().then(function () { return fn.apply(null, args); });
+            S.csrf = st.csrf;
+            return fn.apply(null, args);
+          });
+        }
+        throw e;
+      });
+    };
+  }
+
+  /* ======================================================================
+     Start
+     ====================================================================== */
+  function root() { var r = D.getElementById('admin'); r.className = ''; r.textContent = ''; return r; }
+
+  function boot() {
+    var pref = readJSON(KEY_UI) || {};
+    if (pref.device === 'handy' || (!pref.device && W.innerWidth < 860)) S.device = 'handy';
+    api('auth.php?action=status').then(function (st) {
+      S.mode = 'server';
+      S.status = st;
+      if (st.setupNeeded) return setupScreen();
+      if (!st.loggedIn) return loginScreen();
+      S.csrf = st.csrf;
+      loadServer();
+    }, function (e) {
+      if (e.noServer) return startLocal(e.offline ? 'Keine Verbindung zum Server.' : 'Auf diesem Server läuft kein PHP (oder der Ordner «api» fehlt).');
+      fatal(e.message);
+    });
+  }
+
+  function fatal(text) {
+    var r = root(); r.className = 'boot';
+    r.appendChild(h('div', { class: 'gate' }, [logo(), h('h1', { text: 'Admin kann nicht starten' }), h('div', { class: 'msg msg--err', text: text }), btn('Neu laden', function () { location.reload(); })]));
+  }
+  function logo() { return h('div', { class: 'logo' }, [h('span', { class: 'logo__sq' }), h('span', null, ['Adera ', h('small', { text: 'Admin' })])]); }
+
+  function pwField(label, id, auto) {
+    var inp = h('input', { class: 'in', type: 'password', id: id, autocomplete: auto, required: true });
+    var show = h('button', { type: 'button', class: 'ibtn', 'aria-label': 'Passwort zeigen', title: 'Passwort zeigen', html: ic('eye'), onclick: function () { inp.type = inp.type === 'password' ? 'text' : 'password'; } });
+    return { input: inp, el: h('div', { class: 'fld' }, [h('label', { class: 'fld__l', for: id, text: label }), h('div', { class: 'row' }, [inp, show])]) };
+  }
+
+  function loginScreen(msg) {
+    var r = root(); r.className = 'boot';
+    var pw = pwField('Passwort', 'pw', 'current-password');
+    var note = h('div', { class: 'msg msg--err', hidden: !msg, text: msg || '' });
+    var go = h('button', { type: 'submit', class: 'btn', text: 'Anmelden' });
+    var form = h('form', { class: 'gate', onsubmit: function (e) {
+      e.preventDefault();
+      go.disabled = true; note.hidden = true;
+      login(pw.input.value).then(loadServer, function (err) {
+        go.disabled = false; note.textContent = err.message; note.hidden = false; pw.input.select();
+      });
+    } }, [logo(), h('h1', { text: 'Anmelden' }), h('p', { text: 'Inhalte der Websites von Adera Partner GmbH und Adera Immobilien AG bearbeiten.' }), note, pw.el, go]);
+    r.appendChild(form);
+    pw.input.focus();
+  }
+  function login(password) {
+    return api('auth.php?action=login', { method: 'POST', json: { password: password } }).then(function (d) { S.csrf = d.csrf; return d; });
+  }
+  var reloginWait = null;
+  function relogin() {
+    if (reloginWait) return reloginWait;
+    reloginWait = new Promise(function (resolve, reject) {
+      var pw = pwField('Passwort', 'pw2', 'current-password');
+      var note = h('div', { class: 'msg msg--err', hidden: true });
+      var d = dialog({
+        title: 'Bitte neu anmelden', esc: false,
+        text: 'Die Anmeldung ist abgelaufen. Die Änderungen bleiben erhalten.',
+        body: h('form', { onsubmit: function (e) { e.preventDefault(); ok(); } }, [note, pw.el]),
+        buttons: [['Abbrechen', function () { reject(new Error('Nicht angemeldet. Die Änderungen sind noch nicht gespeichert.')); }], ['Anmelden', function () { ok(); return false; }, 'primary']],
+        onClose: function () { reloginWait = null; }
+      });
+      function ok() {
+        login(pw.input.value).then(function () { d.close(); resolve(); }, function (err) { note.textContent = err.message; note.hidden = false; });
+      }
+    });
+    return reloginWait;
+  }
+
+  function setupScreen() {
+    var r = root(); r.className = 'boot';
+    var p1 = pwField('Passwort (mindestens 10 Zeichen)', 'pw', 'new-password');
+    var p2 = pwField('Passwort wiederholen', 'pw-2', 'new-password');
+    var note = h('div', { class: 'msg msg--err', hidden: true });
+    var go = h('button', { type: 'submit', class: 'btn', text: 'Weiter' });
+    var form = h('form', { class: 'gate', onsubmit: function (e) {
+      e.preventDefault();
+      note.hidden = true;
+      if (p1.input.value.length < 10) { note.textContent = 'Das Passwort muss mindestens 10 Zeichen lang sein.'; note.hidden = false; return; }
+      if (p1.input.value !== p2.input.value) { note.textContent = 'Die beiden Passwörter sind nicht gleich.'; note.hidden = false; return; }
+      go.disabled = true;
+      api('auth.php?action=hash', { method: 'POST', json: { password: p1.input.value } }).then(function (d) { setupDone(d.line); }, function (err) {
+        go.disabled = false; note.textContent = err.message; note.hidden = false;
+      });
+    } }, [logo(), h('h1', { text: 'Admin einrichten' }),
+      h('p', { text: 'Zuerst ein Passwort für den Admin festlegen. Es wird nirgends im Klartext gespeichert.' }), note, p1.el, p2.el, go]);
+    r.appendChild(form);
+    p1.input.focus();
+  }
+  function setupDone(line) {
+    var r = root(); r.className = 'boot';
+    var code = h('code', { class: 'code', text: line });
+    r.appendChild(h('div', { class: 'gate' }, [logo(), h('h1', { text: 'Noch ein Schritt' }),
+      h('p', { text: 'Aus Sicherheitsgründen speichert der Admin das Passwort nicht selbst. So geht es weiter:' }),
+      h('ol', null, [
+        h('li', { text: 'Beim Hoster die Datei api/config.php öffnen (FTP oder Dateimanager).' }),
+        h('li', null, ['Die Zeile ', h('code', { text: "const ADMIN_PASSWORD_HASH = '';" }), ' durch diese Zeile ersetzen und speichern:']),
+      ]), code,
+      h('div', { class: 'row', style: 'margin-bottom:18px' }, [btn('Zeile kopieren', function () { copy(line); }, 'btn--ghost btn--sm', 'copy')]),
+      h('ol', { start: '3' }, [h('li', { text: 'Diese Seite neu laden und mit dem Passwort anmelden.' })]),
+      btn('Neu laden', function () { location.reload(); })]));
+  }
+
+  function loadServer() {
+    api('content.php').then(function (d) {
+      S.c = d.content;
+      S.saved = JSON.stringify(d.content);
+      S.savedAt = d.savedAt;
+      offerDraft(startEditor);
+    }, function (e) { fatal(e.message); });
+  }
+
+  function startLocal(why) {
+    S.mode = 'lokal';
+    S.note = why;
+    if (!W.ADERA_CONTENT || !W.ADERA_CONTENT.haustechnik) return fatal('Die Inhalte (content/content.js) konnten nicht geladen werden.');
+    var l = readJSON(KEY_LOCAL);
+    S.c = l && l.content && l.content.haustechnik ? l.content : clone(W.ADERA_CONTENT);
+    S.saved = JSON.stringify(S.c);
+    S.savedAt = l && l.at ? new Date(l.at).toISOString() : '';
+    offerDraft(startEditor);
+  }
+
+  function offerDraft(next) {
+    var d = readJSON(KEY_DRAFT);
+    if (!d || !d.content || !d.content.haustechnik || d.mode !== S.mode || JSON.stringify(d.content) === S.saved) { drop(KEY_DRAFT); return next(); }
+    var r = root(); r.className = 'boot';
+    var changed = d.base && S.savedAt && d.base !== S.savedAt;
+    dialog({
+      title: 'Nicht gespeicherte Änderungen', esc: false,
+      text: 'In diesem Browser gibt es Änderungen vom ' + fmtTime(d.at) + ', die noch nicht gespeichert sind.' +
+        (changed ? ' Achtung: Seither wurde neu gespeichert. Wer die alten Änderungen übernimmt und speichert, überschreibt den neueren Stand.' : ''),
+      buttons: [['Verwerfen', function () { drop(KEY_DRAFT); next(); }], ['Übernehmen', function () { S.c = d.content; next(); }, 'primary']]
+    });
+  }
+
+  /* ======================================================================
+     Bereiche
+     ====================================================================== */
+  var SECS = [];
+  function def(id, group, label, page, ziel, build, o) { SECS.push({ id: id, group: group, label: label, page: page, ziel: ziel, build: build, o: o || {} }); }
+
+  function defineSections() {
+    SECS = [];
+    def('start', 'Startseite', 'Startseite', 'index', 'top', buildStart);
+    def('start-google', 'Startseite', 'Google & Titel', 'index', 'top', function () { return seo(obj(S.c.start, 'seo'), 'www.aderapartner.ch'); });
+    FIRMEN.forEach(function (k) {
+      var g = KURZ[k];
+      def(k + '-firma', g, 'Firma & Farben', k, 'fuss', function () { return buildFirma(k); });
+      def(k + '-oben', g, 'Startbereich', k, 'top', function () { return buildHero(k); });
+      def(k + '-ablauf', g, 'Bauablauf', k, 'ablauf', function () { return buildStory(k); }, { flag: 'story' });
+      def(k + '-angebot', g, 'Angebot', k, 'angebot', function () { return buildAngebot(k); });
+      def(k + '-band', g, k === 'haustechnik' ? 'Störungsdienst' : 'Hinweis-Band', k, 'band', function () { return buildBand(k); }, { flag: 'band' });
+      if (k === 'haustechnik') def(k + '-projekte', g, 'Projektfotos', k, 'projekte', function () { return buildProjekte(k); }, { flag: 'projekte' });
+      else def(k + '-objekte', g, 'Objekte', k, 'objekte', function () { return buildObjekte(k); }, { flag: 'objekte' });
+      def(k + '-werte', g, 'Werte', k, 'werte', function () { return buildWerte(k); }, { flag: 'werte' });
+      def(k + '-unternehmen', g, 'Unternehmen', k, 'unternehmen', function () { return buildTeam(k); }, { flag: 'team' });
+      if (k === 'haustechnik') def(k + '-jobs', g, 'Jobs', k, 'jobs', function () { return buildJobs(k); }, { flag: 'jobs' });
+      def(k + '-kontakt', g, 'Kontakt', k, 'kontakt', function () { return buildKontakt(k); });
+      def(k + '-impressum', g, 'Impressum-Angaben', 'impressum', 'top', function () { return buildImpressum(k); });
+      def(k + '-google', g, 'Google & Titel', k, 'top', function () { return seo(obj(S.c[k], 'seo'), k === 'haustechnik' ? 'www.aderapartner.ch › haustechnik' : 'www.aderaimmobilien.ch › immobilien'); });
+    });
+    def('recht-impressum', 'Rechtliches', 'Impressum-Text', 'impressum', 'top', buildRechtImpressum);
+    def('recht-datenschutz', 'Rechtliches', 'Datenschutz', 'datenschutz', 'top', buildDatenschutz);
+    def('medien', 'Verwaltung', 'Bilder & Dateien', '', '', buildMedien);
+    if (S.mode === 'server') def('sicherungen', 'Verwaltung', 'Sicherungen', '', '', buildSicherungen);
+    if (S.mode === 'lokal') def('veroeffentlichen', 'Verwaltung', 'Veröffentlichen', '', '', buildLokal);
+    def('einstellungen', 'Verwaltung', 'Einstellungen', 'index', 'top', buildEinstellungen);
+  }
+  function secById(id) { for (var i = 0; i < SECS.length; i++) if (SECS[i].id === id) return SECS[i]; return null; }
+  function firmOf(id) { var k = id.split('-')[0]; return S.c[k] && FIRMEN.indexOf(k) >= 0 ? k : ''; }
+
+  /* ---------- Feld-Bausteine ---------- */
+  function fld(label, input, o) {
+    o = o || {};
+    if (!input.id) input.id = 'f' + (++uid);
+    var lab = h('label', { class: 'fld__l', for: input.id }, [label, o.req ? h('span', { class: 'req', text: '*', 'aria-hidden': 'true' }) : null]);
+    return h('div', { class: 'fld' }, [lab, o.inner || input, o.hint ? h('p', { class: 'fld__h' + (o.warnHint ? ' fld__h--warn' : ''), text: o.hint }) : null]);
+  }
+  function counter(inp, max, wrap) {
+    if (!max) return;
+    var c = h('span', { class: 'cnt' });
+    function upd() { var n = inp.value.length; c.textContent = n + ' / ' + max; c.classList.toggle('is-over', n > max); }
+    inp.addEventListener('input', upd); upd();
+    wrap.querySelector('.fld__l').appendChild(c);
+  }
+  function markReq(inp, on) { if (!on) return; function upd() { inp.classList.toggle('is-empty-req', !inp.value.trim()); } inp.addEventListener('input', upd); upd(); }
+  /* Textfeld */
+  function txt(o2, key, label, o) {
+    o = o || {};
+    var inp = h('input', { type: o.type || 'text', class: 'in', placeholder: o.ph, autocomplete: 'off', spellcheck: o.spell === false ? 'false' : null, inputmode: o.mode });
+    inp.value = val(o2[key]);
+    var dl = null;
+    if (o.list) {
+      dl = h('datalist', { id: 'dl' + (++uid) }, o.list.map(function (x) { return h('option', { value: x }); }));
+      inp.setAttribute('list', dl.id);
+    }
+    inp.addEventListener('input', function () { o2[key] = inp.value; changed(o.redo ? 'redo' : ''); if (o.on) o.on(); });
+    var w = fld(label, inp, o);
+    if (dl) w.appendChild(dl);
+    counter(inp, o.max, w);
+    markReq(inp, o.req);
+    return w;
+  }
+  /* mehrzeiliger Text, wächst mit */
+  function area(o2, key, label, o) {
+    o = o || {};
+    var ta = h('textarea', { class: 'in in--area' + (o.md ? ' in--md' : ''), rows: o.rows || 3, placeholder: o.ph });
+    ta.value = val(o2[key]);
+    ta.addEventListener('input', function () { o2[key] = ta.value; grow(ta); changed(); if (o.on) o.on(); });
+    var w = fld(label, ta, o);
+    counter(ta, o.max, w);
+    markReq(ta, o.req);
+    return w;
+  }
+  function grow(ta) { if (!ta.offsetParent) return; ta.style.height = 'auto'; ta.style.height = Math.min(ta.scrollHeight + 2, 720) + 'px'; }
+  function growAll(el) { [].forEach.call((el || D).querySelectorAll('textarea'), grow); }
+  function linesF(o2, key, label, hint, rows) { return area(o2, key, label, { hint: hint || 'Ein Eintrag pro Zeile.', rows: rows || 4 }); }
+  /* Schalter */
+  function sw(o2, key, label, o) {
+    o = o || {};
+    var cb = h('input', { type: 'checkbox', class: 'sw__in' });
+    cb.checked = !!o2[key];
+    cb.addEventListener('change', function () { o2[key] = cb.checked; changed(o.redo === false ? '' : 'redo'); });
+    return h('label', { class: 'sw' + (o.main ? ' sw--main' : '') }, [cb, h('span', { class: 'sw__ui', 'aria-hidden': 'true' }),
+      h('span', { class: 'sw__t' }, [label, o.hint ? h('small', { text: o.hint }) : null])]);
+  }
+  function aktiv(o2, text) { return sw(o2, 'aktiv', 'Auf der Website zeigen', { main: true, hint: text || 'Ausgeschaltet bleibt alles gespeichert, wird aber nicht gezeigt.' }); }
+  /* Auswahl */
+  function pick(o2, key, label, opts, o) {
+    o = o || {};
+    var s = h('select', { class: 'in' });
+    var cur = val(o2[key]), has = false;
+    opts.forEach(function (op) { var e = h('option', { value: op[0], text: op[1] }); if (op[0] === cur) { e.selected = true; has = true; } s.appendChild(e); });
+    if (!has) { var e = h('option', { value: cur, text: cur || '(keine Auswahl)' }); e.selected = true; s.insertBefore(e, s.firstChild); }
+    s.addEventListener('change', function () { o2[key] = s.value; changed(o.redo ? 'redo' : ''); if (o.on) o.on(); });
+    return fld(label, s, o);
+  }
+  /* Farbe */
+  function color(o2, key, label, o) {
+    o = o || {};
+    var c = h('input', { type: 'color', class: 'in in--color', 'aria-label': label });
+    var t = h('input', { type: 'text', class: 'in in--hex', maxlength: '7', spellcheck: 'false', autocomplete: 'off' });
+    var note = h('p', { class: 'fld__h' });
+    function upd() {
+      if (!o.check) return;
+      var k = contrast(o2[key], '#ffffff');
+      note.textContent = k < 4.5 ? 'Auf Weiss schlecht lesbar (Kontrast ' + k.toFixed(1).replace('.', ',') + ' : 1). Für Schrift dunkler wählen.' : 'Auf Weiss gut lesbar.';
+      note.className = 'fld__h' + (k < 4.5 ? ' fld__h--warn' : '');
+    }
+    c.value = rgb(o2[key]) ? o2[key] : '#000000';
+    t.value = val(o2[key]);
+    c.addEventListener('input', function () { o2[key] = c.value; t.value = c.value; upd(); changed(); });
+    t.addEventListener('input', function () { var v = t.value.trim(); if (v.charAt(0) !== '#') v = '#' + v; if (rgb(v)) { o2[key] = v.toLowerCase(); c.value = o2[key]; upd(); changed(); } });
+    upd();
+    return fld(label, t, { inner: h('div', null, [h('div', { class: 'row' }, [c, t]), o.check ? note : null]), hint: o.hint });
+  }
+  /* Bild, Video oder PDF */
+  function media(o2, key, label, kind, o) {
+    o = o || {};
+    var box = h('div', { class: 'med' });
+    var path = o.path ? h('input', { class: 'in med__path', type: 'text', spellcheck: 'false', 'aria-label': label + ' (Pfad)', placeholder: 'Pfad, z.B. assets/img/logo.svg' }) : null;
+    function draw() {
+      box.textContent = '';
+      var v = val(o2[key]);
+      var prev;
+      if (kind === 'image' && v) prev = h('img', { class: 'med__img', src: thumb(v), alt: '', style: /\.svg$/i.test(v) ? 'object-fit:contain;padding:8px;background:#fff' : null });
+      else prev = h('div', { class: 'med__img', html: ic(kind === 'image' ? 'image' : kind === 'video' ? 'film' : 'doc') });
+      box.appendChild(prev);
+      box.appendChild(h('div', { class: 'med__info' }, [
+        h('div', { class: 'med__name', title: v }, v ? fileName(v) : h('span', { text: o.none || 'Keine Datei gewählt' })),
+        h('div', { class: 'med__btns' }, [
+          btn('Hochladen', function () { chooseFile(kind, function (u) { set(u); }); }, 'btn--sm', 'upload'),
+          btn('Auswählen', function () { pickMedia(kind, function (u) { set(u); }); }, 'btn--sm btn--ghost'),
+          v ? btn('Entfernen', function () { set(''); }, 'btn--sm btn--ghost') : null
+        ])
+      ]));
+      if (path && D.activeElement !== path) path.value = v;
+    }
+    function set(u) { o2[key] = u; draw(); changed(o.redo ? 'redo' : ''); if (o.on) o.on(); }
+    if (path) path.addEventListener('change', function () { set(path.value.trim()); });
+    draw();
+    var w = fld(label, box, { inner: h('div', null, [box, path]), hint: o.hint });
+    w.querySelector('label').removeAttribute('for');
+    return w;
+  }
+  function grp(title, hint, kids) {
+    return h('section', { class: 'grp' }, [title ? h('h2', { class: 'grp__t', text: title }) : null, hint ? h('p', { class: 'grp__h', text: hint }) : null, kids]);
+  }
+  /* Liste mit Hinzufügen, Verschieben, Entfernen */
+  function listEd(o2, key, label, o) {
+    var a = arr(o2, key);
+    var wrap = h('div', { class: 'lst' });
+    function title(it, i) { return (o.title ? o.title(it, i) : it.titel) || ''; }
+    function draw(openIdx) {
+      wrap.textContent = '';
+      wrap.appendChild(h('div', { class: 'lst__head' }, [
+        h('h2', { class: 'lst__t' }, [label, h('span', { class: 'lst__n', text: String(a.length) })]),
+        o.fixed ? null : btn(o.item + ' hinzufügen', function () { a.push(o.make()); changed(); draw(a.length - 1); var last = wrap.querySelector('.itm:last-child'); if (last) { last.scrollIntoView({ block: 'nearest' }); var f = last.querySelector('input, textarea'); if (f) f.focus(); } }, 'btn--sm', 'plus')
+      ]));
+      if (o.hint) wrap.appendChild(h('p', { class: 'grp__h', text: o.hint }));
+      if (!a.length) wrap.appendChild(h('p', { class: 'lst__empty', text: o.empty || 'Noch keine Einträge.' }));
+      a.forEach(function (it, i) {
+        if (o.limit && i >= o.limit) return;
+        var open = openIdx === i || (openIdx == null && (o.open || a.length <= 3));
+        var card = h('div', { class: 'itm' + (open ? ' is-open' : '') });
+        var t = h('span', { class: 'itm__t' });
+        function retitle() { var s = title(it, i); t.textContent = s || '(noch ohne Titel)'; t.classList.toggle('is-empty', !s); }
+        retitle();
+        var th = o.thumb && o.thumb(it) ? h('img', { class: 'itm__th', src: thumb(o.thumb(it)), alt: '' }) : null;
+        var tog = h('button', { type: 'button', class: 'itm__tog', 'aria-expanded': String(open) }, [o.num ? h('span', { class: 'itm__no', text: String(i + 1) }) : null, th, t]);
+        tog.addEventListener('click', function () { var on = !card.classList.contains('is-open'); card.classList.toggle('is-open', on); tog.setAttribute('aria-expanded', String(on)); if (on) growAll(card); });
+        card.appendChild(h('div', { class: 'itm__sum' }, [tog, o.fixed ? null : h('div', { class: 'itm__act' }, [
+          ibtn('up', 'Nach oben', function () { move(i, -1); }, i === 0),
+          ibtn('down', 'Nach unten', function () { move(i, 1); }, i === a.length - 1),
+          ibtn('trash', 'Entfernen', function () { remove(i); }, a.length <= (o.min || 0), 'ibtn--del')
+        ])]));
+        var body = h('div', { class: 'itm__body' }, o.fields(it, i, function () { retitle(); if (th && o.thumb) th.src = thumb(o.thumb(it)); }));
+        body.addEventListener('input', retitle);
+        card.appendChild(body);
+        wrap.appendChild(card);
+      });
+      setTimeout(function () { growAll(wrap); }, 0);
+    }
+    function move(i, d) { var j = i + d, x = a[i]; a[i] = a[j]; a[j] = x; changed(); draw(j); }
+    function remove(i) {
+      var x = a.splice(i, 1)[0];
+      changed(); draw(-1);
+      toast('«' + (title(x, i) || o.item) + '» entfernt.', { action: 'Rückgängig', onAction: function () { a.splice(i, 0, x); changed(); draw(i); } });
+    }
+    draw();
+    return wrap;
+  }
+
+  /* ---------- Startseite ---------- */
+  function buildStart() {
+    var s = S.c.start;
+    var H = obj(s, 'haustechnik'), I = obj(s, 'immobilien');
+    return [
+      h('p', { class: 'sec__intro', text: 'Die Startseite zeigt beide Firmen. Adresse, Telefon und E-Mail kommen aus «Firma & Farben» der jeweiligen Firma.' }),
+      grp('Oben', null, [txt(s, 'kicker', 'Kleine Zeile über dem Titel'), area(s, 'titel', 'Titel', { rows: 2 }), area(s, 'text', 'Text')]),
+      grp('Kachel Haustechnik', 'Führt zur Seite der ' + NAME.haustechnik + '.', [txt(H, 'kicker', 'Kleine Zeile'), txt(H, 'titel', 'Titel'), area(H, 'text', 'Text'), txt(H, 'button', 'Button')]),
+      grp('Kachel Immobilien', 'Führt zur Seite der ' + NAME.immobilien + '.', [txt(I, 'kicker', 'Kleine Zeile'), txt(I, 'titel', 'Titel'), area(I, 'text', 'Text'), txt(I, 'button', 'Button')]),
+      grp('Adresse unten', null, [txt(s, 'adresseTitel', 'Titel'), area(s, 'adresseText', 'Text')])
+    ];
+  }
+
+  function seo(o2, host) {
+    var t = h('div', { class: 'serp__t' }), d = h('div', { class: 'serp__d' });
+    function upd() { t.textContent = o2.titel || 'Titel fehlt'; d.textContent = o2.beschreibung || 'Beschreibung fehlt'; }
+    upd();
+    return [
+      h('p', { class: 'sec__intro', text: 'So erscheint die Seite ungefähr bei Google. Titel bis 60 Zeichen, Beschreibung bis 160 Zeichen, sonst wird gekürzt.' }),
+      h('div', { class: 'serp', 'aria-hidden': 'true' }, [h('div', { class: 'serp__u', text: host }), t, d]),
+      grp(null, null, [txt(o2, 'titel', 'Titel', { max: 60, on: upd }), area(o2, 'beschreibung', 'Beschreibung', { max: 160, on: upd })])
+    ];
+  }
+
+  /* ---------- Firma ---------- */
+  function buildFirma(k) {
+    var co = S.c[k], f = obj(co, 'firma'), d = obj(co, 'design');
+    var mailHint = 'Anfragen über das Formular gehen fest an ' + MAIL[k] + ' (eingestellt auf dem Server).';
+    var mailWarn = function () {
+      var other = k === 'haustechnik' ? /aderaimmobilien/i : /aderapartner/i;
+      return other.test(f.email || '') ? 'Diese Adresse gehört zur anderen Firma. Die Firmen nicht vermischen.' : '';
+    };
+    var mailNote = h('p', { class: 'fld__h fld__h--warn' });
+    function updMail() { mailNote.textContent = mailWarn(); mailNote.hidden = !mailNote.textContent; }
+    var mail = txt(f, 'email', 'E-Mail', { type: 'email', req: true, hint: mailHint, spell: false, on: updMail });
+    mail.appendChild(mailNote); updMail();
+    return [
+      grp('Firma', 'Steht im Kopf, in der Fusszeile, im Impressum und in den Daten für Google.', [
+        txt(f, 'name', 'Name', { req: true }),
+        txt(f, 'kurz', 'Kurzname'),
+        txt(f, 'strasse', 'Strasse'),
+        h('div', { class: 'row2' }, [txt(f, 'plz', 'PLZ', { mode: 'numeric' }), txt(f, 'ort', 'Ort')]),
+        txt(f, 'telefon', 'Telefon', { type: 'tel', req: true }),
+        mail,
+        txt(f, 'hinweis', 'Zusatz beim Telefon', { ph: 'z.B. Störungsdienst rund um die Uhr' })
+      ]),
+      grp('Farben und Logo', null, [
+        h('div', { class: 'row2 row2--even' }, [color(d, 'farbe', 'Firmenfarbe', { hint: 'Für Flächen, Linien und Symbole.' }), color(d, 'farbeDunkel', 'Dunkle Variante', { check: true })]),
+        media(d, 'logo', 'Logo', 'image', { path: true, none: 'Kein eigenes Logo, es wird das Adera-Zeichen in der Firmenfarbe gezeigt', hint: 'SVG-Logos per FTP in assets/img/ ablegen und den Pfad eintragen. Hochladen geht für PNG, JPG und WebP.' }),
+        txt(d, 'logoUnterzeile', 'Zeile unter dem Zeichen', { ph: k === 'haustechnik' ? 'Partner GmbH' : 'Immobilien AG' })
+      ])
+    ];
+  }
+
+  /* ---------- Startbereich ---------- */
+  function buildHero(k) {
+    var co = S.c[k], x = obj(co, 'hero');
+    var kids = [txt(x, 'kicker', 'Kleine Zeile über dem Titel'), area(x, 'titel', 'Titel', { rows: 2 }), area(x, 'text', 'Text'),
+      txt(x, 'button', 'Button', { hint: 'Führt zum Kontaktformular.' }), linesF(x, 'punkte', 'Punkte mit Haken', 'Ein Punkt pro Zeile, am besten drei bis vier.')];
+    var pics = grp('Bilder', (k === 'haustechnik' ? 'Zwei eigene Fotos, das zweite liegt leicht versetzt darüber. ' : '') +
+      'Ohne Bilder zeigt die Seite die Zeichnung aus dem Bauablauf' + (k === 'immobilien' ? ' (das fertige Haus).' : '.'),
+      [media(x, 'bild1', 'Grosses Bild', 'image', { none: 'Kein Bild, es wird die Zeichnung gezeigt' }), media(x, 'bild2', 'Kleines Bild', 'image', { none: 'Kein zweites Bild' })]);
+    return [grp('Text', null, kids), pics, grp('Laufband', 'Läuft unter dem Startbereich durch.', [linesF(co, 'laufband', 'Wörter', 'Ein Wort pro Zeile.', 5)])];
+  }
+
+  /* ---------- Bauablauf ---------- */
+  function buildStory(k) {
+    var co = S.c[k], s = obj(co, 'story');
+    if (!s.medium) s.medium = 'animation';
+    var steps = arr(s, 'schritte');
+    var anim = s.medium !== 'bilder' && s.medium !== 'video';
+    if (anim) while (steps.length < 9) steps.push({ titel: '', text: '' });
+    var out = [aktiv(s), grp('Text', null, [txt(s, 'kicker', 'Kleine Zeile'), area(s, 'titel', 'Titel', { rows: 2 }), area(s, 'text', 'Text')])];
+    out.push(grp('Was beim Scrollen läuft', null, [
+      pick(s, 'medium', 'Darstellung', [['animation', 'Gezeichnete Animation'], ['bilder', 'Eigenes Video oder Fotos (Bildfolge)'], ['video', 'Video direkt (MP4)']], { redo: true }),
+      anim ? h('p', { class: 'fld__h', style: 'margin:-6px 0 14px', text: k === 'haustechnik' ? 'Die Zeichnung baut Schritt für Schritt Heizung, Lüftung und Sanitär ein, bis zur Fertigmontage.' : 'Die Zeichnung baut das Haus vom leeren Grundstück bis zur Schlüsselübergabe.' }) : null,
+      anim ? media(s, 'schlussbild', 'Echtes Foto am Schluss', 'image', { hint: 'Am Ende der Animation blendet die Zeichnung in dieses Foto über. Leer lassen, wenn kein passendes Foto da ist.' }) : null,
+      anim ? txt(s, 'schlussText', 'Text zum Foto', { ph: 'z.B. Echtes Projekt von uns' }) : null,
+      s.medium === 'video' ? media(s, 'video', 'Video', 'video', { hint: 'MP4, am besten 10 bis 30 Sekunden und ohne Ton. Ruckelt es beim Scrollen, besser «Bildfolge» wählen.' }) : null,
+      txt(s, 'hinweis', 'Hinweis im Bild', { ph: 'z.B. Visualisierung', hint: 'Bei Bildern oder Videos, die mit KI erstellt wurden, hier «Visualisierung» eintragen. Sonst könnte es als Irreführung gelten.' })
+    ]));
+    if (s.medium === 'bilder') out.push(framesTool(k, s));
+    out.push(listEd(s, 'schritte', 'Schritte', {
+      item: 'Schritt', num: true, fixed: anim, min: 1, limit: anim ? 9 : 0,
+      hint: anim ? 'Die Animation hat neun Schritte. Pro Schritt ein Titel und ein kurzer Text.' : 'Die Texte erscheinen nacheinander, verteilt über die ganze Bildfolge.',
+      make: function () { return { titel: '', text: '' }; },
+      fields: function (it) { return [txt(it, 'titel', 'Titel'), area(it, 'text', 'Text', { rows: 2 })]; }
+    }));
+    return out;
+  }
+
+  /* Video oder Fotos in eine Bildfolge umwandeln */
+  function framesTool(k, s) {
+    var o = { count: '120', width: '1280' };
+    var bf = s.bilderfolge;
+    var has = bf && (bf.count || (bf.urls && bf.urls.length));
+    var first = has ? (bf.urls ? bf.urls[0] : bf.base + pad4(0) + '.' + (bf.ext || 'jpg')) : '';
+    var bar = h('span'), barBox = h('div', { class: 'bar', hidden: true }, bar), stateTxt = h('p', { class: 'muted', hidden: true });
+    var cancel = { on: false };
+    var stopBtn = btn('Abbrechen', function () { cancel.on = true; }, 'btn--sm btn--ghost'); stopBtn.hidden = true;
+    var b1 = btn('Video umwandeln', function () { chooseRaw('video/*,.mp4,.mov,.m4v', false, function (f) { run('video', f); }); }, 'btn--sm', 'film');
+    var b2 = btn('Fotos verwenden', function () { chooseRaw('image/*', true, function (f) { run('fotos', f); }); }, 'btn--sm btn--ghost', 'image');
+    function prog(text, p) { stateTxt.hidden = false; stateTxt.textContent = text; barBox.hidden = false; bar.style.width = Math.round(p * 100) + '%'; }
+    function busy(on) { b1.disabled = b2.disabled = on; stopBtn.hidden = !on; }
+    function run(kind, files) {
+      cancel.on = false; busy(true);
+      var count = parseInt(o.count, 10), width = parseInt(o.width, 10), isC = function () { return cancel.on; };
+      var make = kind === 'video'
+        ? extractVideo(files[0], count, width, function (p) { prog('Bilder aus dem Video holen … ' + Math.round(p * 100) + ' %', p * 0.5); }, isC)
+        : extractPhotos(files, width, function (p) { prog('Fotos vorbereiten … ' + Math.round(p * 100) + ' %', p * 0.5); }, isC);
+      make.then(function (res) {
+        if (S.mode === 'lokal') {
+          return { urls: res.blobs.map(function (b) { return URL.createObjectURL(b); }), count: res.blobs.length, width: res.width, height: res.height, lokal: true };
+        }
+        var set = k + '-' + Date.now().toString(36);
+        return uploadFrames(set, res, function (p) { prog('Hochladen … ' + Math.round(p * 100) + ' %', 0.5 + p * 0.5); }, isC).then(function (d) {
+          return { base: d.base, count: d.count, width: d.width, height: d.height, ext: d.ext, pad: d.pad };
+        });
+      }).then(function (m) {
+        busy(false);
+        s.bilderfolge = m;
+        s.medium = 'bilder';
+        changed('redo');
+        toast(S.mode === 'lokal' ? 'Bildfolge erstellt. Ohne Server bleibt sie nur, bis diese Seite neu geladen wird.' : 'Bildfolge mit ' + m.count + ' Bildern erstellt. Zum Veröffentlichen speichern.');
+      }, function (e) {
+        busy(false); barBox.hidden = true;
+        stateTxt.hidden = false; stateTxt.textContent = e.cancelled ? 'Abgebrochen.' : e.message;
+        stateTxt.className = e.cancelled ? 'muted' : 'err';
+      });
+    }
+    var info = has
+      ? h('div', { class: 'frm__state' }, [h('img', { src: src(first), alt: '' }), h('div', null, [h('b', { text: 'Bildfolge vorhanden' }), h('p', { class: 'muted', text: (bf.count || bf.urls.length) + ' Bilder, ' + bf.width + ' × ' + bf.height + ' Pixel' + (bf.lokal ? ', nur in diesem Browser' : '') }),
+        btn('Entfernen', function () { s.bilderfolge = null; changed('redo'); }, 'btn--sm btn--ghost')])])
+      : h('div', { class: 'frm__state' }, h('p', { class: 'muted', text: 'Noch keine Bildfolge. Bis dahin zeigt die Website die gezeichnete Animation.' }));
+    return h('section', { class: 'frm' }, [
+      h('h2', { class: 'grp__t', text: 'Bildfolge' }),
+      h('p', { class: 'grp__h', text: 'Ein Video oder eine Fotoserie wird in Einzelbilder zerlegt. Beim Scrollen läuft es dann vor und zurück, auch auf dem Handy flüssig.' }),
+      info,
+      h('div', { class: 'frm__opts' }, [
+        pick(o, 'count', 'Anzahl Bilder (bei Video)', [['60', '60, schnell geladen'], ['90', '90'], ['120', '120, empfohlen'], ['180', '180, sehr flüssig']]),
+        pick(o, 'width', 'Breite', [['960', '960 Pixel'], ['1280', '1280 Pixel, empfohlen'], ['1600', '1600 Pixel']])
+      ]),
+      h('div', { class: 'frm__btns' }, [b1, b2, stopBtn]),
+      barBox, stateTxt,
+      h('ul', { class: 'tips' }, [
+        h('li', { text: 'Video: langsam und ruhig filmen, am besten vom Rohbau bis zum fertigen Raum (Zeitraffer oder mehrere Clips zusammengeschnitten).' }),
+        h('li', { text: 'Fotos: mehrere Fotos derselben Baustelle, immer vom gleichen Standort. Die Reihenfolge richtet sich nach dem Dateinamen.' }),
+        h('li', { text: 'Nur eigene Aufnahmen. Bei Kundenobjekten vorher das Einverständnis einholen.' })
+      ])
+    ]);
+  }
+
+  function cancelled() { var e = new Error('Abgebrochen.'); e.cancelled = true; return e; }
+  function chooseRaw(accept, multiple, cb) {
+    var inp = h('input', { type: 'file', accept: accept, multiple: multiple, style: 'position:fixed;left:-999px' });
+    inp.addEventListener('change', function () { if (inp.files && inp.files.length) cb(inp.files); inp.remove(); });
+    D.body.appendChild(inp);
+    inp.click();
+  }
+  function extractVideo(file, count, maxW, onP, isC) {
+    return new Promise(function (resolve, reject) {
+      var v = h('video', { muted: true, playsinline: true, preload: 'auto', style: 'position:fixed;left:-9999px;top:0;width:2px;height:2px;opacity:0' });
+      var url = URL.createObjectURL(file), out = [], i = 0, cv, ctx, w, hh, dur, done = false;
+      v.muted = true; v.playsInline = true;
+      function end(err, res) { if (done) return; done = true; v.removeAttribute('src'); v.load(); v.remove(); URL.revokeObjectURL(url); if (err) reject(err); else resolve(res); }
+      v.onerror = function () { end(new Error('Dieses Video kann der Browser nicht öffnen. Bitte als MP4 speichern und nochmals versuchen.')); };
+      v.onloadedmetadata = function () {
+        dur = v.duration;
+        if (!isFinite(dur) || dur <= 0 || !v.videoWidth) return end(new Error('Die Länge des Videos ist unbekannt. Bitte als MP4 speichern.'));
+        w = Math.min(maxW, v.videoWidth); hh = Math.round(v.videoHeight * w / v.videoWidth);
+        cv = D.createElement('canvas'); cv.width = w; cv.height = hh; ctx = cv.getContext('2d');
+        next();
+      };
+      v.onseeked = function () {
+        if (done) return;
+        ctx.drawImage(v, 0, 0, w, hh);
+        cv.toBlob(function (b) {
+          if (!b) return end(new Error('Ein Einzelbild konnte nicht erstellt werden.'));
+          out.push(b); i++; onP(i / count); next();
+        }, 'image/jpeg', 0.82);
+      };
+      function next() {
+        if (isC()) return end(cancelled());
+        if (i >= count) return end(null, { blobs: out, width: w, height: hh });
+        v.currentTime = Math.max(0.001, count < 2 ? 0 : i * (dur - 0.08) / (count - 1));
+      }
+      D.body.appendChild(v);
+      v.src = url;
+      v.load();
+    });
+  }
+  function loadImage(file) {
+    if (W.createImageBitmap) {
+      return createImageBitmap(file, { imageOrientation: 'from-image' }).catch(function () { return createImageBitmap(file); }).catch(function () { return viaImg(file); });
+    }
+    return viaImg(file);
+  }
+  function viaImg(file) {
+    return new Promise(function (resolve, reject) {
+      var u = URL.createObjectURL(file), im = new Image();
+      im.onload = function () { resolve(im); setTimeout(function () { URL.revokeObjectURL(u); }, 1000); };
+      im.onerror = function () { URL.revokeObjectURL(u); reject(new Error('«' + file.name + '» kann der Browser nicht öffnen. iPhone-Fotos (HEIC) bitte als JPEG speichern.')); };
+      im.src = u;
+    });
+  }
+  function extractPhotos(files, maxW, onP, isC) {
+    var list = [].slice.call(files).filter(function (f) { return /^image\//.test(f.type) || /\.(jpe?g|png|webp|heic)$/i.test(f.name); })
+      .sort(function (a, b) { return a.name.localeCompare(b.name, 'de', { numeric: true }); });
+    if (list.length < 2) return Promise.reject(new Error('Bitte mindestens zwei Fotos auswählen.'));
+    if (list.length > 400) return Promise.reject(new Error('Höchstens 400 Fotos auf einmal.'));
+    var out = [], w = 0, hh = 0, cv = D.createElement('canvas'), ctx = cv.getContext('2d');
+    function one(i) {
+      if (isC()) return Promise.reject(cancelled());
+      if (i >= list.length) return Promise.resolve({ blobs: out, width: w, height: hh });
+      return loadImage(list[i]).then(function (im) {
+        var iw = im.width || im.naturalWidth, ih = im.height || im.naturalHeight;
+        if (!w) { w = Math.min(maxW, iw); hh = Math.round(ih * w / iw); cv.width = w; cv.height = hh; }
+        var k = Math.max(w / iw, hh / ih), dw = iw * k, dh = ih * k;
+        ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, w, hh);
+        ctx.drawImage(im, (w - dw) / 2, (hh - dh) / 2, dw, dh);
+        if (im.close) im.close();
+        return new Promise(function (r) { cv.toBlob(r, 'image/jpeg', 0.85); });
+      }).then(function (b) { out.push(b); onP((i + 1) / list.length); return one(i + 1); });
+    }
+    return one(0);
+  }
+  function uploadFrames(set, res, onP, isC) {
+    var n = res.blobs.length, done = 0, next = 0, active = 0, failed = false;
+    var up = guard(function (path, form) { return send(path, form); });
+    return new Promise(function (resolve, reject) {
+      function fail(e) { if (!failed) { failed = true; reject(e); } }
+      function pump() {
+        if (failed) return;
+        if (isC()) return fail(cancelled());
+        while (active < 4 && next < n) start(next++, 0);
+        if (done === n) resolve();
+      }
+      function start(i, tries) {
+        active++;
+        var f = new FormData();
+        f.append('file', res.blobs[i], pad4(i) + '.jpg');
+        up('upload.php?action=frame&set=' + set + '&i=' + i, f).then(function () {
+          active--; done++; onP(done / n); pump();
+        }, function (e) {
+          active--;
+          if (tries < 2 && (e.offline || e.status >= 500)) setTimeout(function () { start(i, tries + 1); }, 900);
+          else fail(e);
+        });
+      }
+      pump();
+    }).then(function () {
+      return guard(function () { return api('upload.php?action=frames_done&set=' + set, { method: 'POST', json: { count: n, width: res.width, height: res.height, ext: 'jpg' } }); })();
+    });
+  }
+
+  /* ---------- Angebot, Band, Projekte, Objekte ---------- */
+  function buildAngebot(k) {
+    var co = S.c[k], L = obj(co, 'leistungen');
+    var topics = function () { return [['', '(kein Thema)']].concat(lines(co.kontakt && co.kontakt.themen).map(function (t) { return [t, t]; })); };
+    return [
+      grp('Text', null, [txt(L, 'kicker', 'Kleine Zeile'), area(L, 'titel', 'Titel', { rows: 2 }), area(L, 'text', 'Text')]),
+      listEd(L, 'liste', 'Leistungen', {
+        item: 'Leistung', hint: 'Jede Leistung ist eine Karte mit Symbol. Der Button öffnet das Formular mit dem passenden Thema.',
+        make: function () { return { icon: 'service', titel: '', text: '', thema: '' }; },
+        fields: function (it) {
+          return [pick(it, 'icon', 'Symbol', ICONS), txt(it, 'titel', 'Titel'), area(it, 'text', 'Text'),
+            pick(it, 'thema', 'Thema im Formular', topics(), { hint: 'Die Themen stehen unter «Kontakt».' })];
+        }
+      })
+    ];
+  }
+  function buildBand(k) {
+    var b = obj(S.c[k], 'band');
+    return [aktiv(b), grp(null, k === 'haustechnik' ? 'Auffälliger Streifen mit der Telefonnummer für Störungen.' : 'Auffälliger Streifen mit einem Hinweis und einem Button.', [
+      txt(b, 'kicker', 'Kleine Zeile'), area(b, 'titel', 'Titel', { rows: 2 }), area(b, 'text', 'Text'), txt(b, 'button', 'Button'),
+      pick(b, 'ziel', 'Der Button', [['telefon', 'ruft an (Telefonnummer der Firma)'], ['kontakt', 'führt zum Kontaktformular']])
+    ])];
+  }
+  function buildProjekte(k) {
+    var P = obj(S.c[k], 'projekte');
+    return [aktiv(P), grp('Text', null, [txt(P, 'kicker', 'Kleine Zeile'), area(P, 'titel', 'Titel', { rows: 2 }), area(P, 'text', 'Text')]),
+      listEd(P, 'liste', 'Fotos', {
+        item: 'Foto', open: false, thumb: function (it) { return it.bild; },
+        hint: 'Nur eigene Fotos. Bei Bädern von Kunden vorher das Einverständnis einholen. Der Titel ist auch der Text für Suchmaschinen und Screenreader.',
+        make: function () { return { bild: '', titel: '' }; },
+        fields: function (it, i, re) { return [media(it, 'bild', 'Foto', 'image', { on: re }), txt(it, 'titel', 'Titel')]; }
+      })];
+  }
+  function buildObjekte(k) {
+    var O = obj(S.c[k], 'objekte');
+    return [aktiv(O), grp('Text', null, [txt(O, 'kicker', 'Kleine Zeile'), area(O, 'titel', 'Titel', { rows: 2 }), area(O, 'text', 'Text')]),
+      listEd(O, 'liste', 'Objekte', {
+        item: 'Objekt', thumb: function (it) { return it.bild; },
+        empty: 'Zurzeit keine Objekte. Die Website zeigt dann den Text unten.',
+        make: function () { return { titel: '', art: 'Eigentumswohnung', status: 'Verfügbar', ort: '', zimmer: '', flaeche: '', preis: '', bezug: '', bild: '', video: '', text: '', dokument: '', hinweis: '' }; },
+        fields: function (it, i, re) {
+          return [
+            txt(it, 'titel', 'Titel', { ph: 'z.B. 4.5-Zimmer-Wohnung mit Gartensitzplatz' }),
+            h('div', { class: 'row2 row2--even' }, [
+              txt(it, 'art', 'Art', { list: ['Eigentumswohnung', 'Mietwohnung', 'Einfamilienhaus', 'Doppeleinfamilienhaus', 'Reiheneinfamilienhaus', 'Mehrfamilienhaus', 'Grundstück', 'Gewerbe'] }),
+              txt(it, 'status', 'Status', { list: ['Verfügbar', 'Reserviert', 'Verkauft', 'Vermietet', 'In Planung', 'Im Bau'] })]),
+            txt(it, 'ort', 'Ort', { ph: 'z.B. 8957 Spreitenbach' }),
+            h('div', { class: 'row2 row2--even' }, [txt(it, 'zimmer', 'Zimmer', { ph: 'z.B. 4.5' }), txt(it, 'flaeche', 'Fläche', { ph: 'z.B. 112 m²' })]),
+            h('div', { class: 'row2 row2--even' }, [txt(it, 'preis', 'Preis', { ph: 'z.B. CHF 1 150 000' }), txt(it, 'bezug', 'Bezug', { ph: 'z.B. ab Sommer 2027' })]),
+            area(it, 'text', 'Beschreibung'),
+            media(it, 'bild', 'Bild', 'image', { on: re }),
+            media(it, 'video', 'Video (optional)', 'video', { hint: 'Zum Beispiel ein Rundgang. MP4, ohne Ton.' }),
+            txt(it, 'hinweis', 'Hinweis auf dem Bild', { ph: 'z.B. Visualisierung', hint: 'Bei Renderings oder KI-Bildern «Visualisierung» eintragen.' }),
+            media(it, 'dokument', 'Dokumentation (PDF)', 'pdf')
+          ];
+        }
+      }),
+      grp('Wenn keine Objekte ausgeschrieben sind', null, [txt(O, 'leerTitel', 'Titel'), area(O, 'leerText', 'Text')])];
+  }
+  function buildWerte(k) {
+    var V = obj(S.c[k], 'werte');
+    return [aktiv(V), grp(null, null, [area(V, 'titel', 'Titel', { rows: 2 })]),
+      listEd(V, 'liste', 'Werte', { item: 'Wert', hint: 'Am besten genau drei.', make: function () { return { titel: '', text: '' }; },
+        fields: function (it) { return [txt(it, 'titel', 'Titel'), area(it, 'text', 'Text')]; } })];
+  }
+  function buildTeam(k) {
+    var co = S.c[k], T = obj(co, 'team');
+    return [aktiv(T), grp('Text', null, [txt(T, 'kicker', 'Kleine Zeile'), area(T, 'titel', 'Titel', { rows: 2 }), area(T, 'text', 'Text', { rows: 5 }),
+      k === 'haustechnik' ? sw(co, 'logos', 'Logos suissetec und Lehrbetrieb zeigen') : null]),
+      listEd(T, 'personen', 'Ansprechpersonen', { item: 'Person', hint: 'Gezeigt werden Name, Funktion und Initialen, keine Fotos.',
+        title: function (it) { return it.name; }, make: function () { return { name: '', rolle: '' }; },
+        fields: function (it) { return [txt(it, 'name', 'Name'), txt(it, 'rolle', 'Funktion')]; } })];
+  }
+  function buildJobs(k) {
+    var J = obj(S.c[k], 'jobs');
+    return [aktiv(J), grp('Text', null, [txt(J, 'kicker', 'Kleine Zeile'), area(J, 'titel', 'Titel', { rows: 2 }), area(J, 'text', 'Text')]),
+      listEd(J, 'liste', 'Stellen', { item: 'Stelle', make: function () { return { art: 'Festanstellung', titel: '', text: '' }; },
+        fields: function (it) { return [txt(it, 'art', 'Art', { list: ['Festanstellung', 'Teilzeit', 'Lehrstelle', 'Spontanbewerbung'] }), txt(it, 'titel', 'Titel'), area(it, 'text', 'Text')]; } })];
+  }
+  function buildKontakt(k) {
+    var co = S.c[k], x = obj(co, 'kontakt');
+    return [grp('Text', null, [txt(x, 'kicker', 'Kleine Zeile'), area(x, 'titel', 'Titel', { rows: 2 }), area(x, 'text', 'Text')]),
+      grp('Formular', 'Anfragen gehen fest an ' + MAIL[k] + '. Das ist auf dem Server eingestellt (api/config.php), damit die zwei Firmen nie vermischt werden.', [
+        linesF(x, 'themen', 'Themen zur Auswahl', 'Ein Thema pro Zeile. Die Karten unter «Angebot» können ein Thema vorauswählen.', 6)])];
+  }
+  function buildImpressum(k) {
+    var im = obj(S.c[k], 'impressum');
+    var empty = ['vertretung', 'firmennummer', 'uid', 'mwst'].some(function (f) { return !val(im[f]).trim(); });
+    return [
+      empty ? h('div', { class: 'msg msg--warn', text: 'Es fehlen Pflichtangaben. Die Angaben stehen im Handelsregister (zefix.ch) und auf der MWST-Bestätigung.' }) : null,
+      grp(NAME[k], 'Erscheint auf der Seite Impressum. Adresse, Telefon und E-Mail kommen aus «Firma & Farben».', [
+        area(im, 'vertretung', 'Vertretungsberechtigte Personen', { rows: 2, req: true, hint: 'Eine Person pro Zeile, mit Funktion.' }),
+        txt(im, 'register', 'Handelsregister', { ph: 'Handelsregister des Kantons Aargau' }),
+        txt(im, 'firmennummer', 'Firmennummer', { req: true, ph: 'CH-400.…', spell: false }),
+        txt(im, 'uid', 'UID', { req: true, ph: 'CHE-123.456.789', spell: false }),
+        txt(im, 'mwst', 'MWST-Nummer', { req: true, ph: 'CHE-123.456.789 MWST', spell: false })
+      ])];
+  }
+
+  /* ---------- Rechtliches ---------- */
+  function mdHelp() { return 'Formatierung: «## Titel» am Zeilenanfang ergibt einen Zwischentitel, «- » eine Aufzählung, eine leere Zeile einen neuen Absatz. E-Mail-Adressen und Links werden automatisch verlinkt.'; }
+  function buildRechtImpressum() {
+    var r = obj(S.c, 'rechtliches');
+    return [grp(null, null, [txt(r, 'stand', 'Stand', { ph: 'z.B. Dezember 2026', hint: 'Steht unten auf Impressum und Datenschutz.' }),
+      area(r, 'impressumText', 'Text unter den Firmenangaben', { rows: 12, md: true, hint: mdHelp() })])];
+  }
+  function buildDatenschutz() {
+    var r = obj(S.c, 'rechtliches');
+    return [
+      h('div', { class: 'msg msg--info', text: 'Wird etwas an der Website geändert, das Daten betrifft (z.B. Google Maps einbetten, Analyse-Tools, Newsletter), muss die Datenschutzerklärung angepasst werden.' }),
+      grp(null, null, [
+        txt(r, 'hoster', 'Hosting-Anbieter', { req: true, ph: 'z.B. Firmenname AG, Ort, Schweiz', hint: 'Wird im Text bei {hoster} eingesetzt. Leer steht dort «unserem Hosting-Anbieter».' }),
+        area(r, 'datenschutz', 'Datenschutzerklärung', { rows: 20, md: true, hint: mdHelp() })])];
+  }
+
+  /* ---------- Bilder & Dateien ---------- */
+  function allMedia() {
+    if (S.mode === 'server') {
+      if (S.medien) return Promise.resolve(S.medien);
+      return guard(function () { return api('medien.php'); })().then(function (d) { S.medien = d.dateien; return S.medien; });
+    }
+    var used = {};
+    JSON.stringify(S.c).replace(/"((?:assets\/img|uploads)\/[^"]+\.(?:jpe?g|png|webp|mp4|pdf))"/g, function (m, u) { used[u] = 1; return m; });
+    var out = S.lokalDateien.slice();
+    Object.keys(used).forEach(function (u) { if (!/^assets\/img\/.+-900\.jpg$/.test(u)) out.push({ url: u, typ: /\.mp4$/.test(u) ? 'video' : /\.pdf$/.test(u) ? 'pdf' : 'image' }); });
+    FOTOS.forEach(function (n) { out.push({ url: 'assets/img/' + n + '-900.jpg', typ: 'image', mitgeliefert: true }); });
+    return Promise.resolve(out);
+  }
+  function gallery(items, onPick) {
+    var json = JSON.stringify(S.c);
+    if (!items.length) return h('p', { class: 'lst__empty', text: 'Noch keine Dateien.' });
+    return h('div', { class: 'gal' }, items.map(function (m) {
+      var inUse = json.indexOf('"' + m.url + '"') >= 0;
+      return h('button', { type: 'button', class: 'gal__i', title: m.url, onclick: function () { onPick(m); } }, [
+        m.typ === 'image' ? h('img', { src: thumb(m.url), alt: '', loading: 'lazy' }) : h('div', { class: 'gal__f', html: ic(m.typ === 'video' ? 'film' : 'doc') }),
+        h('span', { class: 'gal__n', text: fileName(m.url) }),
+        m.groesse ? h('span', { text: kb(m.groesse) + (m.mitgeliefert ? ' · mitgeliefert' : '') }) : (m.mitgeliefert ? h('span', { text: 'mitgeliefert' }) : null),
+        inUse ? h('span', { class: 'gal__use', text: 'verwendet' }) : null
+      ]);
+    }));
+  }
+  function pickMedia(kind, cb) {
+    var body = h('div', null, h('p', { class: 'muted', text: 'Lädt …' }));
+    var d = dialog({ title: kind === 'image' ? 'Bild auswählen' : kind === 'video' ? 'Video auswählen' : 'PDF auswählen', head: true, wide: true, body: body });
+    allMedia().then(function (list) {
+      body.textContent = '';
+      body.appendChild(h('div', { class: 'row', style: 'margin-bottom:14px' }, [btn('Neue Datei hochladen', function () { chooseFile(kind, function (u) { d.close(); cb(u); }); }, 'btn--sm', 'upload')]));
+      body.appendChild(gallery(list.filter(function (m) { return m.typ === kind; }), function (m) { d.close(); cb(m.url); }));
+    }, function (e) { body.textContent = ''; body.appendChild(h('p', { class: 'err', text: e.message })); });
+  }
+  var ACCEPT = { image: 'image/jpeg,image/png,image/webp,image/heic,image/heif,.heic', video: 'video/mp4,.mp4,.m4v', pdf: 'application/pdf,.pdf' };
+  function chooseFile(kind, cb) { chooseRaw(ACCEPT[kind], false, function (files) { uploadFile(files[0], kind).then(cb, errToast); }); }
+
+  /* Bilder vor dem Hochladen verkleinern (schneller, und Handyfotos passen unter die Server-Grenze) */
+  function shrink(file, maxPx, quality) {
+    return loadImage(file).then(function (im) {
+      var iw = im.width || im.naturalWidth, ih = im.height || im.naturalHeight, k = Math.min(1, maxPx / Math.max(iw, ih));
+      var cv = D.createElement('canvas'); cv.width = Math.round(iw * k); cv.height = Math.round(ih * k);
+      var ctx = cv.getContext('2d');
+      ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, cv.width, cv.height);
+      ctx.drawImage(im, 0, 0, cv.width, cv.height);
+      if (im.close) im.close();
+      return new Promise(function (r) { cv.toBlob(function (b) { r({ blob: b, canvas: cv }); }, 'image/jpeg', quality); });
+    });
+  }
+  function baseName(n) { return String(n || 'datei').replace(/\.[^.]+$/, ''); }
+  function uploadFile(file, kind) {
+    if (!file) return Promise.reject(new Error('Keine Datei.'));
+    var isHeic = /hei[cf]$/i.test(file.type) || /\.hei[cf]$/i.test(file.name);
+    if (kind === 'video' && !/mp4|m4v/i.test(file.type + file.name)) return Promise.reject(new Error('Videos bitte als MP4 hochladen. iPhone-Videos (.mov) zuerst als MP4 speichern oder unter «Bauablauf» die Bildfolge verwenden.'));
+    if (kind === 'pdf' && !/pdf/i.test(file.type + file.name)) return Promise.reject(new Error('Hier bitte ein PDF hochladen.'));
+    if (S.mode === 'lokal') {
+      if (kind !== 'image') {
+        var u = URL.createObjectURL(file);
+        S.lokalDateien.unshift({ url: u, typ: kind });
+        toast('Ohne Server bleibt die Datei nur, bis diese Seite neu geladen wird.');
+        return Promise.resolve(u);
+      }
+      return shrink(file, 1600, 0.84).then(function (r) {
+        var data = r.canvas.toDataURL('image/jpeg', 0.84);
+        S.lokalDateien.unshift({ url: data, typ: 'image' });
+        toast('Ohne Server wird das Bild nur in diesem Browser gespeichert.');
+        return data;
+      });
+    }
+    var lim = (S.status && S.status.limits) || {};
+    var maxPhp = bytes(S.status && S.status.uploadMax) || 0;
+    var prep = Promise.resolve({ blob: file, name: file.name });
+    if (kind === 'image' && (isHeic || file.size > 4 * 1048576 || (maxPhp && file.size > maxPhp))) {
+      prep = shrink(file, lim.imageMaxPx || 2400, 0.88).then(function (r) { return { blob: r.blob, name: baseName(file.name) + '.jpg' }; });
+    }
+    return prep.then(function (p) {
+      var max = (kind === 'image' ? lim.imageMb || 15 : kind === 'video' ? lim.videoMb || 120 : lim.pdfMb || 20) * 1048576;
+      if (maxPhp) max = Math.min(max, maxPhp);
+      if (p.blob.size > max) throw new Error('Die Datei ist zu gross (' + kb(p.blob.size) + '). Erlaubt sind ' + kb(max) + (maxPhp && max === maxPhp ? '. Die Grenze kann der Hoster erhöhen (upload_max_filesize).' : '.'));
+      var t = toast('«' + p.name + '» wird hochgeladen …', { sticky: true, progress: 0 });
+      var f = new FormData();
+      f.append('file', p.blob, p.name);
+      return guard(function () { return send('upload.php', f, function (q) { t.set(null, q); }); })().then(function (d) {
+        t.close(); S.medien = null;
+        toast('Hochgeladen.');
+        return d.url;
+      }, function (e) { t.close(); throw e; });
+    });
+  }
+
+  function buildMedien() {
+    var box = h('div', null, h('p', { class: 'muted', text: 'Lädt …' }));
+    function load() {
+      allMedia().then(function (list) {
+        box.textContent = '';
+        box.appendChild(gallery(list, function (m) {
+          dialog({ title: fileName(m.url), head: true, body: [
+            m.typ === 'image' ? h('img', { src: src(m.url), alt: '', style: 'width:100%;border-radius:8px;margin-bottom:12px' }) : null,
+            h('p', { class: 'muted', text: /^(data|blob):/.test(m.url) ? 'Nur in diesem Browser gespeichert.' : 'Pfad: ' + m.url }),
+            h('p', { class: 'muted', text: 'Zum Verwenden beim gewünschten Feld auf «Auswählen» klicken.' })] });
+        }));
+      }, function (e) { box.textContent = ''; box.appendChild(h('p', { class: 'err', text: e.message })); });
+    }
+    load();
+    return [
+      h('p', { class: 'sec__intro', text: S.mode === 'server' ? 'Bilder werden beim Hochladen verkleinert, gedreht und ohne Standort- und Kameradaten gespeichert.' : 'Ohne Server sind hochgeladene Bilder nur in diesem Browser gespeichert.' }),
+      h('div', { class: 'row', style: 'margin-bottom:16px;flex-wrap:wrap' }, [
+        btn('Bild hochladen', function () { chooseFile('image', function () { load(); }); }, 'btn--sm', 'upload'),
+        btn('Video hochladen', function () { chooseFile('video', function () { load(); }); }, 'btn--sm btn--ghost', 'film'),
+        btn('PDF hochladen', function () { chooseFile('pdf', function () { load(); }); }, 'btn--sm btn--ghost', 'doc')
+      ]),
+      box
+    ];
+  }
+
+  /* ---------- Sicherungen ---------- */
+  function buildSicherungen() {
+    var box = h('div', null, h('p', { class: 'muted', text: 'Lädt …' }));
+    guard(function () { return api('backups.php'); })().then(function (d) {
+      box.textContent = '';
+      if (!d.backups.length) { box.appendChild(h('p', { class: 'lst__empty', text: 'Noch keine Sicherungen. Vor jedem Speichern wird automatisch eine angelegt.' })); return; }
+      d.backups.forEach(function (b) {
+        box.appendChild(h('div', { class: 'bk__row' }, [h('b', { text: b.date }), h('span', { class: 'muted', text: kb(b.size) }), btn('Wiederherstellen', function () { restore(b); }, 'btn--sm btn--ghost')]));
+      });
+    }, function (e) { box.textContent = ''; box.appendChild(h('p', { class: 'err', text: e.message })); });
+    return [h('p', { class: 'sec__intro', text: 'Vor jedem Speichern sichert der Server den bisherigen Stand. Die letzten 30 Stände bleiben erhalten.' }),
+      btn('Alles herunterladen (content.js)', download, 'btn--sm btn--ghost', 'download'), h('div', { style: 'height:14px' }), box];
+  }
+  function restore(b) {
+    dialog({
+      title: 'Stand vom ' + b.date + ' wiederherstellen?',
+      text: 'Der aktuelle Stand wird vorher gesichert und kann so ebenfalls wiederhergestellt werden.' + (dirty() ? ' Achtung: Nicht gespeicherte Änderungen gehen verloren.' : ''),
+      buttons: [['Abbrechen'], ['Wiederherstellen', function () {
+        guard(function () { return api('backups.php', { method: 'POST', json: { action: 'restore', name: b.name } }); })()
+          .then(function () { return api('content.php'); })
+          .then(function (d) {
+            S.c = d.content; S.saved = JSON.stringify(d.content); S.savedAt = d.savedAt; drop(KEY_DRAFT);
+            renderNav(); show(S.sec); sendContent(); status();
+            toast('Stand vom ' + b.date + ' wiederhergestellt.');
+          }, errToast);
+      }, 'primary']]
+    });
+  }
+
+  /* ---------- Ohne Server: veröffentlichen ---------- */
+  function contentJs() { return 'window.ADERA_CONTENT = ' + JSON.stringify(cleanCopy(), null, 2) + ';\n'; }
+  function download() {
+    try {
+      var a = h('a', { href: URL.createObjectURL(new Blob([contentJs()], { type: 'text/javascript' })), download: 'content.js' });
+      D.body.appendChild(a); a.click(); a.remove();
+      toast('content.js wird heruntergeladen.');
+    } catch (e) { toast('Herunterladen geht hier nicht. Bitte «Kopieren» verwenden.', { err: true }); }
+  }
+  function copy(text) {
+    function fallback() {
+      var ta = h('textarea', { style: 'position:fixed;left:-9999px' }); ta.value = text; D.body.appendChild(ta); ta.select();
+      var ok = false; try { ok = D.execCommand('copy'); } catch (e) { /* nichts */ }
+      ta.remove();
+      toast(ok ? 'Kopiert.' : 'Kopieren geht hier nicht.', { err: !ok });
+    }
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(function () { toast('Kopiert.'); }, fallback);
+    else fallback();
+  }
+  function buildLokal() {
+    return [
+      h('div', { class: 'msg msg--warn', text: 'Der Admin läuft gerade ohne Server. ' + S.note }),
+      grp('So kommen die Änderungen auf die Website', null, [
+        h('ol', { style: 'margin:0 0 14px;padding-left:20px' }, [
+          h('li', { text: 'Änderungen machen und speichern.' }),
+          h('li', { text: '«content.js herunterladen» klicken.' }),
+          h('li', { text: 'Die Datei beim Hoster in den Ordner «content» hochladen und die alte ersetzen.' })
+        ]),
+        h('div', { class: 'row', style: 'flex-wrap:wrap;margin-bottom:14px' }, [
+          btn('content.js herunterladen', download, 'btn--sm', 'download'),
+          btn('Inhalt kopieren', function () { copy(contentJs()); }, 'btn--sm btn--ghost', 'copy')]),
+        h('p', { class: 'fld__h', text: 'Mit PHP beim Hoster speichert der Admin direkt auf der Website, mit Anmeldung und Sicherungen.' })
+      ]),
+      grp('Zurücksetzen', 'Alle Änderungen in diesem Browser verwerfen und wieder mit dem Stand der Datei content.js beginnen.', [
+        btn('Auf content.js zurücksetzen', function () {
+          dialog({ title: 'Alle Änderungen verwerfen?', text: 'Gespeicherte und nicht gespeicherte Änderungen in diesem Browser gehen verloren.', buttons: [['Abbrechen'], ['Zurücksetzen', function () {
+            drop(KEY_LOCAL); drop(KEY_DRAFT);
+            S.c = clone(W.ADERA_CONTENT); S.saved = JSON.stringify(S.c); S.savedAt = '';
+            renderNav(); show(S.sec); sendContent(); status();
+            toast('Zurückgesetzt.');
+          }, 'danger']] });
+        }, 'btn--sm btn--danger')
+      ])
+    ];
+  }
+
+  /* ---------- Einstellungen ---------- */
+  function buildEinstellungen() {
+    var e = obj(S.c, 'einstellungen'), st = S.status || {};
+    return [
+      grp('Domains', 'Zeigen beide Domains auf dieselbe Website, kann jede Domain direkt auf «ihre» Firma führen.', [
+        sw(e, 'domainWeiche', 'Domain-Weiche einschalten', { redo: false }),
+        txt(e, 'domainHaustechnik', 'Domain Haustechnik', { ph: 'aderapartner.ch', spell: false, hint: 'Wer diese Domain aufruft, landet direkt bei der Haustechnik.' }),
+        txt(e, 'domainImmobilien', 'Domain Immobilien', { ph: 'aderaimmobilien.ch', spell: false, hint: 'Wer diese Domain aufruft, landet direkt bei den Immobilien.' })
+      ]),
+      S.mode === 'server' ? grp('Server', null, [h('dl', { class: 'kv' }, [
+        h('dt', { text: 'PHP' }), h('dd', { text: val(st.php) }),
+        h('dt', { text: 'Bildbearbeitung (GD)' }), h('dd', { text: st.gd ? 'vorhanden' : 'fehlt, Bilder werden unverändert gespeichert' }),
+        h('dt', { text: 'Grösste Datei' }), h('dd', { text: val(st.uploadMax) + ' (upload_max_filesize)' }),
+        h('dt', { text: 'Grösste Anfrage' }), h('dd', { text: val(st.postMax) + ' (post_max_size)' }),
+        h('dt', { text: 'Stand der Inhalte' }), h('dd', { text: fmtTime(S.savedAt) || '–' })
+      ]), h('div', { style: 'height:14px' }), btn('Abmelden', logout, 'btn--sm btn--ghost', 'logout'), h('div', { style: 'height:12px' })]) : null
+    ];
+  }
+  function logout() {
+    var go = function () { api('auth.php?action=logout', { method: 'POST' }).then(function () { S.csrf = ''; loginScreen(); }, errToast); };
+    if (!dirty()) return go();
+    dialog({ title: 'Abmelden?', text: 'Es gibt nicht gespeicherte Änderungen. Sie bleiben in diesem Browser und können nach der Anmeldung übernommen werden.', buttons: [['Abbrechen'], ['Abmelden', go, 'primary']] });
+  }
+
+  /* ======================================================================
+     Prüfen
+     ====================================================================== */
+  function checks() {
+    var c = S.c, out = [];
+    function w(sec, text, info) { out.push({ sec: sec, text: text, info: !!info }); }
+    FIRMEN.forEach(function (k) {
+      var co = c[k] || {}, f = co.firma || {}, n = f.name || NAME[k], im = co.impressum || {}, s = co.story || {}, seo = co.seo || {}, d = co.design || {};
+      if (!val(f.telefon).trim()) w(k + '-firma', n + ': Telefonnummer fehlt.');
+      if (!val(f.email).trim()) w(k + '-firma', n + ': E-Mail fehlt.');
+      else if (!/^[^@\s]+@[^@\s]+\.[a-z]{2,}$/i.test(f.email)) w(k + '-firma', n + ': E-Mail-Adresse prüfen.');
+      if ((k === 'immobilien' && /aderapartner/i.test(f.email)) || (k === 'haustechnik' && /aderaimmobilien/i.test(f.email))) w(k + '-firma', n + ': Die E-Mail gehört zur anderen Firma.');
+      var miss = [['vertretung', 'Vertretung'], ['firmennummer', 'Firmennummer'], ['uid', 'UID'], ['mwst', 'MWST-Nummer']]
+        .filter(function (x) { return !val(im[x[0]]).trim(); }).map(function (x) { return x[1]; });
+      if (miss.length) w(k + '-impressum', n + ': Im Impressum fehlt ' + joinDe(miss) + '.');
+      if (s.aktiv && s.medium === 'bilder' && !(s.bilderfolge && (s.bilderfolge.count || s.bilderfolge.urls))) w(k + '-ablauf', n + ': Bauablauf steht auf Bildfolge, aber es gibt noch keine. Bis dahin läuft die gezeichnete Animation.');
+      if (s.aktiv && s.medium === 'video' && !s.video) w(k + '-ablauf', n + ': Bauablauf steht auf Video, aber es ist keins hochgeladen.');
+      if (val(seo.titel).length > 60) w(k + '-google', n + ': Der Titel für Google ist länger als 60 Zeichen.', true);
+      if (val(seo.beschreibung).length > 160) w(k + '-google', n + ': Die Beschreibung für Google ist länger als 160 Zeichen.', true);
+      if (contrast(d.farbeDunkel, '#ffffff') < 4.5) w(k + '-firma', n + ': Die dunkle Farbe ist auf Weiss schlecht lesbar.', true);
+    });
+    if (!val((c.rechtliches || {}).hoster).trim()) w('recht-datenschutz', 'Datenschutz: Der Hosting-Anbieter fehlt.');
+    if (!val(((c.immobilien || {}).design || {}).logo)) w('immobilien-firma', 'Adera Immobilien AG: Kein eigenes Logo, es wird das Adera-Zeichen gezeigt.', true);
+    var st = c.start || {};
+    if (val((st.seo || {}).titel).length > 60) w('start-google', 'Startseite: Der Titel für Google ist länger als 60 Zeichen.', true);
+    return out;
+  }
+  function updChecks() {
+    var list = checks(), n = list.filter(function (x) { return !x.info; }).length;
+    if (ui.chkN) { ui.chkN.textContent = String(n); ui.chkN.classList.toggle('is-zero', !n); }
+    var bySec = {};
+    list.forEach(function (x) { if (!x.info) bySec[x.sec] = 1; });
+    [].forEach.call(D.querySelectorAll('.nav__a'), function (a) { var wd = a.querySelector('.w'); if (wd) wd.hidden = !bySec[a.getAttribute('data-sec')]; });
+  }
+  function showChecks() {
+    var list = checks();
+    var body = list.length ? h('div', { class: 'chk' }, list.map(function (x) {
+      return h('button', { type: 'button', class: 'chk__i' + (x.info ? ' chk__i--info' : ''), onclick: function () { d.close(); go(x.sec); } }, [h('span', { html: ic(x.info ? 'eye' : 'warn') }), h('span', { text: x.text })]);
+    })) : h('p', { class: 'chk__ok', text: 'Alles in Ordnung.' });
+    var d = dialog({ title: 'Hinweise', head: true, body: [h('p', { class: 'muted', style: 'margin-bottom:12px', text: 'Orange: sollte erledigt werden. Blau: zur Info. Speichern geht trotzdem.' }), body] });
+  }
+
+  /* ======================================================================
+     Editor
+     ====================================================================== */
+  function dirty() { return JSON.stringify(S.c) !== S.saved; }
+  /* Inhalte ohne Dateien, die nur in diesem Browser existieren (blob:) */
+  function cleanCopy() {
+    var c = clone(S.c);
+    FIRMEN.forEach(function (k) { var s = c[k] && c[k].story; if (s && s.bilderfolge && s.bilderfolge.lokal) s.bilderfolge = null; });
+    (function walk(o) {
+      for (var key in o) {
+        if (!Object.prototype.hasOwnProperty.call(o, key)) continue;
+        var v = o[key];
+        if (typeof v === 'string' && /^blob:/.test(v)) o[key] = '';
+        else if (v && typeof v === 'object') walk(v);
+      }
+    })(c);
+    return c;
+  }
+
+  var tDraft = 0, tPrev = 0, tChk = 0;
+  function changed(how) {
+    if (how === 'redo') show(S.sec, true);
+    status();
+    clearTimeout(tDraft); tDraft = setTimeout(saveDraft, 700);
+    clearTimeout(tPrev); tPrev = setTimeout(sendContent, 260);
+    clearTimeout(tChk); tChk = setTimeout(updChecks, 500);
+  }
+  function saveDraft() {
+    if (!dirty()) { drop(KEY_DRAFT); return; }
+    writeJSON(KEY_DRAFT, { mode: S.mode, base: S.savedAt, at: Date.now(), content: cleanCopy() });
+  }
+  function status() {
+    if (!ui.status) return;
+    var d = dirty();
+    ui.status.className = 'top__status' + (S.saving ? ' is-saving' : d ? ' is-dirty' : '');
+    ui.statusT.textContent = S.saving ? 'Speichert …' : d ? 'Nicht gespeichert' : (S.savedAt ? 'Gespeichert, ' + fmtTime(S.savedAt) : 'Gespeichert');
+    ui.save.disabled = S.saving || !d;
+  }
+  function save() {
+    if (S.saving || !dirty()) return;
+    S.c.stand = today();
+    if (S.mode === 'lokal') {
+      if (!writeJSON(KEY_LOCAL, { at: Date.now(), content: cleanCopy() })) {
+        toast('Speichern ging nicht: Der Speicher dieses Browsers ist voll. Grosse Bilder entfernen oder den Admin mit Server verwenden.', { err: true });
+        return;
+      }
+      S.saved = JSON.stringify(S.c); S.savedAt = new Date().toISOString(); drop(KEY_DRAFT); status();
+      toast('Gespeichert, in diesem Browser. Zum Veröffentlichen content.js herunterladen.');
+      return;
+    }
+    S.saving = true; status();
+    var body = cleanCopy(), snap = JSON.stringify(S.c);
+    guard(function () { return api('content.php', { method: 'POST', json: { content: body } }); })().then(function (d) {
+      S.saving = false; S.saved = snap; S.savedAt = d.savedAt; drop(KEY_DRAFT);
+      if (dirty()) saveDraft();
+      status();
+      toast('Gespeichert. Die Website ist aktualisiert.');
+    }, function (e) { S.saving = false; status(); errToast(e); });
+  }
+
+  function navItem(sec) {
+    var flag = sec.o.flag, k = firmOf(sec.id);
+    var off = flag && k && S.c[k][flag] && S.c[k][flag].aktiv === false;
+    return h('button', { type: 'button', class: 'nav__a' + (sec.id === S.sec ? ' is-on' : ''), 'data-sec': sec.id, onclick: function () { go(sec.id); D.body.classList.remove('nav-open'); } }, [
+      sec.label, off ? h('span', { class: 'nav__off', text: 'aus' }) : null, h('span', { class: 'w', hidden: true, title: 'Hinweis' })]);
+  }
+  function renderNav() {
+    defineSections();
+    ui.side.textContent = '';
+    var g = '';
+    SECS.forEach(function (sec) {
+      if (sec.group !== g) {
+        g = sec.group;
+        var k = firmOf(sec.id);
+        ui.side.appendChild(h('p', { class: 'nav__g' }, [g, k ? h('small', { text: S.c[k].firma && S.c[k].firma.name || NAME[k] }) : null]));
+      }
+      ui.side.appendChild(navItem(sec));
+    });
+    updChecks();
+  }
+
+  function go(id) {
+    if (!secById(id)) id = 'start';
+    if (location.hash.slice(1) !== id) { try { history.replaceState(null, '', '#' + id); } catch (e) { /* egal */ } }
+    show(id);
+  }
+  function show(id, keep) {
+    var sec = secById(id) || SECS[0];
+    var y = ui.main.scrollTop;
+    S.sec = sec.id;
+    [].forEach.call(ui.side.querySelectorAll('.nav__a'), function (a) { a.classList.toggle('is-on', a.getAttribute('data-sec') === sec.id); });
+    if (keep) {
+      /* Navigation aktualisieren (z.B. «aus») ohne Neuaufbau */
+      var cur = ui.side.querySelector('.nav__a.is-on');
+      if (cur) { var fresh = navItem(sec); cur.parentNode.replaceChild(fresh, cur); }
+    }
+    ui.main.textContent = '';
+    var k = firmOf(sec.id);
+    var s0 = k && sec.o.flag ? S.c[k][sec.o.flag] : null;
+    var wrap = h('div', { class: s0 && s0.aktiv === false ? 'is-off' : '' });
+    wrap.appendChild(h('div', { class: 'sec__h' }, h('h1', { text: sec.label })));
+    if (k) wrap.appendChild(h('p', { class: 'sec__firm', text: S.c[k].firma && S.c[k].firma.name || NAME[k] }));
+    else if (sec.group !== sec.label) wrap.appendChild(h('p', { class: 'sec__firm', text: sec.group }));
+    add(wrap, sec.build());
+    ui.main.appendChild(wrap);
+    if (keep) ui.main.scrollTop = y; else ui.main.scrollTop = 0;
+    setTimeout(function () { growAll(ui.main); if (keep) ui.main.scrollTop = y; }, 0);
+    if (!keep && sec.page) preview(sec.page, sec.ziel);
+    updChecks();
+  }
+
+  /* ---------- Vorschau ---------- */
+  function post(msg) {
+    var f = ui.frame && ui.frame.contentWindow;
+    if (!f) return;
+    try { f.postMessage(msg, location.origin && location.origin !== 'null' ? location.origin : '*'); } catch (e) { /* Vorschau nicht bereit */ }
+  }
+  function sendContent() { if (S.ready) post({ type: 'adera:content', content: S.c }); }
+  function preview(page, ziel) {
+    S.goto = ziel || 'top';
+    if (page !== S.page) {
+      S.page = page; S.ready = false;
+      ui.pageSel.value = page;
+      ui.load.hidden = false;
+      ui.frame.src = '../' + page + '.html?vorschau=1';
+      ui.open.href = '../' + page + '.html';
+    } else if (S.ready) post({ type: 'adera:goto', ziel: S.goto });
+  }
+  function onMessage(e) {
+    if (!ui.frame || e.source !== ui.frame.contentWindow) return;
+    var d = e.data;
+    if (!d || d.type !== 'adera:ready') return;
+    S.ready = true;
+    ui.load.hidden = true;
+    var p = d.page === 'start' ? 'index' : d.page;
+    if (p && p !== S.page) { S.page = p; ui.pageSel.value = p; ui.open.href = '../' + p + '.html'; S.goto = ''; }
+    post({ type: 'adera:content', content: S.c });
+    if (S.goto) { var z = S.goto; setTimeout(function () { post({ type: 'adera:goto', ziel: z }); }, 80); }
+  }
+  function fit() {
+    var box = ui.pvBox, f = ui.frame;
+    if (!box || !f) return;
+    var bw = box.clientWidth, bh = box.clientHeight;
+    if (!bw || !bh) return;
+    var handy = S.device === 'handy', w = handy ? 390 : 1280, s, fh, left = 0, top = 0;
+    if (handy) {
+      s = Math.min(1, (bw - 24) / w, (bh - 24) / 600);
+      fh = Math.min(844, (bh - 24) / s);
+      left = (bw - w * s) / 2; top = 12;
+    } else {
+      s = Math.min(1, bw / w);
+      fh = bh / s;
+    }
+    f.style.width = w + 'px'; f.style.height = fh + 'px';
+    f.style.transform = 'translate(' + left + 'px,' + top + 'px) scale(' + s + ')';
+    ui.pv.classList.toggle('pv--handy', handy);
+  }
+  function setDevice(dv) {
+    S.device = dv;
+    writeJSON(KEY_UI, { device: dv });
+    [].forEach.call(ui.seg.querySelectorAll('button'), function (b) { b.classList.toggle('is-on', b.getAttribute('data-d') === dv); b.setAttribute('aria-pressed', String(b.getAttribute('data-d') === dv)); });
+    fit();
+  }
+
+  var wired = false;
+  function wire() {
+    if (wired) return;
+    wired = true;
+    W.addEventListener('message', onMessage);
+    D.addEventListener('keydown', function (e) {
+      if (!ui.save || !ui.save.isConnected) return;
+      if ((e.ctrlKey || e.metaKey) && !e.altKey && (e.key === 's' || e.key === 'S')) { e.preventDefault(); save(); }
+    });
+    D.body.addEventListener('click', function (e) { if (e.target === D.body) D.body.classList.remove('nav-open'); });
+    W.addEventListener('hashchange', function () { var id = location.hash.slice(1); if (id && id !== S.sec && secById(id) && ui.main && ui.main.isConnected) show(id); });
+    W.addEventListener('beforeunload', function (e) { if (S.c && ui.save && ui.save.isConnected && dirty()) { saveDraft(); e.preventDefault(); e.returnValue = ''; } });
+  }
+
+  function startEditor() {
+    var r = root();
+    ui.statusT = h('span');
+    ui.status = h('div', { class: 'top__status', 'aria-live': 'polite' }, [h('span', { class: 'dot', 'aria-hidden': 'true' }), ui.statusT]);
+    ui.save = btn('Speichern', save, '', 'save');
+    ui.chkN = h('span', { class: 'chk-n' });
+    ui.side = h('nav', { class: 'side', 'aria-label': 'Bereiche' });
+    ui.main = h('main', { class: 'main' });
+    ui.frame = h('iframe', { class: 'pv__frame', title: 'Vorschau der Website' });
+    ui.load = h('div', { class: 'pv__load', text: 'Vorschau lädt …' });
+    ui.pvBox = h('div', { class: 'pv__box' }, [ui.frame, ui.load]);
+    ui.pageSel = h('select', { class: 'in', 'aria-label': 'Seite in der Vorschau', onchange: function () { preview(ui.pageSel.value, 'top'); } },
+      PAGES.map(function (p) { return h('option', { value: p[0], text: p[1] }); }));
+    ui.seg = h('div', { class: 'seg', role: 'group', 'aria-label': 'Ansicht' }, [
+      h('button', { type: 'button', 'data-d': 'computer', title: 'Computer', onclick: function () { setDevice('computer'); } }, [icn('desktop'), h('span', { class: 't-long', text: 'Computer' })]),
+      h('button', { type: 'button', 'data-d': 'handy', title: 'Handy', onclick: function () { setDevice('handy'); } }, [icn('mobile'), h('span', { class: 't-long', text: 'Handy' })])]);
+    ui.open = h('a', { class: 'pv__open', href: '../index.html', target: '_blank', rel: 'noopener', title: 'Gespeicherte Seite in neuem Fenster öffnen' }, [icn('ext'), h('span', { text: 'Öffnen' })]);
+    ui.pv = h('aside', { class: 'pv', 'aria-label': 'Vorschau' }, [
+      h('div', { class: 'pv__bar' }, [h('button', { type: 'button', class: 'btn btn--sm btn--ghost pv__close', onclick: function () { D.body.classList.remove('pv-open'); } }, [icn('close'), h('span', { class: 't-long', text: 'Schliessen' })]), ui.pageSel, ui.seg, ui.open]),
+      ui.pvBox]);
+    var top = h('header', { class: 'top' }, [
+      h('button', { type: 'button', class: 'ibtn top__menu', 'aria-label': 'Bereiche', html: ic('menu'), onclick: function () { D.body.classList.toggle('nav-open'); } }),
+      logo(),
+      S.mode === 'lokal' ? h('span', { class: 'badge', title: S.note, text: 'Ohne Server' }) : null,
+      ui.status,
+      h('div', { class: 'top__act' }, [
+        h('button', { type: 'button', class: 'btn btn--ghost', onclick: showChecks, title: 'Hinweise zu fehlenden Angaben' }, [h('span', { class: 't-long', text: 'Hinweise' }), ui.chkN]),
+        h('button', { type: 'button', class: 'btn btn--ghost top__pv', title: 'Vorschau', onclick: function () { D.body.classList.add('pv-open'); setTimeout(fit, 30); } }, [icn('eye'), h('span', { class: 't-long', text: 'Vorschau' })]),
+        ui.save])]);
+    var app = h('div', { class: 'app' }, [top,
+      S.mode === 'lokal' ? h('div', { class: 'lokal' }, [h('b', { text: 'Ohne Server: ' }), 'Änderungen bleiben in diesem Browser. Zum Veröffentlichen unter «Verwaltung → Veröffentlichen» die Datei content.js herunterladen.']) : null,
+      ui.side, ui.main, ui.pv]);
+    if (S.mode === 'lokal') app.style.gridTemplateRows = 'auto auto minmax(0,1fr)';
+    r.appendChild(app);
+    wire();
+    S.page = ''; S.ready = false;
+    if (W.ResizeObserver) new ResizeObserver(fit).observe(ui.pvBox); else W.addEventListener('resize', fit);
+    renderNav();
+    setDevice(S.device);
+    var start = location.hash.slice(1);
+    go(secById(start) ? start : 'start');
+    status();
+    if (dirty()) saveDraft();
+  }
+
+  boot();
+})(window, document);

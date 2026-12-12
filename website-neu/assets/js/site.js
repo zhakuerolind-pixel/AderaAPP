@@ -1,0 +1,946 @@
+/* ==========================================================================
+   ADERA – Website
+   Baut alle Seiten aus content/content.js (window.ADERA_CONTENT).
+   Die Inhalte pflegt man im Admin (admin/). Keine Bibliotheken, keine Cookies.
+   ========================================================================== */
+(function (W, D) {
+  'use strict';
+
+  var BODY = D.body;
+  var PAGE = BODY.getAttribute('data-page') || 'start';
+  var PREVIEW = /[?&]vorschau=1/.test(location.search);  /* im Admin (iframe) */
+  var DEMO = !!W.ADERA_DEMO;                               /* Vorschau ohne Server */
+  var REDUCED = !!(W.matchMedia && W.matchMedia('(prefers-reduced-motion: reduce)').matches);
+  var C = W.ADERA_CONTENT || {};
+  if (DEMO && !PREVIEW) {
+    try {
+      var lokal = JSON.parse(W.localStorage.getItem('adera-admin-lokal') || 'null');
+      if (lokal && lokal.content && lokal.content.haustechnik && lokal.content.immobilien) C = lokal.content;
+    } catch (err) { /* kein Speicher */ }
+  }
+  var MAPS = 'https://www.google.com/maps/search/?api=1&query=';
+  var running = [];   /* Story- und Still-Instanzen */
+  var offs = [];      /* Listener, die beim Neuaufbau entfernt werden */
+  D.documentElement.classList.add('js');
+
+  /* ---------- Hilfen ---------- */
+  function esc(s) {
+    return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+    });
+  }
+  function lines(s) { return String(s || '').split(/\r?\n/).map(function (x) { return x.trim(); }).filter(Boolean); }
+  function pad(n) { return (n < 10 ? '0' : '') + n; }
+  function digits(s) { return String(s || '').replace(/[^\d+]/g, ''); }
+  function telHref(s) { var d = digits(s); if (d.charAt(0) === '0') d = '+41' + d.slice(1); return 'tel:' + d; }
+  function telIntl(s) { var d = String(s || '').trim(); return d.charAt(0) === '0' ? '+41 ' + d.slice(1) : d; }
+  function mailHref(s, subj) { return 'mailto:' + String(s || '').trim() + (subj ? '?subject=' + encodeURIComponent(subj) : ''); }
+  function on(el, ev, fn, opt) { el.addEventListener(ev, fn, opt); offs.push(function () { el.removeEventListener(ev, fn, opt); }); }
+  function list(a) { return Array.isArray(a) ? a.filter(Boolean) : []; }
+  function clamp(v, a, b) { return v < a ? a : v > b ? b : v; }
+  function initials(n) { return String(n || '').split(/\s+/).filter(Boolean).map(function (w) { return w.charAt(0); }).join('').slice(0, 2).toUpperCase(); }
+  function maps(f) { return MAPS + encodeURIComponent(f.strasse + ', ' + f.plz + ' ' + f.ort); }
+
+  /* Farben: Firmenfarbe -> CSS-Variablen */
+  function rgbOf(hex, fb) {
+    var h = String(hex || '').replace('#', '').trim();
+    if (h.length === 3) h = h[0] + h[0] + h[1] + h[1] + h[2] + h[2];
+    if (!/^[0-9a-f]{6}$/i.test(h)) return fb ? rgbOf(fb) : [0, 163, 217];
+    return [parseInt(h.slice(0, 2), 16), parseInt(h.slice(2, 4), 16), parseInt(h.slice(4, 6), 16)];
+  }
+  function toHex(c) { return '#' + c.map(function (v) { v = Math.round(v).toString(16); return v.length < 2 ? '0' + v : v; }).join(''); }
+  function tintOf(c, k) { return toHex(c.map(function (v) { return v + (255 - v) * k; })); }
+  function brand(d) {
+    d = d || {};
+    var c = rgbOf(d.farbe, '#00a3d9'), ink = rgbOf(d.farbeDunkel || d.farbe, '#00729b');
+    return { brand: toHex(c), ink: toHex(ink), rgb: c.join(','), tint: tintOf(c, 0.9), tint2: tintOf(c, 0.8) };
+  }
+  function brandStyle(d) {
+    var b = brand(d);
+    return '--brand:' + b.brand + ';--brand-ink:' + b.ink + ';--brand-rgb:' + b.rgb + ';--brand-tint:' + b.tint + ';--brand-tint-2:' + b.tint2;
+  }
+  function setRootBrand(d) {
+    var b = brand(d), s = D.documentElement.style;
+    s.setProperty('--brand', b.brand); s.setProperty('--brand-ink', b.ink); s.setProperty('--brand-rgb', b.rgb);
+    s.setProperty('--brand-tint', b.tint); s.setProperty('--brand-tint-2', b.tint2);
+  }
+
+  /* ---------- Symbole (eigene Zeichnungen, 24 x 24) ---------- */
+  var ICONS = {
+    heizung: '<path d="M12 3c.9 3.2 5 5.4 5 10a5 5 0 0 1-10 0c0-2.5 1.3-4.1 2.6-5.2.2 1.8 1 2.8 2.1 3.2.4-3.1-.5-5.6.3-8z"/>',
+    lueftung: '<path d="M3 8.5h10.5a3 3 0 1 0-3-3M3 12.5h15a3 3 0 1 1-3 3M3 16.5h7"/>',
+    sanitaer: '<path d="M12 3.2s6 6.4 6 10.8a6 6 0 0 1-12 0C6 9.6 12 3.2 12 3.2z"/><path d="M9.2 14.2a2.9 2.9 0 0 0 2.8 2.8"/>',
+    bad: '<path d="M3 12h18v1.5a5.5 5.5 0 0 1-5.5 5.5h-7A5.5 5.5 0 0 1 3 13.5V12zM6 12V6.5a2.5 2.5 0 0 1 5 0M7.5 19l-1 2M16.5 19l1 2"/>',
+    planung: '<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 10.5h7.5V20M10.5 14.5H21M15.5 4v6.5"/>',
+    service: '<path d="M14.8 3.6a5 5 0 0 0-4.5 6.9L3.8 17a1.9 1.9 0 0 0 2.7 2.7l6.5-6.5a5 5 0 0 0 6.9-4.5l-2.7 2.7-2.6-.6-.6-2.6z"/>',
+    grundstueck: '<path d="M3.5 19.5l3-10h11l3 10z"/><path d="M12 12V4.5l4.5 1.6L12 7.7"/>',
+    verkauf: '<path d="M3.5 11.2L12 4.5l8.5 6.7M5.5 9.7V20h13V9.7"/><path d="M10 20v-5.5h4V20"/>',
+    vermietung: '<circle cx="8" cy="15" r="4.2"/><path d="M11 12l9-9M16.5 6.5l2.5 2.5M14.2 8.8l1.8 1.8"/>',
+    bewertung: '<path d="M4 20V11M10 20V5M16 20v-7.5M2.5 20h19"/><path d="M18 5.5l2.5 2.5L23 5.5" transform="translate(-2 0)"/>',
+    phone: '<path d="M5 3.8h3.6l1.9 4.8-2.4 1.5a11.5 11.5 0 0 0 5.8 5.8l1.5-2.4 4.8 1.9V19a2 2 0 0 1-2.2 2A17.2 17.2 0 0 1 3 5.9a2 2 0 0 1 2-2.1z"/>',
+    mail: '<rect x="3" y="5" width="18" height="14" rx="2.2"/><path d="M3.5 7l8.5 6.2L20.5 7"/>',
+    pin: '<path d="M12 21.3s-7-6.3-7-11.8a7 7 0 0 1 14 0c0 5.5-7 11.8-7 11.8z"/><circle cx="12" cy="9.5" r="2.6"/>',
+    arrow: '<path d="M4.5 12h15M13.5 6l6 6-6 6"/>',
+    left: '<path d="M15 5l-7 7 7 7"/>',
+    right: '<path d="M9 5l7 7-7 7"/>',
+    check: '<path d="M4.5 12.5l4.8 4.8L19.5 7"/>',
+    close: '<path d="M6 6l12 12M18 6L6 18"/>',
+    doc: '<path d="M6.5 3h8l4 4v14h-12z"/><path d="M14.5 3v4h4M9.5 12.5h6M9.5 16h6"/>',
+    route: '<circle cx="6" cy="18" r="2.5"/><circle cx="18" cy="6" r="2.5"/><path d="M8.5 18H16a3 3 0 0 0 0-6H8a3 3 0 0 1 0-6h7.5"/>',
+    clock: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5.2l3.3 2"/>'
+  };
+  function icon(n) { return '<svg class="i" viewBox="0 0 24 24" aria-hidden="true">' + (ICONS[n] || ICONS.check) + '</svg>'; }
+
+  /* ADERA-Zeichen (aus dem Logo), Farbe des Symbols = Firmenfarbe */
+  var MARK = '<svg class="brand__mark" viewBox="0 0 346.22 67.73" aria-hidden="true"><path fill="currentColor" fill-rule="evenodd" d="M254.08,5.78l14.85,18.92c.82-.13,1.63-.31,2.42-.55.98-.29,1.93-.66,2.78-1.13.04-.02.07-.05.11-.07,1.29-.72,2.39-1.65,3.15-2.85.76-1.2,1.21-2.74,1.21-4.73s-.45-3.52-1.21-4.71c-.76-1.2-1.85-2.11-3.14-2.83-1.25-.7-2.67-1.18-4.12-1.5-1.79-.4-3.66-.55-5.32-.55h-10.74ZM76.74,48.41L96.71,1.85s.03-.08.05-.12c.16-.35.41-.67.7-.93.09-.09.19-.17.29-.24.31-.22.68-.38,1.06-.46.18-.04.37-.07.56-.07h.01c.58,0,1.15.19,1.6.5.44.3.82.74,1.05,1.27l19.99,46.61.02.05c.06.15.11.32.15.46.05.21.08.43.08.64,0,.79-.32,1.5-.83,2.02-.53.54-1.26.88-2.06.88-.58,0-1.16-.2-1.62-.52-.44-.3-.83-.75-1.05-1.26l-17.34-40.44-17.34,40.44c-.22.51-.6.96-1.05,1.26-.46.32-1.04.52-1.62.52-.8,0-1.53-.33-2.06-.88-.51-.52-.83-1.23-.83-2.02,0-.2.03-.43.08-.64.03-.11.07-.25.11-.37.02-.04.03-.09.05-.13ZM164,40.89c1.75-1.76,2.98-3.88,3.78-6.28.82-2.48,1.19-5.3,1.19-8.37s-.37-5.89-1.19-8.37c-.78-2.35-1.98-4.43-3.67-6.16-.04-.03-.08-.07-.12-.11-1.78-1.78-4.11-3.22-7.1-4.21-3.12-1.04-6.97-1.61-11.68-1.61h-6.66c-.78,0-1.48-.31-2-.8-.56-.53-.9-1.27-.9-2.07s.34-1.54.9-2.07c.52-.49,1.22-.8,2-.8h6.66c5.28,0,9.75.67,13.51,1.92,3.88,1.29,6.96,3.18,9.35,5.57,2.42,2.42,4.1,5.31,5.16,8.54,1.03,3.13,1.49,6.57,1.49,10.19s-.45,7.06-1.49,10.19c-1.07,3.23-2.74,6.11-5.16,8.54-2.39,2.39-5.47,4.28-9.35,5.57-3.75,1.25-8.23,1.92-13.51,1.92h-6.66c-.78,0-1.48-.31-2-.8-.56-.53-.9-1.27-.9-2.07s.34-1.54.9-2.07c.52-.49,1.22-.8,2-.8h6.66c4.71,0,8.56-.57,11.68-1.61,2.99-.99,5.32-2.43,7.1-4.21h0ZM192.99,46.7h33.32c.78,0,1.49.32,2.01.82.54.53.88,1.26.88,2.05s-.34,1.52-.88,2.05c-.52.51-1.23.82-2.01.82h-33.32c-.78,0-1.49-.32-2.01-.82-.54-.53-.88-1.26-.88-2.05s.34-1.52.88-2.05c.52-.5,1.23-.82,2.01-.82ZM245.29,49.55v-21.63c0-.79.33-1.51.84-2.03h0s0,0,0,0c.52-.52,1.24-.84,2.02-.84h13.71l-15.96-20.38c-.19-.24-.34-.51-.43-.77h0s0,0,0,0c-.12-.32-.19-.67-.19-.99,0-.63.21-1.22.57-1.7.08-.12.17-.23.28-.33.52-.52,1.24-.84,2.03-.84h16.65c1.99,0,4.28.19,6.59.7,1.94.43,3.88,1.09,5.63,2.06h0s.01,0,.01,0c2.19,1.22,4.1,2.93,5.43,5.22,1.17,2.02,1.86,4.46,1.86,7.35s-.69,5.33-1.86,7.37c-1.33,2.31-3.24,4.03-5.42,5.25h0s0,0,0,0c-1.29.72-2.66,1.26-4.06,1.66l-.06.02,14.48,18.19c.2.25.37.57.48.88.11.31.17.65.17.95,0,.78-.32,1.5-.84,2.03h-.01c-.53.54-1.25.86-2.03.86-.48,0-.94-.14-1.33-.34-.34-.18-.68-.46-.92-.76l-16.54-20.73h-.13c-.59.03-1.07.05-1.44.05h-13.78v18.76c0,.78-.31,1.48-.8,2-.53.56-1.27.9-2.07.9s-1.54-.34-2.07-.9c-.49-.52-.8-1.22-.8-2ZM190.95.9c.52-.53,1.23-.87,2.04-.87h33.32c.72,0,1.44.29,1.96.76.59.52.98,1.27.98,2.12s-.39,1.6-.98,2.12c-.52.46-1.24.76-1.96.76h-33.32c-.81,0-1.52-.33-2.04-.87-.51-.53-.82-1.24-.82-2.01s.31-1.48.82-2.01ZM190.95,24.2c.52-.53,1.23-.87,2.04-.87h29.98c.79,0,1.49.32,2.01.82.55.53.87,1.27.87,2.05s-.33,1.52-.87,2.05c-.52.5-1.22.82-2.01.82h-29.98c-.81,0-1.52-.33-2.04-.87-.51-.53-.82-1.25-.82-2.01s.31-1.48.82-2.01ZM35.2,59.15v-5.36h6.03v5.42h-6.03v-.07ZM26.52,67.66v-5.35h6.03v5.42h-6.03v-.07ZM35.2,67.66v-5.35h6.03v5.42h-6.03v-.07ZM26.52,59.15v-5.36h6.03v5.42h-6.03v-.07ZM319.86.56c.31-.22.68-.38,1.06-.46.18-.04.37-.07.56-.07h.01c.58,0,1.15.19,1.6.5.44.3.82.74,1.05,1.27l19.99,46.61.02.05c.06.15.11.32.15.46.05.21.08.43.08.64,0,.79-.32,1.5-.83,2.02-.53.54-1.26.88-2.06.88-.58,0-1.16-.2-1.62-.52-.44-.3-.83-.75-1.05-1.26l-17.34-40.44-17.34,40.44c-.22.51-.6.96-1.05,1.26-.46.32-1.04.52-1.62.52-.8,0-1.53-.33-2.06-.88-.51-.52-.83-1.23-.83-2.02,0-.21.03-.43.08-.64.02-.07.04-.16.07-.25.03-.08.06-.17.09-.25L318.82,1.85s.03-.08.05-.12c.22-.48.58-.89.99-1.17Z"/><polygon class="m-icon" points="0 67.73 0 0 67.66 0 67.66 52.4 39.57 24.32 43.37 20.53 62.3 39.46 62.3 5.36 5.36 5.36 5.36 58.71 33.93 30.14 66.7 62.91 346.22 62.91 346.22 67.73 63.94 67.73 33.9 37.69 3.5 67.73 0 67.73"/></svg>';
+
+  /* Bilder: aus «name-900.jpg» werden srcset und AVIF-Varianten */
+  function pic(src, alt, sizes, eager, big) {
+    if (!src) return '';
+    var m = /^(assets\/img\/.+)-(600|900|1200)\.jpg$/.exec(src);
+    var a = ' alt="' + esc(alt || '') + '" loading="' + (eager ? 'eager' : 'lazy') + '" decoding="async"';
+    if (!m) return '<img src="' + esc(src) + '"' + a + '>';
+    var b = m[1];
+    var set = function (ext) { return [600, 900, 1200].map(function (w) { return b + '-' + w + '.' + ext + ' ' + w + 'w'; }).join(', '); };
+    var img = '<img src="' + b + (big ? '-1200' : '-900') + '.jpg" srcset="' + set('jpg') + '" sizes="' + sizes + '"' + a + '>';
+    return DEMO ? img : '<picture><source type="image/avif" srcset="' + set('avif') + '" sizes="' + sizes + '">' + img + '</picture>';
+  }
+  function bigSrc(src) { var m = /^(assets\/img\/.+)-(600|900|1200)\.jpg$/.exec(src || ''); return m ? m[1] + '-1200.jpg' : src; }
+  /* fehlt eine AVIF-Datei, auf JPG zurückfallen */
+  D.addEventListener('error', function (e) {
+    var img = e.target;
+    if (!img || img.tagName !== 'IMG' || img._fb || !img.parentNode || img.parentNode.tagName !== 'PICTURE') return;
+    img._fb = true;
+    [].slice.call(img.parentNode.querySelectorAll('source')).forEach(function (s) { s.parentNode.removeChild(s); });
+  }, true);
+
+  /* Kleiner Textsatz für Rechtstexte: «## Titel», «- Punkt», Leerzeile = Absatz */
+  function linkify(t) {
+    return t.replace(/(https?:\/\/[^\s<]+|www\.[^\s<]+|[\w.+-]+@[\w-]+(?:\.[\w-]+)+)/g, function (m) {
+      var tail = '';
+      while (/[.,;:)]$/.test(m)) { tail = m.slice(-1) + tail; m = m.slice(0, -1); }
+      var mail = m.indexOf('@') > 0 && !/^https?:|^www\./.test(m);
+      var href = mail ? 'mailto:' + m : (/^www\./.test(m) ? 'https://' + m : m);
+      return '<a href="' + href + '"' + (mail ? '' : ' target="_blank" rel="noopener"') + '>' + m + '</a>' + tail;
+    });
+  }
+  function md(src, vars) {
+    var MARKS = {};
+    var text = String(src || '').replace(/\{(\w+)\}/g, function (m, k) {
+      if (!vars || !(k in vars)) return m;
+      var v = vars[k];
+      if (v && typeof v === 'object') { MARKS[k] = v.html; return '\u0001' + k + '\u0001'; }
+      return v;
+    });
+    var out = [], para = [], items = [];
+    function fmt(l) { return linkify(esc(l)).replace(/\u0001(\w+)\u0001/g, function (m, k) { return MARKS[k] || ''; }); }
+    function flushP() { if (para.length) { out.push('<p>' + para.map(fmt).join('<br>') + '</p>'); para = []; } }
+    function flushL() { if (items.length) { out.push('<ul>' + items.map(function (l) { return '<li>' + fmt(l) + '</li>'; }).join('') + '</ul>'); items = []; } }
+    text.split(/\r?\n/).forEach(function (raw) {
+      var l = raw.trim();
+      if (!l) { flushP(); flushL(); return; }
+      if (/^#{2,3}\s/.test(l)) {
+        flushP(); flushL();
+        var h = l.replace(/^#+\s*/, '');
+        out.push('<h2 id="' + h.toLowerCase().replace(/[^a-z0-9äöü]+/g, '-').replace(/^-|-$/g, '') + '">' + esc(h) + '</h2>');
+        return;
+      }
+      if (/^[-*]\s/.test(l)) { flushP(); items.push(l.replace(/^[-*]\s*/, '')); return; }
+      flushL(); para.push(l);
+    });
+    flushP(); flushL();
+    return out.join('');
+  }
+  function todo(text) { return '<span class="todo">' + esc(text) + '</span>'; }
+
+  /* ======================================================================
+     Bausteine
+     ====================================================================== */
+  function kicker(t) { return t ? '<p class="kicker">' + esc(t) + '</p>' : ''; }
+  function head(o, id) {
+    return '<div class="sec-head"><div>' + kicker(o.kicker) + '<h2' + (id ? ' id="' + id + '"' : '') + '>' + esc(o.titel) + '</h2></div>' +
+      (o.text ? '<p class="lead">' + esc(o.text) + '</p>' : '') + '</div>';
+  }
+  function other(key) { return key === 'haustechnik' ? 'immobilien' : 'haustechnik'; }
+  function pageOf(key) { return key + '.html'; }
+
+  function brandLink(co, href, label) {
+    var d = co ? co.design || {} : {};
+    var logo = d.logo ? '<img class="brand__logo" src="' + esc(d.logo) + '" alt="">' : MARK;
+    var sub = co && d.logoUnterzeile ? '<span class="brand__sub">' + esc(d.logoUnterzeile) + '</span>' : '';
+    return '<a class="brand" href="' + href + '" aria-label="' + esc(label) + '">' + logo + sub + '</a>';
+  }
+
+  function navItems(key, co) {
+    if (!co) {
+      return [
+        { href: 'haustechnik.html', t: 'Haustechnik' },
+        { href: 'immobilien.html', t: 'Immobilien' },
+        { href: PAGE === 'start' ? '#kontakt' : 'index.html#kontakt', t: 'Kontakt' }
+      ];
+    }
+    var n = [{ href: '#angebot', t: 'Angebot' }];
+    if (co.story && co.story.aktiv) n.push({ href: '#ablauf', t: 'Ablauf' });
+    if (key === 'haustechnik' && co.projekte && co.projekte.aktiv && list(co.projekte.liste).length) n.push({ href: '#projekte', t: 'Projekte' });
+    if (key === 'immobilien' && co.objekte && co.objekte.aktiv) n.push({ href: '#objekte', t: 'Objekte' });
+    if (co.team && co.team.aktiv) n.push({ href: '#unternehmen', t: 'Unternehmen' });
+    if (co.jobs && co.jobs.aktiv) n.push({ href: '#jobs', t: 'Jobs' });
+    n.push({ href: '#kontakt', t: 'Kontakt' });
+    return n;
+  }
+
+  function header(key, co) {
+    var f = co ? co.firma : C.haustechnik.firma;
+    var items = navItems(key, co);
+    var home = co ? pageOf(key) : 'index.html';
+    var label = co ? f.name + ', zur Startseite' : 'Adera, zur Startseite';
+    var o = co ? C[other(key)] : null;
+    return '<a class="skip" href="#inhalt">Zum Inhalt springen</a>' +
+      '<header class="hdr"><div class="wrap hdr__in">' + brandLink(co, home, label) +
+      '<nav class="nav" aria-label="Hauptnavigation">' + items.map(function (x) { return '<a href="' + x.href + '">' + esc(x.t) + '</a>'; }).join('') + '</nav>' +
+      '<a class="hdr__call" href="' + telHref(f.telefon) + '" aria-label="Anrufen: ' + esc(f.telefon) + '">' + icon('phone') + '<span>' + esc(f.telefon) + '</span></a>' +
+      '<button class="burger" type="button" aria-label="Menü" aria-expanded="false" aria-controls="mnav"><span></span><span></span><span></span></button>' +
+      '</div></header>' +
+      '<nav class="mnav" id="mnav" aria-label="Navigation">' + items.map(function (x) { return '<a href="' + x.href + '">' + esc(x.t) + '</a>'; }).join('') +
+      '<a class="btn" href="' + telHref(f.telefon) + '">' + icon('phone') + esc(f.telefon) + '</a>' +
+      (o ? '<p class="mnav__other">Auch an unserer Adresse: <a href="' + pageOf(other(key)) + '">' + esc(o.firma.name) + '</a></p>' : '') +
+      '</nav>';
+  }
+
+  /* ---------- Hero ---------- */
+  function hero(key, co) {
+    var h = co.hero || {}, f = co.firma, alt1 = altFor(co, h.bild1), alt2 = altFor(co, h.bild2);
+    var media;
+    if (h.bild1) {
+      media = '<div class="hero__media">' +
+        '<div class="hero__img1" data-par="-0.05">' + pic(h.bild1, alt1, '(max-width: 900px) 92vw, 45vw', true, true) + '</div>' +
+        (h.bild2 ? '<div class="hero__img2" data-par="0.04">' + pic(h.bild2, alt2, '(max-width: 900px) 44vw, 22vw', true) + '</div>' : '') +
+        (f.hinweis ? '<div class="hero__badge"><span class="pulse" aria-hidden="true"></span>' + esc(f.hinweis) + '</div>' : '') +
+        '</div>';
+    } else {
+      media = '<div class="hero__scene" data-still="' + key + '"><canvas aria-hidden="true"></canvas></div>';
+    }
+    var pts = lines(h.punkte);
+    return '<section class="hero"><div class="wrap hero__grid"><div class="hero__text">' +
+      '<div class="rise">' + kicker(h.kicker) + '</div>' +
+      '<h1 class="rise rise-1">' + esc(h.titel) + '</h1>' +
+      '<p class="lead rise rise-2">' + esc(h.text) + '</p>' +
+      '<div class="btns rise rise-3"><a class="btn" href="#kontakt">' + esc(h.button || 'Kontakt') + icon('arrow') + '</a>' +
+      '<a class="btn btn--ghost" href="' + telHref(f.telefon) + '">' + icon('phone') + esc(f.telefon) + '</a></div>' +
+      (pts.length ? '<ul class="hero__points rise rise-4">' + pts.map(function (p) { return '<li>' + icon('check') + '<span>' + esc(p) + '</span></li>'; }).join('') + '</ul>' : '') +
+      (co.story && co.story.aktiv ? '<a class="hero__scroll rise rise-4" href="#ablauf"><i aria-hidden="true"></i>' + esc(co.story.titel) + '</a>' : '') +
+      '</div>' + media + '</div></section>';
+  }
+  function altFor(co, src) {
+    if (!src) return '';
+    var hit = list(co.projekte && co.projekte.liste).filter(function (p) { return p.bild === src; })[0];
+    return hit ? hit.titel : '';
+  }
+
+  /* ---------- Laufband ---------- */
+  function ticker(co) {
+    var w = lines(co.laufband);
+    if (!w.length) return '';
+    var one = w.map(function (x) { return '<span class="ticker__item">' + esc(x) + '<i class="ticker__sq"></i></span>'; }).join('');
+    return '<div class="ticker" aria-hidden="true"><div class="ticker__row">' + one + one + one + one + '</div></div>';
+  }
+
+  /* ---------- Scroll-Story ---------- */
+  function sceneFor(key) { return W[key === 'haustechnik' ? 'AderaSceneHaustechnik' : 'AderaSceneImmobilien']; }
+  function storySteps(key, s) {
+    var steps = list(s.schritte);
+    if (s.medium !== 'bilder' && s.medium !== 'video') {
+      var sc = sceneFor(key), n = sc ? sc.steps : steps.length, out = [];
+      for (var i = 0; i < n; i++) out.push(steps[i] || { titel: '', text: '' });
+      return out;
+    }
+    return steps.length ? steps : [{ titel: '', text: '' }];
+  }
+  function story(key, co) {
+    var s = co.story || {};
+    if (!s.aktiv) return '';
+    var steps = storySteps(key, s), n = steps.length;
+    return '<section class="story story--' + key + '" id="ablauf" data-story="' + key + '">' +
+      '<div class="wrap story__intro">' + kicker(s.kicker) + '<h2>' + esc(s.titel) + '</h2>' + (s.text ? '<p class="lead">' + esc(s.text) + '</p>' : '') + '</div>' +
+      '<div class="story__track" data-story-track style="--n:' + n + '">' +
+      '<div class="story__stage" data-story-stage>' +
+      '<canvas class="story__canvas" aria-hidden="true"></canvas>' +
+      '<div class="story__labels" data-story-labels aria-hidden="true"></div>' +
+      '<div class="story__cards">' + steps.map(function (x, i) {
+        return '<article class="story-card" data-story-card><div class="story-card__num"><b>' + pad(i + 1) + '</b>/ ' + pad(n) + '</div>' +
+          '<h3>' + esc(x.titel) + '</h3>' + (x.text ? '<p>' + esc(x.text) + '</p>' : '') + '</article>';
+      }).join('') + '</div>' +
+      '<div class="story__rail"><div class="story__line"><span data-story-bar></span></div><div class="story__dots">' + steps.map(function (x, i) {
+        return '<button type="button" data-story-dot="' + i + '" aria-label="Schritt ' + (i + 1) + ': ' + esc(x.titel) + '"><i></i><span>' + esc(x.titel) + '</span></button>';
+      }).join('') + '</div></div>' +
+      (s.schlussbild && s.medium !== 'bilder' && s.medium !== 'video' ? '<figure class="story__real" aria-hidden="true">' + pic(s.schlussbild, '', '(max-width: 819px) 80vw, 40vw', false, true) +
+        '<figcaption>' + icon('check') + esc(s.schlussText || altFor(co, s.schlussbild) || '') + '</figcaption></figure>' : '') +
+      (s.hinweis ? '<p class="story__note">' + esc(s.hinweis) + '</p>' : '') +
+      '<a class="story__skip" href="#angebot">Überspringen</a>' +
+      '</div></div></section>';
+  }
+
+  /* ---------- Angebot ---------- */
+  function services(co) {
+    var L = co.leistungen || {};
+    var items = list(L.liste);
+    return '<section class="sec" id="angebot"><div class="wrap">' + head(L) +
+      '<div class="cards">' + items.map(function (x) {
+        return '<article class="card"><div class="card__icon">' + icon(x.icon) + '</div><h3>' + esc(x.titel) + '</h3><p>' + esc(x.text) + '</p>' +
+          (x.thema ? '<a class="arrow-link" href="#kontakt" data-thema="' + esc(x.thema) + '">Anfrage stellen' + icon('arrow') + '</a>' : '') + '</article>';
+      }).join('') + '</div></div></section>';
+  }
+
+  /* ---------- Band ---------- */
+  function band(co) {
+    var b = co.band || {}, f = co.firma;
+    if (!b.aktiv) return '';
+    var tel = b.ziel === 'telefon';
+    return '<section class="sec band" id="band" aria-label="' + esc(b.kicker || b.titel) + '"><div class="wrap"><div class="band__box">' +
+      '<div>' + (b.kicker ? '<p class="kicker">' + (tel ? '<span class="pulse" aria-hidden="true"></span>' : '') + esc(b.kicker) + '</p>' : '') +
+      '<h2>' + esc(b.titel) + '</h2>' + (b.text ? '<p>' + esc(b.text) + '</p>' : '') + '</div>' +
+      '<div class="band__act">' + (tel ? '<a class="band__tel" href="' + telHref(f.telefon) + '">' + icon('phone') + esc(f.telefon) + '</a>' : '') +
+      '<a class="btn" href="' + (tel ? telHref(f.telefon) : '#kontakt') + '">' + esc(b.button || 'Kontakt') + icon('arrow') + '</a></div>' +
+      '</div></div></section>';
+  }
+
+  /* ---------- Projekte (horizontal) ---------- */
+  function projects(co) {
+    var P = co.projekte || {}, items = list(P.liste).filter(function (x) { return x.bild; });
+    if (!P.aktiv || !items.length) return '';
+    return '<section class="hs" id="projekte"><div class="hs__sticky">' +
+      '<div class="wrap"><div class="sec-head"><div>' + kicker(P.kicker) + '<h2>' + esc(P.titel) + '</h2></div>' +
+      '<div>' + (P.text ? '<p class="lead">' + esc(P.text) + '</p>' : '') +
+      '<div class="hs__nav"><button type="button" data-hs="-1" aria-label="Zurück">' + icon('left') + '</button><button type="button" data-hs="1" aria-label="Weiter">' + icon('right') + '</button></div></div></div></div>' +
+      '<div class="hs__row" tabindex="0" aria-label="Projektfotos">' + items.map(function (x, i) {
+        return '<button type="button" class="hs__item" data-lb="' + i + '">' + pic(x.bild, x.titel, '(max-width: 700px) 78vw, 30vw') +
+          '<span class="hs__cap">' + esc(x.titel) + '</span></button>';
+      }).join('') + '</div>' +
+      '<div class="hs__bar" aria-hidden="true"><span></span></div>' +
+      '</div></section>';
+  }
+
+  /* ---------- Objekte (Immobilien) ---------- */
+  function objects(co) {
+    var O = co.objekte || {};
+    if (!O.aktiv) return '';
+    var items = list(O.liste).filter(function (x) { return x.titel; });
+    var body;
+    if (!items.length) {
+      body = '<div class="empty"><div class="card__icon">' + icon('verkauf') + '</div><div><h3>' + esc(O.leerTitel) + '</h3><p>' + esc(O.leerText) + '</p></div>' +
+        '<a class="btn" href="#kontakt" data-thema="' + esc(themen(co)[0] || '') + '">Benachrichtigen lassen' + icon('arrow') + '</a></div>';
+    } else {
+      body = '<div class="objs">' + items.map(function (x) {
+        var facts = [['Zimmer', x.zimmer], ['Fläche', x.flaeche], ['Preis', x.preis], ['Bezug', x.bezug]].filter(function (p) { return p[1]; });
+        var media = x.video
+          ? '<video src="' + esc(x.video) + '"' + (x.bild ? ' poster="' + esc(bigSrc(x.bild)) + '"' : '') + ' controls muted playsinline preload="metadata"></video>'
+          : (x.bild ? pic(x.bild, x.titel, '(max-width: 700px) 92vw, 30vw') : '<div class="obj__ph" aria-hidden="true">' + icon('verkauf') + '</div>');
+        return '<article class="obj"><div class="obj__media">' + media +
+          '<div class="obj__badges">' + (x.art ? '<span>' + esc(x.art) + '</span>' : '') + (x.status ? '<span class="is-status">' + esc(x.status) + '</span>' : '') +
+          (x.hinweis ? '<span>' + esc(x.hinweis) + '</span>' : '') + '</div></div>' +
+          '<div class="obj__body">' + (x.ort ? '<p class="obj__ort">' + esc(x.ort) + '</p>' : '') + '<h3>' + esc(x.titel) + '</h3>' +
+          (facts.length ? '<div class="obj__facts">' + facts.map(function (p) { return '<span><b>' + p[0] + '</b>' + esc(p[1]) + '</span>'; }).join('') + '</div>' : '') +
+          (x.text ? '<p>' + esc(x.text) + '</p>' : '') +
+          '<div class="btns"><a class="btn btn--sm" href="#kontakt" data-thema="' + esc('Objekt: ' + x.titel) + '">Anfragen</a>' +
+          (x.dokument ? '<a class="btn btn--sm btn--ghost" href="' + esc(x.dokument) + '" target="_blank" rel="noopener">' + icon('doc') + 'Dokumentation</a>' : '') +
+          '</div></div></article>';
+      }).join('') + '</div>';
+    }
+    return '<section class="sec sec--soft" id="objekte"><div class="wrap">' + head(O) + body + '</div></section>';
+  }
+
+  /* ---------- Werte ---------- */
+  function values(co) {
+    var V = co.werte || {};
+    if (!V.aktiv) return '';
+    return '<section class="sec" id="werte"><div class="wrap"><h2 class="values-title">' + esc(V.titel) + '</h2><div class="values">' +
+      list(V.liste).map(function (x) { return '<div class="value">' + icon('check') + '<h3>' + esc(x.titel) + '</h3><p>' + esc(x.text) + '</p></div>'; }).join('') +
+      '</div></div></section>';
+  }
+
+  /* ---------- Unternehmen ---------- */
+  function team(co) {
+    var T = co.team || {};
+    if (!T.aktiv) return '';
+    var people = list(T.personen).filter(function (p) { return p.name; });
+    var logos = co.logos ? '<div class="logos"><img src="assets/img/logo-suissetec.svg" alt="Mitglied bei suissetec" width="150" height="54"><img src="assets/img/vignette-lehrbetrieb.svg" alt="Lehrbetrieb" width="54" height="54"></div>' : '';
+    return '<section class="sec sec--soft" id="unternehmen"><div class="wrap team"><div>' + kicker(T.kicker) + '<h2>' + esc(T.titel) + '</h2>' +
+      (T.text ? '<p class="lead">' + esc(T.text) + '</p>' : '') + logos + '</div>' +
+      (people.length ? '<div class="team__people">' + people.map(function (p) {
+        return '<div class="person"><span class="person__init" aria-hidden="true">' + esc(initials(p.name)) + '</span><div><b>' + esc(p.name) + '</b><span>' + esc(p.rolle) + '</span></div></div>';
+      }).join('') + '</div>' : '') +
+      '</div></section>';
+  }
+
+  /* ---------- Jobs ---------- */
+  function jobs(co) {
+    var J = co.jobs || {};
+    if (!J.aktiv) return '';
+    return '<section class="sec" id="jobs"><div class="wrap">' + head(J) + '<div class="jobs">' +
+      list(J.liste).map(function (x) {
+        return '<article class="job">' + (x.art ? '<span class="tag">' + esc(x.art) + '</span>' : '') + '<h3>' + esc(x.titel) + '</h3>' +
+          (x.text ? '<p>' + esc(x.text) + '</p>' : '') +
+          '<a class="btn btn--ghost" href="' + esc(mailHref(co.firma.email, 'Bewerbung: ' + x.titel)) + '">' + icon('mail') + 'Bewerbung per E-Mail</a></article>';
+      }).join('') + '</div></div></section>';
+  }
+
+  /* ---------- Kontakt ---------- */
+  function themen(co) { return lines(co.kontakt && co.kontakt.themen); }
+  function contactList(f) {
+    return '<div class="contact__list">' +
+      '<a href="' + telHref(f.telefon) + '">' + icon('phone') + '<span>' + esc(f.telefon) + (f.hinweis ? '<small>' + esc(f.hinweis) + '</small>' : '') + '</span></a>' +
+      '<a href="' + mailHref(f.email) + '">' + icon('mail') + '<span>' + esc(f.email) + '</span></a>' +
+      '<a href="' + maps(f) + '" target="_blank" rel="noopener">' + icon('pin') + '<span>' + esc(f.strasse) + ', ' + esc(f.plz + ' ' + f.ort) + '<small>Route planen</small></span></a>' +
+      '</div>';
+  }
+  function contact(key, co) {
+    var K = co.kontakt || {}, f = co.firma;
+    var opts = themen(co).map(function (t) { return '<option>' + esc(t) + '</option>'; }).join('');
+    return '<section class="sec sec--soft" id="kontakt"><div class="wrap contact">' +
+      '<div class="contact__info">' + kicker(K.kicker) + '<h2>' + esc(K.titel) + '</h2>' + (K.text ? '<p class="lead">' + esc(K.text) + '</p>' : '') +
+      contactList(f) + '</div>' +
+      '<form class="form" id="formular" novalidate data-firma="' + key + '">' +
+      '<div class="form__grid">' +
+      (opts ? '<div class="field form__full"><label for="f-thema">Worum geht es?</label><select id="f-thema" name="thema">' + opts + '</select></div>' : '') +
+      '<div class="field form__full"><label for="f-nachricht">Ihre Nachricht*</label><textarea id="f-nachricht" name="nachricht" required></textarea></div>' +
+      '<div class="field"><label for="f-vorname">Vorname*</label><input id="f-vorname" name="vorname" autocomplete="given-name" required></div>' +
+      '<div class="field"><label for="f-nachname">Nachname*</label><input id="f-nachname" name="nachname" autocomplete="family-name" required></div>' +
+      '<div class="field"><label for="f-email">E-Mail*</label><input id="f-email" name="email" type="email" autocomplete="email" required></div>' +
+      '<div class="field"><label for="f-telefon">Telefon</label><input id="f-telefon" name="telefon" type="tel" autocomplete="tel"></div>' +
+      '<div class="field"><label for="f-plz">PLZ</label><input id="f-plz" name="plz" inputmode="numeric" autocomplete="postal-code"></div>' +
+      '<div class="field"><label for="f-ort">Ort</label><input id="f-ort" name="ort" autocomplete="address-level2"></div>' +
+      '<div class="hp" aria-hidden="true"><label for="f-hp">Bitte leer lassen</label><input id="f-hp" name="hp_adera" tabindex="-1" autocomplete="off"></div>' +
+      '<div class="check form__full"><input id="f-dsg" type="checkbox" name="datenschutz" value="ja" required><label for="f-dsg">Ich habe die <a href="datenschutz.html#kontaktformular" target="_blank" rel="noopener">Datenschutzerklärung</a> gelesen.*</label></div>' +
+      '</div>' +
+      '<div class="form__foot"><button class="btn" type="submit">' + icon('arrow') + 'Anfrage senden</button><span class="soft">*Pflichtfelder</span></div>' +
+      '<p class="form__msg" role="status" hidden></p>' +
+      '</form></div></section>';
+  }
+
+  /* ---------- Fuss ---------- */
+  function addr(f) { return '<address>' + esc(f.name) + '<br>' + esc(f.strasse) + '<br>' + esc(f.plz + ' ' + f.ort) + '</address>'; }
+  function legalLinks() { return '<nav aria-label="Rechtliches"><a href="impressum.html">Impressum</a><a href="datenschutz.html">Datenschutz</a></nav>'; }
+  function footer(key, co) {
+    var year = new Date().getFullYear();
+    if (!co) {
+      var H = C.haustechnik, I = C.immobilien;
+      var box = function (k, c) {
+        return '<div><h4>' + esc(c.firma.name) + '</h4>' + addr(c.firma) + '<ul style="margin-top:12px"><li><a href="' + telHref(c.firma.telefon) + '">' + esc(c.firma.telefon) + '</a></li>' +
+          '<li><a href="' + mailHref(c.firma.email) + '">' + esc(c.firma.email) + '</a></li><li><a href="' + pageOf(k) + '">Zur Website</a></li></ul></div>';
+      };
+      return '<footer class="ftr" id="fuss"><div class="wrap"><div class="ftr__grid"><div>' + brandLink(null, 'index.html', 'Adera, zur Startseite') +
+        '<p>' + esc(C.start.adresseText) + '</p></div>' + box('haustechnik', H) + box('immobilien', I) + '</div>' +
+        '<div class="ftr__bottom"><span>© ' + year + ' ' + esc(H.firma.name) + ' und ' + esc(I.firma.name) + '</span>' + legalLinks() + '</div></div></footer>';
+    }
+    var f = co.firma, o = C[other(key)];
+    return '<footer class="ftr" id="fuss"><div class="wrap"><div class="ftr__grid">' +
+      '<div>' + brandLink(co, pageOf(key), f.name) + addr(f) +
+      '<ul style="margin-top:12px"><li><a href="' + telHref(f.telefon) + '">' + esc(f.telefon) + '</a>' + (f.hinweis ? ' · ' + esc(f.hinweis) : '') + '</li><li><a href="' + mailHref(f.email) + '">' + esc(f.email) + '</a></li></ul></div>' +
+      '<div><h4>Seite</h4><ul>' + navItems(key, co).map(function (x) { return '<li><a href="' + x.href + '">' + esc(x.t) + '</a></li>'; }).join('') + '</ul></div>' +
+      '<div><h4>Auch an dieser Adresse</h4><a class="ftr__sister" href="' + pageOf(other(key)) + '"><small>Schwesterfirma</small><b>' + esc(o.firma.name) + '</b><span>' + esc(C.start[other(key)] ? C.start[other(key)].titel : '') + '</span></a></div>' +
+      '</div><div class="ftr__bottom"><span>© ' + year + ' ' + esc(f.name) + '</span>' + legalLinks() + '</div></div></footer>';
+  }
+
+  /* ======================================================================
+     Seiten
+     ====================================================================== */
+  function companyPage(key) {
+    var co = C[key];
+    return header(key, co) + '<main id="inhalt">' + hero(key, co) + ticker(co) + story(key, co) + services(co) + band(co) +
+      (key === 'haustechnik' ? projects(co) : objects(co)) + values(co) + team(co) + jobs(co) + contact(key, co) + '</main>' + footer(key, co);
+  }
+
+  function startPage() {
+    var S = C.start;
+    var door = function (k) {
+      var t = S[k] || {}, co = C[k];
+      return '<a class="door" href="' + pageOf(k) + '" style="' + brandStyle(co.design) + '">' +
+        '<div class="door__scene" data-door="' + k + '"><canvas aria-hidden="true"></canvas></div>' +
+        '<div class="door__body">' + kicker(t.kicker) + '<h2>' + esc(t.titel) + '</h2><p>' + esc(t.text) + '</p>' +
+        '<span class="door__go">' + esc(t.button) + icon('arrow') + '</span></div></a>';
+    };
+    var card = function (k) {
+      var co = C[k];
+      return '<div class="twin__card" style="' + brandStyle(co.design) + '"><h3>' + esc(co.firma.name) + '</h3>' + contactList(co.firma) +
+        '<a class="arrow-link" href="' + pageOf(k) + '">' + esc((S[k] || {}).button || 'Zur Website') + icon('arrow') + '</a></div>';
+    };
+    return header('start', null) + '<main id="inhalt">' +
+      '<section class="intro"><div class="wrap intro__grid"><div><div class="rise">' + kicker(S.kicker) + '</div><h1 class="rise rise-1">' + esc(S.titel) + '</h1></div>' +
+      '<div class="rise rise-2"><p class="lead">' + esc(S.text) + '</p><a class="intro__tel" href="' + telHref(C.haustechnik.firma.telefon) + '">' + icon('phone') +
+      '<span>' + esc(C.haustechnik.firma.telefon) + '<small>Telefon für beide Firmen</small></span></a></div></div></section>' +
+      '<div class="split">' + door('haustechnik') + door('immobilien') + '</div>' +
+      '<section class="sec" id="kontakt"><div class="wrap">' + head({ titel: S.adresseTitel, text: S.adresseText }) + '<div class="twin">' + card('haustechnik') + card('immobilien') + '</div></div></section>' +
+      '</main>' + footer('start', null);
+  }
+
+  function legalPage(kind) {
+    var R = C.rechtliches || {};
+    var body;
+    if (kind === 'impressum') {
+      var box = function (co) {
+        var f = co.firma, i = co.impressum || {};
+        var rows = [
+          ['Adresse', f.strasse + '\n' + f.plz + ' ' + f.ort + '\nSchweiz'],
+          ['Telefon', f.telefon],
+          ['E-Mail', f.email],
+          ['Vertretungsberechtigt', i.vertretung],
+          ['Handelsregister', i.register],
+          ['Firmennummer', i.firmennummer],
+          ['UID', i.uid],
+          ['MWST-Nummer', i.mwst]
+        ];
+        return '<div class="legal__box"><h2>' + esc(f.name) + '</h2><dl>' + rows.map(function (r) {
+          if (!r[1]) return PREVIEW || DEMO ? '<dt>' + r[0] + '</dt><dd>' + todo('fehlt noch') + '</dd>' : '';
+          var v = esc(r[1]);
+          if (r[0] === 'E-Mail') v = '<a href="' + mailHref(r[1]) + '">' + v + '</a>';
+          if (r[0] === 'Telefon') v = '<a href="' + telHref(r[1]) + '">' + v + '</a>';
+          return '<dt>' + r[0] + '</dt><dd>' + v + '</dd>';
+        }).join('') + '</dl></div>';
+      };
+      body = '<h1>Impressum</h1><div class="legal__cols">' + box(C.haustechnik) + box(C.immobilien) + '</div><div class="prose">' + md(R.impressumText) + '</div>';
+    } else {
+      var hoster = R.hoster ? R.hoster : (PREVIEW || DEMO ? { html: todo('Hoster eintragen') } : 'unserem Hosting-Anbieter');
+      body = '<h1>Datenschutzerklärung</h1><div class="prose">' + md(R.datenschutz, { hoster: hoster }) + '</div>';
+    }
+    return header('start', null) + '<main id="inhalt" class="legal"><div class="wrap">' + body +
+      (R.stand ? '<p class="legal__stand">Stand: ' + esc(R.stand) + '</p>' : '') + '</div></main>' + footer('start', null);
+  }
+
+  /* ======================================================================
+     Verhalten
+     ====================================================================== */
+  function initHeader() {
+    var hdr = D.querySelector('.hdr');
+    if (!hdr) return;
+    var last = W.scrollY, ticking = false;
+    function upd() {
+      ticking = false;
+      var y = W.scrollY;
+      hdr.classList.toggle('is-scrolled', y > 8);
+      if (!BODY.classList.contains('nav-open')) {
+        if (y > 360 && y > last + 4) hdr.classList.add('is-hidden');
+        else if (y < last - 4 || y <= 360) hdr.classList.remove('is-hidden');
+      }
+      last = y;
+    }
+    on(W, 'scroll', function () { if (!ticking) { ticking = true; requestAnimationFrame(upd); } }, { passive: true });
+    upd();
+    var b = hdr.querySelector('.burger'), m = D.getElementById('mnav');
+    if (!b || !m) return;
+    function setNav(o) {
+      b.setAttribute('aria-expanded', String(o));
+      m.classList.toggle('is-open', o);
+      BODY.classList.toggle('nav-open', o);
+      BODY.style.overflow = o ? 'hidden' : '';
+      if (o) hdr.classList.remove('is-hidden');
+    }
+    on(b, 'click', function () { setNav(b.getAttribute('aria-expanded') !== 'true'); });
+    on(m, 'click', function (e) { if (e.target.closest('a')) setNav(false); });
+    on(D, 'keydown', function (e) { if (e.key === 'Escape' && BODY.classList.contains('nav-open')) { setNav(false); b.focus(); } });
+  }
+
+  /* Bild über ganze Fläche (Bildfolge, Video) */
+  function cover(iso, src, w, h) {
+    if (!w || !h) return;
+    var c = iso.ctx;
+    c.save();
+    c.setTransform(iso.dpr, 0, 0, iso.dpr, 0, 0);
+    var s = Math.max(iso.w / w, iso.h / h), dw = w * s, dh = h * s;
+    c.drawImage(src, (iso.w - dw) / 2, (iso.h - dh) / 2, dw, dh);
+    c.restore();
+  }
+  function flatScene(n, draw, extra) {
+    var sc = { steps: n, bounds: [[0, 1], [0, 1], [0, 1]], cameras: function () { return [{ t: 0, x: 0, y: 0, z: 0, zoom: 1 }]; }, draw: draw };
+    for (var k in extra) sc[k] = extra[k];
+    return sc;
+  }
+  /* Bildfolge aus dem Admin: manifest { base, count, ext, pad } oder { urls: [...] } */
+  function frameScene(m, n) {
+    var count = m.urls ? m.urls.length : m.count | 0, imgs = [], story = null, queue = [], qi = 0, timer = 0;
+    var padN = m.pad || 4, ext = m.ext || 'jpg';
+    function url(i) { if (m.urls) return m.urls[i]; var s = String(i); while (s.length < padN) s = '0' + s; return m.base + s + '.' + ext; }
+    function load(i) {
+      if (imgs[i]) return;
+      var im = new Image();
+      im.decoding = 'async';
+      im.onload = function () { im.ok = true; if (story) story.kick(true); };
+      im.src = url(i);
+      imgs[i] = im;
+    }
+    [16, 8, 4, 2, 1].forEach(function (st) { for (var i = 0; i < count; i += st) queue.push(i); });
+    function pump() { for (var c = 0; c < 8 && qi < queue.length; c++) load(queue[qi++]); if (qi < queue.length) timer = setTimeout(pump, 90); }
+    pump();
+    function nearest(i) {
+      for (var d = 0; d < count; d++) {
+        var a = imgs[i - d], b = imgs[i + d];
+        if (a && a.ok) return a;
+        if (b && b.ok) return b;
+      }
+      return null;
+    }
+    return flatScene(n, function (iso, t) {
+      /* zwischen zwei Bildern weich überblenden (wichtig bei wenigen Fotos) */
+      var p = clamp(t / n, 0, 1) * (count - 1), i0 = Math.floor(p), k = p - i0;
+      var a = nearest(i0), b = imgs[i0 + 1];
+      if (a) cover(iso, a, a.naturalWidth, a.naturalHeight);
+      if (b && b.ok && k > 0.01) {
+        iso.ctx.globalAlpha = k;
+        cover(iso, b, b.naturalWidth, b.naturalHeight);
+        iso.ctx.globalAlpha = 1;
+      }
+    }, { attach: function (s) { story = s; }, stop: function () { clearTimeout(timer); } });
+  }
+  /* Video direkt (langsamer als Bildfolge, aber ohne Umwandlung) */
+  function videoScene(src, n) {
+    var v = D.createElement('video'), story = null, want = 0, busy = false;
+    v.muted = true; v.playsInline = true; v.preload = 'auto';
+    v.setAttribute('muted', ''); v.setAttribute('playsinline', '');
+    v.src = src;
+    function seek() {
+      if (!v.duration || busy || Math.abs(v.currentTime - want) < 0.03) return;
+      busy = true;
+      try { v.currentTime = want; } catch (e) { busy = false; }
+    }
+    v.addEventListener('seeked', function () { busy = false; if (story) story.kick(true); seek(); });
+    v.addEventListener('loadeddata', function () { if (story) story.kick(true); });
+    return flatScene(n, function (iso, t) {
+      if (v.duration) { want = clamp(t / n, 0, 1) * Math.max(0, v.duration - 0.05); seek(); }
+      if (v.readyState >= 2) cover(iso, v, v.videoWidth, v.videoHeight);
+    }, { attach: function (s) { story = s; }, stop: function () { v.removeAttribute('src'); v.load(); } });
+  }
+
+  function initStories() {
+    var A = W.AderaIso;
+    [].forEach.call(D.querySelectorAll('[data-story]'), function (root) {
+      var key = root.getAttribute('data-story'), s = (C[key] || {}).story || {};
+      var n = root.querySelectorAll('[data-story-card]').length;
+      var scene = null;
+      if (s.medium === 'bilder' && s.bilderfolge && s.bilderfolge.count) scene = frameScene(s.bilderfolge, n);
+      else if (s.medium === 'video' && s.video) scene = videoScene(s.video, n);
+      else scene = sceneFor(key);
+      if (!A || !scene) { root.classList.add('story--static'); return; }
+      if (scene === sceneFor(key) && key === 'immobilien') W.ADERA_ACCENT = brand(C.immobilien.design).brand;
+      root.classList.toggle('story--media', scene !== sceneFor(key));
+      var stage = root.querySelector('[data-story-stage]'), real = root.querySelector('.story__real');
+      var st = new A.Story(root, scene, {
+        onDraw: real ? function (t) {
+          /* am Schluss: von der Zeichnung zum echten Foto */
+          stage.style.setProperty('--real', clamp((t - (n - 0.6)) / 0.4, 0, 1).toFixed(3));
+        } : null
+      });
+      if (scene.attach) scene.attach(st);
+      st._scene = scene;
+      running.push(st);
+    });
+  }
+
+  function makeStill(el, key, t) {
+    var A = W.AderaIso, scene = sceneFor(key), cv = el && el.querySelector('canvas');
+    if (!A || !scene || !cv) return null;
+    if (key === 'immobilien') W.ADERA_ACCENT = brand(C.immobilien.design).brand;
+    var s = new A.Still(cv, scene, { t: t, pad: 0.05 });
+    running.push(s);
+    return s;
+  }
+  /* Bauablauf im Zeitraffer abspielen (Startseite) */
+  function play(still, from, to, ms) {
+    if (!still || REDUCED) { if (still) still.setT(to); return; }
+    var t0 = performance.now(), id = ++still._run;
+    function step(now) {
+      if (still.dead || id !== still._run) return;
+      var k = clamp((now - t0) / ms, 0, 1), e = k < 0.5 ? 2 * k * k : 1 - Math.pow(-2 * k + 2, 2) / 2;
+      still.setT(from + (to - from) * e);
+      if (k < 1) requestAnimationFrame(step);
+    }
+    requestAnimationFrame(step);
+  }
+  var END = { haustechnik: 9, immobilien: 7.95 };
+  function initStills() {
+    [].forEach.call(D.querySelectorAll('[data-still]'), function (el) {
+      var key = el.getAttribute('data-still');
+      makeStill(el, key, END[key]);
+    });
+    var doors = [].slice.call(D.querySelectorAll('[data-door]'));
+    doors.forEach(function (el, i) {
+      var key = el.getAttribute('data-door');
+      var st = makeStill(el, key, REDUCED ? END[key] : 0);
+      if (!st) return;
+      st._run = 0;
+      var door = el.closest('.door'), played = false;
+      var go = function () { play(st, 0, END[key], 5200); };
+      if ('IntersectionObserver' in W) {
+        var io = new IntersectionObserver(function (en) {
+          if (en[0].isIntersecting && !played) { played = true; setTimeout(go, 250 + i * 450); io.disconnect(); }
+        }, { threshold: 0.35 });
+        io.observe(el);
+        offs.push(function () { io.disconnect(); });
+      } else go();
+      if (door) on(door, 'mouseenter', function () { if (W.matchMedia('(hover: hover)').matches) go(); });
+    });
+  }
+
+  /* Projekte: auf grossen Bildschirmen seitlich mit dem Scrollen, sonst wischen */
+  function initGallery() {
+    var sec = D.querySelector('.hs');
+    if (!sec) return;
+    var row = sec.querySelector('.hs__row'), bar = sec.querySelector('.hs__bar span'), dist = 0;
+    function pinned() { return W.innerWidth >= 960 && W.innerHeight >= 600 && !REDUCED; }
+    function layout() {
+      var p = pinned();
+      sec.classList.toggle('is-pinned', p);
+      row.style.transform = '';
+      if (!p) { sec.style.height = ''; return; }
+      dist = Math.max(0, row.scrollWidth - W.innerWidth);
+      sec.style.height = (W.innerHeight + dist) + 'px';
+      upd();
+    }
+    function upd() {
+      var k;
+      if (sec.classList.contains('is-pinned')) {
+        var r = sec.getBoundingClientRect(), total = r.height - W.innerHeight;
+        k = total > 0 ? clamp(-r.top / total, 0, 1) : 0;
+        row.style.transform = 'translate3d(' + (-k * dist).toFixed(1) + 'px,0,0)';
+      } else {
+        var max = row.scrollWidth - row.clientWidth;
+        k = max > 0 ? row.scrollLeft / max : 0;
+      }
+      if (bar) bar.style.transform = 'scaleX(' + k.toFixed(4) + ')';
+    }
+    on(W, 'scroll', function () { if (sec.classList.contains('is-pinned')) requestAnimationFrame(upd); }, { passive: true });
+    on(row, 'scroll', upd, { passive: true });
+    on(W, 'resize', layout);
+    [].forEach.call(row.querySelectorAll('img'), function (im) { if (!im.complete) on(im, 'load', layout); });
+    [].forEach.call(sec.querySelectorAll('[data-hs]'), function (b) {
+      on(b, 'click', function () { row.scrollBy({ left: (+b.getAttribute('data-hs')) * row.clientWidth * 0.8, behavior: REDUCED ? 'auto' : 'smooth' }); });
+    });
+    on(row, 'keydown', function (e) {
+      if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
+      if (sec.classList.contains('is-pinned')) return;
+      e.preventDefault();
+      row.scrollBy({ left: (e.key === 'ArrowRight' ? 1 : -1) * row.clientWidth * 0.8, behavior: REDUCED ? 'auto' : 'smooth' });
+    });
+    var items = list(C.haustechnik.projekte.liste).filter(function (x) { return x.bild; });
+    on(row, 'click', function (e) { var b = e.target.closest('[data-lb]'); if (b) lightbox(items, +b.getAttribute('data-lb'), b); });
+    layout();
+  }
+
+  var LB = null;
+  function lightbox(items, i, from) {
+    if (!LB) {
+      LB = D.createElement('div');
+      LB.className = 'lb';
+      LB.setAttribute('role', 'dialog');
+      LB.setAttribute('aria-modal', 'true');
+      LB.setAttribute('aria-label', 'Projektfoto');
+      LB.innerHTML = '<figure><img alt=""><figcaption></figcaption></figure>' +
+        '<button class="lb__close" type="button" aria-label="Schliessen">' + icon('close') + '</button>' +
+        '<button class="lb__prev" type="button" aria-label="Vorheriges Foto">' + icon('left') + '</button>' +
+        '<button class="lb__next" type="button" aria-label="Nächstes Foto">' + icon('right') + '</button>';
+      BODY.appendChild(LB);
+      LB.addEventListener('click', function (e) {
+        if (e.target.closest('.lb__close') || e.target === LB) close();
+        else if (e.target.closest('.lb__prev')) show(LB._i - 1);
+        else if (e.target.closest('.lb__next')) show(LB._i + 1);
+      });
+      D.addEventListener('keydown', function (e) {
+        if (!LB.classList.contains('is-open')) return;
+        if (e.key === 'Escape') close();
+        if (e.key === 'ArrowLeft') show(LB._i - 1);
+        if (e.key === 'ArrowRight') show(LB._i + 1);
+      });
+    }
+    function show(k) {
+      var n = LB._items.length;
+      LB._i = (k + n) % n;
+      var it = LB._items[LB._i], img = LB.querySelector('img');
+      img.src = bigSrc(it.bild);
+      img.alt = it.titel || '';
+      LB.querySelector('figcaption').textContent = it.titel || '';
+    }
+    function close() { LB.classList.remove('is-open'); BODY.style.overflow = ''; if (LB._from) LB._from.focus(); }
+    LB._items = items; LB._from = from;
+    show(i);
+    LB.classList.add('is-open');
+    BODY.style.overflow = 'hidden';
+    LB.querySelector('.lb__close').focus();
+  }
+
+  function initForms() {
+    [].forEach.call(D.querySelectorAll('form[data-firma]'), function (form) {
+      var key = form.getAttribute('data-firma'), co = C[key], f = co.firma;
+      var msg = form.querySelector('.form__msg'), btn = form.querySelector('[type=submit]');
+      function say(kind, html) { msg.hidden = false; msg.className = 'form__msg is-' + kind; msg.innerHTML = html; }
+      function fallback(reason) {
+        var get = function (n) { var el = form.elements[n]; return el ? String(el.value || '').trim() : ''; };
+        var body = ['thema', 'nachricht', 'vorname', 'nachname', 'email', 'telefon', 'plz', 'ort'].map(function (n) {
+          var v = get(n); return v ? n.charAt(0).toUpperCase() + n.slice(1) + ': ' + v : '';
+        }).filter(Boolean).join('\n');
+        var href = 'mailto:' + f.email + '?subject=' + encodeURIComponent('Anfrage: ' + (get('thema') || 'Website')) + '&body=' + encodeURIComponent(body);
+        say('err', esc(reason || 'Die Anfrage konnte nicht gesendet werden.') + ' Sie können uns auch direkt schreiben: <a href="' + esc(href) + '">E-Mail an ' + esc(f.email) + '</a> oder anrufen: <a href="' + telHref(f.telefon) + '">' + esc(f.telefon) + '</a>.');
+      }
+      on(form, 'input', function (e) { var box = e.target.closest('.field, .check'); if (box) box.classList.remove('is-error'); });
+      on(form, 'submit', function (e) {
+        e.preventDefault();
+        var first = null;
+        [].forEach.call(form.querySelectorAll('[required]'), function (el) {
+          var v = String(el.value || '').trim();
+          var bad = el.type === 'checkbox' ? !el.checked : (!v || (el.type === 'email' && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v)));
+          var box = el.closest('.field, .check');
+          if (box) box.classList.toggle('is-error', bad);
+          if (bad && !first) first = el;
+        });
+        if (first) { first.focus(); say('err', 'Bitte füllen Sie die markierten Felder aus.'); return; }
+        if (PREVIEW || DEMO) { say('ok', 'Vorschau: Hier wird nichts gesendet. Auf der richtigen Website geht die Anfrage an ' + esc(f.email) + '.'); return; }
+        btn.disabled = true;
+        var fd = new FormData(form);
+        fd.append('firma', key);
+        fetch('api/kontakt.php', { method: 'POST', body: fd, headers: { Accept: 'application/json' } })
+          .then(function (r) { return r.json().catch(function () { return { ok: false }; }); })
+          .then(function (j) {
+            if (j && j.ok) { form.reset(); say('ok', 'Danke. Ihre Anfrage ist bei uns angekommen. Wir melden uns so bald wie möglich.'); }
+            else fallback(j && j.error);
+          })
+          .catch(function () { fallback(); })
+          .then(function () { btn.disabled = false; });
+      });
+    });
+    /* «Anfrage stellen» wählt das Thema im Formular */
+    on(D, 'click', function (e) {
+      var a = e.target.closest && e.target.closest('[data-thema]');
+      if (!a) return;
+      var sel = D.getElementById('f-thema'), v = a.getAttribute('data-thema');
+      if (!sel || !v) return;
+      var has = [].some.call(sel.options, function (o) { return o.value === v; });
+      if (!has) { var o = D.createElement('option'); o.textContent = v; sel.insertBefore(o, sel.firstChild); }
+      sel.value = v;
+    });
+  }
+
+  function initParallax() {
+    var els = [].slice.call(D.querySelectorAll('[data-par]'));
+    if (!els.length || REDUCED) return;
+    var tick = false;
+    function upd() {
+      tick = false;
+      var y = W.scrollY;
+      if (y > W.innerHeight * 1.5) return;
+      els.forEach(function (el) {
+        var im = el.querySelector('img');
+        if (im) im.style.transform = 'translate3d(0,' + (y * +el.getAttribute('data-par')).toFixed(1) + 'px,0)';
+      });
+    }
+    on(W, 'scroll', function () { if (!tick) { tick = true; requestAnimationFrame(upd); } }, { passive: true });
+    upd();
+  }
+
+  /* Adressen und Firmendaten für Suchmaschinen */
+  function jsonld(key, co) {
+    var old = D.getElementById('ld-json');
+    if (old) old.parentNode.removeChild(old);
+    if (!co) return;
+    var f = co.firma, i = co.impressum || {}, E = C.einstellungen || {};
+    var dom = key === 'haustechnik' ? E.domainHaustechnik : E.domainImmobilien;
+    var data = {
+      '@context': 'https://schema.org',
+      '@type': key === 'haustechnik' ? ['HVACBusiness', 'Plumber'] : 'RealEstateAgent',
+      name: f.name, telephone: telIntl(f.telefon), email: f.email,
+      address: { '@type': 'PostalAddress', streetAddress: f.strasse, postalCode: f.plz, addressLocality: f.ort, addressRegion: 'AG', addressCountry: 'CH' },
+      areaServed: 'Limmattal'
+    };
+    if (dom) data.url = 'https://www.' + dom + '/';
+    if (i.mwst || i.uid) data.vatID = i.mwst || i.uid;
+    var s = D.createElement('script');
+    s.type = 'application/ld+json';
+    s.id = 'ld-json';
+    s.textContent = JSON.stringify(data);
+    D.head.appendChild(s);
+  }
+
+  function meta(title, desc) {
+    if (title) D.title = title;
+    var m = D.querySelector('meta[name="description"]');
+    if (m && desc) m.setAttribute('content', desc);
+  }
+
+  /* ======================================================================
+     Aufbau
+     ====================================================================== */
+  function teardown() {
+    running.forEach(function (r) { if (r._scene && r._scene.stop) r._scene.stop(); if (r.destroy) r.destroy(); });
+    running = [];
+    offs.forEach(function (f) { f(); });
+    offs = [];
+    BODY.style.overflow = '';
+    BODY.classList.remove('nav-open');
+  }
+
+  function render() {
+    teardown();
+    var app = D.getElementById('app');
+    if (!app || !C.haustechnik) return;
+    var key = PAGE === 'haustechnik' || PAGE === 'immobilien' ? PAGE : null;
+    var co = key ? C[key] : null;
+    setRootBrand(co ? co.design : C.haustechnik.design);
+    var html;
+    if (co) html = companyPage(key);
+    else if (PAGE === 'impressum' || PAGE === 'datenschutz') html = legalPage(PAGE);
+    else html = startPage();
+    app.innerHTML = html;
+    if (co) meta(co.seo && co.seo.titel, co.seo && co.seo.beschreibung);
+    else if (PAGE === 'impressum') meta('Impressum – Adera Partner GmbH und Adera Immobilien AG');
+    else if (PAGE === 'datenschutz') meta('Datenschutzerklärung – Adera Partner GmbH und Adera Immobilien AG');
+    else meta(C.start.seo && C.start.seo.titel, C.start.seo && C.start.seo.beschreibung);
+    jsonld(key, co);
+    initHeader();
+    initStories();
+    initStills();
+    initGallery();
+    initForms();
+    initParallax();
+  }
+
+  /* Domain-Weiche: aderaimmobilien.ch -> Immobilien, aderapartner.ch -> Haustechnik */
+  (function () {
+    var E = C.einstellungen || {};
+    if (PAGE !== 'start' || PREVIEW || DEMO || !E.domainWeiche) return;
+    var host = location.hostname.replace(/^www\./, '').toLowerCase();
+    if (E.domainImmobilien && host === E.domainImmobilien.toLowerCase()) location.replace('immobilien.html');
+    else if (E.domainHaustechnik && host === E.domainHaustechnik.toLowerCase()) location.replace('haustechnik.html');
+  })();
+
+  render();
+  if (location.hash && location.hash.length > 1) {
+    var target = D.getElementById(location.hash.slice(1));
+    if (target) setTimeout(function () { target.scrollIntoView(); }, 0);
+  }
+
+  /* Vorschau im Admin: neue Inhalte kommen per postMessage */
+  if (PREVIEW) {
+    W.addEventListener('message', function (e) {
+      if (e.source !== W.parent) return;
+      var d = e.data;
+      if (!d || typeof d !== 'object') return;
+      if (d.type === 'adera:content' && d.content) {
+        var y = W.scrollY;
+        C = d.content;
+        render();
+        W.scrollTo(0, y);
+      } else if (d.type === 'adera:goto' && d.ziel) {
+        var el = d.ziel === 'top' ? null : D.getElementById(d.ziel);
+        if (el) el.scrollIntoView({ behavior: REDUCED ? 'auto' : 'smooth', block: 'start' });
+        else if (d.ziel === 'top') W.scrollTo({ top: 0, behavior: REDUCED ? 'auto' : 'smooth' });
+      }
+    });
+    /* Links auf andere Seiten bleiben in der Vorschau */
+    D.addEventListener('click', function (e) {
+      var a = e.target.closest && e.target.closest('a[href]');
+      var href = a && a.getAttribute('href');
+      if (!href || a.target === '_blank' || !/^[a-z]+\.html(#[\w-]*)?$/.test(href)) return;
+      e.preventDefault();
+      location.href = href.replace('.html', '.html?vorschau=1');
+    }, true);
+    try { W.parent.postMessage({ type: 'adera:ready', page: PAGE }, '*'); } catch (err) { /* kein Admin */ }
+  }
+
+  W.AderaSite = { render: render };
+})(window, document);

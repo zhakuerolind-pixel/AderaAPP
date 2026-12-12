@@ -1,0 +1,14 @@
+# content/backups/ – automatische Sicherungen von content.json (vor jedem Speichern im Admin).
+# Kein Zugriff über das Web; wiederherstellen im Admin unter «Sicherungen».
+# Der Ordner muss für PHP beschreibbar sein.
+
+# Apache 2.4
+<IfModule mod_authz_core.c>
+  Require all denied
+</IfModule>
+
+# Apache 2.2
+<IfModule !mod_authz_core.c>
+  Order allow,deny
+  Deny from all
+</IfModule>

@@ -1,0 +1,5 @@
+# Erstellt der Admin auf dem Server – nicht ins Git
+content/content.json
+content/backups/*.json
+uploads/*
+!uploads/.htaccess

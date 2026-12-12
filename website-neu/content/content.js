@@ -1,0 +1,294 @@
+window.ADERA_CONTENT = {
+  "stand": "2026-12-12",
+  "einstellungen": {
+    "domainWeiche": false,
+    "domainHaustechnik": "aderapartner.ch",
+    "domainImmobilien": "aderaimmobilien.ch"
+  },
+  "start": {
+    "seo": {
+      "titel": "Adera – Haustechnik und Immobilien aus Spreitenbach",
+      "beschreibung": "Adera Partner GmbH für Heizung, Lüftung und Sanitär. Adera Immobilien AG für Immobilienprojekte vom Grundstück bis zur Schlüsselübergabe. Beide in Spreitenbach AG."
+    },
+    "kicker": "Spreitenbach, Kanton Aargau",
+    "titel": "Haustechnik und Immobilien aus Spreitenbach.",
+    "text": "Zwei Firmen, eine Adresse. Die Adera Partner GmbH baut Heizungen, Lüftungen und Sanitäranlagen. Die Adera Immobilien AG begleitet Immobilienprojekte vom Grundstück bis zur Schlüsselübergabe.",
+    "haustechnik": {
+      "kicker": "Adera Partner GmbH",
+      "titel": "Haustechnik",
+      "text": "Heizung, Lüftung, Sanitär, Planung und Service. Für Neubauten, Umbauten und bestehende Häuser.",
+      "button": "Zur Haustechnik"
+    },
+    "immobilien": {
+      "kicker": "Adera Immobilien AG",
+      "titel": "Immobilien",
+      "text": "Vom leeren Grundstück bis zur Schlüsselübergabe. Projekte, Verkauf und Vermietung im Limmattal.",
+      "button": "Zu den Immobilien"
+    },
+    "adresseTitel": "Zwei Firmen. Eine Adresse.",
+    "adresseText": "Beide Firmen sind an der Industriestrasse 107 in Spreitenbach. Telefon für beide: 056 402 10 00. Bitte schreiben Sie an die Adresse der Firma, die Sie brauchen."
+  },
+  "haustechnik": {
+    "firma": {
+      "name": "Adera Partner GmbH",
+      "kurz": "Adera Partner",
+      "strasse": "Industriestrasse 107",
+      "plz": "8957",
+      "ort": "Spreitenbach",
+      "telefon": "056 402 10 00",
+      "email": "info@aderapartner.ch",
+      "hinweis": "Störungsdienst rund um die Uhr"
+    },
+    "design": {
+      "farbe": "#00a3d9",
+      "farbeDunkel": "#00729b",
+      "logo": "assets/img/logo-adera-partner.svg",
+      "logoUnterzeile": "Partner GmbH"
+    },
+    "seo": {
+      "titel": "Adera Partner – Heizung, Lüftung, Sanitär in Spreitenbach",
+      "beschreibung": "Wärmepumpen, Heizung, Lüftung, Sanitär, Badumbau, Planung und Service aus Spreitenbach. Familienbetrieb, Mitglied bei suissetec, Störungsdienst rund um die Uhr."
+    },
+    "hero": {
+      "kicker": "Haustechnik im Limmattal",
+      "titel": "Heizung, Lüftung und Sanitär aus Spreitenbach.",
+      "text": "Wir ersetzen alte Heizungen durch Wärmepumpen und bauen Bäder um. In Neu- und Umbauten installieren wir Lüftung und Sanitär, für Private und Firmen im Limmattal.",
+      "button": "Offerte anfragen",
+      "bild1": "assets/img/bad-marmor-schwarz-900.jpg",
+      "bild2": "assets/img/wanne-ecke-hell-900.jpg",
+      "punkte": "Mitglied bei suissetec\nLehrbetrieb\nFamilienbetrieb, gegründet 2022\nStörungsdienst rund um die Uhr"
+    },
+    "laufband": "Heizung\nWärmepumpen\nLüftung\nSanitär\nBadumbau\nPlanung\nService",
+    "story": {
+      "aktiv": true,
+      "kicker": "Schritt für Schritt",
+      "titel": "Vom Rohbau bis zur Fertigmontage.",
+      "text": "Scrollen Sie weiter. So bauen wir Heizung, Lüftung und Sanitär ein, vom nackten Beton bis zum fertigen Bad.",
+      "medium": "animation",
+      "video": "",
+      "bilderfolge": null,
+      "hinweis": "",
+      "schlussbild": "assets/img/bad-marmor-schwarz-900.jpg",
+      "schlussText": "Echtes Projekt von uns",
+      "schritte": [
+        { "titel": "Rohbau", "text": "Wände und Decke stehen. Jetzt kommt die Haustechnik, und zwar bevor der Plattenleger auf der Baustelle ist." },
+        { "titel": "Planung", "text": "Wir planen Heizung, Lüftung und Sanitär für Neu- und Umbauten. Was wir zeichnen, muss unser Montageteam später auch einbauen können." },
+        { "titel": "Abwasser", "text": "Zuerst das Abwasser: Grundleitung, Fallleitung und die Anschlüsse für WC, Lavabo, Dusche und Badewanne, alles mit dem richtigen Gefälle." },
+        { "titel": "Wasserleitungen", "text": "Installationselemente für WC und Lavabo, dann Kalt- und Warmwasser bis zu jeder Entnahmestelle." },
+        { "titel": "Heizung", "text": "Wärmepumpe, Speicher und Bodenheizung. Beim Wechsel von Öl oder Gas zur Wärmepumpe klären wir zuerst vor Ort ab, was Ihr Haus braucht." },
+        { "titel": "Lüftung", "text": "Die Komfortlüftung bringt frische Luft in die Zimmer und zieht die feuchte Luft aus dem Bad ab. Ohne dass Sie die Fenster aufreissen müssen." },
+        { "titel": "Druckprobe", "text": "Bevor etwas zugemacht wird, prüfen wir die Leitungen auf Dichtheit. Was nicht stimmt, sollen wir finden, nicht Sie." },
+        { "titel": "Ausbau", "text": "Estrich, Vorwand, Platten. Wenn Sie möchten, koordinieren wir den ganzen Umbau mit Plattenleger, Elektriker und Maler." },
+        { "titel": "Fertigmontage", "text": "WC, Lavabo, Dusche, Badewanne und Armaturen. Bevor wir übergeben, kontrollieren wir unsere Arbeit selber. Dann gehört das Bad Ihnen." }
+      ]
+    },
+    "leistungen": {
+      "kicker": "Angebot",
+      "titel": "Heizung, Lüftung, Sanitär. Aus einem Betrieb.",
+      "text": "Heizung, Lüftung und Sanitär können Sie bei uns zusammen in Auftrag geben. Dann stimmen wir die Arbeiten untereinander ab.",
+      "liste": [
+        { "icon": "heizung", "titel": "Heizung & Wärmepumpen", "text": "Beim Wechsel von Öl oder Gas zur Wärmepumpe klären wir zuerst vor Ort ab, was Ihr Haus braucht. In Neubauten installieren wir die ganze Heizung samt Heizkörpern oder Bodenheizung.", "thema": "Heizung oder Wärmepumpe" },
+        { "icon": "lueftung", "titel": "Lüftung", "text": "Für Wohnungen und Einfamilienhäuser installieren wir Komfortlüftungen, für Gewerbebauten planen wir grössere Lüftungsanlagen. Bestehende Anlagen warten wir, samt Filterwechsel.", "thema": "Lüftung" },
+        { "icon": "sanitaer", "titel": "Sanitär", "text": "Im Neubau verlegen wir Wasser- und Abwasserleitungen. Alte Leitungen ersetzen wir auch in bewohnten Häusern. Dazu kommen Reparaturen an Armaturen und Spülkästen.", "thema": "Sanitär" },
+        { "icon": "bad", "titel": "Badumbau", "text": "Beim Umbau Ihres Bads machen wir die Sanitärarbeiten. Wenn Sie möchten, koordinieren wir den ganzen Umbau mit Plattenleger, Elektriker und Maler.", "thema": "Badumbau" },
+        { "icon": "planung", "titel": "Planung", "text": "Wir planen Heizung, Lüftung und Sanitär für Neu- und Umbauten. Was wir planen, können wir auch selber ausführen und warten.", "thema": "Planung" },
+        { "icon": "service", "titel": "Service & Wartung", "text": "Wir warten Heizungen und Lüftungsanlagen und reparieren, was ausfällt. Bei einer Störung erreichen Sie uns auch nachts und am Wochenende.", "thema": "Störung oder Reparatur" }
+      ]
+    },
+    "band": {
+      "aktiv": true,
+      "kicker": "24h-Service",
+      "titel": "Störung? Wir sind rund um die Uhr erreichbar.",
+      "text": "Bei Störungen an Heizung, Lüftung oder Sanitär rufen Sie uns an, auch nachts und am Wochenende.",
+      "button": "Jetzt anrufen",
+      "ziel": "telefon"
+    },
+    "projekte": {
+      "aktiv": true,
+      "kicker": "Projekte",
+      "titel": "Unsere Baustellen. Unsere Fotos.",
+      "text": "Eine Auswahl aus Bädern, Küchen und Technikräumen. Alle Fotos stammen von unseren eigenen Projekten.",
+      "liste": [
+        { "bild": "assets/img/bad-marmor-schwarz-900.jpg", "titel": "Bad in dunkler Marmoroptik" },
+        { "bild": "assets/img/heizraum-900.jpg", "titel": "Heizungsraum" },
+        { "bild": "assets/img/bad-hell-dusche-900.jpg", "titel": "Bad mit bodenebener Dusche" },
+        { "bild": "assets/img/wanne-ecke-hell-900.jpg", "titel": "Freistehende Wanne" },
+        { "bild": "assets/img/baugrube-leitungen-900.jpg", "titel": "Grundleitungen in der Baugrube" },
+        { "bild": "assets/img/waschtisch-blau-led-900.jpg", "titel": "Waschtisch mit Lichtband" },
+        { "bild": "assets/img/kueche-quooker-900.jpg", "titel": "Küchenarmaturen in Schwarz" },
+        { "bild": "assets/img/dusche-armatur-bronze-900.jpg", "titel": "Duscharmatur in Bronze" },
+        { "bild": "assets/img/doppellavabo-rundspiegel-900.jpg", "titel": "Doppelwaschtisch mit Lichtspiegeln" },
+        { "bild": "assets/img/service-technik-900.jpg", "titel": "Technikraum" },
+        { "bild": "assets/img/bad-beton-900.jpg", "titel": "Bad in Betonoptik" },
+        { "bild": "assets/img/lavabo-rundspiegel-blau-900.jpg", "titel": "Lavabo mit rundem Spiegel" },
+        { "bild": "assets/img/gaeste-wc-holz-900.jpg", "titel": "Gäste-WC" },
+        { "bild": "assets/img/wanne-marmor-900.jpg", "titel": "Wanne vor Marmoroptik" },
+        { "bild": "assets/img/bad-rundspiegel-dusche-900.jpg", "titel": "Bad mit Glasdusche" },
+        { "bild": "assets/img/kueche-spuele-900.jpg", "titel": "Spüle aus Chromstahl" },
+        { "bild": "assets/img/waschtisch-schale-messing-900.jpg", "titel": "Aufsatzschale und Messing" },
+        { "bild": "assets/img/wc-waschtisch-bronze-900.jpg", "titel": "WC und Waschtisch, Armatur in Bronze" },
+        { "bild": "assets/img/waschtisch-rundspiegel-hell-900.jpg", "titel": "Waschtisch mit Lichtspiegel" }
+      ]
+    },
+    "werte": {
+      "aktiv": true,
+      "titel": "Klar offeriert. Selbst geprüft. Ein Ansprechpartner.",
+      "liste": [
+        { "titel": "Klare Offerten", "text": "In der Offerte steht, was wir machen und was es kostet. Was Sie nicht brauchen, bieten wir nicht an." },
+        { "titel": "Vor der Übergabe kontrolliert", "text": "Bevor wir eine Anlage übergeben, prüfen wir unsere Arbeit selber. Was nicht stimmt, sollen wir finden, nicht Sie." },
+        { "titel": "Ein fester Ansprechpartner", "text": "Während des ganzen Auftrags haben Sie bei uns denselben Ansprechpartner. So müssen Sie nichts zweimal erklären." }
+      ]
+    },
+    "team": {
+      "aktiv": true,
+      "kicker": "Unternehmen",
+      "titel": "Familienbetrieb in Spreitenbach",
+      "text": "Im Januar 2022 haben die Brüder Erolind und Tosum Zhaku die Adera Partner GmbH gegründet. Beide sind Mitinhaber und Geschäftsführer. Wir sind Mitglied bei suissetec, dem Gebäudetechnikverband, und bilden Lernende aus.",
+      "personen": [
+        { "name": "Erolind Zhaku", "rolle": "Mitinhaber und Geschäftsführer" },
+        { "name": "Tosum Zhaku", "rolle": "Mitinhaber und Geschäftsführer" }
+      ]
+    },
+    "jobs": {
+      "aktiv": true,
+      "kicker": "Arbeiten bei uns",
+      "titel": "Für Fachleute und Lernende",
+      "text": "Wir bilden Lernende aus und unterstützen unser Team bei Weiterbildungen. Schicken Sie Ihre Bewerbung per E-Mail an info@aderapartner.ch. Fragen beantworten wir auch am Telefon.",
+      "liste": [
+        { "art": "Spontanbewerbung", "titel": "Monteur/in Sanitär, Heizung oder Lüftung", "text": "Mit abgeschlossener Lehre EFZ als Sanitärinstallateur/in, Heizungsinstallateur/in oder Lüftungsanlagenbauer/in." },
+        { "art": "Schnupperlehre", "titel": "Sanitärpraktiker/in EBA", "text": "Zwei Jahre Lehre, danach ist in der Regel eine verkürzte Lehre als Sanitärinstallateur/in EFZ möglich." }
+      ]
+    },
+    "kontakt": {
+      "kicker": "Kontakt",
+      "titel": "Offerte anfragen oder eine Frage stellen.",
+      "text": "Ein paar Angaben genügen, damit wir Ihre Anfrage vorbereiten können. Wir melden uns so bald wie möglich bei Ihnen.",
+      "themen": "Heizung oder Wärmepumpe\nLüftung\nSanitär\nBadumbau\nPlanung\nStörung oder Reparatur\nAnderes"
+    },
+    "impressum": {
+      "vertretung": "Erolind Zhaku, Gesellschafter und Vorsitzender der Geschäftsführung\nTosum Zhaku, Gesellschafter und Geschäftsführer",
+      "register": "Handelsregister des Kantons Aargau",
+      "firmennummer": "CH-400.4.450.565-8",
+      "uid": "CHE-190.687.776",
+      "mwst": "CHE-190.687.776 MWST"
+    },
+    "logos": true
+  },
+  "immobilien": {
+    "firma": {
+      "name": "Adera Immobilien AG",
+      "kurz": "Adera Immobilien",
+      "strasse": "Industriestrasse 107",
+      "plz": "8957",
+      "ort": "Spreitenbach",
+      "telefon": "056 402 10 00",
+      "email": "info@aderaimmobilien.ch",
+      "hinweis": ""
+    },
+    "design": {
+      "farbe": "#b08a4e",
+      "farbeDunkel": "#7d5f2f",
+      "logo": "",
+      "logoUnterzeile": "Immobilien AG"
+    },
+    "seo": {
+      "titel": "Adera Immobilien – vom Grundstück bis zur Schlüsselübergabe",
+      "beschreibung": "Immobilienprojekte im Limmattal: Projektentwicklung, Verkauf, Vermietung und Bewertung. Adera Immobilien AG, Industriestrasse 107, Spreitenbach."
+    },
+    "hero": {
+      "kicker": "Immobilien im Limmattal",
+      "titel": "Vom Grundstück bis zur Schlüsselübergabe.",
+      "text": "Wir begleiten Immobilienprojekte von der ersten Idee bis zum Tag, an dem Sie den Schlüssel bekommen. Mit klaren Zahlen und einem festen Ansprechpartner.",
+      "button": "Kontakt aufnehmen",
+      "punkte": "Projektentwicklung\nVerkauf und Vermietung\nBewertung\nSitz in Spreitenbach"
+    },
+    "laufband": "Grundstück\nPlanung\nBaugespann\nRohbau\nFassade\nUmgebung\nSchlüsselübergabe",
+    "story": {
+      "aktiv": true,
+      "kicker": "So entsteht ein Haus",
+      "titel": "Vom leeren Grundstück zum Zuhause.",
+      "text": "Scrollen Sie weiter und schauen Sie zu, wie aus einer Wiese ein Haus wird.",
+      "medium": "animation",
+      "video": "",
+      "bilderfolge": null,
+      "hinweis": "",
+      "schlussbild": "",
+      "schlussText": "",
+      "schritte": [
+        { "titel": "Das Grundstück", "text": "Am Anfang steht eine leere Wiese. Wir prüfen Lage, Zone und Baurecht und sagen offen, was auf dem Grundstück möglich ist." },
+        { "titel": "Planung und Baugespann", "text": "Mit Architekt und Fachplanern entsteht das Projekt. Das Baugespann zeigt allen, wie gross das Haus wird. Dann geht das Baugesuch an die Gemeinde." },
+        { "titel": "Aushub", "text": "Die Baubewilligung ist da, der Bagger fährt auf. Die Baugrube wird ausgehoben, der Bauzaun steht." },
+        { "titel": "Fundament und Untergeschoss", "text": "Bodenplatte, Kellerwände, Grundleitungen. Auf diesem Fundament steht alles, was danach kommt." },
+        { "titel": "Rohbau", "text": "Geschoss für Geschoss wächst das Haus. Wir behalten Termine, Kosten und Qualität im Blick." },
+        { "titel": "Dach", "text": "Das Dach kommt drauf, auf Wunsch mit Photovoltaik für eigenen Strom." },
+        { "titel": "Fassade und Fenster", "text": "Fenster, Fassade und Balkone. Innen arbeiten jetzt Haustechnik, Elektriker, Gipser und Schreiner." },
+        { "titel": "Umgebung", "text": "Kran und Gerüst sind weg. Garten, Wege und Parkplätze werden fertig." },
+        { "titel": "Schlüsselübergabe", "text": "Abnahme, Übergabe, Schlüssel. Willkommen zuhause." }
+      ]
+    },
+    "leistungen": {
+      "kicker": "Angebot",
+      "titel": "Rund um Ihre Immobilie.",
+      "text": "Ob Sie ein Grundstück haben, eine Wohnung suchen oder eine Liegenschaft verkaufen wollen: Bei uns haben Sie einen Ansprechpartner.",
+      "liste": [
+        { "icon": "grundstueck", "titel": "Projektentwicklung", "text": "Aus einem Grundstück oder einem älteren Haus machen wir ein Projekt, das sich rechnet und in dem man gerne wohnt.", "thema": "Grundstück oder Liegenschaft verkaufen" },
+        { "icon": "verkauf", "titel": "Verkauf", "text": "Wir verkaufen Wohnungen und Häuser, mit vollständigen Unterlagen und ehrlichen Angaben.", "thema": "Wohnung oder Haus kaufen" },
+        { "icon": "vermietung", "titel": "Vermietung", "text": "Erstvermietung von Neubauten und Vermietung von bestehenden Wohnungen.", "thema": "Wohnung mieten" },
+        { "icon": "bewertung", "titel": "Bewertung", "text": "Sie wollen wissen, was Ihre Liegenschaft wert ist? Wir schätzen sie nachvollziehbar ein.", "thema": "Bewertung" }
+      ]
+    },
+    "objekte": {
+      "aktiv": true,
+      "kicker": "Objekte",
+      "titel": "Aktuelle Angebote",
+      "text": "Wohnungen und Häuser, die zum Verkauf oder zur Miete stehen.",
+      "leerTitel": "Zurzeit sind keine Objekte ausgeschrieben.",
+      "leerText": "Neue Projekte sind in Planung. Schreiben Sie uns, dann melden wir uns, sobald es etwas Neues gibt.",
+      "liste": []
+    },
+    "band": {
+      "aktiv": true,
+      "kicker": "Grundstück oder Liegenschaft",
+      "titel": "Sie haben ein Grundstück oder ein älteres Haus?",
+      "text": "Wir schauen es an und sagen Ihnen offen, was möglich ist: Verkauf, Zusammenarbeit oder Neubau.",
+      "button": "Kontakt aufnehmen",
+      "ziel": "kontakt"
+    },
+    "werte": {
+      "aktiv": true,
+      "titel": "Ehrlich eingeschätzt. Sauber gebaut. Ein Ansprechpartner.",
+      "liste": [
+        { "titel": "Ehrliche Einschätzung", "text": "Wir sagen Ihnen, was ein Grundstück oder eine Liegenschaft hergibt, auch wenn die Antwort nicht die erhoffte ist." },
+        { "titel": "Ein fester Ansprechpartner", "text": "Vom ersten Gespräch bis zur Schlüsselübergabe haben Sie bei uns denselben Ansprechpartner." },
+        { "titel": "Haustechnik vom Fach", "text": "Heizung, Lüftung und Sanitär baut unsere Schwesterfirma, die Adera Partner GmbH. So sind die Wege auf der Baustelle kurz." }
+      ]
+    },
+    "team": {
+      "aktiv": false,
+      "kicker": "Unternehmen",
+      "titel": "Ihre Ansprechpersonen",
+      "text": "",
+      "personen": []
+    },
+    "kontakt": {
+      "kicker": "Kontakt",
+      "titel": "Schreiben Sie uns.",
+      "text": "Ob Wohnung, Haus oder Grundstück: Ein paar Angaben genügen. Wir melden uns so bald wie möglich bei Ihnen.",
+      "themen": "Wohnung oder Haus kaufen\nWohnung mieten\nGrundstück oder Liegenschaft verkaufen\nBewertung\nAnderes"
+    },
+    "impressum": {
+      "vertretung": "",
+      "register": "Handelsregister des Kantons Aargau",
+      "firmennummer": "",
+      "uid": "",
+      "mwst": ""
+    },
+    "logos": false
+  },
+  "rechtliches": {
+    "hoster": "",
+    "stand": "Dezember 2026",
+    "impressumText": "## Haftungsausschluss\nWir stellen die Inhalte dieser Website sorgfältig zusammen. Trotzdem können sich Fehler einschleichen, und einzelne Angaben sind vielleicht nicht mehr aktuell. Wir übernehmen deshalb keine Gewähr für die Inhalte.\n\nDie Informationen auf dieser Website sind allgemein gehalten. Sie ersetzen keine Beratung zu Ihrem Gebäude, Ihrer Anlage oder Ihrer Liegenschaft. Verbindlich sind nur unsere schriftlichen Offerten und Verträge.\n\nSoweit das Gesetz es zulässt, haften wir nicht für Schäden, die aus der Nutzung dieser Website oder aus dem Vertrauen auf ihre Inhalte entstehen. Das gilt auch, wenn die Website vorübergehend nicht erreichbar ist.\n\n## Links auf andere Websites\nDiese Website enthält Links auf Websites anderer Anbieter, zum Beispiel auf Google Maps. Für deren Inhalte ist allein der jeweilige Anbieter verantwortlich.\n\n## Urheberrechte\nTexte, Bilder, Grafiken und Logos auf dieser Website sind urheberrechtlich geschützt. Wer Inhalte weiterverwenden möchte, braucht vorher unsere schriftliche Zustimmung.\n\nDie Logos von suissetec und der Lehrbetrieb-Vignette gehören den jeweiligen Organisationen.\n\n## Bildnachweis\nDie Fotos stammen von Projekten und Baustellen der Adera Partner GmbH. Die Illustrationen der Bauabläufe sind für diese Website gezeichnet.",
+    "datenschutz": "Diese Datenschutzerklärung zeigt, welche Personendaten wir bearbeiten, wenn Sie unsere Website besuchen oder mit uns Kontakt aufnehmen, wozu wir das tun und welche Rechte Sie haben. Sie richtet sich nach dem Schweizer Datenschutzgesetz (DSG).\n\n## Das Wichtigste in Kürze\n- Für Besucherinnen und Besucher setzt die Website keine Cookies und verwendet keine Analyse- oder Trackingdienste.\n- Beim Aufruf lädt die Website nichts von fremden Servern, auch keine Schriften oder Skripte.\n- Angaben aus dem Kontaktformular verwenden wir nur, um Ihre Anfrage zu bearbeiten. Wir verkaufen keine Daten.\n- Sie können jederzeit Auskunft verlangen und Ihre Daten berichtigen oder löschen lassen.\n\n## Verantwortlich\nAuf dieser Website stellen sich zwei Firmen vor. Verantwortlich ist jeweils die Firma, mit der Sie Kontakt aufnehmen:\n- Adera Partner GmbH, Industriestrasse 107, 8957 Spreitenbach, info@aderapartner.ch: Haustechnik (Heizung, Lüftung, Sanitär, Planung, Service)\n- Adera Immobilien AG, Industriestrasse 107, 8957 Spreitenbach, info@aderaimmobilien.ch: Immobilien\n\nTelefon für beide Firmen: 056 402 10 00. Für Fragen zum Datenschutz erreichen Sie uns unter diesen Angaben.\n\n## Wenn Sie unsere Website besuchen\nBei jedem Aufruf übermittelt Ihr Browser technische Angaben an unseren Webserver. Der Server hält sie in Protokolldateien fest, sogenannten Logfiles: die IP-Adresse Ihres Geräts, Datum und Uhrzeit, die aufgerufene Seite, die übertragene Datenmenge, die Seite, von der aus Sie zu uns gekommen sind, sowie Browser und Betriebssystem.\n\nWir brauchen diese Angaben, damit die Website funktioniert, um Fehler zu finden und um Angriffe abzuwehren. Wir erstellen damit keine Profile. Unsere Website liegt bei {hoster}. Der Hoster speichert die Logfiles in unserem Auftrag und löscht sie nach einer kurzen Frist.\n\n## Kontaktformular\nWenn Sie uns über das Kontaktformular schreiben, erhalten wir die Angaben, die Sie eintragen: Thema, Nachricht, Vorname, Nachname und E-Mail-Adresse, freiwillig Telefonnummer, PLZ und Ort. Je nach Seite geht die Anfrage an die Adera Partner GmbH oder an die Adera Immobilien AG, nie an beide.\n\nWir verwenden diese Angaben, um Ihre Anfrage zu bearbeiten und Ihnen zu antworten. Das Formular wird verschlüsselt übertragen und als E-Mail weitergeleitet. Auf dem Webserver werden die Formulardaten nicht gespeichert.\n\nZum Schutz vor Spam enthält das Formular ein unsichtbares Feld. Der Server zählt zudem, wie viele Anfragen innerhalb einer Stunde von derselben IP-Adresse kommen. Dafür speichert er nicht die IP-Adresse selbst, sondern einen daraus berechneten Prüfwert. Einträge, die älter als eine Stunde sind, löscht er automatisch.\n\nIhre Anfrage bewahren wir auf, solange wir sie für die Bearbeitung brauchen. Entsteht daraus ein Auftrag, gehört die Korrespondenz zu unseren Geschäftsunterlagen und wird so lange aufbewahrt, wie es das Gesetz verlangt.\n\n## Kontakt per E-Mail oder Telefon\nWenn Sie uns eine E-Mail schreiben oder anrufen, bearbeiten wir die Angaben, die Sie uns dabei geben. Wir verwenden sie, um Ihr Anliegen zu erledigen. Für die Aufbewahrung gilt dasselbe wie beim Kontaktformular.\n\n## Bewerbungen\nBewerbungen verwenden wir nur für das Bewerbungsverfahren. Erhalten Sie eine Absage, löschen wir Ihre Unterlagen nach Abschluss des Verfahrens, ausser Sie erlauben uns, sie länger aufzubewahren.\n\n## Links zu anderen Websites\nUnsere Website enthält Links zu anderen Anbietern, zum Beispiel zu Google Maps für die Routenplanung. Solange Sie einen solchen Link nicht anklicken, werden keine Daten an diese Anbieter übermittelt. Nach dem Klick gilt die Datenschutzerklärung des Anbieters.\n\n## Cookies und Verwaltungsbereich\nFür Besucherinnen und Besucher setzt die Website keine Cookies und speichert nichts im Browser. Nur der geschützte Verwaltungsbereich, in dem unsere Mitarbeitenden die Inhalte pflegen, verwendet nach der Anmeldung ein technisch notwendiges Sitzungs-Cookie.\n\n## Wer Ihre Daten erhält\nBei uns sehen Ihre Daten nur die Personen, die sie für ihre Arbeit brauchen. Ausserhalb unserer Firmen erhalten Daten nur unser Hosting-Anbieter, unser E-Mail-Anbieter Microsoft 365 (Microsoft Ireland Operations Limited, Dublin, Irland), Firmen, die wir für Ihren Auftrag beiziehen, soweit sie Ihre Angaben dafür brauchen, und Behörden, wenn wir gesetzlich dazu verpflichtet sind.\n\n## Datensicherheit\nWir schützen Ihre Daten mit geeigneten technischen und organisatorischen Massnahmen. Die Verbindung zu unserer Website ist mit HTTPS verschlüsselt. Normale E-Mails können auf ihrem Weg unverschlüsselt übertragen werden. Vertrauliche Unterlagen schicken Sie uns deshalb besser per Post.\n\n## Ihre Rechte\nSie haben nach dem Datenschutzgesetz insbesondere das Recht, Auskunft über Ihre Daten zu verlangen, falsche Daten berichtigen und Daten löschen zu lassen, soweit wir sie nicht aufbewahren müssen, einer Bearbeitung zu widersprechen und Ihre Daten herauszuverlangen. Eine E-Mail oder ein Brief an die zuständige Firma genügt. Wir antworten in der Regel innert 30 Tagen.\n\nSie können sich auch an die Aufsichtsbehörde wenden: Eidgenössischer Datenschutz- und Öffentlichkeitsbeauftragter (EDÖB), Feldeggweg 1, 3003 Bern, www.edoeb.admin.ch.\n\n## Änderungen\nWir passen diese Datenschutzerklärung an, wenn sich unsere Website oder unsere Datenbearbeitungen ändern. Es gilt die Fassung, die auf dieser Seite veröffentlicht ist."
+  }
+};

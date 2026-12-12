@@ -1,0 +1,5 @@
+# robots.txt – liegt im Hauptverzeichnis und gilt für beide Domains
+# Admin und Schnittstelle haben keinen Inhalt für Suchmaschinen.
+User-agent: *
+Disallow: /admin/
+Disallow: /api/

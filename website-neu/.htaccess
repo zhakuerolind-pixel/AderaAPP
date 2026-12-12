@@ -1,0 +1,41 @@
+# =============================================================================
+# Adera Website – Einstellungen für Apache (bei den meisten Schweizer Hostern)
+# Bei Fehler 500 erlaubt der Hoster eine Anweisung nicht: die betroffene Zeile
+# mit # auskommentieren und den Hoster fragen.
+# =============================================================================
+
+Options -Indexes
+DirectoryIndex index.html
+
+# Auf HTTPS umleiten. Erst einschalten (# entfernen), wenn das SSL-Zertifikat
+# für beide Domains aktiv ist.
+# <IfModule mod_rewrite.c>
+#   RewriteEngine On
+#   RewriteCond %{HTTPS} !=on
+#   RewriteRule ^ https://%{HTTP_HOST}%{REQUEST_URI} [L,R=301]
+# </IfModule>
+
+<IfModule mod_mime.c>
+  AddType image/avif .avif
+  AddType image/svg+xml .svg
+  AddCharset utf-8 .html .css .js .json .txt
+</IfModule>
+
+<IfModule mod_headers.c>
+  Header always set X-Content-Type-Options "nosniff"
+  Header always set Referrer-Policy "strict-origin-when-cross-origin"
+  Header always set X-Frame-Options "SAMEORIGIN"
+  Header always set Permissions-Policy "camera=(), microphone=(), geolocation=()"
+
+  # Bilder und Videos lange im Browser behalten, Programmcode eine Stunde
+  <FilesMatch "\.(avif|jpe?g|png|webp|svg|ico|mp4)$">
+    Header set Cache-Control "public, max-age=2592000"
+  </FilesMatch>
+  <FilesMatch "\.(css|js)$">
+    Header set Cache-Control "public, max-age=3600"
+  </FilesMatch>
+  # Seiten und Inhalte aus dem Admin: immer den neusten Stand laden
+  <FilesMatch "(\.html|^content\.js|^content\.json)$">
+    Header set Cache-Control "no-cache"
+  </FilesMatch>
+</IfModule>

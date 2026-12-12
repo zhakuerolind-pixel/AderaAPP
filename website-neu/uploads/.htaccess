@@ -1,0 +1,48 @@
+# =============================================================================
+# uploads/ – im Admin hochgeladene Dateien (Bilder, PDF, Videos, Bildfolgen)
+# Hier wird nur ausgeliefert, nie etwas ausgeführt. Der Ordner muss für PHP
+# beschreibbar sein.
+#
+# Bei Fehler 500 erlaubt der Hoster eine Anweisung nicht: die betroffene Zeile
+# mit # auskommentieren (meist «Options …») und den Hoster fragen.
+# =============================================================================
+
+# Keine Ordnerlisten, keine CGI-Skripte
+Options -Indexes -ExecCGI
+
+# PHP ausschalten (nur bei PHP als Apache-Modul)
+<IfModule mod_php.c>
+  php_flag engine off
+</IfModule>
+<IfModule mod_php7.c>
+  php_flag engine off
+</IfModule>
+<IfModule mod_php8.c>
+  php_flag engine off
+</IfModule>
+<IfModule mod_php5.c>
+  php_flag engine off
+</IfModule>
+
+# Skript-Endungen keinem Interpreter zuordnen
+<IfModule mod_mime.c>
+  RemoveHandler .php .phtml .php3 .php4 .php5 .php7 .php8 .phps .phar .pht .pl .py .cgi .sh .shtml
+  RemoveType .php .phtml .php3 .php4 .php5 .php7 .php8 .phps .phar .pht .pl .py .cgi .sh .shtml
+</IfModule>
+
+# Zusätzlich (wirkt auch mit PHP-FPM): Skripte und HTML/SVG hier gar nicht ausliefern.
+# Der Admin speichert nur JPEG, PNG, WebP, PDF, MP4 und manifest.json.
+<FilesMatch "(?i)\.(php\d?|phtml|phps|phar|pht|pl|py|cgi|sh|asp|aspx|jsp|s?html?|xhtml|svgz?)$">
+  <IfModule mod_authz_core.c>
+    Require all denied
+  </IfModule>
+  <IfModule !mod_authz_core.c>
+    Order allow,deny
+    Deny from all
+  </IfModule>
+</FilesMatch>
+
+# Browser sollen den Dateityp nie erraten (z. B. ein «Bild», das in Wahrheit HTML ist)
+<IfModule mod_headers.c>
+  Header always set X-Content-Type-Options "nosniff"
+</IfModule>

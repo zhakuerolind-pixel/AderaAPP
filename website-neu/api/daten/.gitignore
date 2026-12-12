@@ -1,0 +1,4 @@
+# Laufzeitdaten (Anmelde-Sperren, Sitzungen, Sperrdateien) nicht ins Git
+*
+!.gitignore
+!.htaccess
