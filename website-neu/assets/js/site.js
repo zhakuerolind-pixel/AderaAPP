@@ -368,7 +368,7 @@
           '<img src="' + esc(p.bild) + '" alt="' + esc(p.alt || p.titel || '') + '" loading="lazy" decoding="async">' + tag +
           '<figcaption><b>' + pad(i + 1) + '</b> ' + esc(p.titel || '') + (p.text ? '<span>' + esc(p.text) + '</span>' : '') + '</figcaption></figure>';
       }).join('') +
-      '<i class="bau__kante" aria-hidden="true"></i><canvas class="bau__staub" aria-hidden="true"></canvas>' +
+      '<canvas class="bau__gl" aria-hidden="true"></canvas><i class="bau__kante" aria-hidden="true"></i><canvas class="bau__staub" aria-hidden="true"></canvas>' +
       '</div>' +
       (note ? '<span class="bau__hinweis">' + esc(note) + '</span>' : '') +
       '<div class="bau__info">' +
@@ -919,6 +919,176 @@
   }
   function weich(t) { return t * t * (3 - 2 * t); }
 
+  /* Einbau-Karte für zwei Bauphasen: wo hat sich etwas geändert und in welcher Reihenfolge erscheint es?
+     Gerechnet in Bühnen-Koordinaten (wie das Bild mit object-fit: cover angezeigt wird).
+     art «unten»: von unten nach oben (Rohre wachsen, das Haus wächst). «oben»: von oben nach unten (Lüftung von
+     der Decke, Gerüst kommt weg). Sonst (Montage): ein Teil nach dem anderen, von links nach rechts.
+     Ergebnis: RGBA-Raster, Rot = Zeitpunkt (0 bis 1), Grün = geändert (weich). */
+  function einbauKarte(a, b, art, aa, ab) {
+    var G = 160, R = Math.max(40, Math.min(400, Math.round(G * aa.ch / aa.cw))), N = G * R, c = D.createElement('canvas'), x, A, B, i;
+    c.width = G; c.height = R;
+    try {
+      x = c.getContext('2d', { willReadFrequently: true });
+      var f = G / aa.cw;
+      x.drawImage(a, aa.ox * f, aa.oy * f, aa.iw * aa.s * f, aa.ih * aa.s * f); A = x.getImageData(0, 0, G, R).data;
+      x.clearRect(0, 0, G, R);
+      f = G / ab.cw;
+      x.drawImage(b, ab.ox * f, ab.oy * f, ab.iw * ab.s * f, ab.ih * ab.s * f); B = x.getImageData(0, 0, G, R).data;
+    } catch (e) { return null; }   /* Bild von fremder Domain */
+    function glatt(v, r) {   /* Kastenfilter, zweimal waagrecht und senkrecht */
+      var t = new Float32Array(N), u = v;
+      for (var k = 0; k < 2; k++) {
+        for (var y = 0; y < R; y++) for (var q = 0; q < G; q++) { var s = 0, z = 0; for (var d = -r; d <= r; d++) { var p = q + d; if (p >= 0 && p < G) { s += u[y * G + p]; z++; } } t[y * G + q] = s / z; }
+        var w = new Float32Array(N);
+        for (y = 0; y < R; y++) for (q = 0; q < G; q++) { s = 0; z = 0; for (d = -r; d <= r; d++) { p = y + d; if (p >= 0 && p < R) { s += t[p * G + q]; z++; } } w[y * G + q] = s / z; }
+        u = w;
+      }
+      return u;
+    }
+    /* Unterschied, ohne die allgemeine Helligkeit (das KI-Foto ist pro Phase etwas anders belichtet) */
+    var sa = 0, sb = 0, dif = new Float32Array(N);
+    for (i = 0; i < N; i++) { sa += A[i * 4] + A[i * 4 + 1] + A[i * 4 + 2]; sb += B[i * 4] + B[i * 4 + 1] + B[i * 4 + 2]; }
+    var off = (sb - sa) / N / 3;
+    for (i = 0; i < N; i++) { var o = i * 4; dif[i] = Math.abs(B[o] - A[o] - off) + Math.abs(B[o + 1] - A[o + 1] - off) + Math.abs(B[o + 2] - A[o + 2] - off); }
+    dif = glatt(dif, 1);
+    var m = new Uint8Array(N), m2;
+    for (i = 0; i < N; i++) m[i] = dif[i] > 48 ? 1 : 0;
+    function morph(v, wachsen) {   /* ausdehnen oder schrumpfen um eine Zelle */
+      var o2 = new Uint8Array(N);
+      for (var y = 0; y < R; y++) for (var q = 0; q < G; q++) {
+        var j = y * G + q, h = wachsen ? 0 : 1;
+        for (var dy = -1; dy <= 1; dy++) for (var dx = -1; dx <= 1; dx++) {
+          var yy = y + dy, xx = q + dx, val = yy < 0 || yy >= R || xx < 0 || xx >= G ? (wachsen ? 0 : 1) : v[yy * G + xx];
+          if (wachsen && val) h = 1; if (!wachsen && !val) h = 0;
+        }
+        o2[j] = h;
+      }
+      return o2;
+    }
+    m = morph(morph(morph(m, true), false), true);
+    /* zusammenhängende Teile */
+    var lab = new Int32Array(N).fill(-1), teile = [], st = [];
+    for (i = 0; i < N; i++) {
+      if (!m[i] || lab[i] >= 0) continue;
+      var T = { n: 0, x0: G, x1: 0, y0: R, y1: 0, sx: 0 }, id = teile.length;
+      lab[i] = id; st.push(i);
+      while (st.length) {
+        var j = st.pop(), y = (j / G) | 0, q = j - y * G;
+        T.n++; T.sx += q; if (q < T.x0) T.x0 = q; if (q > T.x1) T.x1 = q; if (y < T.y0) T.y0 = y; if (y > T.y1) T.y1 = y;
+        if (q > 0 && m[j - 1] && lab[j - 1] < 0) { lab[j - 1] = id; st.push(j - 1); }
+        if (q < G - 1 && m[j + 1] && lab[j + 1] < 0) { lab[j + 1] = id; st.push(j + 1); }
+        if (y > 0 && m[j - G] && lab[j - G] < 0) { lab[j - G] = id; st.push(j - G); }
+        if (y < R - 1 && m[j + G] && lab[j + G] < 0) { lab[j + G] = id; st.push(j + G); }
+      }
+      teile.push(T);
+    }
+    /* winzige Teile (Rauschen) blenden einfach mit */
+    var klein = Math.max(4, N * 0.0004);
+    m2 = new Uint8Array(N);
+    for (i = 0; i < N; i++) if (m[i] && teile[lab[i]].n >= klein) m2[i] = 1;
+    var gross = teile.filter(function (T) { return T.n >= klein; });
+    var ord = new Float32Array(N), y0 = R, y1 = 0;
+    gross.forEach(function (T) { if (T.y0 < y0) y0 = T.y0; if (T.y1 > y1) y1 = T.y1; });
+    var hoehe = Math.max(1, y1 - y0), montage = art !== 'unten' && art !== 'oben';
+    if (montage) {   /* Reihenfolge der Teile: von links nach rechts */
+      gross.sort(function (P, Q) { return P.sx / P.n - Q.sx / Q.n; });
+      var K = gross.length, dauer = K > 1 ? Math.min(0.6, Math.max(0.35, 2.2 / K)) : 1;
+      gross.forEach(function (T, k) { T.start = K > 1 ? k * (1 - dauer) / (K - 1) : 0; T.dauer = dauer; });
+    }
+    for (i = 0; i < N; i++) {
+      if (!m2[i]) continue;
+      var yy = (i / G) | 0, qq = i - yy * G, r;
+      if (art === 'oben') r = (yy - y0) / hoehe;
+      else if (art === 'unten') r = (y1 - yy) / hoehe;
+      else { var P = teile[lab[i]]; r = P.start + P.dauer * (P.y1 - yy) / Math.max(1, P.y1 - P.y0); }
+      /* unruhige Kante, damit es nicht wie ein Lineal aussieht */
+      r += (Math.sin(qq * 0.9 + yy * 0.37) * Math.cos(qq * 0.23 - yy * 0.71)) * 0.025;
+      ord[i] = r < 0 ? 0 : r > 1 ? 1 : r;
+    }
+    var fl = new Float32Array(N);
+    for (i = 0; i < N; i++) fl[i] = m2[i];
+    fl = glatt(fl, 1);
+    var daten = new Uint8Array(N * 4);
+    for (i = 0; i < N; i++) { daten[i * 4] = Math.round(ord[i] * 255); daten[i * 4 + 1] = Math.round(Math.min(1, fl[i] * 1.6) * 255); daten[i * 4 + 3] = 255; }
+    /* schmale Kante bei Montage (Rohre, Apparate), etwas weicher, wenn ganze Flächen kommen */
+    return { g: G, r: R, daten: daten, ord: ord, maske: m2, w: montage ? 0.035 : 0.05 };
+  }
+
+  /* Zeichnet zwei Bauphasen mit WebGL übereinander, gesteuert von der Einbau-Karte. Gibt null zurück ohne WebGL. */
+  function Einbau(cv) {
+    var gl = null;
+    try { gl = cv.getContext('webgl', { alpha: false, antialias: false, depth: false, stencil: false, premultipliedAlpha: false }); } catch (e) { gl = null; }
+    if (!gl) return null;
+    var VS = 'attribute vec2 p;varying vec2 v;void main(){v=vec2(p.x*.5+.5,.5-p.y*.5);gl_Position=vec4(p,0.,1.);}';
+    var FS = 'precision mediump float;varying vec2 v;uniform sampler2D A,B,K;uniform vec4 ua,ub;uniform float t,w;' +
+      'void main(){vec2 pa=v*ua.xy+ua.zw,pb=v*ub.xy+ub.zw;vec3 a=texture2D(A,pa).rgb,b=texture2D(B,pb).rgb;vec2 k=texture2D(K,v).rg;' +
+      'float tl=t*(1.+2.*w)-w,lo=smoothstep(k.r-w,k.r+w,tl),gx=smoothstep(0.,1.,t),m=smoothstep(.15,.65,k.g);' +
+      'float f=mix(gx,lo,m);vec3 c=mix(a,b,f);' +
+      'float fr=m*(1.-smoothstep(0.,w*1.3,abs(tl-k.r)))*step(.002,t)*step(t,.998);' +
+      'gl_FragColor=vec4(c+fr*vec3(.07,.065,.055),1.);}';
+    function shader(typ, src) { var s = gl.createShader(typ); gl.shaderSource(s, src); gl.compileShader(s); return gl.getShaderParameter(s, gl.COMPILE_STATUS) ? s : null; }
+    var vs = shader(gl.VERTEX_SHADER, VS), fs = shader(gl.FRAGMENT_SHADER, FS);
+    if (!vs || !fs) return null;
+    var pr = gl.createProgram();
+    gl.attachShader(pr, vs); gl.attachShader(pr, fs); gl.linkProgram(pr);
+    if (!gl.getProgramParameter(pr, gl.LINK_STATUS)) return null;
+    gl.useProgram(pr);
+    var buf = gl.createBuffer();
+    gl.bindBuffer(gl.ARRAY_BUFFER, buf);
+    gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]), gl.STATIC_DRAW);
+    var lp = gl.getAttribLocation(pr, 'p');
+    gl.enableVertexAttribArray(lp); gl.vertexAttribPointer(lp, 2, gl.FLOAT, false, 0, 0);
+    var U = {}; ['A', 'B', 'K', 'ua', 'ub', 't', 'w'].forEach(function (k) { U[k] = gl.getUniformLocation(pr, k); });
+    gl.uniform1i(U.A, 0); gl.uniform1i(U.B, 1); gl.uniform1i(U.K, 2);
+    function neuTex() {
+      var tx = gl.createTexture();
+      gl.bindTexture(gl.TEXTURE_2D, tx);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+      return tx;
+    }
+    var cache = [], kTex = neuTex(), kNow = null, weg = false;
+    cv.addEventListener('webglcontextlost', function (e) { e.preventDefault(); weg = true; }, false);
+    /* höchstens drei Bilder auf der Grafikkarte (vorher, jetzt, nächstes) */
+    function tex(im) {
+      for (var i = 0; i < cache.length; i++) if (cache[i].im === im) { var c = cache.splice(i, 1)[0]; cache.push(c); return c.tx; }
+      if (cache.length >= 3) gl.deleteTexture(cache.shift().tx);
+      var tx = neuTex();
+      try { gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB, gl.RGB, gl.UNSIGNED_BYTE, im); } catch (e) { gl.deleteTexture(tx); return null; }
+      cache.push({ im: im, tx: tx });
+      return tx;
+    }
+    function abb(au) { var w = au.iw * au.s, h = au.ih * au.s; return [au.cw / w, au.ch / h, -au.ox / w, -au.oy / h]; }
+    return {
+      groesse: function (au) {
+        var dpr = clamp(Math.min(W.devicePixelRatio || 1, au ? 1 / au.s : 2), 1, 2);
+        var w = Math.max(1, Math.round(cv.offsetWidth * dpr)), h = Math.max(1, Math.round(cv.offsetHeight * dpr));
+        if (cv.width !== w || cv.height !== h) { cv.width = w; cv.height = h; }
+      },
+      vorladen: function (im) { if (!weg && im && im.complete && im.naturalWidth) { gl.activeTexture(gl.TEXTURE3); tex(im); } },
+      zeichne: function (a, b, aa, ab, karte, t) {
+        if (weg || gl.isContextLost()) return false;
+        this.groesse(aa);
+        gl.activeTexture(gl.TEXTURE0); var ta = tex(a);
+        gl.activeTexture(gl.TEXTURE1); var tb = tex(b);
+        if (!ta || !tb) return false;
+        gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, ta);
+        gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, tb);
+        gl.activeTexture(gl.TEXTURE2); gl.bindTexture(gl.TEXTURE_2D, kTex);
+        if (kNow !== karte) {
+          gl.pixelStorei(gl.UNPACK_ALIGNMENT, 1);
+          gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, karte.g, karte.r, 0, gl.RGBA, gl.UNSIGNED_BYTE, karte.daten);
+          kNow = karte;
+        }
+        gl.viewport(0, 0, cv.width, cv.height);
+        gl.uniform4fv(U.ua, abb(aa)); gl.uniform4fv(U.ub, abb(ab));
+        gl.uniform1f(U.t, t); gl.uniform1f(U.w, karte.w || 0.05);
+        gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+        return true;
+      }
+    };
+  }
+
   /* Bauphasen auf der Bühne. Die Bühne bleibt stehen, die Kamera fährt langsam auf das Haus zu.
      Jede neue Phase wird über der alten aufgedeckt, mit weicher Kante. */
   function initPhasen() {
@@ -933,6 +1103,7 @@
       var ziele = [].slice.call(bereich.querySelectorAll('[data-bau-ziel]'));
       var kante = bereich.querySelector('.bau__kante'), cv = bereich.querySelector('.bau__staub');
       var staub = cv && cv.getContext ? Staub(cv) : null;
+      var glc = bereich.querySelector('.bau__gl'), einbau = glc && W.WebGLRenderingContext ? Einbau(glc) : null, kartenGL = {}, glVorher = null, glKey = '';
       var n = bilder.length, HALT = 0.16, FEDER = 18;
       var aktiv = -1, geplant = false, vorher = [], maps = [], fokus = null;
       function setAktiv(k) {
@@ -990,6 +1161,43 @@
           if (x > 0 && x < a.cw) staub.teil(x, y, art);
         }
       }
+      function bereit(im) { return im && im.complete && im.naturalWidth > 0; }
+      /* WebGL: welches Bildpaar, wie weit? Neue Teile erscheinen dort, wo sie eingebaut werden. */
+      function glZeichnen(phase) {
+        if (n < 2) return null;
+        var ib = 0, t = 0;
+        for (var k = 1; k < n; k++) { var tk = clamp((phase - (k - 1) - HALT) / (1 - 2 * HALT), 0, 1); if (tk > 0) { ib = k; t = tk; } }
+        if (!ib) { ib = 1; t = 0; }
+        var ia = ib - 1, a = imgs[ia], b = imgs[ib];
+        if (!bereit(a) || !bereit(b)) return null;
+        var aa = ausschnitt(a), ab = ausschnitt(b);
+        if (!aa || !ab) return null;
+        var key = ia + '>' + ib + '@' + aa.cw + 'x' + aa.ch;
+        if (kartenGL[key] === undefined) kartenGL[key] = einbauKarte(a, b, arten[ib], aa, ab);
+        var karte = kartenGL[key];
+        if (!karte || !einbau.zeichne(a, b, aa, ab, karte, t)) return null;
+        if (key !== glKey) {
+          glKey = key;
+          var naechstes = imgs[ib + 1];
+          if (naechstes) setTimeout(function () { if (einbau) einbau.vorladen(naechstes); }, 80);
+        }
+        return { key: key, t: t, karte: karte, aa: aa, art: arten[ib] };
+      }
+      /* Staub genau dort, wo seit dem letzten Bild etwas eingebaut wurde */
+      function glStaub(g) {
+        var alt = glVorher && glVorher.key === g.key ? glVorher.t : null;
+        glVorher = { key: g.key, t: g.t };
+        if (!staub || alt === null || Math.abs(g.t - alt) < 0.002 || g.t <= 0 || g.t >= 1) return;
+        var k = g.karte, w = k.w || 0.05, lo = Math.min(alt, g.t) * (1 + 2 * w) - w - 0.01, hi = Math.max(alt, g.t) * (1 + 2 * w) - w + 0.01;
+        var menge = Math.min(70, Math.round(Math.abs(g.t - alt) * 900)), art = g.art === 'oben' ? 'oben' : 'unten', z = 0;
+        for (var v = 0; v < menge * 14 && z < menge; v++) {
+          var j = (Math.random() * k.ord.length) | 0;
+          if (!k.maske[j] || k.ord[j] < lo || k.ord[j] > hi) continue;
+          var y = (j / k.g) | 0, q = j - y * k.g;
+          staub.teil((q + Math.random()) / k.g * g.aa.cw, (y + Math.random()) / k.r * g.aa.ch, art);
+          z++;
+        }
+      }
       function zeichnen() {
         geplant = false;
         if (!bereich.hasAttribute('data-scroll')) return;
@@ -997,8 +1205,11 @@
         if (strecke <= 0) return;
         var anteil = clamp(-r.top / strecke, 0, 1), phase = anteil * (n - 1);
         kamera.style.setProperty('--bau-zoom', (1 + 0.07 * anteil).toFixed(4));
+        var g = einbau ? glZeichnen(phase) : null;
+        bereich.toggleAttribute('data-gl', !!g);
+        if (g) glStaub(g);
         var glanz = 0, kanteY = 0, kanteX = null;
-        for (var i = 1; i < n; i++) {
+        for (var i = 1; i < n && !g; i++) {
           var t = clamp((phase - (i - 1) - HALT) / (1 - 2 * HALT), 0, 1), e = weich(t), b = bilder[i], art = arten[i];
           b.style.visibility = t > 0 ? 'visible' : 'hidden';
           if (art === 'blende') {
@@ -1020,7 +1231,7 @@
             vorher[i] = y;
           }
         }
-        if (kante) {
+        if (kante && !g) {
           kante.style.opacity = kanteX ? (glanz * 0.9).toFixed(3) : '0';
           if (kanteX) {
             kante.style.top = (kanteY * 100).toFixed(2) + '%';
@@ -1036,6 +1247,7 @@
         var an = !mq || mq.matches;
         bereich.toggleAttribute('data-scroll', an);
         if (!an) {
+          bereich.removeAttribute('data-gl');
           if (staub) staub.stop();
           bilder.forEach(function (b) { b.style.visibility = b.style.opacity = b.style.maskImage = b.style.webkitMaskImage = ''; });
           return;
@@ -1053,7 +1265,7 @@
         });
       });
       on(D, 'scroll', einplanen, { passive: true, capture: true });
-      on(W, 'resize', function () { fokus = null; if (staub && bereich.hasAttribute('data-scroll')) staub.groesse(); einplanen(); }, { passive: true });
+      on(W, 'resize', function () { fokus = null; kartenGL = {}; if (staub && bereich.hasAttribute('data-scroll')) staub.groesse(); einplanen(); }, { passive: true });
       on(W, 'pageshow', einplanen);
       if (mq && mq.addEventListener) on(mq, 'change', modus);
       imgs.forEach(function (im) { if (im && !im.complete) on(im, 'load', function () { maps = []; einplanen(); }); });
