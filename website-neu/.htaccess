@@ -6,9 +6,59 @@
 
 Options -Indexes
 DirectoryIndex index.html
+ErrorDocument 404 /404.html
 
-# Auf HTTPS umleiten. Erst einschalten (# entfernen), wenn das SSL-Zertifikat
-# für beide Domains aktiv ist.
+# -----------------------------------------------------------------------------
+# Zwei Firmen, zwei Domains, eine Website
+#   www.aderapartner.ch    -> Startseite ist die Haustechnik (haustechnik.html)
+#   www.aderaimmobilien.ch -> Startseite ist die Immobilien-Seite (immobilien.html)
+# Die Seite der anderen Firma wird nie unter der falschen Domain gezeigt, sondern
+# auf deren Domain umgeleitet. Ausnahme: die Vorschau im Admin (?vorschau=1).
+# HTTP -> HTTPS und ohne www -> mit www stellt man in Plesk ein (siehe README).
+# -----------------------------------------------------------------------------
+<IfModule mod_rewrite.c>
+  RewriteEngine On
+
+  # Inhalte aus dem Admin: Fehlt content/content.js (frisch aufgeschaltet, noch
+  # nie gespeichert), werden die mitgelieferten Standardinhalte geladen.
+  RewriteCond %{REQUEST_FILENAME} !-f
+  RewriteRule ^content/content\.js$ content/standard.js [L]
+
+  # Startseite je Domain
+  RewriteCond %{HTTP_HOST} (^|\.)aderapartner\.ch\.?$ [NC]
+  RewriteRule ^(index\.html)?$ haustechnik.html [L]
+  RewriteCond %{HTTP_HOST} (^|\.)aderaimmobilien\.ch\.?$ [NC]
+  RewriteRule ^(index\.html)?$ immobilien.html [L]
+
+  # Seite der anderen Firma -> deren Domain
+  RewriteCond %{QUERY_STRING} !(^|&)vorschau=1(&|$)
+  RewriteCond %{HTTP_HOST} (^|\.)aderapartner\.ch\.?$ [NC]
+  RewriteRule ^immobilien\.html$ https://www.aderaimmobilien.ch/ [R=301,L]
+  RewriteCond %{QUERY_STRING} !(^|&)vorschau=1(&|$)
+  RewriteCond %{HTTP_HOST} (^|\.)aderaimmobilien\.ch\.?$ [NC]
+  RewriteRule ^haustechnik\.html$ https://www.aderapartner.ch/ [R=301,L]
+
+  # Eigene Seite direkt aufgerufen (/haustechnik.html) -> / (eine Adresse pro Seite)
+  RewriteCond %{QUERY_STRING} !(^|&)vorschau=1(&|$)
+  RewriteCond %{HTTP_HOST} (^|\.)aderapartner\.ch\.?$ [NC]
+  RewriteCond %{THE_REQUEST} \s/haustechnik\.html[\s?]
+  RewriteRule ^haustechnik\.html$ / [R=301,L]
+  RewriteCond %{QUERY_STRING} !(^|&)vorschau=1(&|$)
+  RewriteCond %{HTTP_HOST} (^|\.)aderaimmobilien\.ch\.?$ [NC]
+  RewriteCond %{THE_REQUEST} \s/immobilien\.html[\s?]
+  RewriteRule ^immobilien\.html$ / [R=301,L]
+
+  # Alte Adressen der früheren WordPress-Seite (aderapartner.ch bis 2026)
+  RewriteRule ^(haustechnik|unternehmen|services(/(haustechnik|heizung|lueftung|sanitaer))?)/?$ / [R=301,L]
+  RewriteRule ^kontakt/?$ /#kontakt [R=301,NE,L]
+  # WordPress gibt es hier nicht mehr: dauerhaft weg (410)
+  RewriteRule ^(wp-admin|wp-content|wp-includes|wp-json|feed|comments|category|tag|author|quote-post)(/.*)?$ - [G,L]
+  RewriteRule ^(wp-login\.php|xmlrpc\.php|wp-sitemap[^/]*\.xml)$ - [G,L]
+</IfModule>
+
+# Auf HTTPS umleiten. Besser in Plesk einstellen («Permanente, für SEO geeignete
+# 301-Weiterleitung von HTTP zu HTTPS»). Sonst hier einschalten (# entfernen),
+# aber erst, wenn das SSL-Zertifikat für beide Domains aktiv ist.
 # <IfModule mod_rewrite.c>
 #   RewriteEngine On
 #   RewriteCond %{HTTPS} !=on
@@ -36,7 +86,7 @@ DirectoryIndex index.html
     Header set Cache-Control "public, max-age=3600"
   </FilesMatch>
   # Seiten und Inhalte aus dem Admin: immer den neusten Stand laden
-  <FilesMatch "(\.html|^content\.js|^content\.json)$">
+  <FilesMatch "(\.html|^content\.js|^standard\.js|^content\.json)$">
     Header set Cache-Control "no-cache"
   </FilesMatch>
 </IfModule>

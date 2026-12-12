@@ -36,6 +36,7 @@ define('SITE_ROOT', dirname(__DIR__));                 // Hauptordner der Websit
 define('CONTENT_DIR', SITE_ROOT . '/content');
 define('CONTENT_JSON', CONTENT_DIR . '/content.json');  // Hauptkopie der Inhalte (für den Admin)
 define('CONTENT_JS', CONTENT_DIR . '/content.js');      // dieselben Inhalte für die Seiten
+define('CONTENT_STANDARD', CONTENT_DIR . '/standard.js'); // mitgelieferte Inhalte (Livebetrieb, solange nie gespeichert)
 define('BACKUP_DIR', CONTENT_DIR . '/backups');
 define('UPLOAD_DIR', SITE_ROOT . '/uploads');
 define('DATA_DIR', __DIR__ . '/daten');                 // Anmelde-Sperren, Sitzungen, Sperrdateien
@@ -221,7 +222,7 @@ function text_length(string $text): int
 // Anmeldung, Sitzung, CSRF
 // ===========================================================================
 
-/** true, solange in config.php kein gültiger Passwort-Hash steht. */
+/** true, solange in api/daten/passwort.php kein gültiger Passwort-Hash steht. */
 function setup_needed(): bool
 {
     if (!is_string(ADMIN_PASSWORD_HASH) || ADMIN_PASSWORD_HASH === '') {
@@ -583,6 +584,18 @@ function content_load(int &$mtime = 0): ?stdClass
         $content = $json !== null ? content_decode($json) : null;
         if ($content !== null) {
             $mtime = (int) filemtime(CONTENT_JS);
+            return $content;
+        }
+    }
+    // Livebetrieb: content.js ist nicht im Git, damit Updates die Inhalte aus dem Admin
+    // nie überschreiben. Bis zum ersten Speichern gelten die mitgelieferten Inhalte.
+    if (!$found && is_file(CONTENT_STANDARD)) {
+        $found = true;
+        $raw = @file_get_contents(CONTENT_STANDARD);
+        $json = is_string($raw) ? content_js_extract($raw) : null;
+        $content = $json !== null ? content_decode($json) : null;
+        if ($content !== null) {
+            $mtime = (int) filemtime(CONTENT_STANDARD);
             return $content;
         }
     }

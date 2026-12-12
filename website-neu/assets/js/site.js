@@ -51,6 +51,18 @@
   var offs = [];      /* Listener, die beim Neuaufbau entfernt werden */
   D.documentElement.classList.add('js');
 
+  /* Livebetrieb mit zwei Domains (siehe .htaccess): aderapartner.ch zeigt die Haustechnik,
+     aderaimmobilien.ch die Immobilien. Links zur Seite der anderen Firma gehen dort direkt
+     auf deren Domain, damit die zwei Firmen nie unter einer Domain vermischt werden. */
+  var LIVE = (function () {
+    var E = C.einstellungen || {};
+    var dom = function (v, std) { return String(v || std).toLowerCase().replace(/^www\./, ''); };
+    var d = { haustechnik: dom(E.domainHaustechnik, 'aderapartner.ch'), immobilien: dom(E.domainImmobilien, 'aderaimmobilien.ch') };
+    var host = location.hostname.toLowerCase().replace(/^www\./, '').replace(/\.$/, '');
+    var home = host === d.haustechnik ? 'haustechnik' : host === d.immobilien ? 'immobilien' : null;
+    return { domain: d, home: PREVIEW || DEMO || !E.domainWeiche ? null : home };
+  })();
+
   /* ---------- Hilfen ---------- */
   function esc(s) {
     return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
@@ -190,7 +202,11 @@
       (o.text ? '<p class="lead">' + esc(o.text) + '</p>' : '') + '</div>';
   }
   function other(key) { return key === 'haustechnik' ? 'immobilien' : 'haustechnik'; }
-  function pageOf(key) { return key + '.html'; }
+  function pageOf(key) {
+    if (!LIVE.home) return key + '.html';
+    return key === LIVE.home ? './' : 'https://www.' + LIVE.domain[key] + '/';
+  }
+  function startOf(hash) { return (LIVE.home ? './' : 'index.html') + (hash || ''); }
 
   function brandLink(co, href, label) {
     var d = co ? co.design || {} : {};
@@ -204,7 +220,7 @@
       return [
         { href: 'haustechnik.html', t: 'Haustechnik' },
         { href: 'immobilien.html', t: 'Immobilien' },
-        { href: PAGE === 'start' ? '#kontakt' : 'index.html#kontakt', t: 'Kontakt' }
+        { href: PAGE === 'start' ? '#kontakt' : startOf('#kontakt'), t: 'Kontakt' }
       ];
     }
     var n = [{ href: '#angebot', t: 'Angebot' }];
@@ -221,7 +237,7 @@
   function header(key, co) {
     var f = co ? co.firma : C.haustechnik.firma;
     var items = navItems(key, co);
-    var home = co ? pageOf(key) : 'index.html';
+    var home = co ? pageOf(key) : startOf();
     var label = co ? f.name + ', zur Startseite' : 'Adera, zur Startseite';
     var o = co ? C[other(key)] : null;
     return '<a class="skip" href="#inhalt">Zum Inhalt springen</a>' +
@@ -581,7 +597,7 @@
         return '<div><h4>' + esc(c.firma.name) + '</h4>' + addr(c.firma) + '<ul style="margin-top:12px"><li><a href="' + telHref(c.firma.telefon) + '">' + esc(c.firma.telefon) + '</a></li>' +
           '<li><a href="' + esc(mailHref(c.firma.email)) + '">' + esc(c.firma.email) + '</a></li><li><a href="' + pageOf(k) + '">Zur Website</a></li></ul></div>';
       };
-      return '<footer class="ftr" id="fuss"><div class="wrap"><div class="ftr__grid"><div>' + brandLink(null, 'index.html', 'Adera, zur Startseite') +
+      return '<footer class="ftr" id="fuss"><div class="wrap"><div class="ftr__grid"><div>' + brandLink(null, startOf(), 'Adera, zur Startseite') +
         '<p>' + esc(C.start.adresseText) + '</p></div>' + box('haustechnik', H) + box('immobilien', I) + '</div>' +
         '<div class="ftr__bottom"><span>© ' + year + ' ' + esc(H.firma.name) + ' und ' + esc(I.firma.name) + '</span>' + legalLinks() + '</div></div></footer>';
     }
@@ -650,7 +666,9 @@
           return '<dt>' + r[0] + '</dt><dd>' + v + '</dd>';
         }).join('') + '</dl></div>';
       };
-      body = '<h1>Impressum</h1><div class="legal__cols">' + box(C.haustechnik) + box(C.immobilien) + '</div><div class="prose">' + md(R.impressumText) + '</div>';
+      /* auf aderaimmobilien.ch zuerst die Adera Immobilien AG */
+      var boxes = LIVE.home === 'immobilien' ? box(C.immobilien) + box(C.haustechnik) : box(C.haustechnik) + box(C.immobilien);
+      body = '<h1>Impressum</h1><div class="legal__cols">' + boxes + '</div><div class="prose">' + md(R.impressumText) + '</div>';
     } else {
       /* nur Text vom Admin; HTML nur, wenn es von hier kommt */
       var hoster = typeof R.hoster === 'string' && R.hoster.trim() ? R.hoster : (PREVIEW || DEMO ? { html: todo('Hoster eintragen') } : 'unserem Hosting-Anbieter');
@@ -1411,13 +1429,12 @@
     initParallax();
   }
 
-  /* Domain-Weiche: aderaimmobilien.ch -> Immobilien, aderapartner.ch -> Haustechnik */
+  /* Domain-Weiche: aderapartner.ch -> Haustechnik, aderaimmobilien.ch -> Immobilien.
+     Das macht normalerweise schon der Server (.htaccess). Das hier greift, falls nicht. */
   (function () {
-    var E = C.einstellungen || {};
-    if (PAGE !== 'start' || PREVIEW || DEMO || !E.domainWeiche) return;
-    var host = location.hostname.replace(/^www\./, '').toLowerCase();
-    if (E.domainImmobilien && host === E.domainImmobilien.toLowerCase()) location.replace('immobilien.html');
-    else if (E.domainHaustechnik && host === E.domainHaustechnik.toLowerCase()) location.replace('haustechnik.html');
+    if (!LIVE.home) return;
+    if (PAGE === 'start') location.replace(LIVE.home + '.html' + location.hash);
+    else if ((PAGE === 'haustechnik' || PAGE === 'immobilien') && PAGE !== LIVE.home) location.replace(pageOf(PAGE) + location.hash);
   })();
 
   render();

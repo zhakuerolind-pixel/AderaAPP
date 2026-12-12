@@ -13,15 +13,22 @@ declare(strict_types=1);
 // Admin-Passwort
 // ===========================================================================
 
-// Hash des Admin-Passworts – nie das Passwort selbst eintragen.
-// Leer ('') = noch nicht eingerichtet. Einrichtung:
+// Der Hash des Admin-Passworts (nie das Passwort selbst) steht in der Datei
+// api/daten/passwort.php. Sie liegt nur auf dem Server und ist nicht im Git, damit
+// ein Update der Website sie nie überschreibt. Einrichtung:
 //   1. Im Browser admin/ öffnen und ein Passwort wählen (mindestens 10 Zeichen).
-//   2. Der Admin zeigt eine Zeile wie  const ADMIN_PASSWORD_HASH = '$2y$12$…';
-//      Diese Zeile hier unten anstelle der bestehenden Zeile einfügen und hochladen.
-//   3. admin/ neu laden und mit dem Passwort anmelden.
-// Passwort vergessen oder ändern: wieder '' eintragen und von vorne beginnen.
-// Nach einer Änderung des Hashes sind alle bestehenden Anmeldungen ungültig.
-const ADMIN_PASSWORD_HASH = '';
+//   2. Der Admin bietet die Datei passwort.php zum Herunterladen an.
+//   3. Die Datei beim Hoster in den Ordner api/daten/ hochladen (Dateimanager in
+//      Plesk oder SFTP).
+//   4. admin/ neu laden und mit dem Passwort anmelden.
+// Passwort vergessen oder ändern: api/daten/passwort.php löschen und von vorne
+// beginnen. Nach einer Änderung sind alle bestehenden Anmeldungen ungültig.
+if (is_file(__DIR__ . '/daten/passwort.php')) {
+    require __DIR__ . '/daten/passwort.php';
+}
+if (!defined('ADMIN_PASSWORD_HASH')) {
+    define('ADMIN_PASSWORD_HASH', '');
+}
 
 // ===========================================================================
 // Sicherungen und Uploads

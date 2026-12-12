@@ -329,7 +329,7 @@
       if (p1.input.value.length < 10) { note.textContent = 'Das Passwort muss mindestens 10 Zeichen lang sein.'; note.hidden = false; return; }
       if (p1.input.value !== p2.input.value) { note.textContent = 'Die beiden Passwörter sind nicht gleich.'; note.hidden = false; return; }
       go.disabled = true;
-      api('auth.php?action=hash', { method: 'POST', json: { password: p1.input.value } }).then(function (d) { setupDone(d.line); }, function (err) {
+      api('auth.php?action=hash', { method: 'POST', json: { password: p1.input.value } }).then(function (d) { setupDone(d.line, d.file); }, function (err) {
         go.disabled = false; note.textContent = err.message; note.hidden = false;
       });
     } }, [logo(), h('h1', { text: 'Admin einrichten' }),
@@ -337,17 +337,25 @@
     r.appendChild(form);
     p1.input.focus();
   }
-  function setupDone(line) {
+  function setupDone(line, file) {
     var r = root(); r.className = 'boot';
-    var code = h('code', { class: 'code', text: line });
+    var inhalt = file || ('<?php\n' + line + '\n');
+    var laden = function () {
+      var a = h('a', { href: URL.createObjectURL(new Blob([inhalt], { type: 'application/x-php' })), download: 'passwort.php' });
+      D.body.appendChild(a); a.click(); a.remove();
+    };
     r.appendChild(h('div', { class: 'gate' }, [logo(), h('h1', { text: 'Noch ein Schritt' }),
-      h('p', { text: 'Aus Sicherheitsgründen speichert der Admin das Passwort nicht selbst. So geht es weiter:' }),
+      h('p', { text: 'Aus Sicherheitsgründen speichert der Admin das Passwort nicht selbst. Es braucht einmal eine Datei auf dem Server:' }),
       h('ol', null, [
-        h('li', { text: 'Beim Hoster die Datei api/config.php öffnen (FTP oder Dateimanager).' }),
-        h('li', null, ['Die Zeile ', h('code', { text: "const ADMIN_PASSWORD_HASH = '';" }), ' durch diese Zeile ersetzen und speichern:']),
-      ]), code,
-      h('div', { class: 'row', style: 'margin-bottom:18px' }, [btn('Zeile kopieren', function () { copy(line); }, 'btn--ghost btn--sm', 'copy')]),
-      h('ol', { start: '3' }, [h('li', { text: 'Diese Seite neu laden und mit dem Passwort anmelden.' })]),
+        h('li', { text: 'Datei passwort.php herunterladen (Knopf unten).' }),
+        h('li', { text: 'Beim Hoster im Dateimanager (Plesk) den Ordner api/daten/ öffnen und die Datei dort hochladen.' }),
+        h('li', { text: 'Diese Seite neu laden und mit dem Passwort anmelden.' })
+      ]),
+      h('div', { class: 'row', style: 'margin-bottom:18px' }, [
+        btn('passwort.php herunterladen', laden, '', 'download'),
+        btn('Inhalt kopieren', function () { copy(inhalt); }, 'btn--ghost btn--sm', 'copy')
+      ]),
+      h('p', { class: 'muted', text: 'Die Datei enthält nur einen Prüfwert, nicht das Passwort. Sie ist nicht im Git und wird bei Updates nie überschrieben.' }),
       btn('Neu laden', function () { location.reload(); })]));
   }
 

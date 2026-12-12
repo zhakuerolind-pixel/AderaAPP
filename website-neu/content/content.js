@@ -1,7 +1,7 @@
 window.ADERA_CONTENT = {
   "stand": "2026-12-12",
   "einstellungen": {
-    "domainWeiche": false,
+    "domainWeiche": true,
     "domainHaustechnik": "aderapartner.ch",
     "domainImmobilien": "aderaimmobilien.ch"
   },

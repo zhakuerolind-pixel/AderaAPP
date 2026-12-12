@@ -10,7 +10,8 @@
  *   POST auth.php?action=logout   → {"ok":true}
  *   POST auth.php?action=hash     JSON {"password":"…"} → {"ok":true,"line":"const ADMIN_PASSWORD_HASH = '…';"}
  *                                 Nur solange kein Passwort eingerichtet ist. Speichert nichts:
- *                                 Die Zeile wird von Hand in api/config.php eingefügt.
+ *                                 und "file" (Inhalt von api/daten/passwort.php). Die Datei
+ *                                 wird von Hand beim Hoster in api/daten/ hochgeladen.
  *
  * Das CSRF-Token muss bei allen Änderungen (content, backups, upload) im Header
  * «X-CSRF-Token» mitgeschickt werden.
@@ -52,7 +53,7 @@ if ($action === 'login') {
     require_method('POST');
     if (setup_needed()) {
         fail(409, 'Es ist noch kein Admin-Passwort eingerichtet. Bitte zuerst ein Passwort festlegen '
-            . 'und die angezeigte Zeile in api/config.php eintragen.', ['setupNeeded' => true]);
+            . 'und die Datei passwort.php in den Ordner api/daten/ hochladen.', ['setupNeeded' => true]);
     }
     $body = read_json_body(SMALL_BODY_BYTES);
     $password = $body['password'] ?? '';
@@ -125,8 +126,8 @@ if ($action === 'logout') {
 if ($action === 'hash') {
     require_method('POST');
     if (!setup_needed()) {
-        fail(403, 'Es ist bereits ein Passwort eingerichtet. Zum Ändern in api/config.php '
-            . 'ADMIN_PASSWORD_HASH auf \'\' setzen und die Einrichtung wiederholen.');
+        fail(403, 'Es ist bereits ein Passwort eingerichtet. Zum Ändern beim Hoster die Datei '
+            . 'api/daten/passwort.php löschen und die Einrichtung wiederholen.');
     }
     $body = read_json_body(SMALL_BODY_BYTES);
     $password = $body['password'] ?? null;
@@ -146,7 +147,13 @@ if ($action === 'hash') {
     if (!is_string($hash) || strncmp($hash, '$2y$', 4) !== 0) {
         fail(500, 'Der Hash konnte nicht erzeugt werden.');
     }
-    ok(['line' => "const ADMIN_PASSWORD_HASH = '" . $hash . "';"]);
+    $line = "const ADMIN_PASSWORD_HASH = '" . $hash . "';";
+    ok([
+        'line' => $line,
+        'file' => "<?php\n// Admin-Passwort der Adera-Website, nur der Hash (nie das Passwort).\n"
+            . '// Erstellt am ' . date('d.m.Y H:i') . ". Gehört in den Ordner api/daten/.\n"
+            . $line . "\n",
+    ]);
 }
 
 fail(400, 'Unbekannte Aktion.');
