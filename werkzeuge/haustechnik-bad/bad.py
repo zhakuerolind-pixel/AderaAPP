@@ -456,10 +456,11 @@ def m_spray(col=(1.0, 0.10, 0.03)):
 def m_galv(name='Stahl verzinkt', col=(0.60, 0.62, 0.64), dust=0.35):
     m, nt, b = new_mat(name, col, 0.35, 1.0)
     tc = TC(nt)
-    cell = VORO(nt, MAP(nt, tc, (1, 1, 1)), 55.0, 'Color')
+    cell = VORO(nt, MAP(nt, tc, (1, 1, 1)), 140.0, 'Color')
     cv = SEP(nt, cell)[0]
-    put(nt, b.inputs['Roughness'], MR(nt, cv, 0, 1, 0.22, 0.5))
-    c2 = MR(nt, cv, 0, 1, 0.9, 1.06)
+    cn = MR(nt, NOISE(nt, tc, 9.0, 4.0), 0.3, 0.7, 0.0, 1.0)
+    put(nt, b.inputs['Roughness'], MIXF(nt, 0.5, MR(nt, cv, 0, 1, 0.30, 0.40), MR(nt, cn, 0, 1, 0.28, 0.45)))
+    c2 = MR(nt, cv, 0, 1, 0.965, 1.02)
     put(nt, b.inputs['Base Color'], MIX(nt, 1.0, (*col, 1), COMB(nt, c2, c2, c2), 'MULTIPLY'))
     put(nt, b.inputs['Normal'], BUMP(nt, NOISE(nt, tc, 300.0, 2.0), 0.08, 0.001))
     if dust:
@@ -1140,7 +1141,7 @@ def build_site():
         cx, cy = 0.42, 2.05
         rb, rt, hgt = 0.19, 0.235, 0.26
         rings_ = []
-        for k, (rr, zz) in enumerate(((rb - 0.01, 0.0), (rb, 0.012), (rt, hgt - 0.01), (rt + 0.012, hgt), (rt - 0.004, hgt + 0.004), (rt - 0.012, hgt - 0.01), (rb - 0.012, 0.02))):
+        for rr, zz in ((rb - 0.01, 0.0), (rb, 0.012), (rt, hgt - 0.01), (rt + 0.012, hgt), (rt - 0.004, hgt + 0.004), (rt - 0.012, hgt - 0.01), (rb - 0.012, 0.02)):
             rings_.append([Vector((cx + rr * math.cos(2 * math.pi * j / 40), cy + rr * math.sin(2 * math.pi * j / 40), zz)) for j in range(40)])
         loft('Maurerkessel', rings_, MAT['rubber'], True, True, 1)
         disc('Restmoertel', (cx, cy, 0.09), (0, 0, 1), rb + 0.012, 0.02, MAT['mortar'], 40)
@@ -1350,7 +1351,7 @@ def build_wall_stubs():
 def build_pump():
     """Druckpruefpumpe mit Manometer, Schlauch an Lavabo kalt."""
     cx, cy, rz = 1.86, 2.22, -0.35
-    tank = obox('Pruefpumpe Behaelter', (cx, cy, 0.075), (0.40, 0.16, 0.15), rz, MAT['red_pl'], 0.012)
+    obox('Pruefpumpe Behaelter', (cx, cy, 0.075), (0.40, 0.16, 0.15), rz, MAT['red_pl'], 0.012)
     obox('Pruefpumpe Deckel', (cx, cy, 0.152), (0.36, 0.13, 0.008), rz, MAT['dark_pl'], 0.003)
     c, s = math.cos(rz), math.sin(rz)
 
@@ -1366,7 +1367,7 @@ def build_pump():
     disc('Manometer Zifferblatt', face, (s, -c, 0), 0.037, 0.001, MAT['white_pl2'], 40)
     for k in range(9):
         a = math.radians(-135 + k * 33.75)
-        tvec = Vector((math.cos(a) * c, math.cos(a) * s, 0)) * 0 + Vector((c * math.sin(a), s * math.sin(a), math.cos(a)))
+        tvec = Vector((c * math.sin(a), s * math.sin(a), math.cos(a)))
         p0 = face + tvec * 0.028 + Vector((s, -c, 0)) * 0.0008
         p1 = face + tvec * 0.034 + Vector((s, -c, 0)) * 0.0008
         decal_line('Skala', p0, p1, 0.0018, MAT['black'], (s, -c, 0))
@@ -1418,12 +1419,11 @@ def build_heating():
     path = rounded(pts, 0.048, 10)
     sweep('FBH Rohr', path, 0.0085, MAT['pex'], 14)
     # Tackernadeln
-    clip = None
-    rows = [r for r in np.arange(2.56, 0.30, -0.10)]
+    rows = list(np.arange(2.56, 0.30, -0.10))
     for yr in rows:
         for x in np.arange(0.35, 2.2, 0.42):
             xx = x + (0.12 if int(round(yr * 10)) % 2 else 0.0)
-            ob = box('Tacker', xx - 0.003, xx + 0.003, yr - 0.014, yr + 0.014, z + 0.007, z + 0.011, MAT['white_pl2'], 0.0)
+            box('Tacker', xx - 0.003, xx + 0.003, yr - 0.014, yr + 0.014, z + 0.007, z + 0.011, MAT['white_pl2'], 0.0)
             for s in (-1, 1):
                 box('Tacker Bein', xx - 0.003, xx + 0.003, yr + s * 0.0125 - 0.0015, yr + s * 0.0125 + 0.0015, zt - 0.005, z + 0.011, MAT['white_pl2'], 0.0)
     # Handtuchradiator: Anschlussstutzen an der rechten Wand
@@ -1647,11 +1647,10 @@ def build_final():
     for yy in (1.27, 1.73):
         cyl('HT Holm', (rx, yy, FFB + 0.17), (rx, yy, FFB + 0.86), 0.015, MAT['black'], 20)
         cyl('HT Ventil', (rx, yy, FFB + 0.17), (rx, yy, FFB + 0.06), 0.009, MAT['black'], 14)
-    for k, zz in enumerate(np.arange(FFB + 0.22, FFB + 0.86, 0.055)):
+    for zz in np.arange(FFB + 0.22, FFB + 0.86, 0.055):
         cyl('HT Sprosse', (rx, 1.27, zz), (rx, 1.73, zz), 0.0095, MAT['black'], 14)
     for yy in (1.30, 1.70):
         cyl('HT Halter', (rx, yy, FFB + 0.75), (W, yy, FFB + 0.75), 0.006, MAT['black'], 10)
-    tw = [Vector((rx - 0.012, y, FFB + 0.80)) for y in (1.34, 1.66)]
     tb = box('Tuch vorne', rx - 0.042, rx - 0.016, 1.34, 1.66, FFB + 0.40, FFB + 0.81, MAT['towel'], 0.012)
     tb.modifiers['Fase'].segments = 4
     tb = box('Tuch hinten', rx + 0.016, rx + 0.04, 1.34, 1.66, FFB + 0.52, FFB + 0.81, MAT['towel'], 0.012)
