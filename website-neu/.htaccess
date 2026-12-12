@@ -65,6 +65,13 @@ ErrorDocument 404 /404.html
 #   RewriteRule ^ https://%{HTTP_HOST}%{REQUEST_URI} [L,R=301]
 # </IfModule>
 
+# Notizen fürs Team nicht ausliefern
+<FilesMatch "^(README\.md|\.gitignore)$">
+  <IfModule mod_authz_core.c>
+    Require all denied
+  </IfModule>
+</FilesMatch>
+
 <IfModule mod_mime.c>
   AddType image/avif .avif
   AddType image/svg+xml .svg
