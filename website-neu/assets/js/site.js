@@ -1118,7 +1118,7 @@
       ladeHaus3D().then(function () {
         if (tot) return;
         api = W.AderaHaus3D.start(buehne, { B: d.B, T: d.T, attika: d.attika, namen: d.namen, whg: d.whg.map(function (x) { return { nr: x.nr, g: x.g, fl: x.fl }; }) }, {
-          reduziert: REDUCED, farbe: (co.design && co.design.farbe) || '#b08a4e', pins: pins,
+          reduziert: REDUCED, farbe: (co.design && co.design.farbe) || '#b08a4e', pins: pins, basis: 'assets/3d/',
           onZustand: ui, onFehler: fehler,
           onHover: function (g) { [].forEach.call(root.querySelectorAll('[data-h3d-g]'), function (b) { b.classList.toggle('is-hover', +b.getAttribute('data-h3d-g') === g); }); },
           onDrehen: function () { root.classList.add('is-gedreht'); }
