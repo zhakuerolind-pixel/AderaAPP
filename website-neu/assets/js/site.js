@@ -942,5 +942,6 @@
     try { W.parent.postMessage({ type: 'adera:ready', page: PAGE }, '*'); } catch (err) { /* kein Admin */ }
   }
 
-  W.AderaSite = { render: render };
+  /* stories(): laufende Scroll-Animationen, gebraucht von werkzeuge/videos-erzeugen.js */
+  W.AderaSite = { render: render, stories: function () { return running.filter(function (r) { return r.track; }); } };
 })(window, document);

@@ -1227,7 +1227,7 @@
     S.c.stand = today();
     if (S.mode === 'lokal') {
       if (!writeJSON(KEY_LOCAL, { at: Date.now(), content: cleanCopy() })) {
-        toast('Speichern ging nicht: Der Speicher dieses Browsers ist voll. Grosse Bilder entfernen oder den Admin mit Server verwenden.', { err: true });
+        toast('Speichern ging nicht: Dieser Browser lässt hier nichts speichern, oder der Speicher ist voll. Grosse Bilder entfernen oder content.js herunterladen.', { err: true });
         return;
       }
       S.saved = JSON.stringify(S.c); S.savedAt = new Date().toISOString(); drop(KEY_DRAFT); status();

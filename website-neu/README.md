@@ -50,6 +50,21 @@ Der Admin läuft dann «ohne Server»: Änderungen bleiben im Browser. Unter *Ve
 
 Der Admin schreibt `content/content.js` direkt auf dem Server. Wer später Dateien aus dem Git neu hochlädt, überschreibt damit die Inhalte aus dem Admin. Darum vorher im Admin unter *Sicherungen* «Alles herunterladen» und die Datei ins Git übernehmen, oder `content/` beim Hochladen auslassen.
 
+## Videos für Social Media
+
+Aus den beiden Abläufen gibt es je zwei kurze Videos (rund 20 Sekunden, ohne Ton):
+
+- `haustechnik-quer.mp4`, `immobilien-quer.mp4`: 1920 × 1080, für Website, YouTube, LinkedIn, Facebook.
+- `haustechnik-hoch.mp4`, `immobilien-hoch.mp4`: 1080 × 1920, für Instagram Reels, TikTok, WhatsApp-Status. Der Text bleibt dort, wo Instagram und TikTok nichts darüberlegen.
+
+Die Videos zeigen die Texte, Farben und das Foto aus dem Admin, am Schluss Telefon und Webadresse. Musik direkt in Instagram oder TikTok dazunehmen, dort ist sie lizenziert. Nach Änderungen im Admin neu erzeugen (im Ordner `AderaAPP`):
+
+```
+node werkzeuge/videos-erzeugen.js website-neu videos
+```
+
+Braucht Node, Playwright mit Chromium und ffmpeg (Details im Kopf der Datei). Sind beim Ablauf eigene Fotos oder ein eigenes Video eingestellt, wird diese Firma übersprungen.
+
 ## Vor dem Livegang erledigen
 
 - [ ] Impressum Adera Immobilien AG: Vertretung, Firmennummer, UID, MWST (Admin → Immobilien → Impressum-Angaben). Die Angaben stehen im Handelsregister (zefix.ch).
