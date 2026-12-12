@@ -114,7 +114,8 @@
   function brand(d) {
     d = d || {};
     var c = rgbOf(d.farbe, '#00a3d9'), ink = rgbOf(d.farbeDunkel || d.farbe, '#00729b');
-    return { brand: toHex(c), ink: toHex(ink), rgb: c.join(','), tint: tintOf(c, 0.9), tint2: tintOf(c, 0.8) };
+    return { brand: toHex(c), ink: toHex(ink), rgb: c.join(','), tint: tintOf(c, 0.9), tint2: tintOf(c, 0.8),
+      soft: toHex(c.map(function (v) { return 248 * 0.97 + v * 0.03; })) };
   }
   function brandStyle(d) {
     var b = brand(d);
@@ -123,7 +124,7 @@
   function setRootBrand(d) {
     var b = brand(d), s = D.documentElement.style;
     s.setProperty('--brand', b.brand); s.setProperty('--brand-ink', b.ink); s.setProperty('--brand-rgb', b.rgb);
-    s.setProperty('--brand-tint', b.tint); s.setProperty('--brand-tint-2', b.tint2);
+    s.setProperty('--brand-tint', b.tint); s.setProperty('--brand-tint-2', b.tint2); s.setProperty('--soft', b.soft);
   }
 
   /* ---------- Symbole (eigene Zeichnungen, 24 x 24) ---------- */
@@ -561,7 +562,7 @@
     return '<section class="sec sec--soft" id="unternehmen"><div class="wrap team"><div>' + kicker(T.kicker) + '<h2>' + esc(T.titel) + '</h2>' +
       (T.text ? '<p class="lead">' + esc(T.text) + '</p>' : '') + logos + '</div>' +
       (people.length ? '<div class="team__people">' + people.map(function (p) {
-        return '<div class="person"><span class="person__init" aria-hidden="true">' + esc(initials(p.name)) + '</span><div><b>' + esc(p.name) + '</b><span>' + esc(p.rolle) + '</span></div></div>';
+        return '<div class="person"><div><b>' + esc(p.name) + '</b><span>' + esc(p.rolle) + '</span></div></div>';
       }).join('') + '</div>' : '') +
       '</div></section>';
   }
@@ -584,7 +585,7 @@
     return '<div class="contact__list">' +
       '<a href="' + telHref(f.telefon) + '">' + icon('phone') + '<span>' + esc(f.telefon) + (f.hinweis ? '<small>' + esc(f.hinweis) + '</small>' : '') + '</span></a>' +
       '<a href="' + esc(mailHref(f.email)) + '">' + icon('mail') + '<span>' + esc(f.email) + '</span></a>' +
-      '<a href="' + maps(f) + '" target="_blank" rel="noopener">' + icon('pin') + '<span>' + esc(f.strasse) + ', ' + esc(f.plz + ' ' + f.ort) + '<small>Route planen</small></span></a>' +
+      '<a href="' + maps(f) + '" target="_blank" rel="noopener">' + icon('pin') + '<span>' + esc(f.strasse) + ', ' + esc(f.plz) + '&nbsp;' + esc(f.ort) + '<small>Route planen</small></span></a>' +
       '</div>';
   }
   function contact(key, co) {
@@ -1439,6 +1440,7 @@
     var key = PAGE === 'haustechnik' || PAGE === 'immobilien' ? PAGE : null;
     var co = key ? C[key] : null;
     setRootBrand(co ? co.design : C.haustechnik.design);
+    if ((key || LIVE.home) === 'immobilien') [].forEach.call(D.querySelectorAll('link[rel="icon"], link[rel="apple-touch-icon"]'), function (l) { l.href = 'assets/img/favicon-immobilien.png'; });
     var html;
     if (co) html = companyPage(key);
     else if (PAGE === 'impressum' || PAGE === 'datenschutz') html = legalPage(PAGE);

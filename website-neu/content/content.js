@@ -31,7 +31,7 @@ window.ADERA_CONTENT = {
         "assets/img/haus-fertig-quer-visualisierung-900.jpg": "Visualisierung eines fertigen Mehrfamilienhauses mit Garten"
       }
     },
-    "adresseTitel": "Zwei Firmen. Eine Adresse.",
+    "adresseTitel": "Zwei Firmen an einer Adresse.",
     "adresseText": "Beide Firmen sind an der Industriestrasse 107 in Spreitenbach. Telefon für beide: 056 402 10 00. Bitte schreiben Sie an die Adresse der Firma, die Sie brauchen."
   },
   "haustechnik": {
@@ -60,7 +60,7 @@ window.ADERA_CONTENT = {
       "titel": "Heizung, Lüftung und Sanitär aus Spreitenbach.",
       "text": "Wir ersetzen alte Heizungen durch Wärmepumpen und bauen Bäder um. In Neu- und Umbauten installieren wir Lüftung und Sanitär, für Private und Firmen im Limmattal.",
       "button": "Offerte anfragen",
-      "effekt": "tropfen",
+      "effekt": "",
       "tropfen": { "bild": "assets/img/armatur-spuele.webp", "alt": "Armatur und Spüle aus Chromstahl", "x": 49.3, "y": 38.7, "boden": 80, "groesse": 1.55 },
       "bild1": "assets/img/bad-marmor-schwarz-900.jpg",
       "bild2": "assets/img/wanne-ecke-hell-900.jpg",
@@ -71,7 +71,7 @@ window.ADERA_CONTENT = {
       "aktiv": true,
       "kicker": "Schritt für Schritt",
       "titel": "Vom Rohbau bis zur Fertigmontage.",
-      "text": "Scrollen Sie weiter. So bauen wir Heizung, Lüftung und Sanitär ein, vom nackten Beton bis zum fertigen Bad.",
+      "text": "So bauen wir Heizung, Lüftung und Sanitär ein, vom nackten Beton bis zum fertigen Bad.",
       "medium": "animation",
       "video": "",
       "bilderfolge": null,
@@ -93,7 +93,7 @@ window.ADERA_CONTENT = {
     },
     "leistungen": {
       "kicker": "Angebot",
-      "titel": "Heizung, Lüftung, Sanitär. Aus einem Betrieb.",
+      "titel": "Heizung, Lüftung und Sanitär aus einem Betrieb.",
       "text": "Heizung, Lüftung und Sanitär können Sie bei uns zusammen in Auftrag geben. Dann stimmen wir die Arbeiten untereinander ab.",
       "liste": [
         { "icon": "heizung", "titel": "Heizung & Wärmepumpen", "text": "Beim Wechsel von Öl oder Gas zur Wärmepumpe klären wir zuerst vor Ort ab, was Ihr Haus braucht. In Neubauten installieren wir die ganze Heizung samt Heizkörpern oder Bodenheizung.", "thema": "Heizung oder Wärmepumpe" },
@@ -115,7 +115,7 @@ window.ADERA_CONTENT = {
     "projekte": {
       "aktiv": true,
       "kicker": "Projekte",
-      "titel": "Unsere Baustellen. Unsere Fotos.",
+      "titel": "Unsere Projekte.",
       "text": "Eine Auswahl aus Bädern, Küchen und Technikräumen. Alle Fotos stammen von unseren eigenen Projekten.",
       "liste": [
         { "bild": "assets/img/bad-marmor-schwarz-900.jpg", "titel": "Bad in dunkler Marmoroptik" },
@@ -141,7 +141,7 @@ window.ADERA_CONTENT = {
     },
     "werte": {
       "aktiv": true,
-      "titel": "Klar offeriert. Selbst geprüft. Ein Ansprechpartner.",
+      "titel": "So arbeiten wir.",
       "liste": [
         { "titel": "Klare Offerten", "text": "In der Offerte steht, was wir machen und was es kostet. Was Sie nicht brauchen, bieten wir nicht an." },
         { "titel": "Vor der Übergabe kontrolliert", "text": "Bevor wir eine Anlage übergeben, prüfen wir unsere Arbeit selber. Was nicht stimmt, sollen wir finden, nicht Sie." },
@@ -223,7 +223,7 @@ window.ADERA_CONTENT = {
       "aktiv": true,
       "kicker": "So entsteht ein Haus",
       "titel": "Vom leeren Grundstück zum Zuhause.",
-      "text": "Scrollen Sie weiter und schauen Sie zu, wie aus einer Wiese ein Haus wird.",
+      "text": "So wird aus einer Wiese ein Haus, vom ersten Plan bis zur Übergabe.",
       "medium": "phasen",
       "video": "",
       "bilderfolge": null,
@@ -231,7 +231,7 @@ window.ADERA_CONTENT = {
         { "bild": "assets/adera-bauablauf/01-grundstueck.webp", "titel": "Grundstück", "text": "Am Anfang steht eine leere Wiese. Wir prüfen Lage, Zone und Baurecht und sagen offen, was auf dem Grundstück möglich ist.", "alt": "Das Grundstück vor dem Baustart" },
         { "bild": "assets/adera-bauablauf/02-rohbau.webp", "titel": "Rohbau", "text": "Geschoss für Geschoss wächst das Haus. Wir behalten Termine, Kosten und Qualität im Blick.", "alt": "Das Gebäude im Rohbau", "uebergang": "unten" },
         { "bild": "assets/adera-bauablauf/03-ausbau.webp", "titel": "Ausbau", "text": "Fenster, Fassade und Balkone. Innen arbeiten jetzt Haustechnik, Elektriker, Gipser und Schreiner.", "alt": "Das Gebäude während des Ausbaus", "uebergang": "unten" },
-        { "bild": "assets/adera-bauablauf/04-uebergabe.webp", "titel": "Schlüsselübergabe", "text": "Abnahme, Übergabe, Schlüssel. Willkommen zuhause.", "alt": "Das fertiggestellte Gebäude mit Umgebung", "uebergang": "oben" }
+        { "bild": "assets/adera-bauablauf/04-uebergabe.webp", "titel": "Übergabe", "text": "Zum Schluss kommen Abnahme und Übergabe. Sie bekommen die Schlüssel und alle Unterlagen.", "alt": "Das fertiggestellte Gebäude mit Umgebung", "uebergang": "oben" }
       ],
       "hinweis": "Visualisierung",
       "schlussbild": "",
@@ -295,7 +295,7 @@ window.ADERA_CONTENT = {
       "titel": "Aktuelle Angebote",
       "text": "Wohnungen und Häuser, die zum Verkauf oder zur Miete stehen.",
       "leerTitel": "Zurzeit sind keine Objekte ausgeschrieben.",
-      "leerText": "Neue Projekte sind in Planung. Schreiben Sie uns, dann melden wir uns, sobald es etwas Neues gibt.",
+      "leerText": "Schreiben Sie uns, dann melden wir uns, sobald es etwas Neues gibt.",
       "liste": []
     },
     "band": {
@@ -308,7 +308,7 @@ window.ADERA_CONTENT = {
     },
     "werte": {
       "aktiv": true,
-      "titel": "Ehrlich eingeschätzt. Sauber gebaut. Ein Ansprechpartner.",
+      "titel": "So arbeiten wir.",
       "liste": [
         { "titel": "Ehrliche Einschätzung", "text": "Wir sagen Ihnen, was ein Grundstück oder eine Liegenschaft hergibt, auch wenn die Antwort nicht die erhoffte ist." },
         { "titel": "Ein fester Ansprechpartner", "text": "Vom ersten Gespräch bis zur Schlüsselübergabe haben Sie bei uns denselben Ansprechpartner." },
@@ -316,11 +316,14 @@ window.ADERA_CONTENT = {
       ]
     },
     "team": {
-      "aktiv": false,
+      "aktiv": true,
       "kicker": "Unternehmen",
       "titel": "Ihre Ansprechpersonen",
       "text": "",
-      "personen": []
+      "personen": [
+        { "name": "Erolind Zhaku", "rolle": "Präsident des Verwaltungsrates" },
+        { "name": "Tosum Zhaku", "rolle": "Mitglied des Verwaltungsrates" }
+      ]
     },
     "kontakt": {
       "kicker": "Kontakt",
@@ -340,7 +343,7 @@ window.ADERA_CONTENT = {
   "rechtliches": {
     "hoster": "hosttech GmbH, Schweiz",
     "stand": "Dezember 2026",
-    "impressumText": "## Haftungsausschluss\nWir stellen die Inhalte dieser Website sorgfältig zusammen. Trotzdem können sich Fehler einschleichen, und einzelne Angaben sind vielleicht nicht mehr aktuell. Wir übernehmen deshalb keine Gewähr für die Inhalte.\n\nDie Informationen auf dieser Website sind allgemein gehalten. Sie ersetzen keine Beratung zu Ihrem Gebäude, Ihrer Anlage oder Ihrer Liegenschaft. Verbindlich sind nur unsere schriftlichen Offerten und Verträge.\n\nSoweit das Gesetz es zulässt, haften wir nicht für Schäden, die aus der Nutzung dieser Website oder aus dem Vertrauen auf ihre Inhalte entstehen. Das gilt auch, wenn die Website vorübergehend nicht erreichbar ist.\n\n## Links auf andere Websites\nDiese Website enthält Links auf Websites anderer Anbieter, zum Beispiel auf Google Maps. Für deren Inhalte ist allein der jeweilige Anbieter verantwortlich.\n\n## Urheberrechte\nTexte, Bilder, Grafiken und Logos auf dieser Website sind urheberrechtlich geschützt. Wer Inhalte weiterverwenden möchte, braucht vorher unsere schriftliche Zustimmung.\n\nDie Logos von suissetec und der Lehrbetrieb-Vignette gehören den jeweiligen Organisationen.\n\n## Bildnachweis\nDie Fotos stammen von Projekten und Baustellen der Adera Partner GmbH. Die Illustrationen der Bauabläufe sind für diese Website gezeichnet. Die Bilder zum Bauablauf auf der Seite der Adera Immobilien AG sind Visualisierungen und zeigen kein echtes Projekt. Auch das 3D-Modell der Wohnungen ist eine vereinfachte Visualisierung.",
+    "impressumText": "## Haftungsausschluss\nWir stellen die Inhalte dieser Website sorgfältig zusammen. Trotzdem können sich Fehler einschleichen, und einzelne Angaben sind vielleicht nicht mehr aktuell. Wir übernehmen deshalb keine Gewähr für die Inhalte.\n\nDie Informationen auf dieser Website sind allgemein gehalten. Sie ersetzen keine Beratung zu Ihrem Gebäude, Ihrer Anlage oder Ihrer Liegenschaft. Verbindlich sind nur unsere schriftlichen Offerten und Verträge.\n\nSoweit das Gesetz es zulässt, haften wir nicht für Schäden, die aus der Nutzung dieser Website oder aus dem Vertrauen auf ihre Inhalte entstehen. Das gilt auch, wenn die Website vorübergehend nicht erreichbar ist.\n\n## Links auf andere Websites\nDiese Website enthält Links auf Websites anderer Anbieter, zum Beispiel auf Google Maps. Für deren Inhalte ist allein der jeweilige Anbieter verantwortlich.\n\n## Urheberrechte\nTexte, Bilder, Grafiken und Logos auf dieser Website sind urheberrechtlich geschützt. Wer Inhalte weiterverwenden möchte, braucht vorher unsere schriftliche Zustimmung.\n\nDie Logos von suissetec und der Lehrbetrieb-Vignette gehören den jeweiligen Organisationen.\n\n## Bildnachweis\nDie Fotos stammen von Projekten und Baustellen der Adera Partner GmbH. Bilder mit dem Hinweis «Visualisierung» sind am Computer erstellt und zeigen kein echtes Projekt, zum Beispiel die Bilder zum Bauablauf.",
     "datenschutz": "Diese Datenschutzerklärung zeigt, welche Personendaten wir bearbeiten, wenn Sie unsere Website besuchen oder mit uns Kontakt aufnehmen, wozu wir das tun und welche Rechte Sie haben. Sie richtet sich nach dem Schweizer Datenschutzgesetz (DSG).\n\n## Das Wichtigste in Kürze\n- Für Besucherinnen und Besucher setzt die Website keine Cookies und verwendet keine Analyse- oder Trackingdienste.\n- Beim Aufruf lädt die Website nichts von fremden Servern, auch keine Schriften oder Skripte.\n- Angaben aus dem Kontaktformular verwenden wir nur, um Ihre Anfrage zu bearbeiten. Wir verkaufen keine Daten.\n- Sie können jederzeit Auskunft verlangen und Ihre Daten berichtigen oder löschen lassen.\n\n## Verantwortlich\nAuf dieser Website stellen sich zwei Firmen vor. Verantwortlich ist jeweils die Firma, mit der Sie Kontakt aufnehmen:\n- Adera Partner GmbH, Industriestrasse 107, 8957 Spreitenbach, info@aderapartner.ch: Haustechnik (Heizung, Lüftung, Sanitär, Planung, Service)\n- Adera Immobilien AG, Industriestrasse 107, 8957 Spreitenbach, info@aderaimmobilien.ch: Immobilien\n\nTelefon für beide Firmen: 056 402 10 00. Für Fragen zum Datenschutz erreichen Sie uns unter diesen Angaben.\n\n## Wenn Sie unsere Website besuchen\nBei jedem Aufruf übermittelt Ihr Browser technische Angaben an unseren Webserver. Der Server hält sie in Protokolldateien fest, sogenannten Logfiles: die IP-Adresse Ihres Geräts, Datum und Uhrzeit, die aufgerufene Seite, die übertragene Datenmenge, die Seite, von der aus Sie zu uns gekommen sind, sowie Browser und Betriebssystem.\n\nWir brauchen diese Angaben, damit die Website funktioniert, um Fehler zu finden und um Angriffe abzuwehren. Wir erstellen damit keine Profile. Unsere Website liegt bei {hoster}. Der Hoster speichert die Logfiles in unserem Auftrag und löscht sie nach einer kurzen Frist.\n\n## Kontaktformular\nWenn Sie uns über das Kontaktformular schreiben, erhalten wir die Angaben, die Sie eintragen: Thema, Nachricht, Vorname, Nachname und E-Mail-Adresse, freiwillig Telefonnummer, PLZ und Ort. Je nach Seite geht die Anfrage an die Adera Partner GmbH oder an die Adera Immobilien AG, nie an beide.\n\nWir verwenden diese Angaben, um Ihre Anfrage zu bearbeiten und Ihnen zu antworten. Das Formular wird verschlüsselt übertragen und als E-Mail weitergeleitet. Auf dem Webserver werden die Formulardaten nicht gespeichert.\n\nZum Schutz vor Spam enthält das Formular ein unsichtbares Feld. Der Server zählt zudem, wie viele Anfragen innerhalb einer Stunde von derselben IP-Adresse kommen. Dafür speichert er nicht die IP-Adresse selbst, sondern einen daraus berechneten Prüfwert. Einträge, die älter als eine Stunde sind, löscht er automatisch.\n\nIhre Anfrage bewahren wir auf, solange wir sie für die Bearbeitung brauchen. Entsteht daraus ein Auftrag, gehört die Korrespondenz zu unseren Geschäftsunterlagen und wird so lange aufbewahrt, wie es das Gesetz verlangt.\n\n## Kontakt per E-Mail oder Telefon\nWenn Sie uns eine E-Mail schreiben oder anrufen, bearbeiten wir die Angaben, die Sie uns dabei geben. Wir verwenden sie, um Ihr Anliegen zu erledigen. Für die Aufbewahrung gilt dasselbe wie beim Kontaktformular.\n\n## Bewerbungen\nBewerbungen verwenden wir nur für das Bewerbungsverfahren. Erhalten Sie eine Absage, löschen wir Ihre Unterlagen nach Abschluss des Verfahrens, ausser Sie erlauben uns, sie länger aufzubewahren.\n\n## Links zu anderen Websites\nUnsere Website enthält Links zu anderen Anbietern, zum Beispiel zu Google Maps für die Routenplanung. Solange Sie einen solchen Link nicht anklicken, werden keine Daten an diese Anbieter übermittelt. Nach dem Klick gilt die Datenschutzerklärung des Anbieters.\n\n## Cookies und Verwaltungsbereich\nFür Besucherinnen und Besucher setzt die Website keine Cookies und speichert nichts im Browser. Nur der geschützte Verwaltungsbereich, in dem unsere Mitarbeitenden die Inhalte pflegen, verwendet nach der Anmeldung ein technisch notwendiges Sitzungs-Cookie.\n\n## Wer Ihre Daten erhält\nBei uns sehen Ihre Daten nur die Personen, die sie für ihre Arbeit brauchen. Ausserhalb unserer Firmen erhalten Daten nur unser Hosting-Anbieter, unser E-Mail-Anbieter Microsoft 365 (Microsoft Ireland Operations Limited, Dublin, Irland), Firmen, die wir für Ihren Auftrag beiziehen, soweit sie Ihre Angaben dafür brauchen, und Behörden, wenn wir gesetzlich dazu verpflichtet sind.\n\n## Datensicherheit\nWir schützen Ihre Daten mit geeigneten technischen und organisatorischen Massnahmen. Die Verbindung zu unserer Website ist mit HTTPS verschlüsselt. Normale E-Mails können auf ihrem Weg unverschlüsselt übertragen werden. Vertrauliche Unterlagen schicken Sie uns deshalb besser per Post.\n\n## Ihre Rechte\nSie haben nach dem Datenschutzgesetz insbesondere das Recht, Auskunft über Ihre Daten zu verlangen, falsche Daten berichtigen und Daten löschen zu lassen, soweit wir sie nicht aufbewahren müssen, einer Bearbeitung zu widersprechen und Ihre Daten herauszuverlangen. Eine E-Mail oder ein Brief an die zuständige Firma genügt. Wir antworten in der Regel innert 30 Tagen.\n\nSie können sich auch an die Aufsichtsbehörde wenden: Eidgenössischer Datenschutz- und Öffentlichkeitsbeauftragter (EDÖB), Feldeggweg 1, 3003 Bern, www.edoeb.admin.ch.\n\n## Änderungen\nWir passen diese Datenschutzerklärung an, wenn sich unsere Website oder unsere Datenbearbeitungen ändern. Es gilt die Fassung, die auf dieser Seite veröffentlicht ist."
   }
 };
