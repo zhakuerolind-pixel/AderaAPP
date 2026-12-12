@@ -40,6 +40,10 @@
     }
     var h = c.haustechnik && c.haustechnik.story;
     if (h && h.phasen === undefined) h.phasen = [];
+    /* neue Bereiche aus content.js übernehmen: Tropfen im Startbereich, 3D-Objekt */
+    var hh = c.haustechnik && c.haustechnik.hero, dh = def && def.haustechnik && def.haustechnik.hero;
+    if (hh && hh.effekt === undefined && dh && dh.effekt) { hh.effekt = dh.effekt; hh.tropfen = JSON.parse(JSON.stringify(dh.tropfen || {})); }
+    if (c.immobilien && c.immobilien.objekt3d === undefined && def && def.immobilien && def.immobilien.objekt3d) c.immobilien.objekt3d = JSON.parse(JSON.stringify(def.immobilien.objekt3d));
     return c;
   }
   var MAPS = 'https://www.google.com/maps/search/?api=1&query=';
@@ -205,6 +209,7 @@
     }
     var n = [{ href: '#angebot', t: 'Angebot' }];
     if (co.story && co.story.aktiv) n.push({ href: '#ablauf', t: 'Ablauf' });
+    if (key === 'immobilien' && co.objekt3d && co.objekt3d.aktiv && list(co.objekt3d.wohnungen).length) n.push({ href: '#wohnungen', t: 'Wohnungen' });
     if (key === 'haustechnik' && co.projekte && co.projekte.aktiv && list(co.projekte.liste).length) n.push({ href: '#projekte', t: 'Projekte' });
     if (key === 'immobilien' && co.objekte && co.objekte.aktiv) n.push({ href: '#objekte', t: 'Objekte' });
     if (co.team && co.team.aktiv) n.push({ href: '#unternehmen', t: 'Unternehmen' });
@@ -359,6 +364,73 @@
       (s.hinweis ? '<p class="story__note">' + esc(s.hinweis) + '</p>' : '') +
       '<a class="story__skip" href="#angebot">Überspringen</a>' +
       '</div></div></section>';
+  }
+
+  /* ---------- 3D-Objekt (Immobilien) ---------- */
+  function zahl(v) { var n = parseFloat(String(v == null ? '' : v).replace(/'/g, '').replace(',', '.')); return isFinite(n) ? n : 0; }
+  function zimmerText(z) { var s = String(z == null ? '' : z).trim(); return s.replace(/^(\d+)[.,]5$/, '$1½'); }
+  function m2(v) { var n = zahl(v); return n > 0 ? String(Math.round(n * 10) / 10).replace('.', ',') + ' m²' : ''; }
+  function statusOf(w) { var s = String(w.status || '').toLowerCase(); return s === 'reserviert' || s === 'vergeben' ? s : 'frei'; }
+  function statusText(k, art) { return k === 'frei' ? 'Frei' : k === 'reserviert' ? 'Reserviert' : art === 'kauf' ? 'Verkauft' : 'Vermietet'; }
+  function objektDaten(O) {
+    var voll = clamp(Math.round(zahl(O.geschosse) || 4), 1, 10), att = !!O.attika, namen = [];
+    for (var i = 0; i < voll; i++) namen.push(i === 0 ? 'EG' : i + '. OG');
+    if (att) namen.push('Attika');
+    var whg = list(O.wohnungen).filter(function (w) { return w && String(w.nr || '').trim(); }).map(function (w) {
+      return { nr: String(w.nr).trim(), g: clamp(Math.round(zahl(w.geschoss)), 0, namen.length - 1), fl: zahl(w.flaeche), w: w, st: statusOf(w) };
+    });
+    return { B: clamp(zahl(O.breite) || 26, 12, 60), T: clamp(zahl(O.tiefe) || 13, 9, 30), attika: att, namen: namen, whg: whg, art: O.art === 'kauf' ? 'kauf' : 'miete' };
+  }
+  function objekt3d(co) {
+    var O = co.objekt3d || {};
+    if (!O.aktiv) return '';
+    var d = objektDaten(O);
+    if (!d.whg.length) return '';
+    var frei = function (g) { return d.whg.filter(function (x) { return x.g === g && x.st === 'frei'; }).length; };
+    var hatG = function (g) { return d.whg.some(function (x) { return x.g === g; }); };
+    var hinweis = [O.hinweis || 'Visualisierung'].concat(O.beispiel ? ['Beispiel, keine echten Wohnungen'] : []).join(' · ');
+    var preis = d.whg.some(function (x) { return String(x.w.preis || '').trim(); });
+    var geschosse = d.namen.map(function (nm, g) { return g; }).reverse().filter(hatG).map(function (g) {
+      var f = frei(g);
+      return '<button type="button" data-h3d-g="' + g + '" aria-pressed="false"><b>' + esc(d.namen[g]) + '</b><small>' + (f ? f + ' frei' : 'nichts frei') + '</small></button>';
+    }).join('');
+    var pins = d.whg.map(function (x, i) {
+      var w = x.w, z = zimmerText(w.zimmer);
+      return '<button type="button" class="h3d__pin is-weg is-' + x.st + '" data-h3d-w="' + i + '" aria-label="' + esc('Wohnung ' + x.nr + (z ? ', ' + z + ' Zimmer' : '') + ', ' + statusText(x.st, d.art)) + '">' +
+        '<b>' + esc(x.nr) + '</b>' + (z ? '<span>' + esc(z) + ' Zi.</span>' : '') + '</button>';
+    }).join('');
+    var rows = d.whg.map(function (x, i) {
+      var w = x.w;
+      return '<tr data-status="' + x.st + '"><th scope="row">' + esc(x.nr) + '</th>' +
+        '<td data-l="Geschoss">' + esc(d.namen[x.g]) + '</td>' +
+        '<td data-l="Zimmer">' + esc(zimmerText(w.zimmer)) + '</td>' +
+        '<td data-l="Wohnfläche">' + esc(m2(w.flaeche)) + '</td>' +
+        '<td data-l="' + esc(w.aussenArt || 'Aussen') + '">' + esc(m2(w.aussen)) + '</td>' +
+        (preis ? '<td data-l="' + (d.art === 'kauf' ? 'Preis' : 'Miete') + '">' + esc(w.preis || '') + '</td>' : '') +
+        '<td data-l="Status"><span class="wst is-' + x.st + '"><i></i>' + statusText(x.st, d.art) + '</span></td>' +
+        '<td class="wtab__go"><button type="button" class="btn btn--sm btn--ghost" data-h3d-zeige="' + i + '">Im Modell zeigen</button></td></tr>';
+    }).join('');
+    var legende = ['frei', 'reserviert', 'vergeben'].map(function (k) { return '<li><i class="is-' + k + '"></i>' + statusText(k, d.art) + '</li>'; }).join('');
+    return '<section class="sec h3d-sec" id="wohnungen"><div class="wrap">' + head(O) + '</div>' +
+      '<div class="h3d" data-haus3d data-ansicht="haus" role="region" aria-label="' + esc('3D-Modell: ' + (O.titel || 'Wohnungen')) + '">' +
+      '<div class="h3d__buehne" data-h3d-buehne tabindex="0" aria-label="3D-Modell. Mit den Pfeiltasten drehen."><div class="h3d__laden"><span>3D-Modell wird geladen</span></div></div>' +
+      '<div class="h3d__oben"><div class="h3d__tabs" role="group" aria-label="Ansicht">' +
+      '<button type="button" data-h3d-ansicht="haus" aria-pressed="true">Wohnungen</button>' +
+      '<button type="button" data-h3d-ansicht="dach" aria-pressed="false">' + (d.attika ? 'Dachterrasse' : 'Dach') + '</button>' +
+      '<button type="button" data-h3d-ansicht="umgebung" aria-pressed="false">Umgebung</button></div>' +
+      '<p class="h3d__badge">' + esc(hinweis) + '</p></div>' +
+      '<div class="h3d__geschosse" role="group" aria-label="Geschoss wählen">' + geschosse +
+      '<button type="button" class="h3d__alle" data-h3d-g="-1" aria-pressed="true"><b>Ganzes Haus</b></button></div>' +
+      '<div class="h3d__pins">' + pins + '</div>' +
+      '<div class="h3d__karte" data-h3d-karte role="region" aria-live="polite" hidden></div>' +
+      '<div class="h3d__fuss"><ul class="h3d__legende" aria-label="Legende">' + legende + '</ul><p class="h3d__tipp">Ziehen zum Drehen</p></div>' +
+      '<p class="h3d__fehler" hidden>Das 3D-Modell kann auf diesem Gerät nicht angezeigt werden. Alle Wohnungen finden Sie in der Liste.</p>' +
+      '</div>' +
+      '<div class="wrap h3d-liste"><div class="h3d-liste__kopf"><h3>Alle Wohnungen</h3>' +
+      '<label class="h3d-liste__filter"><input type="checkbox" data-h3d-frei> Nur freie Wohnungen</label></div>' +
+      '<table class="wtab"><caption class="sr">Wohnungen im Überblick</caption><thead><tr><th scope="col">Wohnung</th><th scope="col">Geschoss</th><th scope="col">Zimmer</th><th scope="col">Wohnfläche</th><th scope="col">Aussen</th>' +
+      (preis ? '<th scope="col">' + (d.art === 'kauf' ? 'Preis' : 'Miete') + '</th>' : '') + '<th scope="col">Status</th><th scope="col"><span class="sr">Im Modell</span></th></tr></thead><tbody>' + rows + '</tbody></table>' +
+      '<p class="h3d-liste__note">' + esc(O.vorbehalt || 'Das Modell ist vereinfacht und nicht massstäblich. Verbindlich sind die Pläne und der Vertrag.') + '</p></div></section>';
   }
 
   /* ---------- Angebot ---------- */
@@ -527,7 +599,7 @@
      ====================================================================== */
   function companyPage(key) {
     var co = C[key];
-    return header(key, co) + '<main id="inhalt">' + hero(key, co) + ticker(co) + story(key, co) + services(co) + band(co) +
+    return header(key, co) + '<main id="inhalt">' + hero(key, co) + ticker(co) + story(key, co) + (key === 'immobilien' ? objekt3d(co) : '') + services(co) + band(co) +
       (key === 'haustechnik' ? projects(co) : objects(co)) + values(co) + team(co) + jobs(co) + contact(key, co) + '</main>' + footer(key, co);
   }
 
@@ -957,6 +1029,113 @@
     upd();
   }
 
+  /* 3D-Objekt: three.js wird erst geladen, wenn der Bereich in die Nähe kommt */
+  var h3dLaden = null;
+  function ladeHaus3D() {
+    if (W.AderaHaus3D) return Promise.resolve();
+    if (!h3dLaden) {
+      h3dLaden = new Promise(function (ok, nein) {
+        var s = D.createElement('script');
+        s.src = 'assets/js/haus3d.js';
+        s.async = true;
+        s.onload = function () { if (W.AderaHaus3D) ok(); else nein(); };
+        s.onerror = function () { h3dLaden = null; nein(); };
+        D.head.appendChild(s);
+      });
+    }
+    return h3dLaden;
+  }
+  function initHaus3D() {
+    var root = D.querySelector('[data-haus3d]');
+    if (!root) return;
+    var co = C.immobilien, O = co.objekt3d || {}, d = objektDaten(O);
+    var buehne = root.querySelector('[data-h3d-buehne]'), karte = root.querySelector('[data-h3d-karte]');
+    var pins = d.whg.map(function (x, i) { return root.querySelector('[data-h3d-w="' + i + '"]'); });
+    var tabelle = root.parentNode.querySelector('.wtab');
+    var api = null, tot = false, Z = { ansicht: 'haus', g: -1, w: null, nah: false };
+    function bilder(x) { return list(x.w.bilder).filter(function (b) { return b && b.bild; }); }
+    function karteZeigen() {
+      var i = Z.w, x = i == null ? null : d.whg[i];
+      if (!x) { karte.hidden = true; karte.innerHTML = ''; return; }
+      var w = x.w, z = zimmerText(w.zimmer), fl = m2(w.flaeche);
+      var facts = [['Zimmer', z], ['Wohnfläche', fl], [w.aussenArt || 'Aussenfläche', m2(w.aussen)], [d.art === 'kauf' ? 'Preis' : 'Miete', w.preis]].filter(function (p) { return p[1]; });
+      var b = bilder(x);
+      var nachricht = 'Ich interessiere mich für die Wohnung ' + x.nr + ' (' + [z ? z + ' Zimmer' : '', fl, d.namen[x.g]].filter(Boolean).join(', ') + '). Bitte melden Sie sich bei mir' + (x.st === 'vergeben' ? ', falls eine ähnliche Wohnung frei wird.' : ' für eine Besichtigung.');
+      karte.innerHTML = '<button class="h3d__zu" type="button" data-h3d-zu aria-label="Schliessen">' + icon('close') + '</button>' +
+        '<p class="h3d__kz">' + esc(d.namen[x.g] + (w.lage ? ' · ' + w.lage : '')) + '</p>' +
+        '<h3>Wohnung ' + esc(x.nr) + '</h3>' +
+        '<p class="wst is-' + x.st + '"><i></i>' + statusText(x.st, d.art) + '</p>' +
+        (facts.length ? '<dl>' + facts.map(function (p) { return '<div><dt>' + esc(p[0]) + '</dt><dd>' + esc(p[1]) + '</dd></div>'; }).join('') + '</dl>' : '') +
+        (w.text ? '<p class="h3d__txt">' + esc(w.text) + '</p>' : '') +
+        '<div class="h3d__btns"><button class="btn btn--sm btn--ghost" type="button" data-h3d-naeher>' + (b.length ? 'Bilder ansehen' : Z.nah ? 'Zurück zum Geschoss' : 'Näher ansehen') + '</button>' +
+        '<a class="btn btn--sm" href="#kontakt" data-thema="' + esc(d.art === 'kauf' ? 'Wohnung oder Haus kaufen' : 'Wohnung mieten') + '" data-nachricht="' + esc(nachricht) + '">' + (x.st === 'vergeben' ? 'Ähnliche anfragen' : 'Besichtigung anfragen') + '</a></div>';
+      karte.hidden = false;
+    }
+    function ui(z) {
+      var alt = Z;
+      Z = z;
+      root.setAttribute('data-ansicht', z.ansicht);
+      root.classList.toggle('is-offen', z.g >= 0);
+      [].forEach.call(root.querySelectorAll('[data-h3d-ansicht]'), function (b) { b.setAttribute('aria-pressed', String(b.getAttribute('data-h3d-ansicht') === z.ansicht)); });
+      [].forEach.call(root.querySelectorAll('[data-h3d-g]'), function (b) { b.setAttribute('aria-pressed', String(+b.getAttribute('data-h3d-g') === z.g)); });
+      if (alt.w !== z.w || alt.nah !== z.nah) karteZeigen();
+    }
+    function setze(z) { if (api) api.setze(z); }
+    function fehler() {
+      if (tot) return;
+      if (api) { api.stop(); api = null; }
+      root.classList.add('is-fehler');
+      root.querySelector('.h3d__fehler').hidden = false;
+    }
+    on(root, 'click', function (e) {
+      var b;
+      if ((b = e.target.closest('[data-h3d-ansicht]'))) setze({ ansicht: b.getAttribute('data-h3d-ansicht'), g: -1, w: null });
+      else if ((b = e.target.closest('[data-h3d-g]'))) setze({ ansicht: 'haus', g: +b.getAttribute('data-h3d-g'), w: null, nah: false });
+      else if ((b = e.target.closest('[data-h3d-w]'))) setze({ w: +b.getAttribute('data-h3d-w'), nah: false });
+      else if (e.target.closest('[data-h3d-zu]')) setze({ w: null });
+      else if (e.target.closest('[data-h3d-naeher]') && Z.w != null) {
+        var bs = bilder(d.whg[Z.w]);
+        if (bs.length) lightbox(bs.map(function (x) { return { bild: x.bild, titel: x.titel || ('Wohnung ' + d.whg[Z.w].nr) }; }), 0, e.target.closest('button'));
+        else setze({ nah: !Z.nah });
+      }
+    });
+    on(root, 'keydown', function (e) {
+      if (e.key === 'Escape' && Z.w != null) { setze({ w: null }); return; }
+      if (e.target !== buehne || !api) return;
+      if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') { e.preventDefault(); api.drehen(e.key === 'ArrowLeft' ? 0.2 : -0.2); }
+    });
+    if (tabelle) {
+      on(tabelle, 'click', function (e) {
+        var b = e.target.closest('[data-h3d-zeige]');
+        if (!b) return;
+        setze({ ansicht: 'haus', w: +b.getAttribute('data-h3d-zeige'), nah: false });
+        root.scrollIntoView({ behavior: REDUCED ? 'auto' : 'smooth', block: 'end' });
+      });
+      var filter = root.parentNode.querySelector('[data-h3d-frei]');
+      if (filter) on(filter, 'change', function () { tabelle.classList.toggle('nur-frei', filter.checked); });
+    }
+    function los() {
+      ladeHaus3D().then(function () {
+        if (tot) return;
+        api = W.AderaHaus3D.start(buehne, { B: d.B, T: d.T, attika: d.attika, namen: d.namen, whg: d.whg.map(function (x) { return { nr: x.nr, g: x.g, fl: x.fl }; }) }, {
+          reduziert: REDUCED, farbe: (co.design && co.design.farbe) || '#b08a4e', pins: pins,
+          onZustand: ui, onFehler: fehler,
+          onHover: function (g) { [].forEach.call(root.querySelectorAll('[data-h3d-g]'), function (b) { b.classList.toggle('is-hover', +b.getAttribute('data-h3d-g') === g); }); },
+          onDrehen: function () { root.classList.add('is-gedreht'); }
+        });
+        if (!api) return fehler();
+        root.classList.add('is-bereit');
+      }, fehler);
+    }
+    var io = 'IntersectionObserver' in W ? new IntersectionObserver(function (en) {
+      if (!en.some(function (x) { return x.isIntersecting; })) return;
+      io.disconnect();
+      los();
+    }, { rootMargin: '700px 0px' }) : null;
+    if (io) io.observe(root); else los();
+    running.push({ destroy: function () { tot = true; if (io) io.disconnect(); if (api) api.stop(); api = null; } });
+  }
+
   function makeStill(el, key, t) {
     var A = W.AderaIso, scene = sceneFor(key), cv = el && el.querySelector('canvas');
     if (!A || !scene || !cv) return null;
@@ -1127,6 +1306,13 @@
           .then(function () { btn.disabled = false; });
       });
     });
+    /* «Besichtigung anfragen» schreibt einen Vorschlag ins Nachrichtenfeld, wenn es leer ist */
+    on(D, 'click', function (e) {
+      var a = e.target.closest && e.target.closest('[data-nachricht]');
+      var ta = a && D.getElementById('f-nachricht');
+      if (!ta) return;
+      if (!ta.value.trim() || ta.value === ta.getAttribute('data-auto')) { ta.value = a.getAttribute('data-nachricht'); ta.setAttribute('data-auto', ta.value); }
+    });
     /* «Anfrage stellen» wählt das Thema im Formular */
     on(D, 'click', function (e) {
       var a = e.target.closest && e.target.closest('[data-thema]');
@@ -1218,6 +1404,7 @@
     initStories();
     initPhasen();
     initTropfen();
+    initHaus3D();
     initStills();
     initGallery();
     initForms();

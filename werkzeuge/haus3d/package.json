@@ -1,0 +1,12 @@
+{
+  "name": "adera-haus3d",
+  "private": true,
+  "description": "Quelle für website-neu/assets/js/haus3d.js (3D-Objekt auf der Immobilien-Seite)",
+  "scripts": {
+    "bauen": "esbuild quelle.js --bundle --minify --format=iife --target=es2020 --legal-comments=eof --outfile=../../website-neu/assets/js/haus3d.js"
+  },
+  "devDependencies": {
+    "esbuild": "0.25.12",
+    "three": "0.187.0"
+  }
+}
