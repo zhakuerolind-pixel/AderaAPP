@@ -218,8 +218,8 @@
   function navItems(key, co) {
     if (!co) {
       return [
-        { href: 'haustechnik.html', t: 'Haustechnik' },
-        { href: 'immobilien.html', t: 'Immobilien' },
+        { href: pageOf('haustechnik'), t: 'Haustechnik' },
+        { href: pageOf('immobilien'), t: 'Immobilien' },
         { href: PAGE === 'start' ? '#kontakt' : startOf('#kontakt'), t: 'Kontakt' }
       ];
     }

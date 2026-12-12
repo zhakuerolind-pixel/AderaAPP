@@ -352,7 +352,7 @@
         h('li', { text: 'Diese Seite neu laden und mit dem Passwort anmelden.' })
       ]),
       h('div', { class: 'row', style: 'margin-bottom:18px' }, [
-        btn('passwort.php herunterladen', laden, '', 'download'),
+        btn('Datei herunterladen', laden, '', 'download'),
         btn('Inhalt kopieren', function () { copy(inhalt); }, 'btn--ghost btn--sm', 'copy')
       ]),
       h('p', { class: 'muted', text: 'Die Datei enthält nur einen Prüfwert, nicht das Passwort. Sie ist nicht im Git und wird bei Updates nie überschrieben.' }),
