@@ -1392,6 +1392,38 @@
     upd();
   }
 
+  /* Titel (h1, h2): lange Wörter wie «Schlüsselübergabe» nicht mitten im Wort trennen.
+     Passt das längste Wort nicht in die Spalte, wird die Schrift so weit kleiner, bis es Platz hat. */
+  function initTitel() {
+    var hs = [].slice.call(D.querySelectorAll('#app h1, #app h2'));
+    if (!hs.length) return;
+    var tick = false;
+    function passen() {
+      tick = false;
+      hs.forEach(function (h) { h.style.fontSize = ''; });
+      var platz = hs.map(function (h) { return h.clientWidth; });
+      var probe = D.createElement('span');
+      probe.style.cssText = 'position:absolute;left:0;top:0;visibility:hidden;white-space:nowrap;pointer-events:none';
+      var neu = hs.map(function (h, i) {
+        if (!platz[i]) return 0;
+        var woerter = (h.textContent || '').replace(/\u00ad/g, '').split(/\s+/);
+        h.appendChild(probe);
+        var breit = 0;
+        woerter.forEach(function (w) {
+          if (!w) return;
+          probe.textContent = w;
+          breit = Math.max(breit, probe.offsetWidth);
+        });
+        h.removeChild(probe);
+        probe.textContent = '';
+        return breit > platz[i] ? Math.max(24, Math.floor(parseFloat(W.getComputedStyle(h).fontSize) * platz[i] / breit * 0.97)) : 0;
+      });
+      hs.forEach(function (h, i) { if (neu[i]) h.style.fontSize = neu[i] + 'px'; });
+    }
+    on(W, 'resize', function () { if (!tick) { tick = true; requestAnimationFrame(passen); } });
+    passen();
+  }
+
   /* Adressen und Firmendaten für Suchmaschinen */
   function jsonld(key, co) {
     var old = D.getElementById('ld-json');
@@ -1460,6 +1492,7 @@
     initGallery();
     initForms();
     initParallax();
+    initTitel();
   }
 
   /* Domain-Weiche: aderapartner.ch -> Haustechnik, aderaimmobilien.ch -> Immobilien.

@@ -43,6 +43,8 @@ a:hover { text-decoration: underline; }
 p { margin: 0 0 1em; text-wrap: pretty; }
 ul, ol { margin: 0; padding: 0; list-style: none; }
 h1, h2, h3, h4 { color: var(--ink); margin: 0 0 .5em; line-height: 1.08; font-weight: 700; text-wrap: balance; overflow-wrap: break-word; -webkit-hyphens: auto; hyphens: auto; }
+/* Grosse Titel nie mitten im Wort trennen. Ist ein Wort zu lang, macht site.js (initTitel) die Schrift kleiner. */
+h1, h2 { -webkit-hyphens: manual; hyphens: manual; }
 h1 { font-size: clamp(40px, 6.2vw, 88px); letter-spacing: -.035em; line-height: 1.0; }
 h2 { font-size: clamp(32px, 4.4vw, 62px); letter-spacing: -.03em; }
 h3 { font-size: clamp(21px, 1.7vw, 25px); letter-spacing: -.01em; line-height: 1.2; }
@@ -138,7 +140,7 @@ h3 { font-size: clamp(21px, 1.7vw, 25px); letter-spacing: -.01em; line-height: 1
 .hero__scroll i::after { content: ""; position: absolute; left: 50%; top: 6px; width: 4px; height: 7px; margin-left: -2px; border-radius: 2px; background: var(--brand); animation: wheel 1.6s var(--ease) infinite; }
 @keyframes wheel { 0% { transform: translateY(0); opacity: 1; } 80% { transform: translateY(11px); opacity: 0; } 100% { opacity: 0; } }
 @media (max-width: 900px) {
-  .hero__grid { grid-template-columns: 1fr; }
+  .hero__grid { grid-template-columns: minmax(0, 1fr); }
   .hero__media { max-width: 560px; width: 100%; margin: 8px auto 0; }
   .hero__badge { left: 0; }
 }
@@ -545,7 +547,7 @@ h3 { font-size: clamp(21px, 1.7vw, 25px); letter-spacing: -.01em; line-height: 1
 .twin__card h3 { margin-bottom: 14px; }
 .twin__card address { font-style: normal; margin-bottom: 18px; color: var(--muted); }
 .twin__card .contact__list { margin: 0 0 20px; }
-@media (max-width: 860px) { .twin { grid-template-columns: 1fr; } }
+@media (max-width: 860px) { .twin { grid-template-columns: minmax(0, 1fr); } }
 
 /* ---------- Rechtliches ---------- */
 .legal { padding: clamp(40px, 6vw, 90px) 0 var(--section); }
