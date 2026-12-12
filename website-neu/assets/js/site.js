@@ -18,28 +18,49 @@
       if (lokal && lokal.content && lokal.content.haustechnik && lokal.content.immobilien) C = upgrade(lokal.content, W.ADERA_CONTENT);
     } catch (err) { /* kein Speicher */ }
   }
-  /* Ältere gespeicherte Inhalte: Bauphasen aus content.js übernehmen (gleich wie im Admin) */
+  /* Ältere gespeicherte Inhalte: Bauphasen aus content.js übernehmen (gleich wie im Admin).
+     Hat eine Firma noch keine eigenen Bilder und läuft noch die gezeichnete Animation, kommen einmal
+     die Bilder aus content.js. Danach gilt, was im Admin gespeichert ist (phasenGeprueft). */
   function upgrade(c, def) {
-    var s = c.immobilien && c.immobilien.story, d = def && def.immobilien && def.immobilien.story;
-    if (s && s.phasen === undefined) {
+    ['haustechnik', 'immobilien'].forEach(function (key) {
+      var s = c[key] && c[key].story, d = def && def[key] && def[key].story;
+      if (!s) return;
       var p = d && Array.isArray(d.phasen) ? d.phasen.filter(function (x) { return x && x.bild; }) : [];
-      s.phasen = JSON.parse(JSON.stringify(p));
-      if (p.length && d.medium === 'phasen' && (!s.medium || s.medium === 'animation')) {
-        s.medium = 'phasen';
-        if (!s.hinweis) s.hinweis = d.hinweis || '';
+      var eigene = Array.isArray(s.phasen) && s.phasen.some(function (x) { return x && x.bild; });
+      if ((s.phasen === undefined || (!eigene && !s.phasenGeprueft)) && p.length) {
+        s.phasen = JSON.parse(JSON.stringify(p));
+        if (d.medium === 'phasen' && (!s.medium || s.medium === 'animation')) {
+          s.medium = 'phasen';
+          if (!s.hinweis) s.hinweis = d.hinweis || '';
+        }
       }
+      if (!Array.isArray(s.phasen)) s.phasen = [];
+      s.phasenGeprueft = true;
+      /* Phasen von früher bekommen Text, Übergang und Bildbeschrieb, wenn das Bild noch dasselbe ist */
+      if (d && Array.isArray(d.phasen)) {
+        s.phasen.forEach(function (x) {
+          var m = x && d.phasen.filter(function (y) { return y && y.bild === x.bild; })[0];
+          if (!m) return;
+          if (x.text === undefined && m.text) x.text = m.text;
+          if (x.uebergang === undefined && m.uebergang) x.uebergang = m.uebergang;
+          if (x.alt === undefined && m.alt) x.alt = m.alt;
+        });
+      }
+    });
+    /* Startbild Immobilien: Fotos statt Zeichnung, solange das Feld noch nie gespeichert wurde */
+    var ih = c.immobilien && c.immobilien.hero, di = def && def.immobilien && def.immobilien.hero;
+    if (ih && di && ih.bild1 === undefined && di.bild1) {
+      ih.bild1 = di.bild1; ih.bild2 = di.bild2 || ''; if (ih.hinweis === undefined) ih.hinweis = di.hinweis || '';
+      if (ih.alt === undefined && di.alt) ih.alt = JSON.parse(JSON.stringify(di.alt));
     }
-    /* Phasen von früher bekommen Text und Übergang, wenn das Bild noch dasselbe ist */
-    if (s && Array.isArray(s.phasen) && d && Array.isArray(d.phasen)) {
-      s.phasen.forEach(function (x) {
-        var m = x && d.phasen.filter(function (y) { return y && y.bild === x.bild; })[0];
-        if (!m) return;
-        if (x.text === undefined && m.text) x.text = m.text;
-        if (x.uebergang === undefined && m.uebergang) x.uebergang = m.uebergang;
-      });
-    }
-    var h = c.haustechnik && c.haustechnik.story;
-    if (h && h.phasen === undefined) h.phasen = [];
+    /* Kacheln der Startseite: Bild statt Zeichnung, solange das Feld noch nie gespeichert wurde */
+    ['haustechnik', 'immobilien'].forEach(function (key) {
+      var t = c.start && c.start[key], dt = def && def.start && def.start[key];
+      if (!t || !dt || t.bild !== undefined || !dt.bild) return;
+      t.bild = dt.bild;
+      if (t.hinweis === undefined) t.hinweis = dt.hinweis || '';
+      if (t.alt === undefined && dt.alt) t.alt = JSON.parse(JSON.stringify(dt.alt));
+    });
     /* neue Bereiche aus content.js übernehmen: Tropfen im Startbereich, 3D-Objekt */
     var hh = c.haustechnik && c.haustechnik.hero, dh = def && def.haustechnik && def.haustechnik.hero;
     if (hh && hh.effekt === undefined && dh && dh.effekt) { hh.effekt = dh.effekt; hh.tropfen = JSON.parse(JSON.stringify(dh.tropfen || {})); }
@@ -272,9 +293,11 @@
         (f.hinweis ? '<div class="hero__badge"><span class="pulse" aria-hidden="true"></span>' + esc(f.hinweis) + '</div>' : '') +
         '</div>';
     } else if (h.bild1) {
+      /* Hinweis wie «Visualisierung» auf jedem Bild, damit niemand ein Rendering für ein echtes Foto hält */
+      var hw = String(h.hinweis || '').trim(), hTag = hw ? '<span class="hero__tag">' + esc(hw) + '</span>' : '';
       media = '<div class="hero__media">' +
-        '<div class="hero__img1" data-par="-0.05">' + pic(h.bild1, alt1, '(max-width: 900px) 92vw, 45vw', true, true) + '</div>' +
-        (h.bild2 ? '<div class="hero__img2" data-par="0.04">' + pic(h.bild2, alt2, '(max-width: 900px) 44vw, 22vw', true) + '</div>' : '') +
+        '<div class="hero__img1" data-par="-0.05">' + pic(h.bild1, alt1, '(max-width: 900px) 92vw, 45vw', true, true) + hTag + '</div>' +
+        (h.bild2 ? '<div class="hero__img2" data-par="0.04">' + pic(h.bild2, alt2, '(max-width: 900px) 44vw, 22vw', true) + hTag + '</div>' : '') +
         (f.hinweis ? '<div class="hero__badge"><span class="pulse" aria-hidden="true"></span>' + esc(f.hinweis) + '</div>' : '') +
         '</div>';
     } else {
@@ -294,7 +317,9 @@
   function altFor(co, src) {
     if (!src) return '';
     var hit = list(co.projekte && co.projekte.liste).filter(function (p) { return p.bild === src; })[0];
-    return hit ? hit.titel : '';
+    /* sonst Bildbeschrieb aus hero.alt (nach Bildpfad, damit ein neues Bild keinen alten Text bekommt) */
+    var alt = co.hero && co.hero.alt && typeof co.hero.alt === 'object' ? co.hero.alt[src] : '';
+    return hit ? hit.titel : String(alt || '');
   }
 
   /* ---------- Laufband ---------- */
@@ -623,8 +648,13 @@
     var S = C.start;
     var door = function (k) {
       var t = S[k] || {}, co = C[k];
-      return '<a class="door" href="' + pageOf(k) + '" style="' + brandStyle(co.design) + '">' +
-        '<div class="door__scene" data-door="' + k + '"><canvas aria-hidden="true"></canvas></div>' +
+      /* mit Bild: Foto oder Visualisierung (mit Hinweis), sonst die Zeichnung */
+      var hw = String(t.hinweis || '').trim();
+      var szene = t.bild
+        ? '<div class="door__scene door__scene--foto">' + pic(t.bild, altFor(co, t.bild) || (t.alt && typeof t.alt === 'object' ? String(t.alt[t.bild] || '') : ''), '(max-width: 900px) 100vw, 50vw', false, true) +
+          (hw ? '<span class="hero__tag">' + esc(hw) + '</span>' : '') + '</div>'
+        : '<div class="door__scene" data-door="' + k + '"><canvas aria-hidden="true"></canvas></div>';
+      return '<a class="door" href="' + pageOf(k) + '" style="' + brandStyle(co.design) + '">' + szene +
         '<div class="door__body">' + kicker(t.kicker) + '<h2>' + esc(t.titel) + '</h2><p>' + esc(t.text) + '</p>' +
         '<span class="door__go">' + esc(t.button) + icon('arrow') + '</span></div></a>';
     };
@@ -659,7 +689,8 @@
           ['MWST-Nummer', i.mwst]
         ];
         return '<div class="legal__box"><h2>' + esc(f.name) + '</h2><dl>' + rows.map(function (r) {
-          if (!r[1]) return PREVIEW || DEMO ? '<dt>' + r[0] + '</dt><dd>' + todo('fehlt noch') + '</dd>' : '';
+          /* die MWST-Nummer gibt es nur bei Firmen im MWST-Register, darum ohne Hinweis «fehlt noch» */
+          if (!r[1]) return (PREVIEW || DEMO) && r[0] !== 'MWST-Nummer' ? '<dt>' + r[0] + '</dt><dd>' + todo('fehlt noch') + '</dd>' : '';
           var v = esc(r[1]);
           if (r[0] === 'E-Mail') v = '<a href="' + esc(mailHref(r[1])) + '">' + v + '</a>';
           if (r[0] === 'Telefon') v = '<a href="' + telHref(r[1]) + '">' + v + '</a>';

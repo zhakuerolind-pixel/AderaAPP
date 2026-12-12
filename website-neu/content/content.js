@@ -17,13 +17,19 @@ window.ADERA_CONTENT = {
       "kicker": "Adera Partner GmbH",
       "titel": "Haustechnik",
       "text": "Heizung, Lüftung, Sanitär, Planung und Service. Für Neubauten, Umbauten und bestehende Häuser.",
-      "button": "Zur Haustechnik"
+      "button": "Zur Haustechnik",
+      "bild": "assets/img/bad-hell-dusche-900.jpg"
     },
     "immobilien": {
       "kicker": "Adera Immobilien AG",
       "titel": "Immobilien",
       "text": "Vom leeren Grundstück bis zur Schlüsselübergabe. Projekte, Verkauf und Vermietung im Limmattal.",
-      "button": "Zu den Immobilien"
+      "button": "Zu den Immobilien",
+      "bild": "assets/img/haus-fertig-quer-visualisierung-900.jpg",
+      "hinweis": "Visualisierung",
+      "alt": {
+        "assets/img/haus-fertig-quer-visualisierung-900.jpg": "Visualisierung eines fertigen Mehrfamilienhauses mit Garten"
+      }
     },
     "adresseTitel": "Zwei Firmen. Eine Adresse.",
     "adresseText": "Beide Firmen sind an der Industriestrasse 107 in Spreitenbach. Telefon für beide: 056 402 10 00. Bitte schreiben Sie an die Adresse der Firma, die Sie brauchen."
@@ -203,7 +209,14 @@ window.ADERA_CONTENT = {
       "titel": "Vom Grundstück bis zur Schlüsselübergabe.",
       "text": "Wir begleiten Immobilienprojekte von der ersten Idee bis zum Tag, an dem Sie den Schlüssel bekommen. Mit klaren Zahlen und einem festen Ansprechpartner.",
       "button": "Kontakt aufnehmen",
-      "punkte": "Projektentwicklung\nVerkauf und Vermietung\nBewertung\nSitz in Spreitenbach"
+      "punkte": "Projektentwicklung\nVerkauf und Vermietung\nBewertung\nSitz in Spreitenbach",
+      "bild1": "assets/img/haus-fertig-visualisierung-900.jpg",
+      "bild2": "assets/img/haus-rohbau-visualisierung-900.jpg",
+      "hinweis": "Visualisierung",
+      "alt": {
+        "assets/img/haus-fertig-visualisierung-900.jpg": "Visualisierung eines fertigen Mehrfamilienhauses mit Garten",
+        "assets/img/haus-rohbau-visualisierung-900.jpg": "Visualisierung desselben Hauses im Rohbau"
+      }
     },
     "laufband": "Grundstück\nPlanung\nBaugespann\nRohbau\nFassade\nUmgebung\nSchlüsselübergabe",
     "story": {
@@ -236,7 +249,7 @@ window.ADERA_CONTENT = {
       ]
     },
     "objekt3d": {
-      "aktiv": true,
+      "aktiv": false,
       "beispiel": true,
       "kicker": "Wohnungen entdecken",
       "titel": "Das Haus in 3D.",
@@ -316,7 +329,7 @@ window.ADERA_CONTENT = {
       "themen": "Wohnung oder Haus kaufen\nWohnung mieten\nGrundstück oder Liegenschaft verkaufen\nBewertung\nAnderes"
     },
     "impressum": {
-      "vertretung": "",
+      "vertretung": "Erolind Zhaku, Präsident des Verwaltungsrates\nTosum Zhaku, Mitglied des Verwaltungsrates",
       "register": "Handelsregister des Kantons Aargau",
       "firmennummer": "CH-400.3.450.564-9",
       "uid": "CHE-370.493.744",
@@ -325,7 +338,7 @@ window.ADERA_CONTENT = {
     "logos": false
   },
   "rechtliches": {
-    "hoster": "",
+    "hoster": "hosttech GmbH, Schweiz",
     "stand": "Dezember 2026",
     "impressumText": "## Haftungsausschluss\nWir stellen die Inhalte dieser Website sorgfältig zusammen. Trotzdem können sich Fehler einschleichen, und einzelne Angaben sind vielleicht nicht mehr aktuell. Wir übernehmen deshalb keine Gewähr für die Inhalte.\n\nDie Informationen auf dieser Website sind allgemein gehalten. Sie ersetzen keine Beratung zu Ihrem Gebäude, Ihrer Anlage oder Ihrer Liegenschaft. Verbindlich sind nur unsere schriftlichen Offerten und Verträge.\n\nSoweit das Gesetz es zulässt, haften wir nicht für Schäden, die aus der Nutzung dieser Website oder aus dem Vertrauen auf ihre Inhalte entstehen. Das gilt auch, wenn die Website vorübergehend nicht erreichbar ist.\n\n## Links auf andere Websites\nDiese Website enthält Links auf Websites anderer Anbieter, zum Beispiel auf Google Maps. Für deren Inhalte ist allein der jeweilige Anbieter verantwortlich.\n\n## Urheberrechte\nTexte, Bilder, Grafiken und Logos auf dieser Website sind urheberrechtlich geschützt. Wer Inhalte weiterverwenden möchte, braucht vorher unsere schriftliche Zustimmung.\n\nDie Logos von suissetec und der Lehrbetrieb-Vignette gehören den jeweiligen Organisationen.\n\n## Bildnachweis\nDie Fotos stammen von Projekten und Baustellen der Adera Partner GmbH. Die Illustrationen der Bauabläufe sind für diese Website gezeichnet. Die Bilder zum Bauablauf auf der Seite der Adera Immobilien AG sind Visualisierungen und zeigen kein echtes Projekt. Auch das 3D-Modell der Wohnungen ist eine vereinfachte Visualisierung.",
     "datenschutz": "Diese Datenschutzerklärung zeigt, welche Personendaten wir bearbeiten, wenn Sie unsere Website besuchen oder mit uns Kontakt aufnehmen, wozu wir das tun und welche Rechte Sie haben. Sie richtet sich nach dem Schweizer Datenschutzgesetz (DSG).\n\n## Das Wichtigste in Kürze\n- Für Besucherinnen und Besucher setzt die Website keine Cookies und verwendet keine Analyse- oder Trackingdienste.\n- Beim Aufruf lädt die Website nichts von fremden Servern, auch keine Schriften oder Skripte.\n- Angaben aus dem Kontaktformular verwenden wir nur, um Ihre Anfrage zu bearbeiten. Wir verkaufen keine Daten.\n- Sie können jederzeit Auskunft verlangen und Ihre Daten berichtigen oder löschen lassen.\n\n## Verantwortlich\nAuf dieser Website stellen sich zwei Firmen vor. Verantwortlich ist jeweils die Firma, mit der Sie Kontakt aufnehmen:\n- Adera Partner GmbH, Industriestrasse 107, 8957 Spreitenbach, info@aderapartner.ch: Haustechnik (Heizung, Lüftung, Sanitär, Planung, Service)\n- Adera Immobilien AG, Industriestrasse 107, 8957 Spreitenbach, info@aderaimmobilien.ch: Immobilien\n\nTelefon für beide Firmen: 056 402 10 00. Für Fragen zum Datenschutz erreichen Sie uns unter diesen Angaben.\n\n## Wenn Sie unsere Website besuchen\nBei jedem Aufruf übermittelt Ihr Browser technische Angaben an unseren Webserver. Der Server hält sie in Protokolldateien fest, sogenannten Logfiles: die IP-Adresse Ihres Geräts, Datum und Uhrzeit, die aufgerufene Seite, die übertragene Datenmenge, die Seite, von der aus Sie zu uns gekommen sind, sowie Browser und Betriebssystem.\n\nWir brauchen diese Angaben, damit die Website funktioniert, um Fehler zu finden und um Angriffe abzuwehren. Wir erstellen damit keine Profile. Unsere Website liegt bei {hoster}. Der Hoster speichert die Logfiles in unserem Auftrag und löscht sie nach einer kurzen Frist.\n\n## Kontaktformular\nWenn Sie uns über das Kontaktformular schreiben, erhalten wir die Angaben, die Sie eintragen: Thema, Nachricht, Vorname, Nachname und E-Mail-Adresse, freiwillig Telefonnummer, PLZ und Ort. Je nach Seite geht die Anfrage an die Adera Partner GmbH oder an die Adera Immobilien AG, nie an beide.\n\nWir verwenden diese Angaben, um Ihre Anfrage zu bearbeiten und Ihnen zu antworten. Das Formular wird verschlüsselt übertragen und als E-Mail weitergeleitet. Auf dem Webserver werden die Formulardaten nicht gespeichert.\n\nZum Schutz vor Spam enthält das Formular ein unsichtbares Feld. Der Server zählt zudem, wie viele Anfragen innerhalb einer Stunde von derselben IP-Adresse kommen. Dafür speichert er nicht die IP-Adresse selbst, sondern einen daraus berechneten Prüfwert. Einträge, die älter als eine Stunde sind, löscht er automatisch.\n\nIhre Anfrage bewahren wir auf, solange wir sie für die Bearbeitung brauchen. Entsteht daraus ein Auftrag, gehört die Korrespondenz zu unseren Geschäftsunterlagen und wird so lange aufbewahrt, wie es das Gesetz verlangt.\n\n## Kontakt per E-Mail oder Telefon\nWenn Sie uns eine E-Mail schreiben oder anrufen, bearbeiten wir die Angaben, die Sie uns dabei geben. Wir verwenden sie, um Ihr Anliegen zu erledigen. Für die Aufbewahrung gilt dasselbe wie beim Kontaktformular.\n\n## Bewerbungen\nBewerbungen verwenden wir nur für das Bewerbungsverfahren. Erhalten Sie eine Absage, löschen wir Ihre Unterlagen nach Abschluss des Verfahrens, ausser Sie erlauben uns, sie länger aufzubewahren.\n\n## Links zu anderen Websites\nUnsere Website enthält Links zu anderen Anbietern, zum Beispiel zu Google Maps für die Routenplanung. Solange Sie einen solchen Link nicht anklicken, werden keine Daten an diese Anbieter übermittelt. Nach dem Klick gilt die Datenschutzerklärung des Anbieters.\n\n## Cookies und Verwaltungsbereich\nFür Besucherinnen und Besucher setzt die Website keine Cookies und speichert nichts im Browser. Nur der geschützte Verwaltungsbereich, in dem unsere Mitarbeitenden die Inhalte pflegen, verwendet nach der Anmeldung ein technisch notwendiges Sitzungs-Cookie.\n\n## Wer Ihre Daten erhält\nBei uns sehen Ihre Daten nur die Personen, die sie für ihre Arbeit brauchen. Ausserhalb unserer Firmen erhalten Daten nur unser Hosting-Anbieter, unser E-Mail-Anbieter Microsoft 365 (Microsoft Ireland Operations Limited, Dublin, Irland), Firmen, die wir für Ihren Auftrag beiziehen, soweit sie Ihre Angaben dafür brauchen, und Behörden, wenn wir gesetzlich dazu verpflichtet sind.\n\n## Datensicherheit\nWir schützen Ihre Daten mit geeigneten technischen und organisatorischen Massnahmen. Die Verbindung zu unserer Website ist mit HTTPS verschlüsselt. Normale E-Mails können auf ihrem Weg unverschlüsselt übertragen werden. Vertrauliche Unterlagen schicken Sie uns deshalb besser per Post.\n\n## Ihre Rechte\nSie haben nach dem Datenschutzgesetz insbesondere das Recht, Auskunft über Ihre Daten zu verlangen, falsche Daten berichtigen und Daten löschen zu lassen, soweit wir sie nicht aufbewahren müssen, einer Bearbeitung zu widersprechen und Ihre Daten herauszuverlangen. Eine E-Mail oder ein Brief an die zuständige Firma genügt. Wir antworten in der Regel innert 30 Tagen.\n\nSie können sich auch an die Aufsichtsbehörde wenden: Eidgenössischer Datenschutz- und Öffentlichkeitsbeauftragter (EDÖB), Feldeggweg 1, 3003 Bern, www.edoeb.admin.ch.\n\n## Änderungen\nWir passen diese Datenschutzerklärung an, wenn sich unsere Website oder unsere Datenbearbeitungen ändern. Es gilt die Fassung, die auf dieser Seite veröffentlicht ist."

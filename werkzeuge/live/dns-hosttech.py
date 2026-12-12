@@ -18,12 +18,15 @@ Ablauf (Details im README von website-neu, Abschnitt «Livegang»):
   5. python3 -I dns-hosttech.py --web-ip 1.2.3.4 [--web-ipv6 …] [--spf-hoster]
                                                 Website auf das neue Hosting zeigen lassen
 
-Den API-Token von hosttech kennt dieses Skript nicht. Er liegt als Netzwerk-Secret in
-der Umgebung, der Proxy setzt ihn bei Anfragen an api.ns1.hosttech.eu ein. Das Skript
-schickt nur einen Platzhalter. Es löscht nie Einträge.
+API-Token von hosttech (Kundencenter, DNS-Editor, «API»):
+  Auf dem eigenen PC:  export HOSTTECH_TOKEN='…'   (nur in der Konsole, nie ins Git oder per Mail)
+  In der Claude-Umgebung liegt er als Netzwerk-Secret, der Proxy setzt ihn ein. Ohne
+  HOSTTECH_TOKEN schickt das Skript nur einen Platzhalter.
+Das Skript löscht nie Einträge.
 """
 import argparse
 import json
+import os
 import sys
 import urllib.error
 import urllib.request
@@ -105,7 +108,7 @@ def api(method, pfad, body=None):
     daten = json.dumps(body).encode() if body is not None else None
     q = urllib.request.Request(API + pfad, data=daten, method=method, headers={
         **UA, 'Accept': 'application/json', 'Content-Type': 'application/json',
-        'Authorization': 'Bearer platzhalter'})          # der Proxy setzt den echten Token ein
+        'Authorization': 'Bearer ' + (os.environ.get('HOSTTECH_TOKEN', '').strip() or 'platzhalter')})  # sonst setzt der Proxy ihn ein
     try:
         with urllib.request.urlopen(q, timeout=30) as f:
             return json.load(f)

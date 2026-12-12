@@ -75,26 +75,49 @@
   /* Ältere gespeicherte Inhalte: neue Felder ergänzen. Hat content.js für Immobilien Bauphasen
      und stand dort noch die gezeichnete Animation, werden die Bauphasen übernommen (gleich wie in site.js). */
   function upgrade(c) {
-    var def = W.ADERA_CONTENT, s = c && c.immobilien && c.immobilien.story, d = def && def.immobilien && def.immobilien.story;
-    if (s && s.phasen === undefined) {
+    var def = W.ADERA_CONTENT;
+    if (!c) return c;
+    /* Hat eine Firma noch keine eigenen Bilder und läuft noch die gezeichnete Animation, kommen einmal
+       die Bauphasen aus content.js. Danach gilt, was gespeichert ist (phasenGeprueft). */
+    ['haustechnik', 'immobilien'].forEach(function (key) {
+      var s = c[key] && c[key].story, d = def && def[key] && def[key].story;
+      if (!s) return;
       var p = d && Array.isArray(d.phasen) ? d.phasen.filter(function (x) { return x && x.bild; }) : [];
-      s.phasen = clone(p);
-      if (p.length && d.medium === 'phasen' && (!s.medium || s.medium === 'animation')) {
-        s.medium = 'phasen';
-        if (!s.hinweis) s.hinweis = d.hinweis || '';
+      var eigene = Array.isArray(s.phasen) && s.phasen.some(function (x) { return x && x.bild; });
+      if ((s.phasen === undefined || (!eigene && !s.phasenGeprueft)) && p.length) {
+        s.phasen = clone(p);
+        if (d.medium === 'phasen' && (!s.medium || s.medium === 'animation')) {
+          s.medium = 'phasen';
+          if (!s.hinweis) s.hinweis = d.hinweis || '';
+        }
       }
+      if (!Array.isArray(s.phasen)) s.phasen = [];
+      s.phasenGeprueft = true;
+      /* Phasen von früher bekommen Text, Übergang und Bildbeschrieb, wenn das Bild noch dasselbe ist */
+      if (d && Array.isArray(d.phasen)) {
+        s.phasen.forEach(function (x) {
+          var m = x && d.phasen.filter(function (y) { return y && y.bild === x.bild; })[0];
+          if (!m) return;
+          if (x.text === undefined && m.text) x.text = m.text;
+          if (x.uebergang === undefined && m.uebergang) x.uebergang = m.uebergang;
+          if (x.alt === undefined && m.alt) x.alt = m.alt;
+        });
+      }
+    });
+    /* Startbild Immobilien: Fotos statt Zeichnung, solange das Feld noch nie gespeichert wurde */
+    var ih = c.immobilien && c.immobilien.hero, di = def && def.immobilien && def.immobilien.hero;
+    if (ih && di && ih.bild1 === undefined && di.bild1) {
+      ih.bild1 = di.bild1; ih.bild2 = di.bild2 || ''; if (ih.hinweis === undefined) ih.hinweis = di.hinweis || '';
+      if (ih.alt === undefined && di.alt) ih.alt = clone(di.alt);
     }
-    /* Phasen von früher bekommen Text und Übergang, wenn das Bild noch dasselbe ist */
-    if (s && Array.isArray(s.phasen) && d && Array.isArray(d.phasen)) {
-      s.phasen.forEach(function (x) {
-        var m = x && d.phasen.filter(function (y) { return y && y.bild === x.bild; })[0];
-        if (!m) return;
-        if (x.text === undefined && m.text) x.text = m.text;
-        if (x.uebergang === undefined && m.uebergang) x.uebergang = m.uebergang;
-      });
-    }
-    var hs = c && c.haustechnik && c.haustechnik.story;
-    if (hs && hs.phasen === undefined) hs.phasen = [];
+    /* Kacheln der Startseite: Bild statt Zeichnung, solange das Feld noch nie gespeichert wurde */
+    ['haustechnik', 'immobilien'].forEach(function (key) {
+      var t = c.start && c.start[key], dt = def && def.start && def.start[key];
+      if (!t || !dt || t.bild !== undefined || !dt.bild) return;
+      t.bild = dt.bild;
+      if (t.hinweis === undefined) t.hinweis = dt.hinweis || '';
+      if (t.alt === undefined && dt.alt) t.alt = clone(dt.alt);
+    });
     return c;
   }
   function lines(s) { return String(s || '').split(/\r?\n/).map(function (x) { return x.trim(); }).filter(Boolean); }
@@ -601,14 +624,19 @@
   }
 
   /* ---------- Startseite ---------- */
+  function kachel(x) {
+    return [txt(x, 'kicker', 'Kleine Zeile'), txt(x, 'titel', 'Titel'), area(x, 'text', 'Text'), txt(x, 'button', 'Button'),
+      media(x, 'bild', 'Bild', 'image', { none: 'Kein Bild, es wird die Zeichnung gezeigt' }),
+      txt(x, 'hinweis', 'Hinweis im Bild', { ph: 'z.B. Visualisierung', hint: 'Bei Renderings oder KI-Bildern «Visualisierung» eintragen. Bei eigenen Fotos leer lassen.' })];
+  }
   function buildStart() {
     var s = S.c.start;
     var H = obj(s, 'haustechnik'), I = obj(s, 'immobilien');
     return [
       h('p', { class: 'sec__intro', text: 'Die Startseite zeigt beide Firmen. Adresse, Telefon und E-Mail kommen aus «Firma & Farben» der jeweiligen Firma.' }),
       grp('Oben', null, [txt(s, 'kicker', 'Kleine Zeile über dem Titel'), area(s, 'titel', 'Titel', { rows: 2 }), area(s, 'text', 'Text')]),
-      grp('Kachel Haustechnik', 'Führt zur Seite der ' + NAME.haustechnik + '.', [txt(H, 'kicker', 'Kleine Zeile'), txt(H, 'titel', 'Titel'), area(H, 'text', 'Text'), txt(H, 'button', 'Button')]),
-      grp('Kachel Immobilien', 'Führt zur Seite der ' + NAME.immobilien + '.', [txt(I, 'kicker', 'Kleine Zeile'), txt(I, 'titel', 'Titel'), area(I, 'text', 'Text'), txt(I, 'button', 'Button')]),
+      grp('Kachel Haustechnik', 'Führt zur Seite der ' + NAME.haustechnik + '.', kachel(H)),
+      grp('Kachel Immobilien', 'Führt zur Seite der ' + NAME.immobilien + '.', kachel(I)),
       grp('Adresse unten', null, [txt(s, 'adresseTitel', 'Titel'), area(s, 'adresseText', 'Text')])
     ];
   }
@@ -661,7 +689,8 @@
       txt(x, 'button', 'Button', { hint: 'Führt zum Kontaktformular.' }), linesF(x, 'punkte', 'Punkte mit Haken', 'Ein Punkt pro Zeile, am besten drei bis vier.')];
     var pics = grp('Bilder', (k === 'haustechnik' ? 'Zwei eigene Fotos, das zweite liegt leicht versetzt darüber. ' : '') +
       'Ohne Bilder zeigt die Seite die Zeichnung aus dem Bauablauf' + (k === 'immobilien' ? ' (das fertige Haus).' : '.'),
-      [media(x, 'bild1', 'Grosses Bild', 'image', { none: 'Kein Bild, es wird die Zeichnung gezeigt' }), media(x, 'bild2', 'Kleines Bild', 'image', { none: 'Kein zweites Bild' })]);
+      [media(x, 'bild1', 'Grosses Bild', 'image', { none: 'Kein Bild, es wird die Zeichnung gezeigt' }), media(x, 'bild2', 'Kleines Bild', 'image', { none: 'Kein zweites Bild' }),
+        txt(x, 'hinweis', 'Hinweis im Bild', { ph: 'z.B. Visualisierung', hint: 'Bei Renderings oder KI-Bildern «Visualisierung» eintragen. Bei eigenen Fotos leer lassen.' })]);
     return [grp('Text', null, kids), pics, grp('Laufband', 'Läuft unter dem Startbereich durch.', [linesF(co, 'laufband', 'Wörter', 'Ein Wort pro Zeile.', 5)])];
   }
 
@@ -997,15 +1026,15 @@
   }
   function buildImpressum(k) {
     var im = obj(S.c[k], 'impressum');
-    var empty = ['vertretung', 'firmennummer', 'uid', 'mwst'].some(function (f) { return !val(im[f]).trim(); });
+    var empty = ['vertretung', 'firmennummer', 'uid'].some(function (f) { return !val(im[f]).trim(); });
     return [
-      empty ? h('div', { class: 'msg msg--warn', text: 'Es fehlen Pflichtangaben. Die Angaben stehen im Handelsregister (zefix.ch) und auf der MWST-Bestätigung.' }) : null,
+      empty ? h('div', { class: 'msg msg--warn', text: 'Es fehlen Pflichtangaben. Die Angaben stehen im Handelsregister (zefix.ch).' }) : null,
       grp(NAME[k], 'Erscheint auf der Seite Impressum. Adresse, Telefon und E-Mail kommen aus «Firma & Farben».', [
         area(im, 'vertretung', 'Vertretungsberechtigte Personen', { rows: 2, req: true, hint: 'Eine Person pro Zeile, mit Funktion.' }),
         txt(im, 'register', 'Handelsregister', { ph: 'Handelsregister des Kantons Aargau' }),
         txt(im, 'firmennummer', 'Firmennummer', { req: true, ph: 'CH-400.…', spell: false }),
         txt(im, 'uid', 'UID', { req: true, ph: 'CHE-123.456.789', spell: false }),
-        txt(im, 'mwst', 'MWST-Nummer', { req: true, ph: 'CHE-123.456.789 MWST', spell: false })
+        txt(im, 'mwst', 'MWST-Nummer', { ph: 'CHE-123.456.789 MWST', spell: false, hint: 'Nur wenn die Firma im MWST-Register eingetragen ist (uid.admin.ch). Sonst leer lassen.' })
       ])];
   }
 
@@ -1256,7 +1285,7 @@
       if (!val(f.email).trim()) w(k + '-firma', n + ': E-Mail fehlt.');
       else if (!/^[^@\s]+@[^@\s]+\.[a-z]{2,}$/i.test(f.email)) w(k + '-firma', n + ': E-Mail-Adresse prüfen.');
       if ((k === 'immobilien' && /aderapartner/i.test(f.email)) || (k === 'haustechnik' && /aderaimmobilien/i.test(f.email))) w(k + '-firma', n + ': Die E-Mail gehört zur anderen Firma.');
-      var miss = [['vertretung', 'Vertretung'], ['firmennummer', 'Firmennummer'], ['uid', 'UID'], ['mwst', 'MWST-Nummer']]
+      var miss = [['vertretung', 'Vertretung'], ['firmennummer', 'Firmennummer'], ['uid', 'UID']]
         .filter(function (x) { return !val(im[x[0]]).trim(); }).map(function (x) { return x[1]; });
       if (miss.length) w(k + '-impressum', n + ': Im Impressum fehlt ' + joinDe(miss) + '.');
       if (s.aktiv && s.medium === 'bilder' && !(s.bilderfolge && (s.bilderfolge.count || s.bilderfolge.urls))) w(k + '-ablauf', n + ': Bauablauf steht auf Bildfolge, aber es gibt noch keine. Bis dahin läuft die gezeichnete Animation.');

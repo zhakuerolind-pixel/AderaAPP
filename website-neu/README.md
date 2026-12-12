@@ -30,7 +30,7 @@ Keine Cookies, keine Tracker, keine fremden Schriften oder Skripte.
 
 ### 1. DNS zu hosttech (schützt die E-Mail)
 
-1. Im Kundencenter von hosttech im DNS-Editor unter «API» einen Token erstellen. Er wird als Netzwerk-Secret in der Claude-Umgebung gespeichert, nie im Chat oder im Git.
+1. Im Kundencenter von hosttech im DNS-Editor unter «API» einen Token erstellen. Auf dem eigenen PC in der Konsole setzen (`export HOSTTECH_TOKEN='…'`), nie ins Git, in einen Chat oder in eine Mail.
 2. Zonen anlegen: `python3 -I werkzeuge/live/dns-hosttech.py --anlegen` (im Ordner AderaAPP). Das Skript übernimmt alle Einträge von heute, auch die für Microsoft 365 (MX, SPF, DMARC, autodiscover, sip, lyncdiscover, enterpriseregistration, enterpriseenrollment, zwei SRV). Ohne Optionen zeigt es nur den Plan und vergleicht ihn mit dem DNS von heute.
 3. Bei hosttech für beide Domains **zuerst DNSSEC ausschalten**. Beide Domains haben heute DNSSEC mit Schlüsseln von Unity Systems. Werden die Nameserver gewechselt, solange DNSSEC noch aktiv ist, sind die Domains nicht mehr erreichbar, auch für E-Mail. Danach mindestens 2 Stunden warten.
 4. Nameserver beider Domains auf die von hosttech umstellen. Mit dem Skript prüfen, ob alles gleich geblieben ist.
@@ -91,8 +91,8 @@ Braucht Node, Playwright mit Chromium und ffmpeg (Details im Kopf der Datei). Si
 
 ## Vor dem Livegang erledigen
 
-- [ ] Impressum Adera Immobilien AG: Vertretung und MWST-Nummer fehlen noch (Admin → Immobilien → Impressum-Angaben). Firmennummer und UID sind aus zefix.ch eingetragen.
-- [ ] Datenschutz: Hosting-Anbieter eintragen (Admin → Rechtliches → Datenschutz), z.B. «hosttech GmbH, Schweiz».
+- [x] Impressum Adera Immobilien AG: Vertretung, Firmennummer und UID aus dem Handelsregister (zefix.ch, SHAB vom 01.02.2022) eingetragen. Keine MWST-Nummer: Laut UID-Register (uid.admin.ch) ist die Immobilien AG seit 31.12.2023 nicht mehr im MWST-Register. Bitte kurz kontrollieren.
+- [x] Datenschutz: Hosting-Anbieter «hosttech GmbH, Schweiz» eingetragen. Bei einem anderen Hoster im Admin unter Rechtliches ändern.
 - [ ] Logo der Adera Immobilien AG hinterlegen. Bis dahin zeigt die Seite das Adera-Zeichen in der Immobilien-Farbe.
 - [ ] Kontaktformular für beide Firmen testen (siehe oben, SPF).
 - [ ] Bei den Badfotos: Einverständnis der Kunden vorhanden?
