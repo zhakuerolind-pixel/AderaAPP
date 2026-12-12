@@ -946,11 +946,15 @@
     return [
       grp('Text', null, [txt(L, 'kicker', 'Kleine Zeile'), area(L, 'titel', 'Titel', { rows: 2 }), area(L, 'text', 'Text')]),
       listEd(L, 'liste', 'Leistungen', {
-        item: 'Leistung', hint: 'Jede Leistung ist eine Karte mit Symbol. Der Button öffnet das Formular mit dem passenden Thema.',
-        make: function () { return { icon: 'service', titel: '', text: '', thema: '' }; },
-        fields: function (it) {
+        item: 'Leistung', thumb: function (it) { return it.bild; },
+        hint: 'Jede Leistung ist eine Karte mit Symbol und, wenn gewünscht, mit Bild. Der Button öffnet das Formular mit dem passenden Thema.',
+        make: function () { return { icon: 'service', titel: '', text: '', thema: '', bild: '', alt: '', hinweis: '' }; },
+        fields: function (it, i, re) {
           return [pick(it, 'icon', 'Symbol', ICONS), txt(it, 'titel', 'Titel'), area(it, 'text', 'Text'),
-            pick(it, 'thema', 'Thema im Formular', topics(), { hint: 'Die Themen stehen unter «Kontakt».' })];
+            pick(it, 'thema', 'Thema im Formular', topics(), { hint: 'Die Themen stehen unter «Kontakt».' }),
+            media(it, 'bild', 'Bild (freiwillig)', 'image', { on: re }),
+            txt(it, 'alt', 'Bildbeschrieb', { hint: 'Was auf dem Bild zu sehen ist. Für Suchmaschinen und Screenreader.' }),
+            txt(it, 'hinweis', 'Hinweis im Bild', { ph: 'z.B. Visualisierung', hint: 'Bei Bildern, die mit KI erstellt wurden, «Visualisierung» eintragen. Bei eigenen Fotos leer lassen.' })];
         }
       })
     ];

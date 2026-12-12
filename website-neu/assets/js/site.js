@@ -481,7 +481,11 @@
     var items = list(L.liste);
     return '<section class="sec" id="angebot"><div class="wrap">' + head(L) +
       '<div class="cards">' + items.map(function (x) {
-        return '<article class="card"><div class="card__icon">' + icon(x.icon) + '</div><h3>' + esc(x.titel) + '</h3><p>' + esc(x.text) + '</p>' +
+        /* Mit Bild: Foto oben in der Karte, das Symbol sitzt am unteren Bildrand. Hinweis (z.B. «Visualisierung») unten rechts im Bild. */
+        var note = String(x.hinweis || '').trim();
+        var bild = x.bild ? '<figure class="card__bild">' + pic(x.bild, x.alt || '', '(max-width: 700px) 92vw, 30vw') +
+          (note ? '<span class="card__tag">' + esc(note) + '</span>' : '') + '</figure>' : '';
+        return '<article class="card' + (bild ? ' card--bild' : '') + '">' + bild + '<div class="card__icon">' + icon(x.icon) + '</div><h3>' + esc(x.titel) + '</h3><p>' + esc(x.text) + '</p>' +
           (x.thema ? '<a class="arrow-link" href="#kontakt" data-thema="' + esc(x.thema) + '">Anfrage stellen' + icon('arrow') + '</a>' : '') + '</article>';
       }).join('') + '</div></div></section>';
   }
