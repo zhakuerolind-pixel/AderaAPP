@@ -405,8 +405,8 @@ def footprint_image():
     rgba = np.zeros((Hp, Wp, 4), np.float32)
     rgba[..., 0] = rgba[..., 1] = rgba[..., 2] = acc
     rgba[..., 3] = 1
+    img.colorspace_settings.name = 'Non-Color'  # vor den Pixeln setzen, sonst wird der Puffer verworfen
     img.pixels.foreach_set(rgba.ravel())
-    img.colorspace_settings.name = 'Non-Color'
     return img, (X0, X1, Y0, Y1)
 
 
@@ -418,13 +418,16 @@ def m_slab():
     r = IMG(nt, TEX[('concrete_floor_02', 'rough')], v, 'Non-Color')
     n = IMG(nt, TEX[('concrete_floor_02', 'nor')], v, 'Non-Color')
     base = HSV(nt, d.outputs['Color'], 0.5, 0.25, 1.55)
-    fpimg, (X0, X1, Y0, Y1) = footprint_image()
-    fv = MAP(nt, tc, (1 / (X1 - X0), 1 / (Y1 - Y0), 1), loc=(-X0 / (X1 - X0), -Y0 / (Y1 - Y0), 0))
-    fpn = nt.nodes.new('ShaderNodeTexImage')
-    fpn.image = fpimg
-    fpn.extension = 'CLIP'
-    put(nt, fpn.inputs['Vector'], fv)
-    fp = SEP(nt, fpn.outputs['Color'])[0]
+    if P >= 3:  # Fussabdruecke im Staub erst ab der Sanitaermontage
+        fpimg, (X0, X1, Y0, Y1) = footprint_image()
+        fv = MAP(nt, tc, (1 / (X1 - X0), 1 / (Y1 - Y0), 1), loc=(-X0 / (X1 - X0), -Y0 / (Y1 - Y0), 0))
+        fpn = nt.nodes.new('ShaderNodeTexImage')
+        fpn.image = fpimg
+        fpn.extension = 'CLIP'
+        put(nt, fpn.inputs['Vector'], fv)
+        fp = SEP(nt, fpn.outputs['Color'])[0]
+    else:
+        fp = 0.0
     # Staub: grossflaechig fleckig + mehr an den Waenden
     o = SEP(nt, tc)
     edge = MATH(nt, 'MINIMUM', MATH(nt, 'MINIMUM', o[0], MATH(nt, 'SUBTRACT', W, o[0])), MATH(nt, 'SUBTRACT', D, o[1]))
@@ -559,24 +562,31 @@ def board_image():
     X = (xx + 0.5) / s
     Z = (yy + 0.5) / s
     acc = np.zeros((Hp, Wp), np.float32)
+
+    def joint(d, t):
+        # Spachtelzug: ca. 9-11 cm breit, Rand unregelmaessig, Mitte (Bewehrungsstreifen) kraeftiger
+        w = 0.048 + 0.006 * np.sin(t * 7.3 + 1.0) + 0.004 * np.sin(t * 23.0) + 0.002 * np.sin(t * 61.0)
+        edge = np.clip((w - np.abs(d)) / 0.006, 0, 1)
+        return edge * (0.70 + 0.30 * np.clip(1 - np.abs(d) / 0.025, 0, 1))
     for xj in (1.20,):
-        acc = np.maximum(acc, np.clip(1 - np.abs(X - xj) / 0.045, 0, 1) ** 0.6)
+        acc = np.maximum(acc, joint(X - xj, Z))
     for zj, xa, xb in ((1.25, 0.0, 1.2), (1.45, 1.2, 2.4)):
-        band = np.clip(1 - np.abs(Z - zj) / 0.045, 0, 1) ** 0.6 * ((X > xa) & (X < xb))
-        acc = np.maximum(acc, band)
+        acc = np.maximum(acc, joint(Z - zj, X) * ((X > xa - 0.04) & (X < xb + 0.04)))
+    rng = np.random.default_rng(5)
     rails_x = (0.04, 0.93, 2.36, 1.105, 1.555, 1.805, 2.255)
-    for xr in rails_x:
-        for z in np.arange(0.12, 2.65, 0.25):
-            acc = np.maximum(acc, np.clip(1 - np.hypot(X - xr, Z - z) / 0.012, 0, 1))
-    for zr in (1.27, 2.62):
-        for x in np.arange(0.15, 2.35, 0.25):
-            acc = np.maximum(acc, np.clip(1 - np.hypot(X - x, Z - zr) / 0.012, 0, 1))
+    pts = [(xr, z) for xr in rails_x for z in np.arange(0.12, 2.65, 0.25)]
+    pts += [(x, zr) for zr in (1.27, 2.62) for x in np.arange(0.15, 2.35, 0.25)]
+    for (x, z) in pts:
+        r = 0.016 + rng.uniform(-0.003, 0.004)
+        x += rng.uniform(-0.004, 0.004)
+        z += rng.uniform(-0.01, 0.01)
+        acc = np.maximum(acc, 0.9 * np.clip((r - np.hypot(X - x, (Z - z) * 1.25)) / 0.004, 0, 1))
     img = bpy.data.images.new('Beplankung', Wp, Hp, alpha=False, float_buffer=True)
     rgba = np.zeros((Hp, Wp, 4), np.float32)
     rgba[..., 0] = rgba[..., 1] = rgba[..., 2] = acc
     rgba[..., 3] = 1
+    img.colorspace_settings.name = 'Non-Color'  # vor den Pixeln setzen, sonst wird der Puffer verworfen
     img.pixels.foreach_set(rgba.ravel())
-    img.colorspace_settings.name = 'Non-Color'
     return img
 
 
@@ -592,7 +602,7 @@ def m_board():
     fib = MR(nt, NOISE(nt, tc, 90.0, 6.0, 0.7), 0.3, 0.7, 0.90, 1.06)
     blot = MR(nt, NOISE(nt, tc, 2.5, 5.0, 0.6), 0.35, 0.7, 0.92, 1.04)
     base = MIX(nt, 1.0, (0.62, 0.60, 0.565, 1), COMB(nt, MATH(nt, 'MULTIPLY', fib, blot), MATH(nt, 'MULTIPLY', fib, blot), MATH(nt, 'MULTIPLY', fib, blot)), 'MULTIPLY')
-    put(nt, b.inputs['Base Color'], MIX(nt, MATH(nt, 'MULTIPLY', sp, 0.95), base, (0.83, 0.82, 0.79, 1)))
+    put(nt, b.inputs['Base Color'], MIX(nt, MATH(nt, 'MULTIPLY', sp, 0.85), base, (0.80, 0.795, 0.77, 1)))
     put(nt, b.inputs['Normal'], BUMP(nt, MATH(nt, 'ADD', sp, MATH(nt, 'MULTIPLY', fib, 0.3)), 0.12, 0.001))
     dustify(m, 0.2, side=0.0)
     return m
@@ -683,6 +693,24 @@ def m_oak():
     return m
 
 
+def m_winglass():
+    """Fensterglas Phase 7: Durchsicht mit schwacher Spiegelung (sonst Geisterbild des LED-Spiegels)."""
+    m = bpy.data.materials.new('Fensterglas')
+    m.use_nodes = True
+    nt = m.node_tree
+    nt.nodes.clear()
+    out = nt.nodes.new('ShaderNodeOutputMaterial')
+    tr = nt.nodes.new('ShaderNodeBsdfTransparent')
+    gl = nt.nodes.new('ShaderNodeBsdfGlossy')
+    gl.inputs['Roughness'].default_value = 0.0
+    mx = nt.nodes.new('ShaderNodeMixShader')
+    mx.inputs['Fac'].default_value = 0.025
+    nt.links.new(tr.outputs[0], mx.inputs[1])
+    nt.links.new(gl.outputs[0], mx.inputs[2])
+    nt.links.new(mx.outputs[0], out.inputs['Surface'])
+    return m
+
+
 def m_black():
     m, nt, b = new_mat('Schwarz matt', (0.018, 0.018, 0.019), 0.42)
     put(nt, b.inputs['Roughness'], MR(nt, NOISE(nt, TC(nt), 30.0, 3.0), 0.3, 0.7, 0.36, 0.48))
@@ -731,6 +759,7 @@ def build_materials():
     put(_nt, _nt.nodes['Principled BSDF'].inputs['Normal'], BUMP(_nt, NOISE(_nt, TC(_nt), 60.0, 5.0, 0.7), 0.8, 0.003))
     MAT['brass'] = new_mat('Messing', (0.78, 0.58, 0.32), 0.32, 1.0)[0]
     MAT['glass'] = new_mat('Glas', (0.97, 0.99, 0.985), 0.0, 0.0, **{'Transmission Weight': 1.0, 'IOR': 1.52})[0]
+    MAT['winglass'] = MAT['glass'] if P < 7 else m_winglass()
     MAT['mirror'] = new_mat('Spiegel', (0.93, 0.93, 0.92), 0.015, 1.0)[0]
     MAT['steel'] = new_mat('Chromstahl gebuerstet', (0.70, 0.70, 0.70), 0.27, 1.0, **{'Anisotropic': 0.6})[0]
     MAT['towel'] = new_mat('Frottee', (0.42, 0.40, 0.37), 1.0, 0.0, **{'Sheen Weight': 0.6})[0]
@@ -988,7 +1017,7 @@ def decal_circle(name, c, R, w, mat, normal=(0, 0, 1), segs=40):
     return link_obj(name, me, mat)
 
 
-def loft(name, rings_, mat, cap0=True, cap1=True, subsurf=2, smooth=True):
+def loft(name, rings_, mat, cap0=True, cap1=True, subsurf=2, smooth=True, cap_smooth=None):
     bm = bmesh.new()
     R = [[bm.verts.new(p) for p in rg] for rg in rings_]
     n = len(R[0])
@@ -997,12 +1026,13 @@ def loft(name, rings_, mat, cap0=True, cap1=True, subsurf=2, smooth=True):
             j2 = (j + 1) % n
             f = bm.faces.new((R[i][j], R[i][j2], R[i + 1][j2], R[i + 1][j]))
             f.smooth = smooth
+    cs = smooth if cap_smooth is None else cap_smooth
     if cap0:
         f = bm.faces.new(list(reversed(R[0])))
-        f.smooth = smooth
+        f.smooth = cs
     if cap1:
         f = bm.faces.new(R[-1])
-        f.smooth = smooth
+        f.smooth = cs
     bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
     me = bpy.data.meshes.new(name)
     bm.to_mesh(me)
@@ -1098,8 +1128,8 @@ def build_window():
     box('Fluegel o', xo - 0.01, xo + 0.05, y0 + f, y1 - f, z1 - f - s, z1 - f, fm, 0.004)
     box('Fluegel l', xo - 0.008, xo + 0.048, y0 + f, y0 + f + s, z0 + f + s, z1 - f - s, fm, 0.004)
     box('Fluegel r', xo - 0.008, xo + 0.048, y1 - f - s, y1 - f, z0 + f + s, z1 - f - s, fm, 0.004)
-    box('Glas i', xo + 0.012, xo + 0.016, y0 + f + s - 0.01, y1 - f - s + 0.01, z0 + f + s - 0.01, z1 - f - s + 0.01, MAT['glass'], 0)
-    box('Glas a', xo + 0.036, xo + 0.040, y0 + f + s - 0.01, y1 - f - s + 0.01, z0 + f + s - 0.01, z1 - f - s + 0.01, MAT['glass'], 0)
+    box('Glas i', xo + 0.012, xo + 0.016, y0 + f + s - 0.01, y1 - f - s + 0.01, z0 + f + s - 0.01, z1 - f - s + 0.01, MAT['winglass'], 0)
+    box('Glas a', xo + 0.036, xo + 0.040, y0 + f + s - 0.01, y1 - f - s + 0.01, z0 + f + s - 0.01, z1 - f - s + 0.01, MAT['winglass'], 0)
     box('Griff', xo - 0.035, xo - 0.01, y1 - f - 0.035, y1 - f - 0.015, (z0 + z1) / 2 - 0.08, (z0 + z1) / 2 + 0.02, MAT['frame'], 0.004)
 
 
@@ -1488,14 +1518,16 @@ def build_ausbau():
     ty = VB - 0.012
     zm = FFB + 1.05
     t = MAT['tile_w']
-    box('Platte a1', 0.0, X_SH - 0.09, ty, VB - 0.0015, FFB, FFB + 1.198, t, 0.0015)
-    box('Platte a2', X_SH + 0.09, 0.598, ty, VB - 0.0015, FFB, FFB + 1.198, t, 0.0015)
-    box('Platte a3', X_SH - 0.09, X_SH + 0.09, ty, VB - 0.0015, FFB, zm - 0.09, t, 0.0015)
-    box('Platte a4', X_SH - 0.09, X_SH + 0.09, ty, VB - 0.0015, zm + 0.09, FFB + 1.198, t, 0.0015)
-    box('Platte b1', 0.602, 0.77, ty, VB - 0.0015, FFB, FFB + 1.198, t, 0.0015)
-    box('Platte b2', 0.83, 0.97, ty, VB - 0.0015, FFB, FFB + 1.198, t, 0.0015)
-    box('Platte b3', 0.77, 0.83, ty, VB - 0.0015, FFB, FFB + 0.89, t, 0.0015)
-    box('Platte b4', 0.77, 0.83, ty, VB - 0.0015, FFB + 0.95, FFB + 1.198, t, 0.0015)
+    pl = box('Platten Dusche', 0.0, 0.97, ty, VB - 0.0015, FFB, FFB + 1.198, t, 0.0015)
+    cutters = (box('Aussparung UP_cut', X_SH - 0.09, X_SH + 0.09, ty - 0.01, VB + 0.01, zm - 0.09, zm + 0.09, None, 0.0),
+               cyl('Bohrung WS_cut', (0.80, ty - 0.01, FFB + 0.92), (0.80, VB + 0.01, FFB + 0.92), 0.03, None, 32))
+    for k, ct in enumerate(cutters):
+        ct.hide_render = True
+        ct.hide_viewport = True
+        mb = pl.modifiers.new('Aussparung %d' % k, 'BOOLEAN')
+        mb.object = ct
+        mb.operation = 'DIFFERENCE'
+        mb.solver = 'EXACT'
     box('Platte links', 0.0015, 0.012, 1.55, VB - 0.012, FFB, FFB + 1.198, t, 0.0015)
     # Nivellierclips an der Oberkante
     for x in (0.30, 0.598, 0.90):
@@ -1503,10 +1535,9 @@ def build_ausbau():
     # Bodenplatten: erste Reihe vor der Vorwand, Kleberbett daneben
     tf = MAT['tile_f']
     yb = VB - 0.012
-    box('Bodenplatte 1', 0.97, 2.168, yb - 0.598, yb, 0.12, FFB, tf, 0.0015)
-    box('Bodenplatte 2', 2.172, W - 0.004, yb - 0.598, yb, 0.12, FFB, tf, 0.0015)
+    box('Bodenplatten', 0.97, W - 0.004, yb - 0.598, yb, 0.12, FFB, tf, 0.0015)
     box('Kleberbett', 0.97, 2.168, yb - 1.20, yb - 0.602, 0.12, 0.126, MAT['adhesive'], 0.0)
-    for (x, y) in ((1.4, yb - 0.6), (1.9, yb - 0.6), (2.17, yb - 0.3)):
+    for (x, y) in ((1.4, yb - 0.6), (1.9, yb - 0.6), (1.2, yb - 0.3)):
         box('Nivellierclip', x - 0.012, x + 0.012, y - 0.004, y + 0.004, FFB, FFB + 0.02, MAT['red_pl'], 0.002)
     # Kuebel mit Fliesenkleber + Zahnkelle, Wasserwaage
     cx, cy = 2.16, 2.05
@@ -1543,11 +1574,16 @@ def wc_body(x, yw):
     # Sitz + Deckel
     rg0 = superellipse(x, yw - 0.06 - 0.235, zt + 0.004, 0.172, 0.235, 2.4, 48)
     rg1 = [p + Vector((0, 0, 0.016)) for p in rg0]
-    loft('WC Sitz', [rg0, rg1], MAT['ceramic'], True, True, 1)
+    sitz = loft('WC Sitz', [rg0, rg1], MAT['ceramic'], True, True, 0, cap_smooth=False)
     rg2 = [p + Vector((0, -0.004, 0.022)) for p in superellipse(x, yw - 0.06 - 0.235, 0, 0.175, 0.237, 2.4, 48)]
     rg2 = [Vector((p.x, p.y, zt + 0.022)) for p in rg2]
     rg3 = [p + Vector((0, 0, 0.022)) for p in rg2]
-    loft('WC Deckel', [rg2, rg3], MAT['white_pl2'], True, True, 1)
+    deckel = loft('WC Deckel', [rg2, rg3], MAT['white_pl2'], True, True, 0, cap_smooth=False)
+    for ob, w in ((sitz, 0.006), (deckel, 0.008)):
+        bv = ob.modifiers.new('Kante', 'BEVEL')
+        bv.width = w
+        bv.segments = 4
+        bv.limit_method = 'ANGLE'
     box('WC Scharnier', x - 0.12, x + 0.12, yw - 0.06, yw - 0.035, zt + 0.0, zt + 0.03, MAT['white_pl2'], 0.008)
 
 

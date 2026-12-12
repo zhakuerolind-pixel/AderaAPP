@@ -72,11 +72,19 @@ window.ADERA_CONTENT = {
       "kicker": "Schritt für Schritt",
       "titel": "Vom Rohbau bis zur Fertigmontage.",
       "text": "So bauen wir Heizung, Lüftung und Sanitär ein, vom nackten Beton bis zum fertigen Bad.",
-      "medium": "animation",
+      "medium": "phasen",
       "video": "",
       "bilderfolge": null,
-      "phasen": [],
-      "hinweis": "",
+      "phasen": [
+        { "bild": "assets/adera-haustechnik/01-rohbau.webp", "titel": "Rohbau", "text": "Wände und Decke stehen. Wir zeichnen an, wo WC, Lavabo und Dusche hinkommen. Jetzt kommt die Haustechnik, lange bevor der Plattenleger da ist.", "alt": "Rohbau eines Badezimmers mit Backsteinwänden und Anzeichnungen" },
+        { "bild": "assets/adera-haustechnik/02-abwasser.webp", "titel": "Abwasser", "text": "Zuerst das Abwasser: Fallleitung und die Anschlüsse für WC, Lavabo und Dusche, alles mit dem richtigen Gefälle.", "alt": "Fallleitung und Abwasseranschlüsse im Rohbau des Badezimmers", "uebergang": "blende" },
+        { "bild": "assets/adera-haustechnik/03-wasser.webp", "titel": "Wasserleitungen", "text": "Installationselemente für WC und Lavabo, dann Kalt- und Warmwasser bis zu jeder Entnahmestelle. Bevor etwas zugemacht wird, machen wir die Druckprobe.", "alt": "Installationselemente für WC und Lavabo mit Kalt- und Warmwasserleitungen", "uebergang": "blende" },
+        { "bild": "assets/adera-haustechnik/04-heizung.webp", "titel": "Heizung", "text": "Zuerst die Dämmung, dann die Rohre der Bodenheizung. Sie liegen später im Unterlagsboden.", "alt": "Rohre der Bodenheizung auf der Dämmung im Badezimmer", "uebergang": "unten" },
+        { "bild": "assets/adera-haustechnik/05-lueftung.webp", "titel": "Lüftung", "text": "Die Komfortlüftung bringt frische Luft in die Zimmer und zieht die feuchte Luft aus dem Bad ab. Ohne dass Sie die Fenster aufreissen müssen.", "alt": "Lüftungsrohre an der Decke über den Installationselementen", "uebergang": "blende" },
+        { "bild": "assets/adera-haustechnik/06-ausbau.webp", "titel": "Ausbau", "text": "Unterlagsboden, Vorwand, Abdichtung und Platten. Die Anschlüsse sind schon da, wo später WC, Lavabo und Dusche hinkommen.", "alt": "Badezimmer mit Vorwand, Abdichtung und ersten Platten, die Anschlüsse schauen heraus", "uebergang": "unten" },
+        { "bild": "assets/adera-haustechnik/07-fertigmontage.webp", "titel": "Fertigmontage", "text": "Zum Schluss montieren wir WC, Lavabo, Dusche und Armaturen. Dann gehört das Bad Ihnen.", "alt": "Fertiges Badezimmer mit Dusche, WC, Lavabo und Spiegel", "uebergang": "blende" }
+      ],
+      "hinweis": "Visualisierung",
       "schlussbild": "assets/img/bad-marmor-schwarz-900.jpg",
       "schlussText": "Echtes Projekt von uns",
       "schritte": [
