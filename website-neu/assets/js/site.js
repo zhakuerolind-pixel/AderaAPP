@@ -29,6 +29,15 @@
         if (!s.hinweis) s.hinweis = d.hinweis || '';
       }
     }
+    /* Phasen von früher bekommen Text und Übergang, wenn das Bild noch dasselbe ist */
+    if (s && Array.isArray(s.phasen) && d && Array.isArray(d.phasen)) {
+      s.phasen.forEach(function (x) {
+        var m = x && d.phasen.filter(function (y) { return y && y.bild === x.bild; })[0];
+        if (!m) return;
+        if (x.text === undefined && m.text) x.text = m.text;
+        if (x.uebergang === undefined && m.uebergang) x.uebergang = m.uebergang;
+      });
+    }
     var h = c.haustechnik && c.haustechnik.story;
     if (h && h.phasen === undefined) h.phasen = [];
     return c;
@@ -271,25 +280,52 @@
     }
     return steps.length ? steps : [{ titel: '', text: '' }];
   }
-  /* Bauphasen: wenige Bilder vom gleichen Standort, die beim Scrollen ineinander überblenden.
-     Aufbau und Verhalten aus «Adera_Website_Bauanimation» (data-adera-bauablauf). */
+  /* Bauphasen: wenige Bilder vom gleichen Standort (Idee und Bilder aus «Adera_Website_Bauanimation»).
+     Beim Scrollen bildschirmfüllend: das Haus wächst von unten nach oben, am Schluss geht das Gerüst
+     von oben nach unten weg. Ohne Bewegung (Systemeinstellung, Druck) stehen die Bilder als Raster da. */
   function phasenOf(s) { return list(s.phasen).filter(function (p) { return p.bild; }); }
-  function phasen(s) {
-    var items = phasenOf(s), note = String(s.hinweis || '').trim();
-    var tag = note ? ' <span>' + esc(note) + '</span>' : '';
-    return '<div class="wrap"><div data-adera-bauablauf role="group" aria-label="Bauablauf in ' + items.length + ' Bildern"><div class="adera-bau-bilder">' +
-      items.map(function (p) {
-        return '<figure class="adera-bau-bild"><img src="' + esc(p.bild) + '" alt="' + esc(p.alt || p.titel || '') + '" loading="lazy" decoding="async">' +
-          '<figcaption>' + esc(p.titel || '') + tag + '</figcaption></figure>';
+  function artOf(p, i, n) {
+    var a = p.uebergang;
+    if (a === 'unten' || a === 'oben' || a === 'blende') return a;
+    return i === n - 1 && n > 2 ? 'oben' : 'unten';
+  }
+  /* Titel in Wörter und Buchstaben zerlegen, damit sie beim Wechsel einzeln einlaufen */
+  function zeichen(t) {
+    var k = 0;
+    return String(t || '').split(/\s+/).filter(Boolean).map(function (w) {
+      return '<span class="bau__w">' + Array.from(w).map(function (z) { return '<span class="bau__z" style="--i:' + (k++) + '">' + esc(z) + '</span>'; }).join('') + '</span>';
+    }).join(' ');
+  }
+  function phasen(co, s) {
+    var items = phasenOf(s), n = items.length, note = String(s.hinweis || '').trim(), cta = co.hero && co.hero.button;
+    var tag = note ? '<span class="bau__tag">' + esc(note) + '</span>' : '';
+    return '<div class="bau" data-adera-bauablauf role="group" aria-label="Bauablauf in ' + n + ' Bildern" style="--n:' + n + '">' +
+      '<div class="bau__buehne"><div class="bau__kamera">' +
+      items.map(function (p, i) {
+        return '<figure class="bau__bild" data-art="' + (i ? artOf(p, i, n) : 'start') + '">' +
+          '<img src="' + esc(p.bild) + '" alt="' + esc(p.alt || p.titel || '') + '" loading="lazy" decoding="async">' + tag +
+          '<figcaption><b>' + pad(i + 1) + '</b> ' + esc(p.titel || '') + (p.text ? '<span>' + esc(p.text) + '</span>' : '') + '</figcaption></figure>';
       }).join('') +
-      (note ? '<span class="adera-bau-kennzeichnung">' + esc(note) + '</span>' : '') +
+      '<i class="bau__kante" aria-hidden="true"></i><canvas class="bau__staub" aria-hidden="true"></canvas>' +
+      '</div>' +
+      (note ? '<span class="bau__hinweis">' + esc(note) + '</span>' : '') +
+      '<div class="bau__info">' +
+      '<div class="bau__nr" aria-hidden="true"><span class="bau__ziffern">' + items.map(function (p, i) { return '<b class="bau__ziffer">' + zeichen(pad(i + 1)) + '</b>'; }).join('') + '</span><span class="bau__von">/ ' + pad(n) + '</span></div>' +
+      '<div class="bau__phasen">' + items.map(function (p, i) {
+        return '<article class="bau__phase" aria-hidden="true"><h3 aria-label="' + esc(p.titel || '') + '"><span aria-hidden="true">' + zeichen(p.titel) + '</span></h3>' +
+          (p.text ? '<p>' + esc(p.text) + '</p>' : '') +
+          (i === n - 1 && n > 1 && cta ? '<a class="btn" href="#kontakt">' + esc(cta) + icon('arrow') + '</a>' : '') + '</article>';
+      }).join('') + '</div>' +
+      '<div class="bau__leiste">' + items.map(function (p, i) {
+        return '<button type="button" data-bau-ziel="' + i + '" aria-label="Phase ' + (i + 1) + ': ' + esc(p.titel || '') + '"><i><span></span></i><em>' + esc(p.titel || '') + '</em></button>';
+      }).join('') + '</div>' +
       '</div></div></div>';
   }
   function story(key, co) {
     var s = co.story || {};
     if (!s.aktiv) return '';
     var intro = '<div class="wrap story__intro">' + kicker(s.kicker) + '<h2>' + esc(s.titel) + '</h2>' + (s.text ? '<p class="lead">' + esc(s.text) + '</p>' : '') + '</div>';
-    if (s.medium === 'phasen' && phasenOf(s).length) return '<section class="story story--phasen" id="ablauf">' + intro + phasen(s) + '</section>';
+    if (s.medium === 'phasen' && phasenOf(s).length) return '<section class="story story--phasen" id="ablauf">' + intro + phasen(co, s) + '</section>';
     var steps = storySteps(key, s), n = steps.length;
     return '<section class="story story--' + key + '" id="ablauf" data-story="' + key + '">' + intro +
       '<div class="story__track" data-story-track style="--n:' + n + '">' +
@@ -665,44 +701,222 @@
     });
   }
 
-  /* Bauphasen beim Scrollen überblenden (Code aus «Adera_Website_Bauanimation»).
-     Der Rahmen bleibt stehen, das untere Bild bleibt deckend, das nächste wird darüber eingeblendet. */
+  /* Staub und kleine Brocken an der Kante zwischen zwei Bauphasen (Canvas über den Bildern) */
+  function Staub(cv) {
+    var ctx = cv.getContext('2d'), teile = [], raf = 0, last = 0, w = 0, h = 0, dpr = 1;
+    var HELL = ['#f4efe6', '#e6ddd0', '#ffffff', '#d8ccba'], DUNKEL = ['#8c8174', '#a39886', '#6f665b'];
+    function los() { if (!raf) raf = requestAnimationFrame(frame); }
+    function frame(now) {
+      raf = 0;
+      var dt = last ? Math.min(0.05, (now - last) / 1000) : 0.016;
+      last = now;
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      ctx.clearRect(0, 0, w, h);
+      for (var i = teile.length - 1; i >= 0; i--) {
+        var p = teile[i];
+        p.age += dt;
+        if (p.age >= p.life) { teile.splice(i, 1); continue; }
+        var k = 1 - p.drag * dt;
+        p.vx *= k; p.vy = p.vy * k + p.g * dt;
+        p.x += p.vx * dt; p.y += p.vy * dt;
+        ctx.globalAlpha = p.a * (1 - p.age / p.life) * Math.min(1, p.age * 10);
+        if (p.brocken) {
+          ctx.strokeStyle = p.c; ctx.lineWidth = p.r; ctx.lineCap = 'round';
+          ctx.beginPath(); ctx.moveTo(p.x - p.vx * 0.018, p.y - p.vy * 0.018); ctx.lineTo(p.x, p.y); ctx.stroke();
+        } else {
+          ctx.fillStyle = p.c; ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, 6.2832); ctx.fill();
+        }
+      }
+      ctx.globalAlpha = 1;
+      if (teile.length) los(); else { last = 0; }
+    }
+    return {
+      groesse: function () {
+        dpr = Math.min(W.devicePixelRatio || 1, 2);
+        w = cv.offsetWidth; h = cv.offsetHeight;
+        cv.width = Math.max(1, Math.round(w * dpr)); cv.height = Math.max(1, Math.round(h * dpr));
+      },
+      /* art «oben»: Gerüst kommt weg, es fällt. Sonst wächst das Haus, Staub steigt auf. */
+      teil: function (x, y, art) {
+        if (teile.length > 600) return;
+        var R = Math.random, faellt = art === 'oben', brocken = R() < (faellt ? 0.45 : 0.18);
+        var p = { x: x, y: y, age: 0, brocken: brocken };
+        if (brocken) {
+          p.r = 0.8 + R() * 1.3; p.c = DUNKEL[(R() * DUNKEL.length) | 0]; p.a = 0.55 + R() * 0.35;
+          p.vx = (R() - 0.5) * 70; p.vy = faellt ? 20 + R() * 90 : -(50 + R() * 110); p.g = 900; p.drag = 0.4; p.life = 0.55 + R() * 0.5;
+        } else {
+          p.r = 0.6 + R() * 1.9; p.c = HELL[(R() * HELL.length) | 0]; p.a = 0.35 + R() * 0.45;
+          p.vx = (R() - 0.5) * 60; p.vy = faellt ? (R() - 0.3) * 40 : -(12 + R() * 48); p.g = faellt ? 25 : -8; p.drag = 1.6; p.life = 0.7 + R() * 0.9;
+        }
+        teile.push(p);
+        los();
+      },
+      stop: function () { if (raf) cancelAnimationFrame(raf); raf = 0; teile = []; last = 0; if (w) ctx.clearRect(0, 0, cv.width, cv.height); }
+    };
+  }
+  /* Wo unterscheiden sich zwei Bilder? Kleines Raster, damit Staub und Kante nur am Bau erscheinen. */
+  function unterschied(a, b) {
+    var G = 64, R = Math.max(8, Math.round(G * a.naturalHeight / a.naturalWidth));
+    var c = D.createElement('canvas'), x;
+    c.width = G; c.height = R;
+    try {
+      x = c.getContext('2d', { willReadFrequently: true });
+      x.drawImage(a, 0, 0, G, R); var A = x.getImageData(0, 0, G, R).data;
+      x.clearRect(0, 0, G, R);
+      x.drawImage(b, 0, 0, G, R); var B = x.getImageData(0, 0, G, R).data;
+    } catch (e) { return { leer: true }; }   /* Bild von fremder Domain: ohne Staub */
+    var zeilen = [];
+    for (var r = 0; r < R; r++) {
+      var z = [];
+      for (var q = 0; q < G; q++) {
+        var o = (r * G + q) * 4, d = Math.abs(A[o] - B[o]) + Math.abs(A[o + 1] - B[o + 1]) + Math.abs(A[o + 2] - B[o + 2]);
+        if (d > 70) z.push(q);
+      }
+      zeilen.push(z);
+    }
+    return { g: G, r: R, zeilen: zeilen };
+  }
+  function weich(t) { return t * t * (3 - 2 * t); }
+
+  /* Bauphasen auf der Bühne. Die Bühne bleibt stehen, die Kamera fährt langsam auf das Haus zu.
+     Jede neue Phase wird über der alten aufgedeckt, mit weicher Kante. */
   function initPhasen() {
     var mq = W.matchMedia ? W.matchMedia('(prefers-reduced-motion: no-preference)') : null;
-    var hdr = D.querySelector('.hdr');
     [].forEach.call(D.querySelectorAll('[data-adera-bauablauf]'), function (bereich) {
-      var rahmen = bereich.querySelector('.adera-bau-bilder');
-      var bilder = [].slice.call(rahmen.querySelectorAll('.adera-bau-bild'));
-      var geplant = false, hoehe = -1, vh = 0;
+      var buehne = bereich.querySelector('.bau__buehne'), kamera = bereich.querySelector('.bau__kamera');
+      var bilder = [].slice.call(bereich.querySelectorAll('.bau__bild'));
+      var imgs = bilder.map(function (b) { return b.querySelector('img'); });
+      var arten = bilder.map(function (b) { return b.getAttribute('data-art'); });
+      var texte = [].slice.call(bereich.querySelectorAll('.bau__phase'));
+      var ziffern = [].slice.call(bereich.querySelectorAll('.bau__ziffer'));
+      var ziele = [].slice.call(bereich.querySelectorAll('[data-bau-ziel]'));
+      var kante = bereich.querySelector('.bau__kante'), cv = bereich.querySelector('.bau__staub');
+      var staub = cv && cv.getContext ? Staub(cv) : null;
+      var n = bilder.length, HALT = 0.16, FEDER = 18;
+      var aktiv = -1, geplant = false, vorher = [], maps = [], fokus = null;
+      function setAktiv(k) {
+        if (k === aktiv) return;
+        bereich.setAttribute('data-richtung', k < aktiv ? 'zurueck' : 'vor');
+        [texte, ziffern].forEach(function (L) {
+          L.forEach(function (el, i) {
+            el.classList.toggle('is-weg', i === aktiv && i !== k);
+            el.classList.toggle('is-on', i === k);
+            if (el.tagName === 'ARTICLE') el.setAttribute('aria-hidden', String(i !== k));
+          });
+        });
+        ziele.forEach(function (b, i) { b.classList.toggle('is-on', i === k); if (i === k) b.setAttribute('aria-current', 'step'); else b.removeAttribute('aria-current'); });
+        aktiv = k;
+      }
+      /* Bildausschnitt (object-fit: cover) in Bühnen-Pixel umrechnen */
+      function ausschnitt(im) {
+        var iw = im.naturalWidth, ih = im.naturalHeight, cw = kamera.offsetWidth, ch = kamera.offsetHeight;
+        if (!iw || !ih || !cw || !ch) return null;
+        if (!fokus) {
+          var op = (W.getComputedStyle(im).objectPosition || '50% 50%').split(' ');
+          fokus = [parseFloat(op[0]) / 100 || 0.5, parseFloat(op[1] || op[0]) / 100 || 0.5];
+        }
+        var s = Math.max(cw / iw, ch / ih);
+        return { s: s, iw: iw, ih: ih, cw: cw, ch: ch, ox: (cw - iw * s) * fokus[0], oy: (ch - ih * s) * fokus[1] };
+      }
+      function karte(i) {
+        if (maps[i] !== undefined) return maps[i];
+        var a = imgs[i - 1], b = imgs[i];
+        if (!a || !b || !a.complete || !b.complete || !a.naturalWidth || !b.naturalWidth) return null;
+        return (maps[i] = unterschied(a, b));
+      }
+      /* Zeile der Kante: wo ist gebaut worden? (links, rechts in Bühnen-Pixel) */
+      function breite(m, a, y) {
+        var v = (y - a.oy) / (a.ih * a.s), r = Math.floor(v * m.r);
+        var lo = m.g, hi = -1;
+        for (var d = -1; d <= 1; d++) {
+          var z = m.zeilen[r + d];
+          if (!z || !z.length) continue;
+          if (z[0] < lo) lo = z[0];
+          if (z[z.length - 1] > hi) hi = z[z.length - 1];
+        }
+        if (hi < 0) return null;
+        return [a.ox + lo / m.g * a.iw * a.s, a.ox + (hi + 1) / m.g * a.iw * a.s];
+      }
+      function streuen(i, yA, yB, art) {
+        var m = karte(i), a = m && !m.leer && ausschnitt(imgs[i]);
+        if (!a || !staub) return;
+        var menge = Math.min(90, Math.round(Math.abs(yB - yA) * a.ch * 1.5));
+        for (var k = 0; k < menge; k++) {
+          var y = (yA + (yB - yA) * Math.random()) * a.ch;
+          var r = Math.floor((y - a.oy) / (a.ih * a.s) * m.r), z = m.zeilen[r];
+          if (!z || !z.length) continue;
+          var x = a.ox + (z[(Math.random() * z.length) | 0] + Math.random()) / m.g * a.iw * a.s;
+          if (x > 0 && x < a.cw) staub.teil(x, y, art);
+        }
+      }
       function zeichnen() {
         geplant = false;
         if (!bereich.hasAttribute('data-scroll')) return;
-        /* Rahmen in der Höhe mittig, aber nie unter dem Kopf */
-        if (rahmen.offsetHeight !== hoehe || W.innerHeight !== vh) {
-          hoehe = rahmen.offsetHeight; vh = W.innerHeight;
-          var kopf = hdr ? hdr.offsetHeight : 0;
-          bereich.style.setProperty('--adera-bau-sticky-top', Math.round(Math.max(kopf + 12, (W.innerHeight - hoehe) / 2)) + 'px');
-        }
-        var start = bereich.getBoundingClientRect(), sichtbar = rahmen.getBoundingClientRect();
-        var strecke = start.height - sichtbar.height;
+        var r = bereich.getBoundingClientRect(), strecke = r.height - buehne.offsetHeight;
         if (strecke <= 0) return;
-        var anteil = clamp((sichtbar.top - start.top) / strecke, 0, 1);
-        var phase = anteil * (bilder.length - 1), naechste = Math.round(phase);
-        rahmen.style.setProperty('--adera-bau-zoom', (1 + 0.035 * anteil).toFixed(4));
-        bilder.forEach(function (bild, i) {
-          var t = clamp((phase - i + 0.76) / 0.52, 0, 1);
-          bild.style.setProperty('--adera-bau-deckung', (i === 0 ? 1 : t * t * (3 - 2 * t)).toFixed(3));
-          bild.toggleAttribute('data-aktiv', i === naechste);
-        });
+        var anteil = clamp(-r.top / strecke, 0, 1), phase = anteil * (n - 1);
+        kamera.style.setProperty('--bau-zoom', (1 + 0.07 * anteil).toFixed(4));
+        var glanz = 0, kanteY = 0, kanteX = null;
+        for (var i = 1; i < n; i++) {
+          var t = clamp((phase - (i - 1) - HALT) / (1 - 2 * HALT), 0, 1), e = weich(t), b = bilder[i], art = arten[i];
+          b.style.visibility = t > 0 ? 'visible' : 'hidden';
+          if (art === 'blende') {
+            b.style.opacity = e.toFixed(3);
+          } else {
+            var p = e * (100 + FEDER), m = t <= 0 || t >= 1 ? 'none' : 'linear-gradient(' + (art === 'oben' ? 'to bottom' : 'to top') + ', #000 ' + (p - FEDER).toFixed(2) + '%, transparent ' + p.toFixed(2) + '%)';
+            b.style.webkitMaskImage = m; b.style.maskImage = m;
+            var y = (p - FEDER / 2) / 100;
+            if (art !== 'oben') y = 1 - y;
+            if (t > 0 && t < 1) {
+              var g = Math.sin(Math.PI * t);
+              if (g > glanz) {
+                glanz = g; kanteY = y;
+                var mp = karte(i), au = mp && !mp.leer && ausschnitt(imgs[i]);
+                kanteX = au ? breite(mp, au, y * au.ch) : null;
+              }
+              if (vorher[i] !== undefined && Math.abs(y - vorher[i]) > 0.001) streuen(i, vorher[i], y, art);
+            }
+            vorher[i] = y;
+          }
+        }
+        if (kante) {
+          kante.style.opacity = kanteX ? (glanz * 0.9).toFixed(3) : '0';
+          if (kanteX) {
+            kante.style.top = (kanteY * 100).toFixed(2) + '%';
+            kante.style.left = Math.round(kanteX[0]) + 'px';
+            kante.style.width = Math.round(kanteX[1] - kanteX[0]) + 'px';
+          }
+        }
+        ziele.forEach(function (z, i) { z.style.setProperty('--bau-fill', clamp(phase - i + 1, 0, 1).toFixed(3)); });
+        setAktiv(Math.round(phase));
       }
       function einplanen() { if (!geplant) { geplant = true; requestAnimationFrame(zeichnen); } }
-      function modus() { bereich.toggleAttribute('data-scroll', !mq || mq.matches); hoehe = -1; zeichnen(); }
+      function modus() {
+        var an = !mq || mq.matches;
+        bereich.toggleAttribute('data-scroll', an);
+        if (!an) {
+          if (staub) staub.stop();
+          bilder.forEach(function (b) { b.style.visibility = b.style.opacity = b.style.maskImage = b.style.webkitMaskImage = ''; });
+          return;
+        }
+        fokus = null;
+        if (staub) staub.groesse();
+        zeichnen();
+      }
+      ziele.forEach(function (z, i) {
+        on(z, 'click', function () {
+          var r = bereich.getBoundingClientRect(), strecke = r.height - buehne.offsetHeight;
+          if (!bereich.hasAttribute('data-scroll') || strecke <= 0) { bilder[i].scrollIntoView({ block: 'center' }); return; }
+          var ziel = W.scrollY + r.top + strecke * (n > 1 ? i / (n - 1) : 0);
+          W.scrollTo({ top: Math.round(ziel), behavior: REDUCED ? 'auto' : 'smooth' });
+        });
+      });
       on(D, 'scroll', einplanen, { passive: true, capture: true });
-      on(W, 'resize', einplanen, { passive: true });
+      on(W, 'resize', function () { fokus = null; if (staub && bereich.hasAttribute('data-scroll')) staub.groesse(); einplanen(); }, { passive: true });
       on(W, 'pageshow', einplanen);
       if (mq && mq.addEventListener) on(mq, 'change', modus);
-      /* Bilder laden nach: Höhe neu bestimmen */
-      bilder.forEach(function (b) { var im = b.querySelector('img'); if (im && !im.complete) on(im, 'load', function () { hoehe = -1; einplanen(); }); });
+      imgs.forEach(function (im) { if (im && !im.complete) on(im, 'load', function () { maps = []; einplanen(); }); });
+      if (staub) offs.push(staub.stop);
       modus();
     });
   }

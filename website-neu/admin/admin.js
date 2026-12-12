@@ -84,6 +84,15 @@
         if (!s.hinweis) s.hinweis = d.hinweis || '';
       }
     }
+    /* Phasen von früher bekommen Text und Übergang, wenn das Bild noch dasselbe ist */
+    if (s && Array.isArray(s.phasen) && d && Array.isArray(d.phasen)) {
+      s.phasen.forEach(function (x) {
+        var m = x && d.phasen.filter(function (y) { return y && y.bild === x.bild; })[0];
+        if (!m) return;
+        if (x.text === undefined && m.text) x.text = m.text;
+        if (x.uebergang === undefined && m.uebergang) x.uebergang = m.uebergang;
+      });
+    }
     var hs = c && c.haustechnik && c.haustechnik.story;
     if (hs && hs.phasen === undefined) hs.phasen = [];
     return c;
@@ -659,7 +668,7 @@
     var out = [aktiv(s), grp('Text', null, [txt(s, 'kicker', 'Kleine Zeile'), area(s, 'titel', 'Titel', { rows: 2 }), area(s, 'text', 'Text')])];
     out.push(grp('Was beim Scrollen läuft', null, [
       pick(s, 'medium', 'Darstellung', [['animation', 'Gezeichnete Animation'], ['phasen', 'Bauphasen: Bilder, die ineinander überblenden'], ['bilder', 'Eigenes Video oder Fotos (Bildfolge)'], ['video', 'Video direkt (MP4)']], { redo: true }),
-      phasen ? h('p', { class: 'fld__h', style: 'margin:-6px 0 14px', text: 'Beim Scrollen blendet ein Bild ins nächste über, vom ersten bis zum letzten. Alle Bilder vom gleichen Standort aus und im gleichen Format (am besten 3:2, mindestens 1600 Pixel breit).' }) : null,
+      phasen ? h('p', { class: 'fld__h', style: 'margin:-6px 0 14px', text: 'Die Bilder füllen beim Scrollen den ganzen Bildschirm. Jedes neue Bild wird über dem alten aufgedeckt, zum Beispiel von unten nach oben, als würde das Haus wachsen. Alle Bilder vom gleichen Standort aus und im gleichen Format (am besten 3:2, mindestens 1600 Pixel breit).' }) : null,
       anim ? h('p', { class: 'fld__h', style: 'margin:-6px 0 14px', text: k === 'haustechnik' ? 'Die Zeichnung baut Schritt für Schritt Heizung, Lüftung und Sanitär ein, bis zur Fertigmontage.' : 'Die Zeichnung baut das Haus vom leeren Grundstück bis zur Schlüsselübergabe.' }) : null,
       anim ? media(s, 'schlussbild', 'Echtes Foto am Schluss', 'image', { hint: 'Am Ende der Animation blendet die Zeichnung in dieses Foto über. Leer lassen, wenn kein passendes Foto da ist.' }) : null,
       anim ? txt(s, 'schlussText', 'Text zum Foto', { ph: 'z.B. Echtes Projekt von uns' }) : null,
@@ -670,12 +679,14 @@
     if (phasen) {
       out.push(listEd(s, 'phasen', 'Bauphasen', {
         item: 'Phase', num: true, min: 1, limit: 8, open: false,
-        hint: 'Höchstens acht Bilder. Der Titel steht unten im Bild, die Bildbeschreibung ist für Screenreader und Google.',
+        hint: 'Höchstens acht Bilder. Titel und Text stehen gross neben dem Bild, die Bildbeschreibung ist für Screenreader und Google.',
         empty: 'Noch keine Bilder. Bis dahin läuft die gezeichnete Animation.',
         thumb: function (it) { return it.bild; },
-        make: function () { return { bild: '', titel: '', alt: '' }; },
+        make: function () { return { bild: '', titel: '', text: '', alt: '' }; },
         fields: function (it, i, re) {
           return [media(it, 'bild', 'Bild', 'image', { on: re }), txt(it, 'titel', 'Titel', { ph: 'z.B. Rohbau' }),
+            area(it, 'text', 'Text', { rows: 2, max: 180, hint: 'Ein bis zwei kurze Sätze.' }),
+            i > 0 ? pick(it, 'uebergang', 'So kommt das Bild', [['', 'Automatisch (letztes Bild von oben, sonst von unten)'], ['unten', 'Von unten nach oben (das Haus wächst)'], ['oben', 'Von oben nach unten (z.B. Gerüst kommt weg)'], ['blende', 'Einfach überblenden']]) : null,
             txt(it, 'alt', 'Bildbeschreibung', { ph: 'z.B. Das Gebäude im Rohbau' })];
         }
       }));

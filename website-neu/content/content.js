@@ -213,10 +213,10 @@ window.ADERA_CONTENT = {
       "video": "",
       "bilderfolge": null,
       "phasen": [
-        { "bild": "assets/adera-bauablauf/01-grundstueck.webp", "titel": "Grundstück", "alt": "Das Grundstück vor dem Baustart" },
-        { "bild": "assets/adera-bauablauf/02-rohbau.webp", "titel": "Rohbau", "alt": "Das Gebäude im Rohbau" },
-        { "bild": "assets/adera-bauablauf/03-ausbau.webp", "titel": "Ausbau", "alt": "Das Gebäude während des Ausbaus" },
-        { "bild": "assets/adera-bauablauf/04-uebergabe.webp", "titel": "Schlüsselübergabe", "alt": "Das fertiggestellte Gebäude mit Umgebung" }
+        { "bild": "assets/adera-bauablauf/01-grundstueck.webp", "titel": "Grundstück", "text": "Am Anfang steht eine leere Wiese. Wir prüfen Lage, Zone und Baurecht und sagen offen, was auf dem Grundstück möglich ist.", "alt": "Das Grundstück vor dem Baustart" },
+        { "bild": "assets/adera-bauablauf/02-rohbau.webp", "titel": "Rohbau", "text": "Geschoss für Geschoss wächst das Haus. Wir behalten Termine, Kosten und Qualität im Blick.", "alt": "Das Gebäude im Rohbau", "uebergang": "unten" },
+        { "bild": "assets/adera-bauablauf/03-ausbau.webp", "titel": "Ausbau", "text": "Fenster, Fassade und Balkone. Innen arbeiten jetzt Haustechnik, Elektriker, Gipser und Schreiner.", "alt": "Das Gebäude während des Ausbaus", "uebergang": "unten" },
+        { "bild": "assets/adera-bauablauf/04-uebergabe.webp", "titel": "Schlüsselübergabe", "text": "Abnahme, Übergabe, Schlüssel. Willkommen zuhause.", "alt": "Das fertiggestellte Gebäude mit Umgebung", "uebergang": "oben" }
       ],
       "hinweis": "Visualisierung",
       "schlussbild": "",
