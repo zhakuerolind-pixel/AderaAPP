@@ -52,7 +52,7 @@ Der Admin schreibt `content/content.js` direkt auf dem Server. Wer später Datei
 
 ## Videos für Social Media
 
-Aus den beiden Abläufen gibt es je zwei kurze Videos (rund 20 Sekunden, ohne Ton):
+Aus den beiden Abläufen gibt es je zwei kurze Videos (rund 22 Sekunden, ohne Ton):
 
 - `haustechnik-quer.mp4`, `immobilien-quer.mp4`: 1920 × 1080, für Website, YouTube, LinkedIn, Facebook.
 - `haustechnik-hoch.mp4`, `immobilien-hoch.mp4`: 1080 × 1920, für Instagram Reels, TikTok, WhatsApp-Status. Der Text bleibt dort, wo Instagram und TikTok nichts darüberlegen.

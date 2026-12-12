@@ -45,7 +45,7 @@ const TYPES = {
   '.json': 'application/json', '.svg': 'image/svg+xml', '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg', '.png': 'image/png',
   '.webp': 'image/webp', '.avif': 'image/avif', '.mp4': 'video/mp4', '.webm': 'video/webm', '.woff2': 'font/woff2', '.ico': 'image/x-icon'
 };
-const ease = k => (k < 0.5 ? 2 * k * k : 1 - Math.pow(-2 * k + 2, 2) / 2);
+const ease = k => 0.5 - Math.cos(Math.PI * k) / 2; /* weich anfahren und abbremsen */
 const out3 = k => 1 - Math.pow(1 - k, 3);
 const clamp = v => Math.max(0, Math.min(1, v));
 
@@ -83,6 +83,7 @@ function css(quer) {
     .vid-box .z { margin-top: 14px; color: var(--muted); font-size: ${quer ? 20 : 15}px; line-height: 1.4; }
     .vid-box .tel { margin-top: ${quer ? 26 : 22}px; display: inline-block; padding: ${quer ? '13px 28px' : '12px 22px'}; border-radius: 999px; background: var(--brand); color: #fff; font-weight: 700; font-size: ${quer ? 26 : 21}px; letter-spacing: .01em; }
     .vid-box .web { margin-top: 14px; color: var(--ink); font-weight: 700; font-size: ${quer ? 20 : 16}px; }
+    .vid-box .ort { margin-top: 4px; color: var(--muted); font-size: ${quer ? 16 : 13}px; }
     .vid-bar { position: fixed; left: 0; right: 0; ${quer ? 'bottom: 0' : 'top: 0'}; height: ${quer ? 6 : 5}px; background: rgba(47, 48, 46, .08); z-index: 9998; }
     .vid-bar span { position: absolute; inset: 0; background: var(--brand); transform-origin: 0 50%; transform: scaleX(0); }
     ${quer ? '' : `
@@ -94,7 +95,7 @@ function css(quer) {
 async function aufnehmen(browser, base, key, fmt, dir) {
   const quer = fmt === 'quer';
   const vp = quer ? { width: 1280, height: 720, dsf: 1.5 } : { width: 432, height: 768, dsf: 2.5 };
-  const T = { intro: 1.6, step: 1.5, hold: key === 'haustechnik' ? 2.4 : 2.0, outro: 2.8 };
+  const T = { intro: 1.6, step: 1.7, hold: key === 'haustechnik' ? 2.4 : 2.0, outro: 2.8 };
   const ctx = await browser.newContext({ viewport: { width: vp.width, height: vp.height }, deviceScaleFactor: vp.dsf, reducedMotion: 'no-preference' });
   const p = await ctx.newPage();
   const fehler = [];
@@ -115,12 +116,14 @@ async function aufnehmen(browser, base, key, fmt, dir) {
     const kick = s.querySelector('.kicker');
     if (kick) a.querySelector('.k').textContent = kick.textContent.trim(); else a.querySelector('.k').remove();
     a.querySelector('h1').textContent = s.querySelector('h2').textContent.trim();
-    const z = mk('vid-ov vid-ov--ende', '<div class="vid-box"><div class="z"></div><div class="tel"></div><div class="web"></div></div>');
+    const z = mk('vid-ov vid-ov--ende', '<div class="vid-box"><div class="z"></div><div class="tel"></div><div class="web"></div><div class="ort"></div></div>');
     if (brand) z.querySelector('.vid-box').prepend(brand.cloneNode(true));
     z.querySelector('.z').textContent = zeile;
     if (F.telefon) z.querySelector('.tel').textContent = F.telefon; else z.querySelector('.tel').remove();
     const web = String(F.email || '').split('@')[1] || '';
     if (web) z.querySelector('.web').textContent = web; else z.querySelector('.web').remove();
+    const ort = [F.plz, F.ort].filter(Boolean).join(' ');
+    if (ort) z.querySelector('.ort').textContent = ort; else z.querySelector('.ort').remove();
     z.style.opacity = 0;
     mk('vid-bar', '<span></span>');
     return { titel: s.querySelector('h2').textContent.trim() };
@@ -142,7 +145,7 @@ async function aufnehmen(browser, base, key, fmt, dir) {
     if (s < T.intro) t = 0;
     else if (s < T.intro + N * T.step) {
       const x = (s - T.intro) / T.step, i = Math.floor(x), loc = x - i;
-      t = i + ease(clamp((loc - 0.1) / 0.8));
+      t = i + ease(clamp((loc - 0.06) / 0.88));
     } else t = N;
     /* Karten wechseln wie auf der Website, aber in Video-Zeit */
     const idx = s < T.intro - 0.25 ? -1 : Math.min(N - 1, Math.max(0, Math.floor(t + 0.02)));
