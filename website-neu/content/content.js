@@ -132,7 +132,7 @@ window.ADERA_CONTENT = {
         { "bild": "assets/img/wanne-ecke-hell-900.jpg", "titel": "Freistehende Wanne" },
         { "bild": "assets/img/baugrube-leitungen-900.jpg", "titel": "Grundleitungen in der Baugrube" },
         { "bild": "assets/img/waschtisch-blau-led-900.jpg", "titel": "Waschtisch mit Lichtband" },
-        { "bild": "assets/img/kueche-quooker-900.jpg", "titel": "Küchenarmaturen in Schwarz" },
+        { "bild": "assets/img/kueche-armatur-schwarz-900.jpg", "titel": "Küchenarmaturen in Schwarz" },
         { "bild": "assets/img/dusche-armatur-bronze-900.jpg", "titel": "Duscharmatur in Bronze" },
         { "bild": "assets/img/doppellavabo-rundspiegel-900.jpg", "titel": "Doppelwaschtisch mit Lichtspiegeln" },
         { "bild": "assets/img/service-technik-900.jpg", "titel": "Technikraum" },

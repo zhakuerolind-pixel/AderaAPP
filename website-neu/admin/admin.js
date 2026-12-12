@@ -17,7 +17,7 @@
   var MAIL = { haustechnik: 'info@aderapartner.ch', immobilien: 'info@aderaimmobilien.ch' };
   /* mitgelieferte Fotos (assets/img/<name>-600|900|1200.jpg) */
   var FOTOS = ['bad-beton', 'bad-hell-dusche', 'bad-marmor-schwarz', 'bad-rundspiegel-dusche', 'baugrube-leitungen',
-    'doppellavabo-rundspiegel', 'dusche-armatur-bronze', 'dusche-nischen', 'gaeste-wc-holz', 'heizraum', 'kueche-quooker',
+    'doppellavabo-rundspiegel', 'dusche-armatur-bronze', 'dusche-nischen', 'gaeste-wc-holz', 'heizraum', 'kueche-armatur-schwarz',
     'kueche-spuele', 'lavabo-rundspiegel-blau', 'service-technik', 'wanne-ecke-hell', 'wanne-marmor', 'waschtisch-blau-led',
     'waschtisch-rundspiegel-hell', 'waschtisch-schale-messing', 'wc-schwarz-nische', 'wc-waschtisch-bronze'];
   var ICONS = [['heizung', 'Heizung'], ['lueftung', 'Lüftung'], ['sanitaer', 'Sanitär'], ['bad', 'Bad'], ['planung', 'Planung'],
