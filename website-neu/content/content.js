@@ -318,8 +318,8 @@ window.ADERA_CONTENT = {
     "impressum": {
       "vertretung": "",
       "register": "Handelsregister des Kantons Aargau",
-      "firmennummer": "",
-      "uid": "",
+      "firmennummer": "CH-400.3.450.564-9",
+      "uid": "CHE-370.493.744",
       "mwst": ""
     },
     "logos": false

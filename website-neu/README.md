@@ -24,19 +24,43 @@ Keine Cookies, keine Tracker, keine fremden Schriften oder Skripte.
 
 ## Live schalten
 
-1. **Hosting mit PHP** (ab 7.4, besser 8.x) bei einem Schweizer Anbieter bestellen.
-2. Den ganzen Inhalt dieses Ordners hochladen, auch die versteckten `.htaccess`-Dateien.
-3. Schreibrechte für PHP geben: `content/`, `content/backups/`, `uploads/`, `api/daten/`.
-4. `https://…/admin/` öffnen, ein Passwort festlegen und die angezeigte Zeile in `api/config.php` eintragen. Den Hash **nie ins Git** übernehmen.
-5. **Mailversand prüfen.** Beide Domains nutzen Microsoft 365 mit SPF `-all` und DMARC `p=reject`. Mails vom Webserver werden sonst abgewiesen. Den Mailserver des Hosters im SPF beider Domains ergänzen oder den Versand auf SMTP über Microsoft 365 umbauen (Hinweise in `api/config.php`). Danach für beide Firmen je eine Testanfrage senden.
-6. **DNS umstellen** (beim Registrar, z.B. hosttech): nur die A- bzw. AAAA-Einträge für `@` und `www` beider Domains auf den neuen Server. **MX, SPF (TXT), DMARC, autodiscover und alle anderen Microsoft-365-Einträge nicht ändern**, sonst geht die E-Mail nicht mehr. DNSSEC bleibt eingeschaltet.
-7. SSL-Zertifikat für beide Domains aktivieren, dann in `.htaccess` die Umleitung auf HTTPS einschalten.
-8. Zeigen beide Domains auf dieselbe Website: im Admin unter *Einstellungen* die Domain-Weiche einschalten. Dann landet aderaimmobilien.ch direkt bei den Immobilien und aderapartner.ch bei der Haustechnik.
+**Ziel:** www.aderapartner.ch zeigt die Haustechnik, www.aderaimmobilien.ch die Immobilien. Beide laufen aus derselben Website und demselben Admin. Die Seite der anderen Firma ist nie unter der falschen Domain zu sehen (`.htaccess` und `assets/js/site.js`).
+
+**Ausgangslage (Dezember 2026):** Die Domains sind bei hosttech registriert. Die DNS-Zonen und die alte WordPress-Seite liegen aber bei Unity Systems (ns1-3.unity-systems.ch, Server 91.192.101.6). Die Firma ist in Liquidation. Fallen deren Server aus, gehen Website **und E-Mail** (Microsoft 365) nicht mehr. Darum zuerst die DNS zu hosttech holen.
+
+### 1. DNS zu hosttech (schützt die E-Mail)
+
+1. Im Kundencenter von hosttech im DNS-Editor unter «API» einen Token erstellen. Er wird als Netzwerk-Secret in der Claude-Umgebung gespeichert, nie im Chat oder im Git.
+2. Zonen anlegen: `python3 -I werkzeuge/live/dns-hosttech.py --anlegen` (im Ordner AderaAPP). Das Skript übernimmt alle Einträge von heute, auch die für Microsoft 365 (MX, SPF, DMARC, autodiscover, sip, lyncdiscover, enterpriseregistration, enterpriseenrollment, zwei SRV). Ohne Optionen zeigt es nur den Plan und vergleicht ihn mit dem DNS von heute.
+3. Bei hosttech für beide Domains **zuerst DNSSEC ausschalten**. Beide Domains haben heute DNSSEC mit Schlüsseln von Unity Systems. Werden die Nameserver gewechselt, solange DNSSEC noch aktiv ist, sind die Domains nicht mehr erreichbar, auch für E-Mail. Danach mindestens 2 Stunden warten.
+4. Nameserver beider Domains auf die von hosttech umstellen. Mit dem Skript prüfen, ob alles gleich geblieben ist.
+5. Später DNSSEC bei hosttech wieder einschalten.
+
+### 2. Hosting bei hosttech
+
+1. Webhosting «Hosting L» bestellen (SSH, SFTP und Git in Plesk). Hauptdomain: aderapartner.ch. aderaimmobilien.ch in Plesk als **Domain-Alias** dazunehmen (gleiche Website).
+2. PHP 8.3 oder neuer einstellen.
+3. In Plesk unter **Git** das Repository verbinden:
+   - Remote-Repository: `https://github.com/zhakuerolind-pixel/AderaAPP.git`
+   - Zweig: `live`
+   - Bereitstellungsmodus: automatisch, Pfad: `httpdocs`
+   - Die Webhook-Adresse, die Plesk anzeigt, im GitHub-Repository unter *Settings → Webhooks* eintragen. Dann geht jedes Update im Zweig `live` sofort online.
+4. SSL: Let's Encrypt für aderapartner.ch, www und den Alias aderaimmobilien.ch (mit www) ausstellen. In den Hosting-Einstellungen «Permanente 301-Weiterleitung von HTTP zu HTTPS» einschalten und als bevorzugte Domain die mit www wählen.
+5. Admin einrichten: `https://www.aderapartner.ch/admin/` öffnen, Passwort wählen, die Datei `passwort.php` herunterladen und im Dateimanager von Plesk in den Ordner `api/daten/` hochladen.
+6. Website auf das neue Hosting zeigen lassen: `python3 -I werkzeuge/live/dns-hosttech.py --web-ip <IP des Hostings> --spf-hoster`. `--spf-hoster` erlaubt den Mailservern von hosttech, für die Domains zu senden (Kontaktformular). Vorher prüfen, ob der Mailserver des Hostings in `_spf.mail.hostserv.eu` enthalten ist, sonst seine IP eintragen.
+7. Für beide Firmen eine Testanfrage über das Formular senden, auch im Spam schauen.
+
+### Zweig «live» und Updates
+
+- `werkzeuge/live/veroeffentlichen.sh --push` baut den Zweig `live` aus diesem Ordner. Was dort steht, ist online.
+- Im Zweig `live` fehlt `content/content.js`, dafür gibt es `content/standard.js`. Fehlt `content.js` auf dem Server, liefert der Server `standard.js` aus (`.htaccess`), bis im Admin das erste Mal gespeichert wird.
+- Nur auf dem Server und nie im Git: `content/content.js`, `content/content.json`, `content/backups/`, `uploads/`, `api/daten/` (Passwort, Sitzungen). Ein Update überschreibt deshalb nie, was im Admin gespeichert wurde.
+- Ohne Plesk Git (z.B. FTP): den Inhalt des Zweigs `live` hochladen. Die Ordner oben nie überschreiben.
 
 ## Admin
 
 - Links die Bereiche, in der Mitte die Felder, rechts die Website live. *Computer* / *Handy* schaltet die Vorschau um.
-- **Speichern** (oder Ctrl+S) schreibt `content/content.js`. Vorher sichert der Server automatisch den alten Stand (die letzten 30, unter *Sicherungen* wiederherstellbar).
+- **Speichern** (oder Ctrl+S) schreibt `content/content.js` auf dem Server. Vorher sichert der Server automatisch den alten Stand (die letzten 30, unter *Sicherungen* wiederherstellbar).
 - Nicht gespeicherte Änderungen bleiben im Browser, auch wenn das Fenster zugeht.
 - **Hinweise** zeigt fehlende Pflichtangaben, z.B. im Impressum.
 - **Bilder** werden beim Hochladen verkleinert, gedreht und ohne GPS- und Kameradaten gespeichert.
@@ -46,9 +70,9 @@ Keine Cookies, keine Tracker, keine fremden Schriften oder Skripte.
 
 Der Admin läuft dann «ohne Server»: Änderungen bleiben im Browser. Unter *Verwaltung → Veröffentlichen* die Datei `content.js` herunterladen und in den Ordner `content/` hochladen. Uploads und Sicherungen gehen nur mit PHP.
 
-### Achtung bei Updates aus dem Git
+### Updates aus dem Git
 
-Der Admin schreibt `content/content.js` direkt auf dem Server. Wer später Dateien aus dem Git neu hochlädt, überschreibt damit die Inhalte aus dem Admin. Darum vorher im Admin unter *Sicherungen* «Alles herunterladen» und die Datei ins Git übernehmen, oder `content/` beim Hochladen auslassen.
+Der Admin schreibt `content/content.js` auf dem Server. Diese Datei ist im Zweig `live` nicht enthalten, ein Update überschreibt sie also nicht (siehe «Zweig live und Updates»). Neue Standardtexte aus dem Git erscheinen deshalb nicht von selbst, wenn im Admin schon einmal gespeichert wurde. Dann im Admin anpassen.
 
 ## Videos für Social Media
 
@@ -67,8 +91,8 @@ Braucht Node, Playwright mit Chromium und ffmpeg (Details im Kopf der Datei). Si
 
 ## Vor dem Livegang erledigen
 
-- [ ] Impressum Adera Immobilien AG: Vertretung, Firmennummer, UID, MWST (Admin → Immobilien → Impressum-Angaben). Die Angaben stehen im Handelsregister (zefix.ch).
-- [ ] Datenschutz: Hosting-Anbieter eintragen (Admin → Rechtliches → Datenschutz).
+- [ ] Impressum Adera Immobilien AG: Vertretung und MWST-Nummer fehlen noch (Admin → Immobilien → Impressum-Angaben). Firmennummer und UID sind aus zefix.ch eingetragen.
+- [ ] Datenschutz: Hosting-Anbieter eintragen (Admin → Rechtliches → Datenschutz), z.B. «hosttech GmbH, Schweiz».
 - [ ] Logo der Adera Immobilien AG hinterlegen. Bis dahin zeigt die Seite das Adera-Zeichen in der Immobilien-Farbe.
 - [ ] Kontaktformular für beide Firmen testen (siehe oben, SPF).
 - [ ] Bei den Badfotos: Einverständnis der Kunden vorhanden?
