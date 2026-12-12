@@ -232,10 +232,25 @@
   }
 
   /* ---------- Hero ---------- */
+  /* Titel in Wörter zerlegen: sie laufen beim Laden weich ein und verblassen beim Scrollen */
+  function geistTitel(t) {
+    var dy = [-34, 22, -14, 30, -24, 12];
+    return String(t || '').split(/\s+/).filter(Boolean).map(function (w, i) {
+      return '<span class="w" style="--i:' + i + ';--dy:' + dy[i % dy.length] + 'px"><span>' + esc(w) + '</span></span>';
+    }).join(' ');
+  }
+  function tropfenOf(h) { return h && h.effekt === 'tropfen' && h.tropfen && h.tropfen.bild ? h.tropfen : null; }
   function hero(key, co) {
     var h = co.hero || {}, f = co.firma, alt1 = altFor(co, h.bild1), alt2 = altFor(co, h.bild2);
+    var tr = tropfenOf(h);
     var media;
-    if (h.bild1) {
+    if (tr) {
+      /* ein Foto mit Armatur, darüber der Wassertropfen (assets/js/tropfen.js) */
+      media = '<div class="hero__tropfen" data-tropfen>' + pic(tr.bild, tr.alt || altFor(co, tr.bild), '(max-width: 900px) 100vw, 57vw', true, true) +
+        '<canvas aria-hidden="true"></canvas>' +
+        (f.hinweis ? '<div class="hero__badge"><span class="pulse" aria-hidden="true"></span>' + esc(f.hinweis) + '</div>' : '') +
+        '</div>';
+    } else if (h.bild1) {
       media = '<div class="hero__media">' +
         '<div class="hero__img1" data-par="-0.05">' + pic(h.bild1, alt1, '(max-width: 900px) 92vw, 45vw', true, true) + '</div>' +
         (h.bild2 ? '<div class="hero__img2" data-par="0.04">' + pic(h.bild2, alt2, '(max-width: 900px) 44vw, 22vw', true) + '</div>' : '') +
@@ -245,9 +260,9 @@
       media = '<div class="hero__scene" data-still="' + key + '"><canvas aria-hidden="true"></canvas></div>';
     }
     var pts = lines(h.punkte);
-    return '<section class="hero"><div class="wrap hero__grid"><div class="hero__text">' +
+    return '<section class="hero' + (tr ? ' hero--tropfen' : '') + '"><div class="wrap hero__grid"><div class="hero__text">' +
       '<div class="rise">' + kicker(h.kicker) + '</div>' +
-      '<h1 class="rise rise-1">' + esc(h.titel) + '</h1>' +
+      (tr ? '<h1 class="geist">' + geistTitel(h.titel) + '</h1>' : '<h1 class="rise rise-1">' + esc(h.titel) + '</h1>') +
       '<p class="lead rise rise-2">' + esc(h.text) + '</p>' +
       '<div class="btns rise rise-3"><a class="btn" href="#kontakt">' + esc(h.button || 'Kontakt') + icon('arrow') + '</a>' +
       '<a class="btn btn--ghost" href="' + telHref(f.telefon) + '">' + icon('phone') + esc(f.telefon) + '</a></div>' +
@@ -921,6 +936,27 @@
     });
   }
 
+  /* Startbereich mit Wassertropfen; der Titel verblasst beim Scrollen */
+  function initTropfen() {
+    var co = C[PAGE], tr = co && tropfenOf(co.hero);
+    if (!tr) return;
+    var box = D.querySelector('[data-tropfen]');
+    if (box && W.AderaTropfen) {
+      var t = W.AderaTropfen(box, tr);
+      if (t) running.push({ destroy: t.stop });
+    }
+    var h1 = D.querySelector('.hero--tropfen h1.geist'), hero = h1 && h1.closest('.hero');
+    if (!h1 || REDUCED) return;
+    var tick = false;
+    function upd() {
+      tick = false;
+      var k = clamp(W.scrollY / Math.max(1, hero.offsetHeight * 0.7), 0, 1);
+      h1.style.setProperty('--geist', k.toFixed(3));
+    }
+    on(W, 'scroll', function () { if (!tick) { tick = true; requestAnimationFrame(upd); } }, { passive: true });
+    upd();
+  }
+
   function makeStill(el, key, t) {
     var A = W.AderaIso, scene = sceneFor(key), cv = el && el.querySelector('canvas');
     if (!A || !scene || !cv) return null;
@@ -1181,6 +1217,7 @@
     initHeader();
     initStories();
     initPhasen();
+    initTropfen();
     initStills();
     initGallery();
     initForms();

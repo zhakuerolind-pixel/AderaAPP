@@ -54,6 +54,8 @@ window.ADERA_CONTENT = {
       "titel": "Heizung, Lüftung und Sanitär aus Spreitenbach.",
       "text": "Wir ersetzen alte Heizungen durch Wärmepumpen und bauen Bäder um. In Neu- und Umbauten installieren wir Lüftung und Sanitär, für Private und Firmen im Limmattal.",
       "button": "Offerte anfragen",
+      "effekt": "tropfen",
+      "tropfen": { "bild": "assets/img/armatur-spuele.webp", "alt": "Armatur und Spüle aus Chromstahl", "x": 49.3, "y": 38.7, "boden": 80, "groesse": 1.55 },
       "bild1": "assets/img/bad-marmor-schwarz-900.jpg",
       "bild2": "assets/img/wanne-ecke-hell-900.jpg",
       "punkte": "Mitglied bei suissetec\nLehrbetrieb\nFamilienbetrieb, gegründet 2022\nStörungsdienst rund um die Uhr"
