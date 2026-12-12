@@ -217,6 +217,56 @@ h3 { font-size: clamp(21px, 1.7vw, 25px); letter-spacing: -.01em; line-height: 1
   .story__real { right: 50%; top: 9%; height: 52%; transform: translateX(50%) translateY(calc((1 - var(--real, 0)) * 30px)) scale(calc(.92 + var(--real, 0) * .08)); border-width: 6px; border-radius: 20px; }
 }
 
+/* ---------- Bauphasen (aus «Adera_Website_Bauanimation») ----------
+   Bilder vom gleichen Standort blenden beim Scrollen ineinander über.
+   Ohne Bewegung (Systemeinstellung) stehen die Bilder als Raster untereinander. */
+.story--phasen { padding-bottom: clamp(40px, 5vw, 72px); }
+[data-adera-bauablauf] {
+  --adera-bau-sticky-top: calc(var(--header-h) + 12px);
+  --adera-bau-reise: clamp(30rem, 135vh, 75rem);
+  display: block; width: 100%; min-width: 0; align-self: start; box-sizing: border-box;
+}
+[data-adera-bauablauf] .adera-bau-bilder { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .75rem; }
+[data-adera-bauablauf] .adera-bau-bild { position: relative; margin: 0; overflow: hidden; border-radius: var(--radius); background: #eae7e1; color: #fff; }
+[data-adera-bauablauf] .adera-bau-bild img { display: block; width: 100%; height: auto; aspect-ratio: 3 / 2; object-fit: cover; object-position: center; }
+[data-adera-bauablauf] .adera-bau-bild figcaption {
+  position: absolute; right: 0; bottom: 0; left: 0; margin: 0; padding: 2.8rem 1.15rem .95rem;
+  background: linear-gradient(transparent, rgb(12 17 18 / 82%)); color: #fff;
+  font: 700 clamp(.95rem, 2vw, 1.15rem)/1.35 var(--font); text-align: left; transition: opacity .3s;
+}
+[data-adera-bauablauf] .adera-bau-bild figcaption span { display: block; padding-top: .2rem; font-size: .75rem; font-weight: 400; }
+@media (min-width: 32rem) {
+  [data-adera-bauablauf] .adera-bau-bild figcaption { display: flex; align-items: baseline; justify-content: space-between; gap: .4rem; }
+}
+[data-adera-bauablauf] .adera-bau-kennzeichnung { display: none; }
+@media (max-width: 40rem) { [data-adera-bauablauf] .adera-bau-bilder { grid-template-columns: 1fr; } }
+@media (prefers-reduced-motion: no-preference) {
+  [data-adera-bauablauf][data-scroll]::after { content: ""; display: block; height: var(--adera-bau-reise); }
+  [data-adera-bauablauf][data-scroll] .adera-bau-bilder {
+    position: sticky; top: var(--adera-bau-sticky-top); display: block; isolation: isolate; overflow: hidden;
+    width: 100%; max-width: calc(72vh * 1.5); margin: 0 auto; aspect-ratio: 3 / 2; max-height: 72vh;
+    border-radius: var(--radius); background: #eae7e1; box-shadow: var(--shadow);
+  }
+  [data-adera-bauablauf][data-scroll] .adera-bau-bild { position: absolute; inset: 0; border-radius: 0; opacity: var(--adera-bau-deckung, 0); }
+  [data-adera-bauablauf][data-scroll] .adera-bau-bild:first-child { opacity: 1; }
+  [data-adera-bauablauf][data-scroll] .adera-bau-bild img { height: 100%; transform: scale(var(--adera-bau-zoom, 1)); }
+  [data-adera-bauablauf][data-scroll] .adera-bau-kennzeichnung {
+    display: block; position: absolute; right: .8rem; bottom: .85rem; z-index: 1; margin: 0; padding: .3rem .6rem;
+    border-radius: 999px; color: #fff; background: rgb(18 24 25 / 72%); font: 700 .75rem/1.2 var(--font);
+  }
+  [data-adera-bauablauf][data-scroll] .adera-bau-bild figcaption { padding-right: 8.5rem; opacity: 0; }
+  [data-adera-bauablauf][data-scroll] .adera-bau-bild figcaption span { display: none; }
+  [data-adera-bauablauf][data-scroll] .adera-bau-bild[data-aktiv] figcaption { opacity: 1; }
+}
+@media (max-width: 40rem) and (prefers-reduced-motion: no-preference) {
+  [data-adera-bauablauf][data-scroll] .adera-bau-bilder { aspect-ratio: 4 / 3; max-width: none; }
+}
+@supports (height: 1svh) {
+  [data-adera-bauablauf] { --adera-bau-reise: clamp(30rem, 135svh, 75rem); }
+  [data-adera-bauablauf][data-scroll] .adera-bau-bilder { max-height: 72svh; max-width: calc(72svh * 1.5); }
+  @media (max-width: 40rem) { [data-adera-bauablauf][data-scroll] .adera-bau-bilder { max-width: none; } }
+}
+
 /* Beschriftungen in der Szene */
 .iso-label { position: absolute; left: 0; top: 0; will-change: transform, opacity; --c: var(--brand); }
 .iso-label__dot { position: absolute; left: -7px; top: -7px; width: 14px; height: 14px; border-radius: 50%; background: var(--c); border: 3px solid #fff; box-shadow: 0 2px 8px rgba(20, 40, 55, .3); }
@@ -462,5 +512,9 @@ h3 { font-size: clamp(21px, 1.7vw, 25px); letter-spacing: -.01em; line-height: 1
 @media print {
   .hdr, .mnav, .story__stage, .ticker, .lb, .form, .hs__nav { display: none !important; }
   .story__track { height: auto !important; }
+  [data-adera-bauablauf]::after { display: none !important; }
+  [data-adera-bauablauf] .adera-bau-bilder { position: static !important; display: grid !important; aspect-ratio: auto !important; max-height: none !important; box-shadow: none !important; }
+  [data-adera-bauablauf] .adera-bau-bild { position: relative !important; opacity: 1 !important; }
+  [data-adera-bauablauf] .adera-bau-bild figcaption { opacity: 1 !important; }
   body { font-size: 11pt; }
 }

@@ -13,7 +13,7 @@ Was es macht:
 Texte, Farben, Logo und Foto kommen aus content/content.js, also genau wie auf der Website.
 Telefon und Webadresse am Schluss kommen aus den Firmendaten (Telefon, Domain der E-Mail).
 Nach Änderungen im Admin einfach nochmals laufen lassen.
-Wenn im Admin beim Ablauf eigene Fotos oder ein eigenes Video eingestellt sind, wird die
+Wenn im Admin beim Ablauf eigene Fotos, Bauphasen oder ein eigenes Video eingestellt sind, wird die
 Firma übersprungen: dann gibt es das echte Material ja schon.
 
 Aufruf (Node 18+, Playwright mit Chromium, ffmpeg):
@@ -105,7 +105,7 @@ async function aufnehmen(browser, base, key, fmt, dir) {
   const info = await p.evaluate(({ key, zeile }) => {
     const s = document.getElementById('ablauf'); /* das ist selbst das [data-story]-Element */
     if (!s || s.classList.contains('story--static')) return { fehlt: 'kein Ablauf auf der Seite' };
-    if (s.classList.contains('story--media')) return { fehlt: 'Ablauf nutzt eigene Fotos oder ein eigenes Video' };
+    if (s.classList.contains('story--media') || s.classList.contains('story--phasen')) return { fehlt: 'Ablauf nutzt eigene Fotos, Bauphasen oder ein eigenes Video' };
     const F = ((window.ADERA_CONTENT || {})[key] || {}).firma || {};
     const tr = s.querySelector('[data-story-track]');
     window.scrollTo(0, tr.getBoundingClientRect().top + scrollY + 2);

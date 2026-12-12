@@ -15,8 +15,23 @@
   if (DEMO && !PREVIEW) {
     try {
       var lokal = JSON.parse(W.localStorage.getItem('adera-admin-lokal') || 'null');
-      if (lokal && lokal.content && lokal.content.haustechnik && lokal.content.immobilien) C = lokal.content;
+      if (lokal && lokal.content && lokal.content.haustechnik && lokal.content.immobilien) C = upgrade(lokal.content, W.ADERA_CONTENT);
     } catch (err) { /* kein Speicher */ }
+  }
+  /* Ältere gespeicherte Inhalte: Bauphasen aus content.js übernehmen (gleich wie im Admin) */
+  function upgrade(c, def) {
+    var s = c.immobilien && c.immobilien.story, d = def && def.immobilien && def.immobilien.story;
+    if (s && s.phasen === undefined) {
+      var p = d && Array.isArray(d.phasen) ? d.phasen.filter(function (x) { return x && x.bild; }) : [];
+      s.phasen = JSON.parse(JSON.stringify(p));
+      if (p.length && d.medium === 'phasen' && (!s.medium || s.medium === 'animation')) {
+        s.medium = 'phasen';
+        if (!s.hinweis) s.hinweis = d.hinweis || '';
+      }
+    }
+    var h = c.haustechnik && c.haustechnik.story;
+    if (h && h.phasen === undefined) h.phasen = [];
+    return c;
   }
   var MAPS = 'https://www.google.com/maps/search/?api=1&query=';
   var running = [];   /* Story- und Still-Instanzen */
@@ -256,12 +271,27 @@
     }
     return steps.length ? steps : [{ titel: '', text: '' }];
   }
+  /* Bauphasen: wenige Bilder vom gleichen Standort, die beim Scrollen ineinander überblenden.
+     Aufbau und Verhalten aus «Adera_Website_Bauanimation» (data-adera-bauablauf). */
+  function phasenOf(s) { return list(s.phasen).filter(function (p) { return p.bild; }); }
+  function phasen(s) {
+    var items = phasenOf(s), note = String(s.hinweis || '').trim();
+    var tag = note ? ' <span>' + esc(note) + '</span>' : '';
+    return '<div class="wrap"><div data-adera-bauablauf role="group" aria-label="Bauablauf in ' + items.length + ' Bildern"><div class="adera-bau-bilder">' +
+      items.map(function (p) {
+        return '<figure class="adera-bau-bild"><img src="' + esc(p.bild) + '" alt="' + esc(p.alt || p.titel || '') + '" loading="lazy" decoding="async">' +
+          '<figcaption>' + esc(p.titel || '') + tag + '</figcaption></figure>';
+      }).join('') +
+      (note ? '<span class="adera-bau-kennzeichnung">' + esc(note) + '</span>' : '') +
+      '</div></div></div>';
+  }
   function story(key, co) {
     var s = co.story || {};
     if (!s.aktiv) return '';
+    var intro = '<div class="wrap story__intro">' + kicker(s.kicker) + '<h2>' + esc(s.titel) + '</h2>' + (s.text ? '<p class="lead">' + esc(s.text) + '</p>' : '') + '</div>';
+    if (s.medium === 'phasen' && phasenOf(s).length) return '<section class="story story--phasen" id="ablauf">' + intro + phasen(s) + '</section>';
     var steps = storySteps(key, s), n = steps.length;
-    return '<section class="story story--' + key + '" id="ablauf" data-story="' + key + '">' +
-      '<div class="wrap story__intro">' + kicker(s.kicker) + '<h2>' + esc(s.titel) + '</h2>' + (s.text ? '<p class="lead">' + esc(s.text) + '</p>' : '') + '</div>' +
+    return '<section class="story story--' + key + '" id="ablauf" data-story="' + key + '">' + intro +
       '<div class="story__track" data-story-track style="--n:' + n + '">' +
       '<div class="story__stage" data-story-stage>' +
       '<canvas class="story__canvas" aria-hidden="true"></canvas>' +
@@ -635,6 +665,48 @@
     });
   }
 
+  /* Bauphasen beim Scrollen überblenden (Code aus «Adera_Website_Bauanimation»).
+     Der Rahmen bleibt stehen, das untere Bild bleibt deckend, das nächste wird darüber eingeblendet. */
+  function initPhasen() {
+    var mq = W.matchMedia ? W.matchMedia('(prefers-reduced-motion: no-preference)') : null;
+    var hdr = D.querySelector('.hdr');
+    [].forEach.call(D.querySelectorAll('[data-adera-bauablauf]'), function (bereich) {
+      var rahmen = bereich.querySelector('.adera-bau-bilder');
+      var bilder = [].slice.call(rahmen.querySelectorAll('.adera-bau-bild'));
+      var geplant = false, hoehe = -1, vh = 0;
+      function zeichnen() {
+        geplant = false;
+        if (!bereich.hasAttribute('data-scroll')) return;
+        /* Rahmen in der Höhe mittig, aber nie unter dem Kopf */
+        if (rahmen.offsetHeight !== hoehe || W.innerHeight !== vh) {
+          hoehe = rahmen.offsetHeight; vh = W.innerHeight;
+          var kopf = hdr ? hdr.offsetHeight : 0;
+          bereich.style.setProperty('--adera-bau-sticky-top', Math.round(Math.max(kopf + 12, (W.innerHeight - hoehe) / 2)) + 'px');
+        }
+        var start = bereich.getBoundingClientRect(), sichtbar = rahmen.getBoundingClientRect();
+        var strecke = start.height - sichtbar.height;
+        if (strecke <= 0) return;
+        var anteil = clamp((sichtbar.top - start.top) / strecke, 0, 1);
+        var phase = anteil * (bilder.length - 1), naechste = Math.round(phase);
+        rahmen.style.setProperty('--adera-bau-zoom', (1 + 0.035 * anteil).toFixed(4));
+        bilder.forEach(function (bild, i) {
+          var t = clamp((phase - i + 0.76) / 0.52, 0, 1);
+          bild.style.setProperty('--adera-bau-deckung', (i === 0 ? 1 : t * t * (3 - 2 * t)).toFixed(3));
+          bild.toggleAttribute('data-aktiv', i === naechste);
+        });
+      }
+      function einplanen() { if (!geplant) { geplant = true; requestAnimationFrame(zeichnen); } }
+      function modus() { bereich.toggleAttribute('data-scroll', !mq || mq.matches); hoehe = -1; zeichnen(); }
+      on(D, 'scroll', einplanen, { passive: true, capture: true });
+      on(W, 'resize', einplanen, { passive: true });
+      on(W, 'pageshow', einplanen);
+      if (mq && mq.addEventListener) on(mq, 'change', modus);
+      /* Bilder laden nach: Höhe neu bestimmen */
+      bilder.forEach(function (b) { var im = b.querySelector('img'); if (im && !im.complete) on(im, 'load', function () { hoehe = -1; einplanen(); }); });
+      modus();
+    });
+  }
+
   function makeStill(el, key, t) {
     var A = W.AderaIso, scene = sceneFor(key), cv = el && el.querySelector('canvas');
     if (!A || !scene || !cv) return null;
@@ -894,6 +966,7 @@
     jsonld(key, co);
     initHeader();
     initStories();
+    initPhasen();
     initStills();
     initGallery();
     initForms();

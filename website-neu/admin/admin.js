@@ -72,6 +72,22 @@
   function $(sel, root) { return (root || D).querySelector(sel); }
   function val(v) { return v == null ? '' : String(v); }
   function clone(o) { return JSON.parse(JSON.stringify(o)); }
+  /* Ältere gespeicherte Inhalte: neue Felder ergänzen. Hat content.js für Immobilien Bauphasen
+     und stand dort noch die gezeichnete Animation, werden die Bauphasen übernommen (gleich wie in site.js). */
+  function upgrade(c) {
+    var def = W.ADERA_CONTENT, s = c && c.immobilien && c.immobilien.story, d = def && def.immobilien && def.immobilien.story;
+    if (s && s.phasen === undefined) {
+      var p = d && Array.isArray(d.phasen) ? d.phasen.filter(function (x) { return x && x.bild; }) : [];
+      s.phasen = clone(p);
+      if (p.length && d.medium === 'phasen' && (!s.medium || s.medium === 'animation')) {
+        s.medium = 'phasen';
+        if (!s.hinweis) s.hinweis = d.hinweis || '';
+      }
+    }
+    var hs = c && c.haustechnik && c.haustechnik.story;
+    if (hs && hs.phasen === undefined) hs.phasen = [];
+    return c;
+  }
   function lines(s) { return String(s || '').split(/\r?\n/).map(function (x) { return x.trim(); }).filter(Boolean); }
   function obj(parent, key) { if (!parent[key] || typeof parent[key] !== 'object' || Array.isArray(parent[key])) parent[key] = {}; return parent[key]; }
   function arr(parent, key) { if (!Array.isArray(parent[key])) parent[key] = []; return parent[key]; }
@@ -328,8 +344,8 @@
 
   function loadServer() {
     api('content.php').then(function (d) {
-      S.c = d.content;
-      S.saved = JSON.stringify(d.content);
+      S.c = upgrade(d.content);
+      S.saved = JSON.stringify(S.c);
       S.savedAt = d.savedAt;
       offerDraft(startEditor);
     }, function (e) { fatal(e.message); });
@@ -340,7 +356,7 @@
     S.note = why;
     if (!W.ADERA_CONTENT || !W.ADERA_CONTENT.haustechnik) return fatal('Die Inhalte (content/content.js) konnten nicht geladen werden.');
     var l = readJSON(KEY_LOCAL);
-    S.c = l && l.content && l.content.haustechnik ? l.content : clone(W.ADERA_CONTENT);
+    S.c = l && l.content && l.content.haustechnik ? upgrade(l.content) : clone(W.ADERA_CONTENT);
     S.saved = JSON.stringify(S.c);
     S.savedAt = l && l.at ? new Date(l.at).toISOString() : '';
     offerDraft(startEditor);
@@ -355,7 +371,7 @@
       title: 'Nicht gespeicherte Änderungen', esc: false,
       text: 'In diesem Browser gibt es Änderungen vom ' + fmtTime(d.at) + ', die noch nicht gespeichert sind.' +
         (changed ? ' Achtung: Seither wurde neu gespeichert. Wer die alten Änderungen übernimmt und speichert, überschreibt den neueren Stand.' : ''),
-      buttons: [['Verwerfen', function () { drop(KEY_DRAFT); next(); }], ['Übernehmen', function () { S.c = d.content; next(); }, 'primary']]
+      buttons: [['Verwerfen', function () { drop(KEY_DRAFT); next(); }], ['Übernehmen', function () { S.c = upgrade(d.content); next(); }, 'primary']]
     });
   }
 
@@ -637,11 +653,13 @@
     var co = S.c[k], s = obj(co, 'story');
     if (!s.medium) s.medium = 'animation';
     var steps = arr(s, 'schritte');
-    var anim = s.medium !== 'bilder' && s.medium !== 'video';
+    var phasen = s.medium === 'phasen';
+    var anim = s.medium !== 'bilder' && s.medium !== 'video' && !phasen;
     if (anim) while (steps.length < 9) steps.push({ titel: '', text: '' });
     var out = [aktiv(s), grp('Text', null, [txt(s, 'kicker', 'Kleine Zeile'), area(s, 'titel', 'Titel', { rows: 2 }), area(s, 'text', 'Text')])];
     out.push(grp('Was beim Scrollen läuft', null, [
-      pick(s, 'medium', 'Darstellung', [['animation', 'Gezeichnete Animation'], ['bilder', 'Eigenes Video oder Fotos (Bildfolge)'], ['video', 'Video direkt (MP4)']], { redo: true }),
+      pick(s, 'medium', 'Darstellung', [['animation', 'Gezeichnete Animation'], ['phasen', 'Bauphasen: Bilder, die ineinander überblenden'], ['bilder', 'Eigenes Video oder Fotos (Bildfolge)'], ['video', 'Video direkt (MP4)']], { redo: true }),
+      phasen ? h('p', { class: 'fld__h', style: 'margin:-6px 0 14px', text: 'Beim Scrollen blendet ein Bild ins nächste über, vom ersten bis zum letzten. Alle Bilder vom gleichen Standort aus und im gleichen Format (am besten 3:2, mindestens 1600 Pixel breit).' }) : null,
       anim ? h('p', { class: 'fld__h', style: 'margin:-6px 0 14px', text: k === 'haustechnik' ? 'Die Zeichnung baut Schritt für Schritt Heizung, Lüftung und Sanitär ein, bis zur Fertigmontage.' : 'Die Zeichnung baut das Haus vom leeren Grundstück bis zur Schlüsselübergabe.' }) : null,
       anim ? media(s, 'schlussbild', 'Echtes Foto am Schluss', 'image', { hint: 'Am Ende der Animation blendet die Zeichnung in dieses Foto über. Leer lassen, wenn kein passendes Foto da ist.' }) : null,
       anim ? txt(s, 'schlussText', 'Text zum Foto', { ph: 'z.B. Echtes Projekt von uns' }) : null,
@@ -649,6 +667,20 @@
       txt(s, 'hinweis', 'Hinweis im Bild', { ph: 'z.B. Visualisierung', hint: 'Bei Bildern oder Videos, die mit KI erstellt wurden, hier «Visualisierung» eintragen. Sonst könnte es als Irreführung gelten.' })
     ]));
     if (s.medium === 'bilder') out.push(framesTool(k, s));
+    if (phasen) {
+      out.push(listEd(s, 'phasen', 'Bauphasen', {
+        item: 'Phase', num: true, min: 1, limit: 8, open: false,
+        hint: 'Höchstens acht Bilder. Der Titel steht unten im Bild, die Bildbeschreibung ist für Screenreader und Google.',
+        empty: 'Noch keine Bilder. Bis dahin läuft die gezeichnete Animation.',
+        thumb: function (it) { return it.bild; },
+        make: function () { return { bild: '', titel: '', alt: '' }; },
+        fields: function (it, i, re) {
+          return [media(it, 'bild', 'Bild', 'image', { on: re }), txt(it, 'titel', 'Titel', { ph: 'z.B. Rohbau' }),
+            txt(it, 'alt', 'Bildbeschreibung', { ph: 'z.B. Das Gebäude im Rohbau' })];
+        }
+      }));
+      return out;
+    }
     out.push(listEd(s, 'schritte', 'Schritte', {
       item: 'Schritt', num: true, fixed: anim, min: 1, limit: anim ? 9 : 0,
       hint: anim ? 'Die Animation hat neun Schritte. Pro Schritt ein Titel und ein kurzer Text.' : 'Die Texte erscheinen nacheinander, verteilt über die ganze Bildfolge.',
@@ -1113,7 +1145,7 @@
         guard(function () { return api('backups.php', { method: 'POST', json: { action: 'restore', name: b.name } }); })()
           .then(function () { return api('content.php'); })
           .then(function (d) {
-            S.c = d.content; S.saved = JSON.stringify(d.content); S.savedAt = d.savedAt; drop(KEY_DRAFT);
+            S.c = upgrade(d.content); S.saved = JSON.stringify(S.c); S.savedAt = d.savedAt; drop(KEY_DRAFT);
             renderNav(); show(S.sec); sendContent(); status();
             toast('Stand vom ' + b.date + ' wiederhergestellt.');
           }, errToast);
@@ -1210,6 +1242,8 @@
       if (miss.length) w(k + '-impressum', n + ': Im Impressum fehlt ' + joinDe(miss) + '.');
       if (s.aktiv && s.medium === 'bilder' && !(s.bilderfolge && (s.bilderfolge.count || s.bilderfolge.urls))) w(k + '-ablauf', n + ': Bauablauf steht auf Bildfolge, aber es gibt noch keine. Bis dahin läuft die gezeichnete Animation.');
       if (s.aktiv && s.medium === 'video' && !s.video) w(k + '-ablauf', n + ': Bauablauf steht auf Video, aber es ist keins hochgeladen.');
+      if (s.aktiv && s.medium === 'phasen' && !(s.phasen || []).some(function (p) { return p && p.bild; })) w(k + '-ablauf', n + ': Bauablauf steht auf Bauphasen, aber es gibt noch keine Bilder. Bis dahin läuft die gezeichnete Animation.');
+      if (s.aktiv && s.medium === 'phasen' && (s.phasen || []).filter(function (p) { return p && p.bild; }).length === 1) w(k + '-ablauf', n + ': Bei den Bauphasen gibt es erst ein Bild. Zum Überblenden braucht es mindestens zwei.', true);
       if (val(seo.titel).length > 60) w(k + '-google', n + ': Der Titel für Google ist länger als 60 Zeichen.', true);
       if (val(seo.beschreibung).length > 160) w(k + '-google', n + ': Die Beschreibung für Google ist länger als 160 Zeichen.', true);
       if (contrast(d.farbeDunkel, '#ffffff') < 4.5) w(k + '-firma', n + ': Die dunkle Farbe ist auf Weiss schlecht lesbar.', true);
