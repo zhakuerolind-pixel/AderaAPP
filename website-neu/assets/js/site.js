@@ -353,9 +353,11 @@
      Startbereich weg, der Ablauf dahinter beginnt erst im ersten Fenster mit seinem ersten Bild. Leer: Titel und
      Buttons stehen auf dem ersten Bild vom Ablauf. */
   function startBild(h) {
-    var b = String(h.startbild || '').trim(), t = String(h.startbildHinweis || '').trim();
+    var b = String(h.startbild || '').trim(), m = String(h.startbildHandy || '').trim(), t = String(h.startbildHinweis || '').trim();
     if (!b) return '';
-    return '<figure class="hero__start"><img src="' + esc(b) + '" alt="' + esc(h.startbildAlt || '') + '" fetchpriority="high" decoding="async">' +
+    var img = '<img src="' + esc(b) + '" alt="' + esc(h.startbildAlt || '') + '" fetchpriority="high" decoding="async">';
+    /* startbildHandy: eigenes Bild im Hochformat für Handys und Tablets hochkant */
+    return '<figure class="hero__start">' + (m ? '<picture><source media="(orientation: portrait)" srcset="' + esc(m) + '">' + img + '</picture>' : img) +
       (t ? '<span class="hero__start-hinweis">' + esc(t) + '</span>' : '') + '</figure>';
   }
 

@@ -63,9 +63,10 @@ window.ADERA_CONTENT = {
       "buehne": true,
       "ablauf": "Rohinstallation",
       "ganzeSeite": true,
-      "startbild": "assets/rohinstallation/04-lueftung.webp",
-      "startbildAlt": "Rohinstallation in einem Neubau: blaue Lüftungsrohre im Vorwand-Gestell, rechts das WC-Element und die schallgedämmte Fallleitung, links in der Wand der Unterputzkörper einer Armatur",
-      "startbildHinweis": "Foto von unserer Baustelle",
+      "startbild": "assets/img/startbild-duschanlage-pc.webp",
+      "startbildHandy": "assets/img/startbild-duschanlage-handy.webp",
+      "startbildAlt": "Duschraum mit Wandduschen aus Chromstahl, Wände und Boden mit weissen Platten, an der Decke ein Lüftungsrohr",
+      "startbildHinweis": "Foto von unserem Projekt",
       "flug": {
         "aktiv": false,
         "pfad": "assets/flug/bad",

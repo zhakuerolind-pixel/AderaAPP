@@ -732,6 +732,7 @@
       abl.length ? pick(x, 'ablauf', 'Welcher Ablauf', [['', 'Der erste Ablauf']].concat(abl), { redo: true }) : null,
       sw(x, 'ganzeSeite', 'Bauablauf über die ganze Seite', { def: true, hint: 'Das Bild bleibt beim Scrollen hinter allen Abschnitten stehen. Zwischen den Abschnitten sieht man den Bau, dort kommt jeweils ein Schritt dazu. Aus: Der Ablauf läuft nur oben im Startbereich.' }),
       media(x, 'startbild', 'Eigenes Startbild', 'image', { none: 'Kein eigenes Startbild, Titel und Buttons stehen auf dem ersten Bild vom Ablauf', hint: 'Nur mit «Bauablauf über die ganze Seite». Oben steht dann dieses Bild, der Ablauf beginnt beim Scrollen mit seinem ersten Bild. Gut für ein echtes Foto vom fertigen Schritt.' }),
+      media(x, 'startbildHandy', 'Startbild Handy (Hochformat)', 'image', { none: 'Kein eigenes Bild für Handys, dort steht das Startbild', hint: 'Optional. Wird auf Handys und Tablets im Hochformat gezeigt, z.B. dasselbe Motiv hochkant fotografiert.' }),
       txt(x, 'startbildAlt', 'Bildbeschreibung Startbild', { ph: 'z.B. Rohinstallation mit Lüftungsrohren im Vorwand-Gestell' }),
       txt(x, 'startbildHinweis', 'Hinweis im Startbild', { ph: 'z.B. Foto von unserer Baustelle', hint: 'Bei KI-Bildern und Renderings «Visualisierung» eintragen.' })]);
     var fl = obj(x, 'flug');
