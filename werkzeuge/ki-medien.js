@@ -6,6 +6,8 @@ Was es macht:
   video      Video aus Startbild, Zwischenbildern und Endbild (z.B. Grundstück → Baugrube → Rohbau → fertig).
   bildfolge  Video in Einzelbilder zerlegen (WebP) für den Bauablauf auf der Website.
              Gibt die Angaben aus, die in content.js bei story.bilderfolge eingetragen werden.
+  filmteile  Kurze Filme zwischen den Bildern eines Ablaufs (Teil 1 = Bild 1 → 2 usw.) in Einzelbilder
+             zerlegen, für PC und Handy. Beim Ablauf "film": "assets/filme/<name>" eintragen.
   schema     Eingabefelder eines Modells anzeigen (wenn fal.ai ein Modell ändert).
   pruefen    Testen, ob der Schlüssel funktioniert (kostet nichts).
 
@@ -23,6 +25,7 @@ Beispiele:
   node werkzeuge/ki-medien.js video --start k1.png --zwischen k2.png --zwischen k3.png --ende k5.png \
        --prompt "Zeitraffer einer Baustelle, Kamera steht still" --dauer 15 --aus bau.mp4
   node werkzeuge/ki-medien.js bildfolge --video bau.mp4 --aus website-neu/assets/film/immobilien/quer --breite 1600
+  node werkzeuge/ki-medien.js filmteile --video t1.mp4 --video t2.mp4 --aus website-neu/assets/filme/neubau
 */
 'use strict';
 const fs = require('fs');
@@ -226,6 +229,53 @@ function bildfolge(o) {
   console.log(JSON.stringify(manifest));
 }
 
+/* Filmteile für den Bauablauf: pro Übergang zwischen zwei Bildern ein kurzer Film (Teil 1 = Bild 1 → Bild 2 usw.).
+   Aus jedem Teil gleichmässig verteilte Einzelbilder, quer für den PC (d/) und als Ausschnitt für das Handy (m/).
+   Schreibt film.json. Beim Ablauf in content.js eintragen: "film": "assets/filme/<name>" (oder im Admin). */
+function bildzahl(file) {
+  let r = spawnSync('ffprobe', ['-v', 'error', '-select_streams', 'v:0', '-show_entries', 'stream=nb_frames', '-of', 'csv=p=0', file], { encoding: 'utf8' });
+  let n = parseInt(r.stdout, 10);
+  if (!(n > 0)) {
+    r = spawnSync('ffprobe', ['-v', 'error', '-count_frames', '-select_streams', 'v:0', '-show_entries', 'stream=nb_read_frames', '-of', 'csv=p=0', file], { encoding: 'utf8' });
+    n = parseInt(r.stdout, 10);
+  }
+  if (!(n > 1)) fail('Kann die Bilder von ' + file + ' nicht zählen.');
+  return n;
+}
+function filmteile(o) {
+  const vids = many(o.video);
+  if (!vids.length || !o.aus) fail('Aufruf: filmteile --video teil1.mp4 [--video teil2.mp4 ...] --aus website-neu/assets/filme/name [--bilder 25] [--breite 1120] [--handy 640] [--fokus 0.53]');
+  const dir = path.resolve(o.aus);
+  const B = Math.max(3, Math.min(60, +(o.bilder || 25)));
+  const breite = +(o.breite || 1120), handy = +(o.handy || 640), fokus = +(o.fokus || 0.53), q = String(o.qualitaet || 60);
+  /* Handy: halbe Bildbreite, das reicht im Hochformat bis zum Seitenverhältnis 3:4. Lage wie object-position im CSS (53 %). */
+  const anteil = 0.5;
+  ['d', 'm'].forEach(function (s) {
+    fs.mkdirSync(path.join(dir, s), { recursive: true });
+    fs.readdirSync(path.join(dir, s)).filter(function (f) { return /^\d+-\d+\.webp$/.test(f); }).forEach(function (f) { fs.unlinkSync(path.join(dir, s, f)); });
+  });
+  let mx = 0, mw = 0;
+  vids.forEach(function (v, i) {
+    const info = probe(v), n = bildzahl(v), idx = [];
+    for (let j = 0; j < B; j++) idx.push(Math.round(j * (n - 1) / (B - 1)));
+    const sel = "select='" + idx.map(function (k) { return 'eq(n,' + k + ')'; }).join('+') + "'";
+    const cw = Math.floor(info.w * anteil / 2) * 2, cx = Math.floor(info.w * fokus * (1 - anteil));
+    if (!i) { mx = cx / info.w; mw = cw / info.w; }
+    const webp = ['-fps_mode', 'passthrough', '-c:v', 'libwebp', '-quality', q, '-compression_level', '6', '-start_number', '1'];
+    ff(['-i', v, '-vf', sel + ',scale=' + breite + ':-2,setsar=1'].concat(webp, [path.join(dir, 'd', (i + 1) + '-%02d.webp')]));
+    ff(['-i', v, '-vf', sel + ',crop=' + cw + ':ih:' + cx + ':0,scale=' + handy + ':-2,setsar=1'].concat(webp, [path.join(dir, 'm', (i + 1) + '-%02d.webp')]));
+    const zahl = fs.readdirSync(path.join(dir, 'd')).filter(function (f) { return f.indexOf((i + 1) + '-') === 0; }).length;
+    if (zahl !== B) fail('Teil ' + (i + 1) + ': ' + zahl + ' statt ' + B + ' Bilder.');
+    console.log('  Teil ' + (i + 1) + ': ' + path.basename(v) + ', ' + n + ' Bilder im Video, ' + B + ' übernommen');
+  });
+  const d1 = probe(path.join(dir, 'd', '1-01.webp')), m1 = probe(path.join(dir, 'm', '1-01.webp'));
+  const film = { teile: vids.length, bilder: B, typ: 'webp', d: [d1.w, d1.h], m: [m1.w, m1.h, +mx.toFixed(4), +mw.toFixed(4)] };
+  fs.writeFileSync(path.join(dir, 'film.json'), JSON.stringify(film) + '\n');
+  const mb = function (s) { return (fs.readdirSync(path.join(dir, s)).reduce(function (t, f) { return t + fs.statSync(path.join(dir, s, f)).size; }, 0) / 1048576).toFixed(1); };
+  console.log(vids.length + ' Teile à ' + B + ' Bilder. PC ' + d1.w + ' x ' + d1.h + ' (' + mb('d') + ' MB), Handy ' + m1.w + ' x ' + m1.h + ' (' + mb('m') + ' MB)');
+  console.log('Beim Ablauf eintragen: "film": "' + path.relative(path.resolve(o.website || 'website-neu'), dir).split(path.sep).join('/') + '"');
+}
+
 async function schema(o) {
   const ep = o._[0];
   if (!ep) fail('Aufruf: schema <modell>, z.B. schema kling/v4/image-to-video');
@@ -254,9 +304,9 @@ async function pruefen() {
 
 const o = args(process.argv.slice(3));
 const cmd = process.argv[2];
-const CMDS = { bild: bild, video: video, bildfolge: bildfolge, schema: schema, pruefen: pruefen };
+const CMDS = { bild: bild, video: video, bildfolge: bildfolge, filmteile: filmteile, schema: schema, pruefen: pruefen };
 if (!CMDS[cmd]) {
-  console.error('Aufruf: node werkzeuge/ki-medien.js <bild|video|bildfolge|schema|pruefen> ...  (Beschreibung oben in der Datei)');
+  console.error('Aufruf: node werkzeuge/ki-medien.js <bild|video|bildfolge|filmteile|schema|pruefen> ...  (Beschreibung oben in der Datei)');
   process.exit(1);
 }
 Promise.resolve(CMDS[cmd](o)).catch(function (e) { fail(e.message); });

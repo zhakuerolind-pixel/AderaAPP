@@ -778,6 +778,7 @@
             area(it, 'text', 'Text', { rows: 2, max: 220 }),
             themen.length ? pick(it, 'thema', 'Thema im Kontaktformular', [['', 'Keins vorauswählen']].concat(themen.map(function (t) { return [t, t]; })), { hint: 'Wird beim Button im letzten Bild vorausgewählt.' }) : null,
             txt(it, 'hinweis', 'Hinweis im Bild', { ph: 'leer = wie oben', hint: 'Nur ausfüllen, wenn es für diesen Ablauf anders ist als oben.' }),
+            txt(it, 'film', 'Film zwischen den Bildern', { ph: 'z.B. assets/filme/bad', hint: 'Ordner mit den Filmbildern (film.json, erstellt mit werkzeuge/ki-medien.js filmteile). Beim Scrollen läuft dann zwischen zwei Bildern ein kurzer Film: Teil 1 von Bild 1 zu Bild 2 usw. Die Bilder unten müssen dazu passen. Leer lassen für den normalen Übergang.' }),
             phasenListe(it, re)
           ];
         }

@@ -276,10 +276,12 @@ h3 { font-size: clamp(21px, 1.7vw, 25px); letter-spacing: -.01em; line-height: 1
 .bau[data-scroll] .bau__bild figcaption, .bau[data-scroll] .bau__tag { display: none; }
 .bau[data-scroll] .bau__hinweis { display: block; right: var(--gutter); bottom: 28px; }
 /* Mit WebGL zeichnet eine Fläche die Bauphasen: neue Teile erscheinen dort, wo sie eingebaut werden (site.js, Einbau) */
-.bau__gl { display: none; }
+.bau__gl, .bau__film { display: none; }
 @media screen {
   .bau[data-scroll][data-gl] .bau__gl { display: block; position: absolute; inset: 0; z-index: 1; width: 100%; height: 100%; pointer-events: none; }
   .bau[data-scroll][data-gl] .bau__bild { visibility: hidden !important; }
+  /* Film zwischen den Bildern (site.js, filmZeichnen): liegt über dem scharfen Bild darunter */
+  .bau[data-scroll][data-film-an] .bau__film { display: block; position: absolute; inset: 0; z-index: 1; width: 100%; height: 100%; pointer-events: none; }
 }
 
 /* Info: grosse Nummer, Titel, Text, Leiste */

@@ -453,7 +453,10 @@
     var wahl = nav && nav.K.length > 1 ? '<div class="bau__kap" role="navigation" aria-label="Abläufe">' + nav.K.map(function (k, j) {
       return '<a href="#' + kapitelId(j) + '"' + (j === nav.i ? ' class="is-on" aria-current="true"' : '') + '>' + esc(kapitelName(k, j)) + '</a>';
     }).join('') + '</div>' : '';
-    return '<div class="bau' + (auftakt ? ' bau--auftakt' : '') + (seite ? ' bau--seite' : '') + '" data-adera-bauablauf role="group" aria-label="' + esc((name ? 'Ablauf ' + name : 'Bauablauf') + ' in ' + n + ' Bildern') + '" style="--n:' + n + '">' +
+    /* Film zwischen den Bildern (Ordner mit film.json, werkzeuge/ki-medien.js filmteile) */
+    var film = String(s.film || '').trim().replace(/\/+$/, '');
+    return '<div class="bau' + (auftakt ? ' bau--auftakt' : '') + (seite ? ' bau--seite' : '') + '" data-adera-bauablauf role="group" aria-label="' + esc((name ? 'Ablauf ' + name : 'Bauablauf') + ' in ' + n + ' Bildern') + '" style="--n:' + n + '"' +
+      (film ? ' data-film="' + esc(film) + '"' : '') + '>' +
       '<div class="bau__buehne">' + wahl + '<div class="bau__kamera">' +
       items.map(function (p, i) {
         var laden = (auftakt || seite) && i < 2 ? (i ? 'eager' : 'eager" fetchpriority="high') : 'lazy';
@@ -462,6 +465,7 @@
           '<figcaption><b>' + pad(i + 1) + '</b> ' + esc(p.titel || '') + (p.text ? '<span>' + esc(p.text) + '</span>' : '') + '</figcaption></figure>';
       }).join('') +
       '<canvas class="bau__gl" aria-hidden="true"></canvas>' +
+      (film ? '<canvas class="bau__film" aria-hidden="true"></canvas>' : '') +
       '</div>' + (auftakt || '') +
       (note ? '<span class="bau__hinweis">' + esc(note) + '</span>' : '') +
       '<div class="bau__info">' +
@@ -1335,6 +1339,135 @@
         return true;
       }
 
+      /* ---- Film zwischen den Bildern ----
+         Pro Übergang ein kurzer Film als Einzelbilder (Teil 1 = Bild 1 → 2 usw., film.json im Ordner). Beim Scrollen läuft
+         der Film vor und zurück; in der Ruhe stehen die scharfen Bilder. Geladen wird nur der Teil in der Nähe, zuerst
+         grob (Anfang, Ende, Mitte), dann fein. Handy im Hochformat: schmaler Ausschnitt (m/), sonst die ganze Breite (d/).
+         Ohne Film, solange Bilder fehlen oder mit Datensparmodus: der normale Übergang. */
+      var filmPfad = bereich.getAttribute('data-film') || '', filmCv = bereich.querySelector('.bau__film'), film = null;
+      if (/^(?:[a-z][a-z0-9+.-]*:|\/\/)/i.test(filmPfad)) filmPfad = '';
+      function sparen() { var c = W.navigator && navigator.connection; return !!(c && c.saveData); }
+      var filmWartet = false;
+      function filmStart() {
+        if (film || !filmPfad || !filmCv || !W.fetch || sparen()) return;
+        /* erst nach dem Laden der Seite, damit Startbild und Schrift zuerst kommen */
+        if (D.readyState !== 'complete') {
+          if (!filmWartet) { filmWartet = true; on(W, 'load', function () { setTimeout(function () { filmStart(); einplanen(); }, 300); }); }
+          return;
+        }
+        film = { m: null, bild: {}, warte: [], laeuft: 0, plan: '', reihe: null };
+        fetch(filmPfad + '/film.json', { cache: 'no-cache' }).then(function (r) { return r.ok ? r.json() : null; }).then(function (m) {
+          if (!m || !(m.teile > 0) || !(m.bilder > 1) || !m.d) return;
+          film.m = m;
+          einplanen();
+        }).catch(function () { /* ohne Film */ });
+      }
+      /* Ladereihenfolge in einem Teil: Anfang, Ende, Mitte, dann immer feiner */
+      function filmReihe(B) {
+        var r = [0, B - 1], st = B - 1, j;
+        while (st > 1) {
+          var hl = st / 2;
+          for (var x = hl; x < B - 1; x += st) { j = Math.round(x); if (r.indexOf(j) < 0) r.push(j); }
+          st = hl;
+        }
+        for (j = 0; j < B; j++) if (r.indexOf(j) < 0) r.push(j);
+        return r;
+      }
+      function filmUrl(b) { return filmPfad + '/' + b.satz + '/' + b.teil + '-' + (b.j < 9 ? '0' : '') + (b.j + 1) + '.' + (film.m.typ || 'webp'); }
+      function filmPumpe() {
+        while (film.laeuft < 6 && film.warte.length) {
+          var b = film.warte.shift();
+          if (b.weg || b.ok || b.laedt) continue;
+          b.laedt = true; film.laeuft++;
+          (function (b) {
+            var im = new Image();
+            im.decoding = 'async';
+            im.onload = function () { film.laeuft--; b.laedt = false; if (!b.weg) { b.im = im; b.ok = true; einplanen(); } filmPumpe(); };
+            im.onerror = function () { film.laeuft--; b.laedt = false; b.fehler = true; filmPumpe(); };
+            im.src = filmUrl(b);
+          })(b);
+        }
+      }
+      /* Teil «teil» zuerst, dann die Nachbarn; weiter entfernte Teile aus dem Speicher nehmen */
+      function filmPlan(teil, satz, vor) {
+        var key = satz + teil + (vor ? '+' : '-');
+        if (film.plan === key) return;
+        film.plan = key;
+        Object.keys(film.bild).forEach(function (k) {
+          var b = film.bild[k];
+          if (b.satz !== satz || Math.abs(b.teil - teil) > 1) { b.weg = true; delete film.bild[k]; }
+        });
+        film.warte = [];
+        if (!film.reihe) film.reihe = filmReihe(film.m.bilder);
+        [teil, vor ? teil + 1 : teil - 1, vor ? teil - 1 : teil + 1].forEach(function (t) {
+          if (t < 1 || t > film.m.teile) return;
+          film.reihe.forEach(function (j) {
+            var k = satz + t + '-' + j, b = film.bild[k] || (film.bild[k] = { satz: satz, teil: t, j: j, ok: false });
+            if (!b.ok && !b.laedt && !b.fehler) film.warte.push(b);
+          });
+        });
+        filmPumpe();
+      }
+      /* Handy-Ausschnitt nur, wenn der sichtbare Teil ganz darin liegt */
+      function filmSatz(cw, ch) {
+        var m = film.m;
+        if (!m.m) return 'd';
+        var FW = m.d[0], FH = m.d[1], s = Math.max(cw / FW, ch / FH), sicht = cw / (FW * s), x = fokus[0] * (1 - sicht);
+        return x >= m.m[2] - 0.003 && x + sicht <= m.m[2] + m.m[3] + 0.003 ? 'm' : 'd';
+      }
+      var filmVor = true, filmLetzt = -1;
+      function filmZeichnen(phase) {
+        if (!film || !film.m || n < 2) return false;
+        var m = film.m, ib = 0, t = 0;
+        for (var k = 1; k < n; k++) { var tk = clamp((phase - (k - 1) - HALT) / (1 - 2 * HALT), 0, 1); if (tk > 0) { ib = k; t = tk; } }
+        if (!ib) { ib = 1; t = 0; }
+        if (filmLetzt >= 0 && phase !== filmLetzt) filmVor = phase > filmLetzt;
+        filmLetzt = phase;
+        var cw = kamera.offsetWidth, ch = kamera.offsetHeight;
+        if (!cw || !ch) return false;
+        if (!fokus) {
+          var op = (W.getComputedStyle(imgs[0]).objectPosition || '50% 50%').split(' ');
+          fokus = [parseFloat(op[0]) / 100 || 0.5, parseFloat(op[1] || op[0]) / 100 || 0.5];
+        }
+        var satz = filmSatz(cw, ch);
+        /* in der Ruhe nach einem Schritt: den nächsten Teil vorbereiten */
+        var naechst = t >= 1 && filmVor && ib < m.teile ? ib + 1 : t <= 0 && !filmVor && ib > 1 ? ib - 1 : ib;
+        filmPlan(Math.min(naechst, m.teile), satz, filmVor);
+        if (t <= 0 || t >= 1 || ib > m.teile) return false;
+        /* Bild im Film: das nächste geladene, zwischen zwei Nachbarn weich überblendet */
+        var B = m.bilder, p = t * (B - 1), i0 = Math.floor(p), fr = p - i0;
+        var A = film.bild[satz + ib + '-' + i0], N = film.bild[satz + ib + '-' + Math.min(i0 + 1, B - 1)];
+        var a = null, b = null;
+        if (A && A.ok && N && N.ok) { a = A; b = fr > 0.002 ? N : null; }
+        else {
+          for (var dd = 0; dd < B && !a; dd++) {
+            var lo = film.bild[satz + ib + '-' + Math.round(p - dd)], hi = film.bild[satz + ib + '-' + Math.round(p + dd)];
+            a = lo && lo.ok ? lo : hi && hi.ok ? hi : null;
+          }
+          if (!a) return false;
+        }
+        var dpr = Math.min(W.devicePixelRatio || 1, 2, Math.max(1, 1800 / cw)), w = Math.round(cw * dpr), h = Math.round(ch * dpr);
+        if (filmCv.width !== w || filmCv.height !== h) { filmCv.width = w; filmCv.height = h; }
+        var cx = filmCv.getContext('2d');
+        if (!cx) return false;
+        /* gleiche Lage wie die Bilder (object-fit: cover mit Fokus); der Handy-Ausschnitt sitzt im ganzen Bild bei m[2] */
+        var FH = satz === 'm' ? m.m[1] : m.d[1], FW = satz === 'm' ? FH * m.d[0] / m.d[1] : m.d[0];
+        var sc = Math.max(cw / FW, ch / FH), ox = (cw - FW * sc) * fokus[0], oy = (ch - FH * sc) * fokus[1];
+        var x0 = satz === 'm' ? m.m[2] * FW : 0, bw = satz === 'm' ? m.m[3] * FW : FW;
+        cx.globalAlpha = 1;
+        cx.drawImage(a.im, (ox + x0 * sc) * dpr, oy * dpr, bw * sc * dpr, FH * sc * dpr);
+        if (b) { cx.globalAlpha = fr; cx.drawImage(b.im, (ox + x0 * sc) * dpr, oy * dpr, bw * sc * dpr, FH * sc * dpr); cx.globalAlpha = 1; }
+        /* am Anfang und Ende kurz aus dem scharfen Bild heraus- und wieder hineinblenden */
+        filmCv.style.opacity = clamp(Math.min(t, 1 - t) / 0.04, 0, 1).toFixed(3);
+        var unter = t < 0.5 ? ib - 1 : ib;
+        for (var i = 1; i < n; i++) {
+          var fb = bilder[i];
+          fb.style.visibility = i <= unter ? 'visible' : 'hidden';
+          fb.style.opacity = ''; fb.style.webkitMaskImage = ''; fb.style.maskImage = '';
+        }
+        return true;
+      }
+
       /* ---- Ganze Seite: Fenster zwischen den Abschnitten ---- */
       var tab = null, fenster = [], ro = null, SCHRITT = 8;
       function deckel() { return [].slice.call(D.querySelectorAll('#inhalt > :not(#start), body .ftr')); }
@@ -1407,7 +1540,11 @@
           if (strecke <= 0) return;
           /* Ablauf ausserhalb des Bildschirms: nichts zeichnen; weit weg auch die Bilder aus der Grafikkarte nehmen */
           if (r.bottom < -vh * 0.25 || r.top > vh * 1.25) {
-            if (!weit && (r.bottom < -vh * 2 || r.top > vh * 3)) { weit = true; if (einbau) { einbau.leeren(); kartenGL = {}; glKey = ''; } }
+            if (!weit && (r.bottom < -vh * 2 || r.top > vh * 3)) {
+              weit = true;
+              if (einbau) { einbau.leeren(); kartenGL = {}; glKey = ''; }
+              if (film) { Object.keys(film.bild).forEach(function (k) { film.bild[k].weg = true; }); film.bild = {}; film.warte = []; film.plan = ''; }
+            }
             return;
           }
           anteil = clamp(-r.top / strecke, 0, 1);
@@ -1416,13 +1553,19 @@
         weit = false;
         var phase = anteil * (n - 1);
         kamera.style.setProperty('--bau-zoom', (1 + 0.06 * anteil).toFixed(4));
-        /* Ebene vor dem Zeichnen einblenden, sonst misst sie 0 px und zeigt beim Sprung in den Ablauf nur eine Farbfläche */
-        var glOk = glBereit();
-        if (glOk && !bereich.hasAttribute('data-gl')) bereich.setAttribute('data-gl', '');
-        var g = glOk ? glZeichnen(phase) : false;
+        /* Film zwischen den Bildern, sonst der Einbau mit WebGL, sonst die Bilder mit Maske */
+        filmStart();
+        var f = filmZeichnen(phase), g = false;
+        bereich.toggleAttribute('data-film-an', f);
+        if (!f) {
+          /* Ebene vor dem Zeichnen einblenden, sonst misst sie 0 px und zeigt beim Sprung in den Ablauf nur eine Farbfläche */
+          var glOk = glBereit();
+          if (glOk && !bereich.hasAttribute('data-gl')) bereich.setAttribute('data-gl', '');
+          g = glOk ? glZeichnen(phase) : false;
+        }
         bereich.toggleAttribute('data-gl', g);
         /* ohne WebGL: die Bilder selbst, mit Maske von unten oder oben aufgedeckt (schmale Kante) */
-        for (var i = 1; i < n && !g; i++) {
+        for (var i = 1; i < n && !g && !f; i++) {
           var t = clamp((phase - (i - 1) - HALT) / (1 - 2 * HALT), 0, 1), e = weich(t), b = bilder[i], art = arten[i];
           b.style.visibility = t > 0 ? 'visible' : 'hidden';
           if (art === 'blende' || art === 'licht') {
@@ -1442,6 +1585,7 @@
         if (seite) { D.documentElement.classList.toggle('seite-ganz', an); fensterSetzen(an); tab = null; }
         if (!an) {
           bereich.removeAttribute('data-gl');
+          bereich.removeAttribute('data-film-an');
           buehne.style.visibility = '';
           bilder.forEach(function (b) { b.style.visibility = b.style.opacity = b.style.maskImage = b.style.webkitMaskImage = ''; });
           return;
