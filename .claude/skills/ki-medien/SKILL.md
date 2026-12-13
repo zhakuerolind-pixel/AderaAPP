@@ -40,13 +40,22 @@ Vor dem ersten Auftrag `node werkzeuge/ki-medien.js pruefen` laufen lassen.
 
 ## Higgsfield (Connector in claude.ai)
 
-Ist Higgsfield verbunden (Connector-Adresse `https://mcp.higgsfield.ai/mcp`), stehen die Werkzeuge
-direkt in der Sitzung bereit. Laut higgsfield.ai/mcp gibt es über 35 Modelle, z.B. Seedance 2.5,
-Kling 3.0, Nano Banana Pro, und eine Hochskalierung bis 4K.
-- Bezahlt wird mit den Credits im Higgsfield-Konto. Vor einer Serie einen kurzen Test machen und den
-  Verbrauch melden.
-- Das Angebot «365 Tage unbegrenzt» gilt nur für Seedance 2.5 in 480p (Draft). Für Tests der
-  Kamerafahrt gut, für die Website zu klein (Filmbilder am Computer 1120 px breit).
+Es gibt zwei Higgsfield-Connectors:
+- **«Higgsfield AI»** aus dem Verzeichnis von claude.ai: nur lesen (Credits, Modelle, bestehende
+  Ergebnisse). Damit lässt sich nichts erzeugen.
+- **«Higgsfield»** als eigener Connector mit der Adresse `https://mcp.higgsfield.ai/mcp`: erzeugt Bilder
+  und Filme. Hinzufügen über «Add Higgsfield to Claude» auf higgsfield.ai/mcp (Reiter Claude), danach
+  eine neue Sitzung starten.
+
+Laut higgsfield.ai/mcp gibt es über 35 Modelle, z.B. Seedance 2.5, Kling 3.0, Nano Banana Pro, und eine
+Hochskalierung bis 4K.
+- Bezahlt wird mit den Credits im Higgsfield-Konto. Vor und nach jedem Lauf den Stand abfragen
+  (`balance`) und den Verbrauch melden. Vor einer Serie einen kurzen Test machen.
+- Seedance 2.5: zuerst als Entwurf in 480p (`draft`). Gute Entwürfe innert 7 Tagen mit `draft_job_id`
+  in 1080p fertig rechnen, abgerechnet wird die ganze Länge des Entwurfs.
+- Das Angebot «365 Tage unbegrenzt» gilt nur für Seedance 2.5 in 480p (Draft). Für Tests gut, für die
+  Website reicht 480p nicht (Filmbilder am Computer 1120 px breit).
+- Nichts kaufen ohne Auftrag (Upgrade, Angebote, Credits aufladen).
 - Echte Fotos damit bereinigen (Logos, Personen, Flaschen entfernen) ist erlaubt. Nichts dazuerfinden,
   was es auf der Baustelle nicht gab.
 - Fertige Filme herunterladen und wie bei fal.ai mit `filmteile` in Einzelbilder zerlegen.
