@@ -307,7 +307,9 @@ window.ADERA_CONTENT = {
       "titel": "Rund um Ihre Immobilie.",
       "text": "Ob Sie ein Grundstück haben, eine Wohnung suchen oder eine Liegenschaft verkaufen wollen: Bei uns haben Sie einen Ansprechpartner.",
       "liste": [
-        { "icon": "grundstueck", "titel": "Projektentwicklung", "text": "Aus einem Grundstück oder einem älteren Haus machen wir ein Projekt, das sich rechnet und in dem man gerne wohnt.", "thema": "Grundstück oder Liegenschaft verkaufen" },
+        { "icon": "grundstueck", "titel": "Ankauf", "text": "Wir kaufen Grundstücke, Einfamilienhäuser und Mehrfamilienhäuser, auch mit Sanierungsbedarf. Wir prüfen jedes Angebot und sagen Ihnen offen, was möglich ist.", "thema": "Grundstück oder Liegenschaft verkaufen" },
+        { "icon": "planung", "titel": "Projektentwicklung", "text": "Aus einem Grundstück oder einem älteren Haus machen wir ein Projekt, das sich rechnet und in dem man gerne wohnt.", "thema": "Grundstück oder Liegenschaft verkaufen" },
+        { "icon": "umbau", "titel": "Umbau und Sanierung", "text": "Wir bauen ältere Häuser und Wohnungen um, von der einzelnen Wohnung bis zum ganzen Mehrfamilienhaus. Vom Kauf über die Planung bis zur Übergabe.", "thema": "Umbau oder Sanierung" },
         { "icon": "verkauf", "titel": "Verkauf", "text": "Wir verkaufen Wohnungen und Häuser, mit vollständigen Unterlagen und ehrlichen Angaben.", "thema": "Wohnung oder Haus kaufen" },
         { "icon": "vermietung", "titel": "Vermietung", "text": "Erstvermietung von Neubauten und Vermietung von bestehenden Wohnungen.", "thema": "Wohnung mieten" },
         { "icon": "bewertung", "titel": "Bewertung", "text": "Sie wollen wissen, was Ihre Liegenschaft wert ist? Wir schätzen sie nachvollziehbar ein.", "thema": "Bewertung" }
@@ -353,7 +355,7 @@ window.ADERA_CONTENT = {
       "kicker": "Kontakt",
       "titel": "Schreiben Sie uns.",
       "text": "Ob Wohnung, Haus oder Grundstück: Ein paar Angaben genügen. Wir melden uns so bald wie möglich bei Ihnen.",
-      "themen": "Wohnung oder Haus kaufen\nWohnung mieten\nGrundstück oder Liegenschaft verkaufen\nBewertung\nAnderes"
+      "themen": "Wohnung oder Haus kaufen\nWohnung mieten\nGrundstück oder Liegenschaft verkaufen\nUmbau oder Sanierung\nBewertung\nAnderes"
     },
     "impressum": {
       "vertretung": "Erolind Zhaku, Präsident des Verwaltungsrates\nTosum Zhaku, Mitglied des Verwaltungsrates",

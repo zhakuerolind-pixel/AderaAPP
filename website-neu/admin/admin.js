@@ -22,7 +22,7 @@
     'waschtisch-rundspiegel-hell', 'waschtisch-schale-messing', 'wc-schwarz-nische', 'wc-waschtisch-bronze'];
   var ICONS = [['heizung', 'Heizung'], ['lueftung', 'Lüftung'], ['sanitaer', 'Sanitär'], ['bad', 'Bad'], ['planung', 'Planung'],
     ['service', 'Service'], ['grundstueck', 'Grundstück'], ['verkauf', 'Verkauf'], ['vermietung', 'Vermietung'],
-    ['bewertung', 'Bewertung'], ['phone', 'Telefon'], ['doc', 'Dokument'], ['route', 'Route'], ['clock', 'Uhr'], ['check', 'Haken']];
+    ['bewertung', 'Bewertung'], ['umbau', 'Umbau'], ['phone', 'Telefon'], ['doc', 'Dokument'], ['route', 'Route'], ['clock', 'Uhr'], ['check', 'Haken']];
   var PAGES = [['index', 'Startseite'], ['haustechnik', 'Haustechnik'], ['immobilien', 'Immobilien'], ['impressum', 'Impressum'], ['datenschutz', 'Datenschutz']];
 
   var S = {
