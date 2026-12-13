@@ -64,7 +64,7 @@ window.ADERA_CONTENT = {
       "ablauf": "Rohinstallation",
       "ganzeSeite": true,
       "startbild": "assets/rohinstallation/04-lueftung.webp",
-      "startbildAlt": "Rohinstallation in einem Neubau: blaue Lüftungsrohre im Vorwand-Gestell, rechts das WC-Element und die Fallleitung, links die Unterputz-Armatur",
+      "startbildAlt": "Rohinstallation in einem Neubau: blaue Lüftungsrohre im Vorwand-Gestell, rechts das WC-Element und die schallgedämmte Fallleitung, links in der Wand der Unterputzkörper einer Armatur",
       "startbildHinweis": "Foto von unserer Baustelle",
       "flug": {
         "aktiv": false,
@@ -87,7 +87,7 @@ window.ADERA_CONTENT = {
       "aktiv": true,
       "kicker": "Schritt für Schritt",
       "titel": "Vom Rohbau bis zur Fertigmontage.",
-      "text": "Wählen Sie einen Ablauf: Heizung oder Lüftung. Beim Scrollen sehen Sie jeden Arbeitsschritt bis zur Übergabe.",
+      "text": "Wählen Sie einen Ablauf. Beim Scrollen sehen Sie jeden Arbeitsschritt bis zur Übergabe.",
       "medium": "phasen",
       "video": "",
       "bilderfolge": null,
@@ -101,26 +101,26 @@ window.ADERA_CONTENT = {
           "hinweis": "Visualisierung",
           "phasen": [
             { "bild": "assets/rohinstallation/01-rohbau.webp", "titel": "Rohbau", "text": "Wände und Decke stehen. Die Markierungen an der Wand zeigen, wo Leitungen und Apparate hinkommen.", "alt": "Raum im Rohbau mit Backsteinwänden und Betondecke, rote Markierungen an der linken Wand, rechts ein Fenster" },
-            { "bild": "assets/rohinstallation/02-gestell.webp", "titel": "Vorwand-Gestell", "text": "Wir stellen das Gestell für die Vorwand auf und setzen das WC-Element. Höhen und Abstände nach Plan.", "alt": "Metallgestell für die Vorwand vor der Backsteinwand, rechts ein WC-Element mit Spülkasten" },
-            { "bild": "assets/rohinstallation/03-wasser-abwasser.webp", "titel": "Wasser und Abwasser", "text": "Fallleitung, Unterputz-Armatur und die Leitungen für Kalt- und Warmwasser werden montiert.", "alt": "Vorwand-Gestell mit Fallleitung neben dem WC-Element, an der linken Wand eine Unterputz-Armatur mit Leitungen" },
-            { "bild": "assets/rohinstallation/04-lueftung.webp", "titel": "Lüftung", "text": "Die Lüftungsrohre sind eingezogen. Nach der Druckprobe wird die Vorwand beplankt.", "alt": "Blaue Lüftungsrohre im Vorwand-Gestell, rechts das WC-Element und die Fallleitung, links die Unterputz-Armatur", "hinweis": "Foto von unserer Baustelle" }
+            { "bild": "assets/rohinstallation/02-gestell.webp", "titel": "Vorwand-Gestell", "text": "Wir montieren das Gestell für die Vorwandinstallation und setzen das WC-Element. Höhen und Abstände nach Plan.", "alt": "Metallgestell für die Vorwandinstallation vor der Backsteinwand, rechts ein WC-Element mit Unterputz-Spülkasten" },
+            { "bild": "assets/rohinstallation/03-wasser-abwasser.webp", "titel": "Wasser und Abwasser", "text": "Wir montieren die Fallleitung mit Schallschutz, den Unterputzkörper der Armatur und die Leitungen für Kalt- und Warmwasser.", "alt": "Vorwand-Gestell mit schallgedämmter Fallleitung neben dem WC-Element, in der linken Wand der Unterputzkörper einer Armatur mit Leitungen" },
+            { "bild": "assets/rohinstallation/04-lueftung.webp", "titel": "Lüftung", "text": "Die Lüftungsrohre sind verlegt. Nach der Druckprüfung der Wasserleitungen wird die Vorwand beplankt.", "alt": "Blaue Lüftungsrohre im Vorwand-Gestell, rechts das WC-Element und die schallgedämmte Fallleitung, links in der Wand der Unterputzkörper einer Armatur", "hinweis": "Foto von unserer Baustelle" }
           ]
         },
         {
           "name": "Bad",
           "aktiv": false,
           "titel": "Ein Bad vom Rohbau bis zur Fertigmontage",
-          "text": "So bauen wir Heizung, Lüftung und Sanitär ein, vom nackten Beton bis zum fertigen Bad.",
+          "text": "So bauen wir Heizung, Lüftung und Sanitär in ein Bad ein, vom Rohbau bis zur Fertigmontage.",
           "thema": "Badumbau",
           "film": "assets/filme/bad",
           "phasen": [
             { "bild": "assets/adera-haustechnik/01-rohbau.webp", "titel": "Rohbau", "text": "Wände und Decke stehen. Wir zeichnen an, wo WC, Lavabo und Dusche hinkommen. Jetzt kommt die Haustechnik, lange bevor der Plattenleger da ist.", "alt": "Rohbau eines Badezimmers mit Backsteinwänden, Kernbohrung im Boden sowie Achs- und Höhenmarkierungen für WC, Lavabo und Dusche" },
             { "bild": "assets/adera-haustechnik/02-abwasser.webp", "titel": "Abwasser", "text": "Zuerst das Abwasser: Fallleitung und die Anschlüsse für WC, Lavabo und Dusche, alles mit dem richtigen Gefälle.", "alt": "Badezimmer im Rohbau mit schwarzer Fallleitung, Abwasseranschlüssen für WC und Lavabo und Duschrinne", "uebergang": "blende" },
-            { "bild": "assets/adera-haustechnik/03-wasser.webp", "titel": "Wasserleitungen", "text": "Installationselemente für WC und Lavabo, dann Kalt- und Warmwasser bis zu jeder Entnahmestelle. Bevor etwas zugemacht wird, machen wir die Druckprobe.", "alt": "Vorwand-Montageelemente für WC und Lavabo mit Rohr-in-Rohr-Leitungen und Druckprüfpumpe", "uebergang": "blende" },
-            { "bild": "assets/adera-haustechnik/04-heizung.webp", "titel": "Heizung", "text": "Zuerst die Dämmung, dann die Rohre der Bodenheizung. Sie liegen später im Unterlagsboden.", "alt": "Fussbodenheizung mit roten Heizrohren auf Systemplatten vor der Installationswand", "uebergang": "unten" },
-            { "bild": "assets/adera-haustechnik/05-lueftung.webp", "titel": "Lüftung", "text": "Die Lüftungsrohre liegen seit dem Rohbau in der Betondecke. Im Bad schliessen wir das Abluftventil in der Vorwand an. So zieht die Komfortlüftung die feuchte Luft ab, ohne dass Sie das Fenster aufreissen müssen.", "alt": "Weisses Lüftungsrohr aus der Decke mit Anschlusskasten für das Abluftventil in der Vorwand oberhalb des WC-Elements", "uebergang": "oben" },
-            { "bild": "assets/adera-haustechnik/06-ausbau.webp", "titel": "Ausbau", "text": "Unterlagsboden, Vorwand, Abdichtung und Platten. Die Anschlüsse sind schon da, wo später WC, Lavabo und Dusche hinkommen.", "alt": "Bad im Ausbau mit gespachtelter Vorwand, Abdichtung im Duschbereich und ersten Grossformatplatten", "uebergang": "unten" },
-            { "bild": "assets/adera-haustechnik/07-fertigmontage.webp", "titel": "Fertigmontage", "text": "Zum Schluss montieren wir WC, Lavabo, Dusche und Armaturen. Dann gehört das Bad Ihnen.", "alt": "Fertiges Badezimmer mit Wand-WC, Waschtisch aus Eiche, rundem LED-Spiegel und bodenebener Dusche", "uebergang": "blende" }
+            { "bild": "assets/adera-haustechnik/03-wasser.webp", "titel": "Wasserleitungen", "text": "Installationselemente für WC und Lavabo, dann Kalt- und Warmwasser bis zu jeder Entnahmestelle. Bevor die Vorwand geschlossen wird, machen wir die Druckprüfung.", "alt": "Vorwand-Montageelemente für WC und Lavabo mit Rohr-in-Rohr-Leitungen und Druckprüfpumpe", "uebergang": "blende" },
+            { "bild": "assets/adera-haustechnik/04-heizung.webp", "titel": "Heizung", "text": "Zuerst die Wärme- und Trittschalldämmung, dann die Rohre der Fussbodenheizung. Sie liegen später im Unterlagsboden.", "alt": "Fussbodenheizung mit roten Heizrohren auf Systemplatten vor der Installationswand", "uebergang": "unten" },
+            { "bild": "assets/adera-haustechnik/05-lueftung.webp", "titel": "Lüftung", "text": "Die Lüftungsrohre liegen seit dem Rohbau in der Betondecke. Im Bad schliessen wir den Anschlusskasten für das Abluftventil in der Vorwand an. Die Komfortlüftung führt die feuchte Luft laufend ab, auch bei geschlossenem Fenster.", "alt": "Weisses Lüftungsrohr aus der Decke mit Anschlusskasten für das Abluftventil in der Vorwand oberhalb des WC-Elements", "uebergang": "oben" },
+            { "bild": "assets/adera-haustechnik/06-ausbau.webp", "titel": "Ausbau", "text": "Unterlagsboden, Beplankung der Vorwand, Abdichtung und Platten. Die Anschlüsse sind schon da, wo später WC, Lavabo und Dusche hinkommen.", "alt": "Bad im Ausbau mit gespachtelter Vorwand, Abdichtung im Duschbereich und ersten Grossformatplatten", "uebergang": "unten" },
+            { "bild": "assets/adera-haustechnik/07-fertigmontage.webp", "titel": "Fertigmontage", "text": "Zum Schluss montieren wir WC, Lavabo, Dusche und Armaturen, prüfen die Funktion und übergeben Ihnen das Bad.", "alt": "Fertiges Badezimmer mit Wand-WC, Waschtisch aus Eiche, rundem LED-Spiegel und bodenebener Dusche", "uebergang": "blende" }
           ]
         },
         {
@@ -130,11 +130,11 @@ window.ADERA_CONTENT = {
           "text": "So ersetzen wir eine Ölheizung durch eine Luft-Wasser-Wärmepumpe, von der Aufnahme bis zur Inbetriebnahme.",
           "thema": "Heizung oder Wärmepumpe",
           "phasen": [
-            { "bild": "assets/adera-haustechnik/heizung/01-bestand.webp", "titel": "Bestand", "text": "Zuerst nehmen wir Ihre Ölheizung auf: Kessel, Tank, Warmwasser und Verteilung. Daraus legen wir die neue Wärmepumpe aus.", "alt": "Heizraum im Keller mit alter Ölheizung: Heizkessel mit blauem Ölbrenner, Abgasrohr zum Kamin, alter Warmwasserspeicher, Heizungsverteilung mit Umwälzpumpe, rotes Ausdehnungsgefäss und Ölleitung mit Filter" },
+            { "bild": "assets/adera-haustechnik/heizung/01-bestand.webp", "titel": "Bestand", "text": "Zuerst nehmen wir Ihre Ölheizung auf: Kessel, Tank, Warmwasser und Verteilung. Aus dem Ölverbrauch der letzten Jahre und den Angaben zum Haus bestimmen wir die Heizleistung der neuen Wärmepumpe.", "alt": "Heizraum im Keller mit alter Ölheizung: Heizkessel mit blauem Ölbrenner, Abgasrohr zum Kamin, alter Warmwasserspeicher, Heizungsverteilung mit Umwälzpumpe, rotes Ausdehnungsgefäss und Ölleitung mit Filter" },
             { "bild": "assets/adera-haustechnik/heizung/02-demontage.webp", "titel": "Demontage", "text": "Wir bauen Kessel, Brenner, Speicher und die alten Leitungen aus. Der Öltank wird gereinigt und entsorgt, der Kaminanschluss dicht verschlossen.", "alt": "Leerer Heizraum nach dem Rückbau: verschlossener Kaminanschluss, gekappte Heizleitungen unter der Decke, Schmutzränder an der Wand und Abdrücke von Kessel und Speicher am Boden", "uebergang": "oben" },
-            { "bild": "assets/adera-haustechnik/heizung/03-vorbereitung.webp", "titel": "Vorbereitung", "text": "Wir machen die Kernbohrungen für die Leitungen zur Wärmepumpe im Freien. Dazu kommen die Halterungen für Pumpengruppe und Inneneinheit und ein Anschluss ans Abwasser.", "alt": "Heizraum in der Vorbereitung: zwei Edelstahlleitungen aus Kernbohrungen in der Seitenwand, verzinkte Halterungen an der Rückwand und ein neuer Ablaufstutzen am Boden", "uebergang": "blende" },
-            { "bild": "assets/adera-haustechnik/heizung/04-montage.webp", "titel": "Montage", "text": "Speicher, Inneneinheit, Pumpengruppe und Ausdehnungsgefäss werden montiert und mit Edelstahlrohren verbunden. Vor dem Dämmen machen wir die Druckprobe.", "alt": "Heizraum während der Montage: Warmwasser- und Pufferspeicher, Inneneinheit der Wärmepumpe, Pumpengruppe, Abscheider, Sicherheitsventil mit Manometer und Ausdehnungsgefäss, verbunden mit noch ungedämmten Edelstahlleitungen", "uebergang": "unten" },
-            { "bild": "assets/adera-haustechnik/heizung/05-inbetriebnahme.webp", "titel": "Inbetriebnahme", "text": "Wir dämmen alle Leitungen, füllen und entlüften die Anlage und stellen sie ein. Dann zeigen wir Ihnen, wie Sie die Wärmepumpe bedienen.", "alt": "Fertiger Heizraum mit Wärmepumpe: Warmwasser- und Pufferspeicher, Inneneinheit mit eingeschalteter Anzeige, Pumpengruppe in schwarzer Dämmschale und hellgrau gedämmte Leitungen bis unter die Decke", "uebergang": "blende" }
+            { "bild": "assets/adera-haustechnik/heizung/03-vorbereitung.webp", "titel": "Vorbereitung", "text": "Wir machen die Kernbohrungen für die Leitungen zum Aussengerät der Wärmepumpe. Dazu kommen die Halterungen für Pumpengruppe und Inneneinheit und ein Anschluss ans Abwasser.", "alt": "Heizraum in der Vorbereitung: zwei Edelstahlleitungen aus Kernbohrungen in der Seitenwand, verzinkte Halterungen an der Rückwand und ein neuer Ablaufstutzen am Boden", "uebergang": "blende" },
+            { "bild": "assets/adera-haustechnik/heizung/04-montage.webp", "titel": "Montage", "text": "Speicher, Inneneinheit, Pumpengruppe und Ausdehnungsgefäss werden montiert und mit Edelstahlrohren verbunden. Vor dem Dämmen machen wir die Druckprüfung.", "alt": "Heizraum während der Montage: Warmwasser- und Pufferspeicher, Inneneinheit der Wärmepumpe, Pumpengruppe, Abscheider, Sicherheitsventil mit Manometer und Ausdehnungsgefäss, verbunden mit noch ungedämmten Edelstahlleitungen", "uebergang": "unten" },
+            { "bild": "assets/adera-haustechnik/heizung/05-inbetriebnahme.webp", "titel": "Inbetriebnahme", "text": "Wir dämmen alle Leitungen, füllen und entlüften die Anlage und regulieren sie ein. Dann zeigen wir Ihnen, wie Sie die Wärmepumpe bedienen.", "alt": "Fertiger Heizraum mit Wärmepumpe: Warmwasser- und Pufferspeicher, Inneneinheit mit eingeschalteter Anzeige, Pumpengruppe in schwarzer Dämmschale und hellgrau gedämmte Leitungen bis unter die Decke", "uebergang": "blende" }
           ]
         },
         {
@@ -161,10 +161,10 @@ window.ADERA_CONTENT = {
         { "titel": "Abwasser", "text": "Zuerst das Abwasser: Grundleitung, Fallleitung und die Anschlüsse für WC, Lavabo, Dusche und Badewanne, alles mit dem richtigen Gefälle." },
         { "titel": "Wasserleitungen", "text": "Installationselemente für WC und Lavabo, dann Kalt- und Warmwasser bis zu jeder Entnahmestelle." },
         { "titel": "Heizung", "text": "Wärmepumpe, Speicher und Bodenheizung. Beim Wechsel von Öl oder Gas zur Wärmepumpe klären wir zuerst vor Ort ab, was Ihr Haus braucht." },
-        { "titel": "Lüftung", "text": "Die Komfortlüftung bringt frische Luft in die Zimmer und zieht die feuchte Luft aus dem Bad ab. Ohne dass Sie die Fenster aufreissen müssen." },
-        { "titel": "Druckprobe", "text": "Bevor etwas zugemacht wird, prüfen wir die Leitungen auf Dichtheit. Was nicht stimmt, sollen wir finden, nicht Sie." },
-        { "titel": "Ausbau", "text": "Estrich, Vorwand, Platten. Wenn Sie möchten, koordinieren wir den ganzen Umbau mit Plattenleger, Elektriker und Maler." },
-        { "titel": "Fertigmontage", "text": "WC, Lavabo, Dusche, Badewanne und Armaturen. Bevor wir übergeben, kontrollieren wir unsere Arbeit selber. Dann gehört das Bad Ihnen." }
+        { "titel": "Lüftung", "text": "Die Komfortlüftung bringt frische Luft in die Zimmer und führt die feuchte Luft aus dem Bad ab, auch bei geschlossenen Fenstern." },
+        { "titel": "Druckprüfung", "text": "Bevor Wände und Böden geschlossen werden, prüfen wir die Leitungen auf Dichtheit." },
+        { "titel": "Ausbau", "text": "Unterlagsboden, Vorwand, Platten. Wenn Sie möchten, koordinieren wir den ganzen Umbau mit Plattenleger, Elektriker und Maler." },
+        { "titel": "Fertigmontage", "text": "WC, Lavabo, Dusche, Badewanne und Armaturen. Vor der Übergabe kontrollieren wir unsere Arbeit selbst: Dichtheit und Funktion." }
       ]
     },
     "zahlen": {
@@ -184,20 +184,20 @@ window.ADERA_CONTENT = {
       "titel": "Heizung, Lüftung und Sanitär aus einem Betrieb.",
       "text": "Heizung, Lüftung und Sanitär können Sie bei uns zusammen in Auftrag geben. Dann stimmen wir die Arbeiten untereinander ab.",
       "liste": [
-        { "icon": "heizung", "titel": "Heizung & Wärmepumpen", "text": "Beim Wechsel von Öl oder Gas zur Wärmepumpe klären wir zuerst vor Ort ab, was Ihr Haus braucht. In Neubauten installieren wir die ganze Heizung samt Heizkörpern oder Bodenheizung.", "thema": "Heizung oder Wärmepumpe", "bild": "assets/img/leistung-heizung-900.jpg", "alt": "Visualisierung: Aussengerät einer Luft-Wasser-Wärmepumpe neben einem Einfamilienhaus, auf einem Betonsockel mit Kondensatablauf ins Kiesbett", "hinweis": "Visualisierung" },
+        { "icon": "heizung", "titel": "Heizung & Wärmepumpen", "text": "Beim Wechsel von Öl oder Gas zur Wärmepumpe nehmen wir zuerst die bestehende Anlage vor Ort auf und bestimmen die nötige Heizleistung. In Neubauten installieren wir die ganze Heizung mit Heizkörpern oder Fussbodenheizung.", "thema": "Heizung oder Wärmepumpe", "bild": "assets/img/leistung-heizung-900.jpg", "alt": "Visualisierung: Aussengerät einer Luft-Wasser-Wärmepumpe neben einem Einfamilienhaus, auf einem Betonsockel mit Kondensatablauf ins Kiesbett", "hinweis": "Visualisierung" },
         { "icon": "lueftung", "titel": "Lüftung", "text": "Für Wohnungen und Einfamilienhäuser installieren wir Komfortlüftungen, für Gewerbebauten planen wir grössere Lüftungsanlagen. Bestehende Anlagen warten wir, samt Filterwechsel.", "thema": "Lüftung", "bild": "assets/img/leistung-lueftung-900.jpg", "alt": "Visualisierung: Komfortlüftungsgerät in einem Technikraum mit vier Anschlüssen, gedämmten Leitungen für Aussen- und Fortluft und Kondensatablauf", "hinweis": "Visualisierung" },
-        { "icon": "sanitaer", "titel": "Sanitär", "text": "Im Neubau verlegen wir Wasser- und Abwasserleitungen. Alte Leitungen ersetzen wir auch in bewohnten Häusern. Dazu kommen Reparaturen an Armaturen und Spülkästen.", "thema": "Sanitär", "bild": "assets/img/leistung-sanitaer-900.jpg", "alt": "Visualisierung: Hausanschluss mit Absperrventil, Wasserzähler, Filter und Druckreduzierventil, daneben Verteiler für Kalt- und Warmwasser", "hinweis": "Visualisierung" },
+        { "icon": "sanitaer", "titel": "Sanitär", "text": "Im Neubau verlegen wir Trinkwasser- und Abwasserleitungen und montieren WC, Lavabo und Dusche. Alte Leitungen ersetzen wir auch in bewohnten Häusern. Dazu kommen Reparaturen an Armaturen und Spülkästen.", "thema": "Sanitär", "bild": "assets/img/leistung-sanitaer-900.jpg", "alt": "Visualisierung: Hauswasseranschluss mit Hauptabsperrventil, Wasserzähler, Rückspülfilter und Druckreduzierventil, daneben Verteiler für Kalt- und Warmwasser", "hinweis": "Visualisierung" },
         { "icon": "bad", "titel": "Badumbau", "text": "Beim Umbau Ihres Bads machen wir die Sanitärarbeiten. Wenn Sie möchten, koordinieren wir den ganzen Umbau mit Plattenleger, Elektriker und Maler.", "thema": "Badumbau", "bild": "assets/img/leistung-bad-900.jpg", "alt": "Badezimmer in Betonoptik mit Badewanne, Waschtisch aus Holz und schwarzen Armaturen", "hinweis": "" },
         { "icon": "planung", "titel": "Planung", "text": "Wir planen Heizung, Lüftung und Sanitär für Neu- und Umbauten. Was wir planen, können wir auch selber ausführen und warten.", "thema": "Planung", "bild": "assets/img/leistung-planung-900.jpg", "alt": "Visualisierung: Besprechung auf der Baustelle, eine Hand zeigt auf einen Grundriss mit eingezeichneten Leitungen", "hinweis": "Visualisierung" },
-        { "icon": "service", "titel": "Service & Wartung", "text": "Wir warten Heizungen und Lüftungsanlagen und reparieren, was ausfällt. Bei einer Störung erreichen Sie uns auch nachts und am Wochenende.", "thema": "Störung oder Reparatur", "bild": "assets/img/leistung-service-900.jpg", "alt": "Visualisierung: Filterwechsel an einem Komfortlüftungsgerät", "hinweis": "Visualisierung" }
+        { "icon": "service", "titel": "Service & Wartung", "text": "Wir warten Heizungen und Lüftungsanlagen und beheben Störungen. Unseren Störungsdienst erreichen Sie auch nachts und am Wochenende.", "thema": "Störung oder Reparatur", "bild": "assets/img/leistung-service-900.jpg", "alt": "Visualisierung: Filterwechsel an einem Komfortlüftungsgerät", "hinweis": "Visualisierung" }
       ]
     },
     "band": {
       "aktiv": true,
-      "kicker": "24h-Service",
-      "titel": "Störung? Wir sind rund um die Uhr erreichbar.",
+      "kicker": "Störungsdienst",
+      "titel": "Rund um die Uhr erreichbar.",
       "text": "Bei Störungen an Heizung, Lüftung oder Sanitär rufen Sie uns an, auch nachts und am Wochenende.",
-      "button": "Jetzt anrufen",
+      "button": "Anrufen",
       "ziel": "telefon"
     },
     "projekte": {
@@ -232,7 +232,7 @@ window.ADERA_CONTENT = {
       "titel": "So arbeiten wir.",
       "liste": [
         { "titel": "Klare Offerten", "text": "In der Offerte steht, was wir machen und was es kostet. Was Sie nicht brauchen, bieten wir nicht an." },
-        { "titel": "Vor der Übergabe kontrolliert", "text": "Bevor wir eine Anlage übergeben, prüfen wir unsere Arbeit selber. Was nicht stimmt, sollen wir finden, nicht Sie." },
+        { "titel": "Vor der Übergabe kontrolliert", "text": "Bevor wir eine Anlage übergeben, prüfen wir unsere Arbeit selbst: Dichtheit, Funktion und Einstellungen." },
         { "titel": "Ein fester Ansprechpartner", "text": "Während des ganzen Auftrags haben Sie bei uns denselben Ansprechpartner. So müssen Sie nichts zweimal erklären." }
       ]
     },
@@ -248,12 +248,12 @@ window.ADERA_CONTENT = {
     },
     "jobs": {
       "aktiv": true,
-      "kicker": "Arbeiten bei uns",
-      "titel": "Für Fachleute und Lernende",
-      "text": "Wir bilden Lernende aus und unterstützen unser Team bei Weiterbildungen. Schicken Sie Ihre Bewerbung per E-Mail an info@aderapartner.ch. Fragen beantworten wir auch am Telefon.",
+      "kicker": "Lehre und Stellen",
+      "titel": "Wir sind ein Lehrbetrieb.",
+      "text": "Du suchst eine Lehrstelle in der Gebäudetechnik? Am besten kommst du zuerst bei uns schnuppern. Schick deine Bewerbung mit Lebenslauf und Zeugnissen an info@aderapartner.ch. Fragen beantworten wir dir auch am Telefon unter 056 402 10 00.",
       "liste": [
-        { "art": "Spontanbewerbung", "titel": "Monteur/in Sanitär, Heizung oder Lüftung", "text": "Mit abgeschlossener Lehre EFZ als Sanitärinstallateur/in, Heizungsinstallateur/in oder Lüftungsanlagenbauer/in." },
-        { "art": "Schnupperlehre", "titel": "Sanitärpraktiker/in EBA", "text": "Zwei Jahre Lehre, danach ist in der Regel eine verkürzte Lehre als Sanitärinstallateur/in EFZ möglich." }
+        { "art": "Lehre", "titel": "Schnupperlehre und Lehrstelle", "text": "In der Schnupperlehre siehst du, wie wir arbeiten, und wir lernen dich kennen. Danach kannst du dich bei uns für eine Lehrstelle bewerben." },
+        { "art": "Spontanbewerbung", "titel": "Monteur/in Sanitär, Heizung oder Lüftung", "text": "Mit abgeschlossener Lehre EFZ als Sanitärinstallateur/in, Heizungsinstallateur/in oder Lüftungsanlagenbauer/in. Weiterbildungen unterstützen wir." }
       ]
     },
     "kontakt": {
