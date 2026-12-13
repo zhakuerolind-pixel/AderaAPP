@@ -70,6 +70,8 @@
     ['haustechnik', 'immobilien'].forEach(function (key) {
       if (c[key] && c[key].zahlen === undefined && def && def[key] && def[key].zahlen) c[key].zahlen = JSON.parse(JSON.stringify(def[key].zahlen));
     });
+    /* Referenzen Immobilien (neu): aus content.js übernehmen, solange der Bereich noch nie gespeichert wurde */
+    if (c.immobilien && c.immobilien.projekte === undefined && def && def.immobilien && def.immobilien.projekte) c.immobilien.projekte = JSON.parse(JSON.stringify(def.immobilien.projekte));
     return c;
   }
   /* Mehrere Abläufe pro Seite (story.kapitel). Ältere Inhalte haben nur die Liste «phasen»:
@@ -280,7 +282,7 @@
     var n = [{ href: '#angebot', t: 'Angebot' }];
     if (co.story && co.story.aktiv && (!heroKapitel(co) || restKapitel(co).length)) n.push({ href: '#ablauf', t: 'Ablauf' });
     if (key === 'immobilien' && co.objekt3d && co.objekt3d.aktiv && list(co.objekt3d.wohnungen).length) n.push({ href: '#wohnungen', t: 'Wohnungen' });
-    if (key === 'haustechnik' && co.projekte && co.projekte.aktiv && list(co.projekte.liste).length) n.push({ href: '#projekte', t: 'Projekte' });
+    if (co.projekte && co.projekte.aktiv && list(co.projekte.liste).length) n.push({ href: '#projekte', t: key === 'immobilien' ? 'Referenzen' : 'Projekte' });
     if (key === 'immobilien' && hatObjekte(co)) n.push({ href: '#objekte', t: 'Objekte' });
     if (co.team && co.team.aktiv) n.push({ href: '#unternehmen', t: 'Unternehmen' });
     if (co.jobs && co.jobs.aktiv) n.push({ href: '#jobs', t: 'Jobs' });
@@ -690,6 +692,13 @@
   }
 
   /* ---------- Projekte (horizontal) ---------- */
+  /* Haustechnik: Projektfotos. Immobilien: Referenzen. Pro Foto freiwillig ein Bildbeschrieb (alt), ein Hinweis
+     im Bild (z.B. «Foto» oder «Visualisierung») und eine grosse Fassung für die Grossansicht (gross, gleicher
+     Name mit Zusatz, z.B. «-gross»; gilt nicht mehr, wenn im Admin ein anderes Bild gewählt wird). */
+  function projektGross(x) {
+    var b = String(x.bild || ''), g = String(x.gross || '');
+    return g && g.indexOf(b.replace(/\.[a-z0-9]+$/i, '') + '-') === 0 ? g : b;
+  }
   function projects(co) {
     var P = co.projekte || {}, items = list(P.liste).filter(function (x) { return x.bild; });
     if (!P.aktiv || !items.length) return '';
@@ -698,7 +707,9 @@
       '<div>' + (P.text ? '<p class="lead">' + esc(P.text) + '</p>' : '') +
       '<div class="hs__nav"><button type="button" data-hs="-1" aria-label="Zurück">' + icon('left') + '</button><button type="button" data-hs="1" aria-label="Weiter">' + icon('right') + '</button></div></div></div></div>' +
       '<div class="hs__row" tabindex="0" aria-label="Projektfotos">' + items.map(function (x, i) {
-        return '<button type="button" class="hs__item" data-lb="' + i + '">' + pic(x.bild, x.titel, '(max-width: 700px) 78vw, 30vw') +
+        var note = String(x.hinweis || '').trim();
+        return '<button type="button" class="hs__item" data-lb="' + i + '">' + pic(x.bild, x.alt || x.titel, '(max-width: 700px) 78vw, 30vw') +
+          (note ? '<span class="hero__tag">' + esc(note) + '</span>' : '') +
           '<span class="hs__cap">' + esc(x.titel) + '</span></button>';
       }).join('') + '</div>' +
       '<div class="hs__bar" aria-hidden="true"><span></span></div>' +
@@ -836,7 +847,9 @@
      ====================================================================== */
   function companyPage(key) {
     var co = C[key];
-    return header(key, co) + '<main id="inhalt">' + hero(key, co) + ticker(co) + story(key, co) + (key === 'immobilien' ? objekt3d(co) : '') + zahlen(co) + services(co) + band(co) +
+    /* Immobilien: Referenzen gleich nach den Zahlen, Haustechnik: Projektfotos nach dem Band */
+    return header(key, co) + '<main id="inhalt">' + hero(key, co) + ticker(co) + story(key, co) + (key === 'immobilien' ? objekt3d(co) : '') + zahlen(co) +
+      (key === 'immobilien' ? projects(co) : '') + services(co) + band(co) +
       (key === 'haustechnik' ? projects(co) : objects(co)) + values(co) + team(co) + jobs(co) + contact(key, co) + '</main>' + footer(key, co);
   }
 
@@ -2177,7 +2190,11 @@
       e.preventDefault();
       row.scrollBy({ left: (e.key === 'ArrowRight' ? 1 : -1) * row.clientWidth * 0.8, behavior: REDUCED ? 'auto' : 'smooth' });
     });
-    var items = list(C.haustechnik.projekte.liste).filter(function (x) { return x.bild; });
+    var P = (C[PAGE] && C[PAGE].projekte) || {};
+    var items = list(P.liste).filter(function (x) { return x.bild; }).map(function (x) {
+      var note = String(x.hinweis || '').trim();
+      return { bild: projektGross(x), titel: (x.titel || '') + (note ? ' · ' + note : ''), alt: x.alt || '' };
+    });
     on(row, 'click', function (e) { var b = e.target.closest('[data-lb]'); if (b) lightbox(items, +b.getAttribute('data-lb'), b); });
     layout();
   }
@@ -2212,7 +2229,7 @@
       LB._i = (k + n) % n;
       var it = LB._items[LB._i], img = LB.querySelector('img');
       img.src = bigSrc(it.bild);
-      img.alt = it.titel || '';
+      img.alt = it.alt || it.titel || '';
       LB.querySelector('figcaption').textContent = it.titel || '';
     }
     function close() { LB.classList.remove('is-open'); BODY.style.overflow = ''; if (LB._from) LB._from.focus(); }

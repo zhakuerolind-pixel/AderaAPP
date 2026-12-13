@@ -149,6 +149,8 @@
     ['haustechnik', 'immobilien'].forEach(function (key) {
       if (c[key] && c[key].zahlen === undefined && def && def[key] && def[key].zahlen) c[key].zahlen = clone(def[key].zahlen);
     });
+    /* neuer Bereich «Referenzen» Immobilien (gleich wie in site.js) */
+    if (c.immobilien && c.immobilien.projekte === undefined && def && def.immobilien && def.immobilien.projekte) c.immobilien.projekte = clone(def.immobilien.projekte);
     return c;
   }
   function lines(s) { return String(s || '').split(/\r?\n/).map(function (x) { return x.trim(); }).filter(Boolean); }
@@ -462,6 +464,7 @@
       def(k + '-oben', g, 'Startbereich', k, 'top', function () { return buildHero(k); });
       def(k + '-ablauf', g, 'Bauablauf', k, 'ablauf', function () { return buildStory(k); }, { flag: 'story' });
       def(k + '-zahlen', g, 'Zahlen', k, 'zahlen', function () { return buildZahlen(k); }, { flag: 'zahlen' });
+      if (k === 'immobilien') def(k + '-referenzen', g, 'Referenzen', k, 'projekte', function () { return buildReferenzen(k); }, { flag: 'projekte' });
       def(k + '-angebot', g, 'Angebot', k, 'angebot', function () { return buildAngebot(k); });
       def(k + '-band', g, k === 'haustechnik' ? 'Störungsdienst' : 'Hinweis-Band', k, 'band', function () { return buildBand(k); }, { flag: 'band' });
       if (k === 'haustechnik') def(k + '-projekte', g, 'Projektfotos', k, 'projekte', function () { return buildProjekte(k); }, { flag: 'projekte' });
@@ -1076,6 +1079,22 @@
         }
       }),
       grp('Wenn keine Objekte ausgeschrieben sind', null, [sw(O, 'leerZeigen', 'Abschnitt trotzdem zeigen', { def: false, hint: 'Aus: Ohne Objekte verschwindet der Abschnitt samt Menüpunkt, damit kein leerer Kasten auf der Seite steht.' }), txt(O, 'leerTitel', 'Titel'), area(O, 'leerText', 'Text')])];
+  }
+  /* Referenzen Immobilien: gleiche Darstellung wie die Projektfotos der Haustechnik, dazu Bildbeschrieb und Hinweis im Bild.
+     «gross» (grosse Fassung für die Grossansicht) gilt nur, solange das Bild nicht ausgetauscht wird. */
+  function buildReferenzen(k) {
+    var P = obj(S.c[k], 'projekte');
+    return [aktiv(P), grp('Text', null, [txt(P, 'kicker', 'Kleine Zeile'), area(P, 'titel', 'Titel', { rows: 2 }), area(P, 'text', 'Text')]),
+      listEd(P, 'liste', 'Bilder', {
+        item: 'Bild', open: false, thumb: function (it) { return it.bild; },
+        hint: 'Nur eigene Bauten. Keine Gesichter, keine Autokennzeichen, keine fremden Logos. Ortsnamen erst nach Freigabe.',
+        make: function () { return { bild: '', titel: '', alt: '', hinweis: 'Foto' }; },
+        fields: function (it, i, re) {
+          return [media(it, 'bild', 'Bild', 'image', { on: re }), txt(it, 'titel', 'Titel', { ph: 'z.B. Mehrfamilienhaus, Neubau' }),
+            txt(it, 'alt', 'Bildbeschrieb', { hint: 'Was auf dem Bild zu sehen ist. Für Suchmaschinen und Screenreader.' }),
+            txt(it, 'hinweis', 'Hinweis im Bild', { list: ['Foto', 'Visualisierung'], hint: 'Echte Fotos: «Foto». Mit KI erstellte oder bearbeitete Bilder: «Visualisierung».' })];
+        }
+      })];
   }
   function buildZahlen(k) {
     var Z = obj(S.c[k], 'zahlen'), im = k === 'immobilien';
