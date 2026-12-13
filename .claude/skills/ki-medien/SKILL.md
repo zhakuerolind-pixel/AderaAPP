@@ -24,13 +24,27 @@ Vor dem ersten Auftrag `node werkzeuge/ki-medien.js pruefen` laufen lassen.
    (hoch) eintragen, `story.medium` auf `bilder` setzen.
 5. **Hinweis**: `story.hinweis` auf «Visualisierung» setzen. Pflicht bei allem, was von der KI kommt (UWG).
 
+## Modellwahl (Test Dezember 2026, Drohnenflug Tiefbau → Rohbau)
+
+- **Kling 4.0** (`kling/v4/image-to-video`): hält Start- und Endbild genau (mittlere Abweichung 2–5).
+  Mehrere Filme lassen sich ohne Sprung aneinanderhängen. Ca. USD 1.20 pro 5 s in 1080p.
+  Erste Wahl für die Website.
+- **Seedance 2.5** (`bytedance/seedance-2.5/image-to-video`): ruhige Kamerafahrt, aber Anfang und Ende
+  weichen vom Start- und Endbild ab (Kamera steht anders, Abweichung über 20). Ca. USD 5.80 pro 5 s
+  in 1080p. Nur für einzelne Filme ohne Anschluss, z.B. Social Media.
+- Beide liefern Ton mit (Baustellengeräusche). Auf der Website laufen die Filme ohne Ton.
+- Drohnen-Look: im Prompt «Real drone footage, not a render», «natural overcast daylight, muted
+  true-to-life colours, no HDR» und die Kamerabewegung genau beschreiben. Für eine neue Kamerasicht
+  zuerst das Endbild aus dieser Sicht machen (`bild --bild <stufe> --prompt-datei ...`), dann den Film.
+- Prüfen mit Kontaktbogen und Abweichung erstes/letztes Bild zu Start-/Endbild.
+
 ## Bildsprache
 
 - Schweiz, Kanton Aargau, Agglomeration (z.B. Limmattal): sanfte Hügel, Wald am Horizont,
   Einfamilien- und Mehrfamilienhäuser mit Flachdach oder Satteldach, Verputz hell, Holz-Metall-Fenster.
 - Leeres Grundstück mit Baugespann (Profilstangen), Wiese, Strasse mit Trottoir.
 - Baustelle realistisch: Baugrube mit Baugrubensicherung, Turmdrehkran, Gerüst mit Netz,
-  Bauzaun ohne Firmenlogos.
+  Bauzaun ohne fremde Firmenlogos (die eigene Adera-Blache ist erwünscht).
 - Fertig: Umgebung gestaltet, warmes Licht in den Fenstern, Dämmerung.
 - Bad: Vorwandinstallation mit Montageelementen, Leitungen, Unterputzkörper; dann beplankt
   und abgedichtet; dann Platten; dann Fertigmontage. Nie eine Marke oder ein Logo zeigen.
