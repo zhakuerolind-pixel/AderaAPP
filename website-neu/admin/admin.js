@@ -727,7 +727,10 @@
     var start = grp('Start mit dem Bauablauf', 'Statt der Startbilder füllt der Bauablauf den ganzen Bildschirm, Titel und Buttons stehen darauf. Beim Scrollen baut sich alles Schritt für Schritt auf. Die Bilder unten werden dann nicht gezeigt.', [
       sw(x, 'buehne', 'Seite mit dem Bauablauf im Vollbild beginnen', { def: false, hint: 'Geht nur, wenn der Bauablauf eingeschaltet ist und als Bauphasen läuft.' }),
       abl.length ? pick(x, 'ablauf', 'Welcher Ablauf', [['', 'Der erste Ablauf']].concat(abl), { redo: true }) : null,
-      sw(x, 'ganzeSeite', 'Bauablauf über die ganze Seite', { def: true, hint: 'Das Bild bleibt beim Scrollen hinter allen Abschnitten stehen. Zwischen den Abschnitten sieht man den Bau, dort kommt jeweils ein Schritt dazu. Aus: Der Ablauf läuft nur oben im Startbereich.' })]);
+      sw(x, 'ganzeSeite', 'Bauablauf über die ganze Seite', { def: true, hint: 'Das Bild bleibt beim Scrollen hinter allen Abschnitten stehen. Zwischen den Abschnitten sieht man den Bau, dort kommt jeweils ein Schritt dazu. Aus: Der Ablauf läuft nur oben im Startbereich.' }),
+      media(x, 'startbild', 'Eigenes Startbild', 'image', { none: 'Kein eigenes Startbild, Titel und Buttons stehen auf dem ersten Bild vom Ablauf', hint: 'Nur mit «Bauablauf über die ganze Seite». Oben steht dann dieses Bild, der Ablauf beginnt beim Scrollen mit seinem ersten Bild. Gut für ein echtes Foto vom fertigen Schritt.' }),
+      txt(x, 'startbildAlt', 'Bildbeschreibung Startbild', { ph: 'z.B. Rohinstallation mit Lüftungsrohren im Vorwand-Gestell' }),
+      txt(x, 'startbildHinweis', 'Hinweis im Startbild', { ph: 'z.B. Foto von unserer Baustelle', hint: 'Bei KI-Bildern und Renderings «Visualisierung» eintragen.' })]);
     var fl = obj(x, 'flug');
     var flug = grp('Kamerafahrt am Anfang', 'Ganz oben läuft beim Scrollen ein Film über den ganzen Bildschirm, Titel und Buttons stehen auf dem ersten Bild. Die Filmbilder liegen in einem Ordner mit flug.json (gemacht mit werkzeuge/ki-medien.js).', [
       sw(fl, 'aktiv', 'Seite mit der Kamerafahrt beginnen', { def: false }),
@@ -754,7 +757,8 @@
         return [media(it, 'bild', 'Bild', 'image', { on: function () { re2(); if (re) re(); } }), txt(it, 'titel', 'Titel', { ph: 'z.B. Rohbau' }),
           area(it, 'text', 'Text', { rows: 2, max: 180, hint: 'Ein bis zwei kurze Sätze.' }),
           i > 0 ? pick(it, 'uebergang', 'So kommt das Bild', [['', 'Automatisch (letztes Bild von oben, sonst von unten)'], ['unten', 'Von unten nach oben (das Haus wächst)'], ['oben', 'Von oben nach unten (z.B. Gerüst kommt weg)'], ['blende', 'Teil um Teil, dort wo es eingebaut wird'], ['licht', 'Abend: es wird dunkel, dann gehen die Lichter an']]) : null,
-          txt(it, 'alt', 'Bildbeschreibung', { ph: 'z.B. Das Gebäude im Rohbau' })];
+          txt(it, 'alt', 'Bildbeschreibung', { ph: 'z.B. Das Gebäude im Rohbau' }),
+          txt(it, 'hinweis', 'Hinweis bei diesem Bild', { ph: 'leer = Hinweis vom Ablauf', hint: 'Nur ausfüllen, wenn es bei diesem Bild anders ist, z.B. «Foto von unserer Baustelle» beim echten Foto am Schluss.' })];
       }
     });
   }

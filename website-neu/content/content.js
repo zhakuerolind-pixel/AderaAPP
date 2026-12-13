@@ -1,5 +1,5 @@
 window.ADERA_CONTENT = {
-  "stand": "2026-12-12",
+  "stand": "2026-12-13",
   "einstellungen": {
     "domainWeiche": true,
     "domainHaustechnik": "aderapartner.ch",
@@ -61,10 +61,13 @@ window.ADERA_CONTENT = {
       "text": "Wir ersetzen alte Heizungen durch Wärmepumpen und bauen Bäder um. In Neu- und Umbauten installieren wir Lüftung und Sanitär, für Private und Firmen im Limmattal.",
       "button": "Offerte anfragen",
       "buehne": true,
-      "ablauf": "Bad",
+      "ablauf": "Rohinstallation",
       "ganzeSeite": true,
+      "startbild": "assets/rohinstallation/04-lueftung.webp",
+      "startbildAlt": "Rohinstallation in einem Neubau: blaue Lüftungsrohre im Vorwand-Gestell, rechts das WC-Element und die Fallleitung, links die Unterputz-Armatur",
+      "startbildHinweis": "Foto von unserer Baustelle",
       "flug": {
-        "aktiv": true,
+        "aktiv": false,
         "pfad": "assets/flug/bad",
         "wort": "",
         "hell": true,
@@ -90,7 +93,22 @@ window.ADERA_CONTENT = {
       "bilderfolge": null,
       "kapitel": [
         {
+          "name": "Rohinstallation",
+          "titel": "Rohinstallation im Neubau",
+          "text": "So installieren wir in einem Neubau Wasser, Abwasser und Lüftung, vom Rohbau bis zur fertigen Rohinstallation.",
+          "thema": "Sanitär",
+          "film": "assets/filme/rohinstallation",
+          "hinweis": "Visualisierung",
+          "phasen": [
+            { "bild": "assets/rohinstallation/01-rohbau.webp", "titel": "Rohbau", "text": "Wände und Decke stehen. Die Markierungen an der Wand zeigen, wo Leitungen und Apparate hinkommen.", "alt": "Raum im Rohbau mit Backsteinwänden und Betondecke, rote Markierungen an der linken Wand, rechts ein Fenster" },
+            { "bild": "assets/rohinstallation/02-gestell.webp", "titel": "Vorwand-Gestell", "text": "Wir stellen das Gestell für die Vorwand auf und setzen das WC-Element. Höhen und Abstände nach Plan.", "alt": "Metallgestell für die Vorwand vor der Backsteinwand, rechts ein WC-Element mit Spülkasten" },
+            { "bild": "assets/rohinstallation/03-wasser-abwasser.webp", "titel": "Wasser und Abwasser", "text": "Fallleitung, Unterputz-Armatur und die Leitungen für Kalt- und Warmwasser werden montiert.", "alt": "Vorwand-Gestell mit Fallleitung neben dem WC-Element, an der linken Wand eine Unterputz-Armatur mit Leitungen" },
+            { "bild": "assets/rohinstallation/04-lueftung.webp", "titel": "Lüftung", "text": "Die Lüftungsrohre sind eingezogen. Nach der Druckprobe wird die Vorwand beplankt.", "alt": "Blaue Lüftungsrohre im Vorwand-Gestell, rechts das WC-Element und die Fallleitung, links die Unterputz-Armatur", "hinweis": "Foto von unserer Baustelle" }
+          ]
+        },
+        {
           "name": "Bad",
+          "aktiv": false,
           "titel": "Ein Bad vom Rohbau bis zur Fertigmontage",
           "text": "So bauen wir Heizung, Lüftung und Sanitär ein, vom nackten Beton bis zum fertigen Bad.",
           "thema": "Badumbau",
@@ -107,6 +125,7 @@ window.ADERA_CONTENT = {
         },
         {
           "name": "Heizung",
+          "aktiv": false,
           "titel": "Von der Ölheizung zur Wärmepumpe",
           "text": "So ersetzen wir eine Ölheizung durch eine Luft-Wasser-Wärmepumpe, von der Aufnahme bis zur Inbetriebnahme.",
           "thema": "Heizung oder Wärmepumpe",
@@ -120,6 +139,7 @@ window.ADERA_CONTENT = {
         },
         {
           "name": "Lüftung",
+          "aktiv": false,
           "titel": "Eine Komfortlüftung vom Rohbau bis zur Inbetriebnahme",
           "text": "Lüftungsgerät mit Wärmerückgewinnung im Technikraum: von den Rohren in der Betondecke bis zum Einregulieren der Luftmengen.",
           "thema": "Lüftung",

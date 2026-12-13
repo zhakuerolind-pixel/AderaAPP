@@ -265,6 +265,7 @@ h3 { font-size: clamp(21px, 1.7vw, 25px); letter-spacing: -.01em; line-height: 1
 .bau__tag, .bau__hinweis { position: absolute; z-index: 3; padding: 4px 9px; border-radius: 999px; background: rgba(255, 255, 255, .78); color: rgba(47, 48, 46, .88); font: 600 11px/1.2 var(--font); letter-spacing: .03em; pointer-events: none; }
 .bau__tag { left: 12px; top: 12px; }
 .bau__hinweis, .bau__info { display: none; }
+.bau__hinweis[hidden] { display: none !important; }
 @media (max-width: 40rem) { .bau__kamera { grid-template-columns: 1fr; } }
 
 .bau[data-scroll] { height: calc(100vh + (var(--n, 4) - 1) * 80vh + 30vh); }
@@ -315,6 +316,7 @@ h3 { font-size: clamp(21px, 1.7vw, 25px); letter-spacing: -.01em; line-height: 1
    ersten Bild und verschwinden beim ersten Scrollen; dann wächst das Haus. */
 .hero--buehne { padding: 0; overflow: visible; }
 .hero--buehne::before { display: none; }
+.hero__start { display: none; }
 .bau__auftakt { width: 100%; max-width: var(--container); margin: 0 auto; padding: 8px var(--gutter) 36px; }
 .bau__auftakt h1 { margin: 0 0 20px; font-size: clamp(38px, 4.9vw, 76px); text-wrap: balance; }
 .bau__auftakt .lead { max-width: 46ch; margin: 0 0 28px; }
@@ -440,6 +442,11 @@ h3 { font-size: clamp(21px, 1.7vw, 25px); letter-spacing: -.01em; line-height: 1
   .seite-ganz .bau--seite[data-scroll] .bau__info { bottom: 28px; bottom: calc(28px + 100lvh - 100svh); transition: opacity .55s ease, transform .7s var(--ease); }
   .seite-ganz .bau--seite[data-scroll]:not(.ist-los) .bau__info { opacity: 0; transform: translateY(24px); pointer-events: none; }
   .seite-ganz .bau--seite[data-scroll] .bau__hinweis { z-index: 7; top: calc(var(--header-h) + 14px); bottom: auto; }
+  /* Eigenes Startbild (hero.startbild): liegt im Startbereich über dem Bau und scrollt mit ihm weg */
+  .seite-ganz .hero--startbild { position: relative; }
+  .seite-ganz .hero__start { position: absolute; z-index: 1; inset: 0; display: block; margin: 0; overflow: hidden; background: #3a3b39; }
+  .seite-ganz .hero__start img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: 50% 55%; }
+  .seite-ganz .hero__start-hinweis { position: absolute; z-index: 3; top: calc(var(--header-h) + 14px); right: var(--gutter); padding: 4px 9px; border-radius: 999px; background: rgba(255, 255, 255, .78); color: rgba(47, 48, 46, .88); font: 600 11px/1.2 var(--font); letter-spacing: .03em; pointer-events: none; }
   /* Was beim Scrollen kleben bleibt (andere Abläufe, Projekte), nicht ganz deckend: Chrome deckt sonst am Ende
      der Strecke einen Teil vom Bau dahinter falsch zu (schwarze Fläche im Fenster darunter). */
   .seite-ganz .bau[data-scroll]:not(.bau--seite) .bau__buehne, .seite-ganz .story__stage, .seite-ganz .hs.is-pinned .hs__sticky { opacity: .999; }

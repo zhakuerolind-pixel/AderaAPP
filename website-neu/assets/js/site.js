@@ -340,10 +340,21 @@
         (k.text ? '<p class="lead">' + esc(k.text) + '</p>' : '') + weiter + '</div>'
       : '<div class="bau__auftakt">' + kicker(h.kicker) + '<h1>' + esc(h.titel) + '</h1>' +
         (h.text ? '<p class="lead">' + esc(h.text) + '</p>' : '') + heroBtns(h, f) + weiter + '</div>';
-    var vor = fl ? flug(co, fl) : '';
+    var vor = fl ? flug(co, fl) : '', sb = seite && !fl ? startBild(h) : '';
     /* ganze Seite: Titel im Startbereich, der Bau steht fest dahinter (site.css «Ganze Seite») */
-    if (seite) return vor + '<section class="hero hero--buehne hero--seite" id="start">' + auftakt + phasen(co, k, co.story || {}, null, null, true) + '</section>';
+    if (seite) return vor + '<section class="hero hero--buehne hero--seite' + (sb ? ' hero--startbild' : '') + '" id="start">' + sb + auftakt +
+      phasen(co, k, co.story || {}, null, null, true, !!sb) + '</section>';
     return vor + '<section class="hero hero--buehne" id="start">' + phasen(co, k, co.story || {}, null, auftakt) + '</section>';
+  }
+
+  /* Eigenes Bild im Startbereich (hero.startbild), z.B. ein echtes Foto vom fertigen Schritt. Es scrollt mit dem
+     Startbereich weg, der Ablauf dahinter beginnt erst im ersten Fenster mit seinem ersten Bild. Leer: Titel und
+     Buttons stehen auf dem ersten Bild vom Ablauf. */
+  function startBild(h) {
+    var b = String(h.startbild || '').trim(), t = String(h.startbildHinweis || '').trim();
+    if (!b) return '';
+    return '<figure class="hero__start"><img src="' + esc(b) + '" alt="' + esc(h.startbildAlt || '') + '" fetchpriority="high" decoding="async">' +
+      (t ? '<span class="hero__start-hinweis">' + esc(t) + '</span>' : '') + '</figure>';
   }
 
   /* ---------- Kamerafahrt am Anfang (hero.flug) ----------
@@ -492,10 +503,12 @@
     if (!g || g.indexOf(b.replace(/\.[a-z0-9]+$/i, '') + '-') !== 0) return '';
     return ' srcset="' + esc(b) + ' 1920w, ' + esc(g) + ' 2448w" sizes="(max-width: 819px) 100vw, (max-aspect-ratio: 3/2) 150vh, 100vw"';
   }
-  function phasen(co, s, story, nav, auftakt, seite) {
+  function phasen(co, s, story, nav, auftakt, seite, startbild) {
     story = story || s;
     var items = phasenOf(s), n = items.length, note = String(s.hinweis || story.hinweis || '').trim(), cta = co.hero && co.hero.button;
-    var tag = note ? '<span class="bau__tag">' + esc(note) + '</span>' : '';
+    /* Hinweis pro Bild (z.B. das letzte Bild ist ein echtes Foto), sonst der Hinweis vom Ablauf */
+    var notes = items.map(function (p) { return String(p.hinweis || '').trim() || note; });
+    var notesVerschieden = notes.some(function (t) { return t !== notes[0]; });
     var name = nav ? kapitelName(s, nav.i) : '';
     var thema = s.thema ? ' data-thema="' + esc(s.thema) + '"' : '';
     var wahl = nav && nav.K.length > 1 ? '<div class="bau__kap" role="navigation" aria-label="Abläufe">' + nav.K.map(function (k, j) {
@@ -507,15 +520,18 @@
       (film ? ' data-film="' + esc(film) + '"' : '') + '>' +
       '<div class="bau__buehne">' + wahl + '<div class="bau__kamera">' +
       items.map(function (p, i) {
-        var laden = (auftakt || seite) && i < 2 ? (i ? 'eager' : 'eager" fetchpriority="high') : 'lazy';
+        /* mit eigenem Startbild hat dieses den Vorrang */
+        var laden = (auftakt || seite) && i < 2 ? (i || startbild ? 'eager' : 'eager" fetchpriority="high') : 'lazy';
         return '<figure class="bau__bild" data-art="' + (i ? artOf(p, i, n) : 'start') + '">' +
-          '<img src="' + esc(p.bild) + '"' + grossFassung(p) + ' alt="' + esc(p.alt || p.titel || '') + '" loading="' + laden + '" decoding="async">' + tag +
+          '<img src="' + esc(p.bild) + '"' + grossFassung(p) + ' alt="' + esc(p.alt || p.titel || '') + '" loading="' + laden + '" decoding="async">' +
+          (notes[i] ? '<span class="bau__tag">' + esc(notes[i]) + '</span>' : '') +
           '<figcaption><b>' + pad(i + 1) + '</b> ' + esc(p.titel || '') + (p.text ? '<span>' + esc(p.text) + '</span>' : '') + '</figcaption></figure>';
       }).join('') +
       '<canvas class="bau__gl" aria-hidden="true"></canvas>' +
       (film ? '<canvas class="bau__film" aria-hidden="true"></canvas>' : '') +
       '</div>' + (auftakt || '') +
-      (note ? '<span class="bau__hinweis">' + esc(note) + '</span>' : '') +
+      (notes.some(Boolean) ? '<span class="bau__hinweis"' + (notesVerschieden ? ' data-hinweise="' + esc(JSON.stringify(notes)) + '"' : '') +
+        (notes[0] ? '' : ' hidden') + '>' + esc(notes[0]) + '</span>' : '') +
       '<div class="bau__info">' +
       '<div class="bau__nr" aria-hidden="true"><span class="bau__ziffern">' + items.map(function (p, i) { return '<b class="bau__ziffer">' + zeichen(pad(i + 1)) + '</b>'; }).join('') + '</span><span class="bau__von">/ ' + pad(n) + '</span></div>' +
       '<div class="bau__phasen">' + items.map(function (p, i) {
@@ -1348,6 +1364,9 @@
       var texte = [].slice.call(bereich.querySelectorAll('.bau__phase'));
       var ziffern = [].slice.call(bereich.querySelectorAll('.bau__ziffer'));
       var ziele = [].slice.call(bereich.querySelectorAll('[data-bau-ziel]'));
+      /* Hinweis, der mit dem Bild wechselt (z.B. «Visualisierung», am Schluss «Foto von unserer Baustelle») */
+      var hinweisEl = bereich.querySelector('.bau__hinweis[data-hinweise]'), hinweise = null;
+      if (hinweisEl) { try { hinweise = JSON.parse(hinweisEl.getAttribute('data-hinweise')); } catch (e) { hinweise = null; } }
       var auftakt = bereich.classList.contains('bau--auftakt'), seite = bereich.classList.contains('bau--seite');
       /* WebGL erst, wenn der Ablauf in die Nähe kommt; bei mehreren Abläufen pro Seite spart das Speicher */
       var glc = bereich.querySelector('.bau__gl'), einbau = null, glVersucht = false, weit = true, kartenGL = {}, glKey = '', masse = '';
@@ -1368,6 +1387,7 @@
           });
         });
         ziele.forEach(function (b, i) { b.classList.toggle('is-on', i === k); if (i === k) b.setAttribute('aria-current', 'step'); else b.removeAttribute('aria-current'); });
+        if (hinweise && k >= 0) { var ht = String(hinweise[k] || ''); hinweisEl.textContent = ht; hinweisEl.hidden = !ht; }
         aktiv = k;
       }
       /* Bildausschnitt (object-fit: cover) in Bühnen-Pixel umrechnen */
