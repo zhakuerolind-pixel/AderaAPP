@@ -30,9 +30,9 @@ Zwei Firmen, nie vermischen:
 
 ## Offen (Stand 13.12.2026)
 - Entscheid 13.12.2026: nur eigene Fotos. KI nur, um eigene Fotos zu bewegen oder zu bereinigen, immer mit Hinweis «Visualisierung». Reine KI-Bilder, KI-Abläufe und KI-Filme bleiben ausgeschaltet.
-- Erledigt 13.12.2026: Leistungskarten Haustechnik mit eigenen Fotos, Klingnau als zweite Bildfolge, Startfilm Immobilien (Würenlingen, nur die Wolken bewegen sich), Bewegung auf beiden Seiten (Einblenden, Zahlen, Filme).
-- Haustechnik: Startfilm Duschanlage und Filme in den Leistungskarten prüfen und einbauen.
-- Sanitär-Foto (`foto-sanitaer-vorwand`): weisser Stuhl im Bild.
+- Erledigt 13.12.2026: Leistungskarten Haustechnik mit eigenen Fotos, Klingnau als zweite Bildfolge, Startfilme Immobilien (Würenlingen, nur die Wolken bewegen sich) und Haustechnik (Duschraum), Filme in fünf Leistungskarten, Stuhl im Sanitär-Foto mit KI entfernt, Bewegung auf beiden Seiten (Einblenden, Zahlen, Filme).
+- Haustechnik: Die Karten «Lüftung» und «Planung» zeigen fast das gleiche Motiv (blaue Rohre auf der Bewehrung). Für «Planung» ein anderes eigenes Foto suchen.
+- Service-Karte ohne Film: Die Geräte haben viele lesbare Beschriftungen, die KI würde sie verzerren.
 - Klingnau: Gartenschlauch in 02 und 03, Schweizer und Aargauer Fahne zu sehen.
 - Echte Fotos: Die Originale kommen in den OneDrive-Ordner «Website Fotos». Dann sichten, Logos, Personen und Flaschen entfernen und den Ablauf «So arbeiten wir» bauen, aber erst nach OK.
 - Livegang bei hosttech (siehe `UEBERGABE.md`).

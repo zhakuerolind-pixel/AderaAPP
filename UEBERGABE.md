@@ -34,7 +34,7 @@ Stand: 13.12.2026. Für den Informatiker, der die zwei Websites online bringt un
 - Browser, Git (oder GitHub Desktop), Python 3 für das DNS-Skript, ein Texteditor (z.B. VS Code).
 - Plesk ist im Hosting dabei.
 - Blender (gratis, blender.org) nur, wenn die Bad-Bilder neu gerechnet werden sollen, siehe `werkzeuge/haustechnik-bad/`.
-- Die Filme aus eigenen Fotos (Klingnau, Startfilm Immobilien) sind mit Higgsfield gemacht (eigenes Abo). Ältere Visualisierungen liefen über fal.ai mit Guthaben im Voraus. Beides braucht es nur für neue Filme. Ablauf fal.ai: `werkzeuge/ki-medien.js` (Kopf der Datei) und `werkzeuge/haustechnik-bad/README.md`. Zum Ausrichten der Fotos: `werkzeuge/foto-ausrichten.py` (Python 3 mit `pip install opencv-python-headless numpy`).
+- Die Filme aus eigenen Fotos (Klingnau, beide Startfilme, Filme in den Leistungskarten) sind mit Higgsfield gemacht (eigenes Abo). Ältere Visualisierungen liefen über fal.ai mit Guthaben im Voraus. Beides braucht es nur für neue Filme. Ablauf fal.ai: `werkzeuge/ki-medien.js` (Kopf der Datei) und `werkzeuge/haustechnik-bad/README.md`. Zum Ausrichten der Fotos: `werkzeuge/foto-ausrichten.py` (Python 3 mit `pip install opencv-python-headless numpy`).
 
 ## Kosten
 
@@ -59,7 +59,7 @@ Seit 13.12.2026 zeigen beide Seiten nur noch eigene Fotos. KI wird nur noch gebr
 
 - Echt (Hinweis «Foto»):
   - `website-neu/assets/img/`: Fotos von eigenen Baustellen und Bädern. Fremde Logos, Etiketten und Markennamen sind wegretuschiert, die Fotos sind gerade gerichtet.
-  - Leistungskarten Haustechnik: `foto-heizung-waermepumpen`, `foto-lueftung-decke`, `foto-sanitaer-vorwand`, `foto-planung-neubau`, `service-technik` und `leistung-bad`.
+  - Leistungskarten Haustechnik: `foto-heizung-waermepumpen`, `foto-lueftung-decke`, `foto-planung-neubau`, `service-technik` und `leistung-bad` (links leicht beschnitten).
   - Nicht mehr gezeigt werden die alten KI-Dateien `leistung-heizung`, `leistung-lueftung`, `leistung-sanitaer`, `leistung-planung`, `leistung-service`, `neubau-fertig` und `neubau-rohbau`.
   - `startbild-duschanlage-*`: Duschanlage, nur gerade gerichtet.
   - `assets/referenzen/`: Würenlingen (fertig 2024) und Klingnau (fertig 2026).
@@ -68,6 +68,9 @@ Seit 13.12.2026 zeigen beide Seiten nur noch eigene Fotos. KI wird nur noch gebr
   - Abendbilder mit Licht und der Film `assets/filme/wuerenlingen`: Kamerafahrt und Abend aus den eigenen Fotos.
   - Klingnau: Bilder in `assets/klingnau/` und der Film `assets/filme/klingnau`: Kamerafahrt der Häuserzeile entlang, Tag und Abend.
   - Startfilm Immobilien `assets/clips/immobilien-start-pc.mp4` und `-handy.mp4`: das eigene Foto von Würenlingen, nur die Wolken bewegen sich.
+  - Startfilm Haustechnik `assets/clips/haustechnik-start-pc.mp4` und `-handy.mp4`: langsame Fahrt in den Duschraum, aus dem eigenen Foto. Läuft einmal und bleibt am Schluss stehen.
+  - Filme in den Leistungskarten `assets/clips/leistung-*.mp4` (Heizung, Lüftung, Sanitär, Bad, Planung): langsame Fahrt auf das eigene Foto, in Schleife.
+  - Sanitär: `foto-sanitaer-vorwand-retusche`, der Stuhl im Bild ist mit KI entfernt.
 - Ausgeschaltet, reine KI: Bauabläufe `assets/adera-haustechnik/`, `assets/adera-bauablauf/`, `assets/rohinstallation/` (Stufen 01–03), Filme `neubau`, `bad`, `rohinstallation`, Flug `assets/flug/`.
 - Logo suissetec und Vignette «Lehrbetrieb» (Seite Haustechnik, Teil Unternehmen): offizielle Dateien. Nur zeigen, solange Mitgliedschaft und Bildungsbewilligung bestehen.
 - Kundenbäder nur mit schriftlichem Einverständnis der Kunden zeigen.
