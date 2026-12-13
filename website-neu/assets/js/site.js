@@ -401,6 +401,7 @@
     if (hk) return heroBuehne(co, hk);
     var fl = flugOf(co);
     if (fl) return flug(co, fl);
+    if (String((co.hero || {}).startbild || '').trim()) return heroFoto(co);
     var h = co.hero || {}, f = co.firma, alt1 = altFor(co, h.bild1), alt2 = altFor(co, h.bild2);
     var tr = tropfenOf(h);
     var media;
@@ -431,6 +432,13 @@
       (pts.length ? '<ul class="hero__points rise rise-4">' + pts.map(function (p) { return '<li>' + icon('check') + '<span>' + esc(p) + '</span></li>'; }).join('') + '</ul>' : '') +
       (co.story && co.story.aktiv ? '<a class="hero__scroll rise rise-4" href="#ablauf"><i aria-hidden="true"></i>' + esc(co.story.titel) + '</a>' : '') +
       '</div>' + media + '</div></section>';
+  }
+  /* Startbereich nur mit einem eigenen Foto über die ganze Breite, ohne Ablauf dahinter (hero.startbild, Bühne aus) */
+  function heroFoto(co) {
+    var h = co.hero || {}, f = co.firma;
+    return '<section class="hero hero--foto" id="start">' + startBild(h) +
+      '<div class="wrap hero__foto-text">' + kicker(h.kicker) + '<h1>' + esc(h.titel) + '</h1>' +
+      (h.text ? '<p class="lead">' + esc(h.text) + '</p>' : '') + heroBtns(h, f) + '</div></section>';
   }
   function altFor(co, src) {
     if (!src) return '';
@@ -2362,10 +2370,11 @@
       '@type': key === 'haustechnik' ? ['HVACBusiness', 'Plumber'] : 'RealEstateAgent',
       name: f.name, telephone: telIntl(f.telefon), email: f.email,
       address: { '@type': 'PostalAddress', streetAddress: f.strasse, postalCode: f.plz, addressLocality: f.ort, addressRegion: 'AG', addressCountry: 'CH' },
-      areaServed: 'Limmattal'
+      areaServed: key === 'haustechnik' ? 'Limmattal' : 'Kanton Aargau'
     };
     if (dom) data.url = 'https://www.' + dom + '/';
-    if (i.mwst || i.uid) data.vatID = i.mwst || i.uid;
+    /* nur eine echte MWST-Nummer, die UID allein ist keine */
+    if (i.mwst) data.vatID = i.mwst;
     var s = D.createElement('script');
     s.type = 'application/ld+json';
     s.id = 'ld-json';

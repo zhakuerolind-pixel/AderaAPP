@@ -55,12 +55,15 @@ Laufend etwa CHF 170 im ersten Jahr und etwa CHF 195 pro Jahr danach (Hosting, S
 
 ## Bilder: was echt ist und was nicht
 
-- `website-neu/assets/img/`: eigene Fotos von eigenen Baustellen.
-- Visualisierungen, im Bild mit «Visualisierung» beschriftet:
-  - Bauablauf Haustechnik (`assets/adera-haustechnik/`)
-  - Bauablauf Immobilien (`assets/adera-bauablauf/`)
-  - Startbild Immobilien und Kachel Immobilien auf der Startseite
-- Mit eigenen Fotos ist es am echtesten. Bei der nächsten Baustelle das Handy auf ein Stativ stellen und immer vom gleichen Punkt aus bei jeder Phase ein Foto machen: Rohbau, Abwasser, Wasser, Heizung, Lüftung, Ausbau, fertig.
-  - Querformat, mindestens 1600 Pixel breit.
-  - Im Admin unter «Bauablauf» austauschen und das Feld «Hinweis im Bild» leeren.
+Seit 13.12.2026 zeigen beide Seiten nur noch eigene Fotos. Die alten KI-Bilder liegen noch im Ordner, sind aber ausgeschaltet.
+
+- Echt (Hinweis «Foto»):
+  - `website-neu/assets/img/`: Fotos von eigenen Baustellen und Bädern, ohne fremde Logos. Ausnahmen sind die alten KI-Dateien `leistung-heizung`, `leistung-lueftung`, `leistung-sanitaer`, `leistung-planung`, `leistung-service`, `neubau-fertig` und `neubau-rohbau`; sie werden nicht mehr gezeigt.
+  - `startbild-duschanlage-*`: Duschanlage, nur gerade gerichtet.
+  - `assets/referenzen/`: Würenlingen (fertig 2024) und Klingnau (fertig 2026).
+- Eigene Fotos mit KI bearbeitet (Hinweis «Visualisierung»):
+  - Würenlingen: Hecke statt Kunststoff-Sichtschutz in `assets/wuerenlingen/` und `assets/referenzen/wuerenlingen-*`.
+  - Abendbilder mit Licht und der Film `assets/filme/wuerenlingen`: Kamerafahrt und Abend aus den eigenen Fotos.
+- Ausgeschaltet, reine KI: Bauabläufe `assets/adera-haustechnik/`, `assets/adera-bauablauf/`, `assets/rohinstallation/` (Stufen 01–03), Filme `neubau`, `bad`, `rohinstallation`, Flug `assets/flug/`.
+- Logo suissetec und Vignette «Lehrbetrieb» (Seite Haustechnik, Teil Unternehmen): offizielle Dateien. Nur zeigen, solange Mitgliedschaft und Bildungsbewilligung bestehen.
 - Kundenbäder nur mit schriftlichem Einverständnis der Kunden zeigen.

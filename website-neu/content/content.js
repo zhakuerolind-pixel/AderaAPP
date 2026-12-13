@@ -23,12 +23,12 @@ window.ADERA_CONTENT = {
     "immobilien": {
       "kicker": "Adera Immobilien AG",
       "titel": "Immobilien",
-      "text": "Vom leeren Grundstück bis zur Schlüsselübergabe. Projekte, Verkauf und Vermietung im Limmattal.",
+      "text": "Vom leeren Grundstück bis zur Schlüsselübergabe. Projekte, Verkauf und Vermietung im Aargau.",
       "button": "Zu den Immobilien",
-      "bild": "assets/img/neubau-fertig-900.jpg",
-      "hinweis": "Visualisierung",
+      "bild": "assets/referenzen/reihenhaeuser-gaerten.webp",
+      "hinweis": "",
       "alt": {
-        "assets/img/neubau-fertig-900.jpg": "Visualisierung eines neuen Mehrfamilienhauses mit Garten"
+        "assets/referenzen/reihenhaeuser-gaerten.webp": "Neubau in Klingnau mit hellen Fassaden und neu angelegten Gärten hinter einer Mauer aus Natursteinblöcken"
       }
     },
     "adresseTitel": "Zwei Firmen an einer Adresse.",
@@ -60,7 +60,7 @@ window.ADERA_CONTENT = {
       "titel": "Heizung, Lüftung und Sanitär aus Spreitenbach.",
       "text": "Wir ersetzen alte Heizungen durch Wärmepumpen und bauen Bäder um. In Neu- und Umbauten installieren wir Lüftung und Sanitär, für Private und Firmen im Limmattal.",
       "button": "Offerte anfragen",
-      "buehne": true,
+      "buehne": false,
       "ablauf": "Rohinstallation",
       "ganzeSeite": true,
       "startbild": "assets/img/startbild-duschanlage-pc.webp",
@@ -83,9 +83,9 @@ window.ADERA_CONTENT = {
       "bild2": "assets/img/wanne-ecke-hell-900.jpg",
       "punkte": "Mitglied bei suissetec\nLehrbetrieb\nFamilienbetrieb, gegründet 2022\nStörungsdienst rund um die Uhr"
     },
-    "laufband": "Heizung\nWärmepumpen\nLüftung\nSanitär\nBadumbau\nPlanung\nService",
+    "laufband": "",
     "story": {
-      "aktiv": true,
+      "aktiv": false,
       "kicker": "Schritt für Schritt",
       "titel": "Vom Rohbau bis zur Fertigmontage.",
       "text": "Wählen Sie einen Ablauf. Beim Scrollen sehen Sie jeden Arbeitsschritt bis zur Übergabe.",
@@ -291,22 +291,23 @@ window.ADERA_CONTENT = {
     },
     "seo": {
       "titel": "Adera Immobilien – vom Grundstück bis zur Schlüsselübergabe",
-      "beschreibung": "Immobilienprojekte im Limmattal: Projektentwicklung, Verkauf, Vermietung und Bewertung. Adera Immobilien AG, Industriestrasse 107, Spreitenbach."
+      "beschreibung": "Immobilienprojekte im Aargau: Projektentwicklung, Verkauf, Vermietung und Bewertung. Adera Immobilien AG, Industriestrasse 107, Spreitenbach."
     },
     "hero": {
-      "kicker": "Immobilien im Limmattal",
+      "kicker": "Immobilien im Aargau",
       "titel": "Vom Grundstück bis zur Schlüsselübergabe.",
       "text": "Wir begleiten Immobilienprojekte von der ersten Idee bis zum Tag, an dem Sie den Schlüssel bekommen. Mit klaren Zahlen und einem festen Ansprechpartner.",
       "button": "Kontakt aufnehmen",
       "punkte": "Projektentwicklung\nVerkauf und Vermietung\nBewertung\nSitz in Spreitenbach",
-      "bild1": "assets/img/neubau-fertig-900.jpg",
-      "bild2": "assets/img/neubau-rohbau-900.jpg",
-      "hinweis": "Visualisierung",
       "buehne": true,
-      "ablauf": "Neubau",
+      "ablauf": "Würenlingen",
       "ganzeSeite": true,
+      "startbild": "assets/wuerenlingen/01-tag-ecke.webp",
+      "startbildHandy": "assets/wuerenlingen/start-handy.webp",
+      "startbildAlt": "Mehrfamilienhaus in Würenlingen von der Strassenecke aus, davor eine Hecke",
+      "startbildHinweis": "Visualisierung auf Basis eigener Fotos",
       "flug": {
-        "aktiv": true,
+        "aktiv": false,
         "pfad": "assets/flug/haus",
         "wort": "ADERA",
         "zeilen": "Projektentwicklung\nVerkauf und Vermietung\nBewertung",
@@ -314,23 +315,36 @@ window.ADERA_CONTENT = {
         "alt": "Visualisierung: neues Mehrfamilienhaus in der Abenddämmerung, hinter den Fenstern brennt Licht",
         "hinweis": "Visualisierung"
       },
-      "alt": {
-        "assets/img/neubau-fertig-900.jpg": "Visualisierung eines neuen Mehrfamilienhauses mit Garten",
-        "assets/img/neubau-rohbau-900.jpg": "Visualisierung desselben Hauses im Rohbau mit Gerüst"
-      }
+      "alt": {}
     },
-    "laufband": "Kauf\nEntwicklung\nProjektierung\nNeubau\nUmbau\nVerkauf\nVermietung\nBewertung",
+    "laufband": "",
     "story": {
       "aktiv": true,
-      "kicker": "Umbau",
-      "titel": "Vom Kauf bis zum Bezug.",
-      "text": "Eine einzelne Wohnung oder ein ganzes Mehrfamilienhaus: So läuft ein Umbau bei uns, vom Kauf über die Planung bis zum Bezug.",
+      "kicker": "Referenz",
+      "titel": "Mehrfamilienhaus in Würenlingen.",
+      "text": "Fertig 2024 und verkauft.",
       "medium": "phasen",
       "video": "",
       "bilderfolge": null,
       "kapitel": [
         {
+          "name": "Würenlingen",
+          "titel": "Mehrfamilienhaus in Würenlingen",
+          "text": "Fertig 2024 und verkauft. Das Haus von der Strasse aus, am Tag und am Abend.",
+          "thema": "Wohnung oder Haus kaufen",
+          "film": "assets/filme/wuerenlingen",
+          "hinweis": "Visualisierung auf Basis eigener Fotos",
+          "phasen": [
+            { "bild": "assets/wuerenlingen/01-tag-ecke.webp", "titel": "Würenlingen", "text": "Mehrfamilienhaus, fertig 2024.", "alt": "Mehrfamilienhaus in Würenlingen von der Strassenecke aus: weisser Verputz, dunkle Fensterrahmen, grauer Treppenhausturm mit Glasfront, davor eine Hecke" },
+            { "bild": "assets/wuerenlingen/02-tag-strasse.webp", "titel": "Strassenseite", "text": "Weisser Verputz, dunkle Fensterrahmen und ein zurückversetztes Attikageschoss.", "alt": "Strassenseite des Mehrfamilienhauses mit drei Geschossen und Attika, davor eine Hecke und die Strasse" },
+            { "bild": "assets/wuerenlingen/03-abend-strasse.webp", "titel": "Am Abend", "text": "Hinter den ersten Fenstern brennt Licht.", "alt": "Dieselbe Strassenseite in der Abenddämmerung, hinter einigen Fenstern brennt Licht" },
+            { "bild": "assets/wuerenlingen/04-abend-ecke.webp", "titel": "Treppenhaus", "text": "Die Glasfront zeigt das beleuchtete Treppenhaus.", "alt": "Das Haus von der Strassenecke aus am Abend, das Treppenhaus hinter der Glasfront ist beleuchtet" },
+            { "bild": "assets/wuerenlingen/01-tag-ecke.webp", "titel": "Verkauft", "text": "Das Haus ist fertig und verkauft.", "alt": "Mehrfamilienhaus in Würenlingen am Tag von der Strassenecke aus" }
+          ]
+        },
+        {
           "name": "Neubau",
+          "aktiv": false,
           "titel": "Vom leeren Grundstück zum Zuhause",
           "text": "So entsteht ein Mehrfamilienhaus, von der grünen Wiese bis die Lichter brennen.",
           "thema": "Wohnung oder Haus kaufen",
@@ -348,6 +362,7 @@ window.ADERA_CONTENT = {
         },
         {
           "name": "Umbau Wohnung",
+          "aktiv": false,
           "titel": "Eine Wohnung vom Kauf bis zum Bezug",
           "text": "Eine Wohnung aus den 70er-Jahren bekommt eine neue Küche, neue Leitungen und neue Böden.",
           "thema": "Umbau oder Sanierung",
@@ -362,6 +377,7 @@ window.ADERA_CONTENT = {
         },
         {
           "name": "Umbau Haus",
+          "aktiv": false,
           "titel": "Ein Mehrfamilienhaus vom Kauf bis zum Bezug",
           "text": "Aufstockung und Gesamtsanierung eines Hauses aus den 60er-Jahren: mehr Wohnungen, eine gedämmte Fassade und grössere Balkone.",
           "thema": "Umbau oder Sanierung",
@@ -436,14 +452,14 @@ window.ADERA_CONTENT = {
       "aktiv": true,
       "kicker": "Referenzen",
       "titel": "Unsere Neubauten.",
-      "text": "Zwei unserer Projekte: ein Mehrfamilienhaus und Reiheneinfamilienhäuser.",
+      "text": "Würenlingen, fertig 2024, und Klingnau, fertig 2026. Beide Häuser sind verkauft.",
       "liste": [
-        { "bild": "assets/referenzen/mehrfamilienhaus-ecke.webp", "gross": "assets/referenzen/mehrfamilienhaus-ecke-gross.webp", "titel": "Mehrfamilienhaus, Neubau", "alt": "Neues Mehrfamilienhaus mit Flachdach, von der Strassenecke aus: weisser Verputz, dunkle Fensterrahmen und ein grauer Treppenhausturm mit Glasfront über die ganze Höhe.", "hinweis": "Visualisierung" },
-        { "bild": "assets/referenzen/mehrfamilienhaus-garten.webp", "titel": "Mehrfamilienhaus, Neubau", "alt": "Gartenseite des Mehrfamilienhauses mit Balkonen, dunklen Stabgeländern und grossen Fenstern. Davor Rasen.", "hinweis": "Foto" },
-        { "bild": "assets/referenzen/mehrfamilienhaus-seite.webp", "gross": "assets/referenzen/mehrfamilienhaus-seite-gross.webp", "titel": "Mehrfamilienhaus, Neubau", "alt": "Seitenfassade des Mehrfamilienhauses mit zurückversetztem Attikageschoss, weissem Verputz und dunklen Fensterrahmen.", "hinweis": "Visualisierung" },
-        { "bild": "assets/referenzen/reihenhaeuser-gaerten.webp", "gross": "assets/referenzen/reihenhaeuser-gaerten-gross.webp", "titel": "Reiheneinfamilienhäuser, Neubau", "alt": "Reiheneinfamilienhäuser mit Flachdach, die Fassaden abwechselnd weiss und beige verputzt. Davor neu angelegte Gärten mit jungen Sträuchern hinter einer Mauer aus Natursteinblöcken.", "hinweis": "Foto" },
-        { "bild": "assets/referenzen/reihenhaeuser-zeile.webp", "gross": "assets/referenzen/reihenhaeuser-zeile-gross.webp", "titel": "Reiheneinfamilienhäuser, Neubau", "alt": "Häuserzeile mit weissen und beigen Fassaden, grossen Fenstern im Erdgeschoss und Sichtschutzwänden zwischen den Sitzplätzen. Davor eine Mauer aus Natursteinblöcken.", "hinweis": "Foto" },
-        { "bild": "assets/referenzen/reihenhaeuser-zugang.webp", "gross": "assets/referenzen/reihenhaeuser-zugang-gross.webp", "titel": "Reiheneinfamilienhäuser, Neubau", "alt": "Reiheneinfamilienhaus mit weisser Fassade und dunklen Fensterrahmen. Davor die Briefkästen und der neu angelegte Garten.", "hinweis": "Foto" }
+        { "bild": "assets/referenzen/wuerenlingen-ecke.webp", "gross": "assets/referenzen/wuerenlingen-ecke-gross.webp", "titel": "Würenlingen, Mehrfamilienhaus, fertig 2024", "alt": "Mehrfamilienhaus in Würenlingen von der Strassenecke aus: weisser Verputz, dunkle Fensterrahmen und ein grauer Treppenhausturm mit Glasfront. Die Hecke vorne ist mit KI ergänzt.", "hinweis": "Visualisierung" },
+        { "bild": "assets/referenzen/mehrfamilienhaus-garten.webp", "titel": "Würenlingen, Mehrfamilienhaus, fertig 2024", "alt": "Gartenseite des Mehrfamilienhauses mit Balkonen, dunklen Stabgeländern und grossen Fenstern. Davor Rasen.", "hinweis": "Foto" },
+        { "bild": "assets/referenzen/wuerenlingen-strasse.webp", "gross": "assets/referenzen/wuerenlingen-strasse-gross.webp", "titel": "Würenlingen, Mehrfamilienhaus, fertig 2024", "alt": "Strassenseite des Mehrfamilienhauses in Würenlingen mit zurückversetztem Attikageschoss. Die Hecke vorne ist mit KI ergänzt.", "hinweis": "Visualisierung" },
+        { "bild": "assets/referenzen/reihenhaeuser-gaerten.webp", "gross": "assets/referenzen/reihenhaeuser-gaerten-gross.webp", "titel": "Klingnau, Neubau, fertig 2026", "alt": "Reiheneinfamilienhäuser mit Flachdach, die Fassaden abwechselnd weiss und beige verputzt. Davor neu angelegte Gärten mit jungen Sträuchern hinter einer Mauer aus Natursteinblöcken.", "hinweis": "Foto" },
+        { "bild": "assets/referenzen/reihenhaeuser-zeile.webp", "gross": "assets/referenzen/reihenhaeuser-zeile-gross.webp", "titel": "Klingnau, Neubau, fertig 2026", "alt": "Häuserzeile mit weissen und beigen Fassaden, grossen Fenstern im Erdgeschoss und Sichtschutzwänden zwischen den Sitzplätzen. Davor eine Mauer aus Natursteinblöcken.", "hinweis": "Foto" },
+        { "bild": "assets/referenzen/reihenhaeuser-zugang.webp", "gross": "assets/referenzen/reihenhaeuser-zugang-gross.webp", "titel": "Klingnau, Neubau, fertig 2026", "alt": "Reiheneinfamilienhaus mit weisser Fassade und dunklen Fensterrahmen. Davor die Briefkästen und der neu angelegte Garten.", "hinweis": "Foto" }
       ]
     },
     "leistungen": {

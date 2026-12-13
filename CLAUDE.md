@@ -28,6 +28,7 @@ Zwei Firmen, nie vermischen:
 - Dateien mit mehreren Hardlinks werden abgelehnt: kopieren, nicht verlinken.
 
 ## Offen (Stand 13.12.2026)
-- Filme für Heizung, Lüftung, Umbau Wohnung und Umbau Haus. Licht am Schluss (Bad «Licht an», Lichter beim Neubau).
+- Entscheid 13.12.2026: nur eigene Fotos. KI-Bilder, KI-Abläufe und KI-Filme sind ausgeschaltet und werden nicht mehr gezeigt. Ausnahme: Würenlingen (eigene Fotos, Hecke und Abendlicht mit KI, Hinweis «Visualisierung»).
+- Klingnau als zweite Bildfolge aus eigenen Fotos.
 - Echte Fotos: Die Originale kommen in den OneDrive-Ordner «Website Fotos». Dann sichten, Logos, Personen und Flaschen entfernen und den Ablauf «So arbeiten wir» bauen, aber erst nach OK.
 - Livegang bei hosttech (siehe `UEBERGABE.md`).
