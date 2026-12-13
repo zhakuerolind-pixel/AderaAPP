@@ -1050,7 +1050,7 @@
           ];
         }
       }),
-      grp('Wenn keine Objekte ausgeschrieben sind', null, [txt(O, 'leerTitel', 'Titel'), area(O, 'leerText', 'Text')])];
+      grp('Wenn keine Objekte ausgeschrieben sind', null, [sw(O, 'leerZeigen', 'Abschnitt trotzdem zeigen', { def: false, hint: 'Aus: Ohne Objekte verschwindet der Abschnitt samt Menüpunkt, damit kein leerer Kasten auf der Seite steht.' }), txt(O, 'leerTitel', 'Titel'), area(O, 'leerText', 'Text')])];
   }
   function buildWerte(k) {
     var V = obj(S.c[k], 'werte');

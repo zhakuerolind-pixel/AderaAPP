@@ -48,7 +48,7 @@ window.ADERA_CONTENT = {
     "design": {
       "farbe": "#00a3d9",
       "farbeDunkel": "#00729b",
-      "logo": "assets/img/logo-adera-partner.svg",
+      "logo": "assets/img/logo-adera.svg",
       "logoUnterzeile": "Partner GmbH"
     },
     "seo": {
@@ -211,9 +211,9 @@ window.ADERA_CONTENT = {
       "hinweis": ""
     },
     "design": {
-      "farbe": "#b08a4e",
-      "farbeDunkel": "#7d5f2f",
-      "logo": "",
+      "farbe": "#00a3d9",
+      "farbeDunkel": "#00729b",
+      "logo": "assets/img/logo-adera.svg",
       "logoUnterzeile": "Immobilien AG"
     },
     "seo": {

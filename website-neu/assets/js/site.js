@@ -278,7 +278,7 @@
     if (co.story && co.story.aktiv) n.push({ href: '#ablauf', t: 'Ablauf' });
     if (key === 'immobilien' && co.objekt3d && co.objekt3d.aktiv && list(co.objekt3d.wohnungen).length) n.push({ href: '#wohnungen', t: 'Wohnungen' });
     if (key === 'haustechnik' && co.projekte && co.projekte.aktiv && list(co.projekte.liste).length) n.push({ href: '#projekte', t: 'Projekte' });
-    if (key === 'immobilien' && co.objekte && co.objekte.aktiv) n.push({ href: '#objekte', t: 'Objekte' });
+    if (key === 'immobilien' && hatObjekte(co)) n.push({ href: '#objekte', t: 'Objekte' });
     if (co.team && co.team.aktiv) n.push({ href: '#unternehmen', t: 'Unternehmen' });
     if (co.jobs && co.jobs.aktiv) n.push({ href: '#jobs', t: 'Jobs' });
     n.push({ href: '#kontakt', t: 'Kontakt' });
@@ -581,9 +581,14 @@
   }
 
   /* ---------- Objekte (Immobilien) ---------- */
+  /* Ohne ausgeschriebene Objekte kein leerer Kasten, ausser es ist im Admin so gewünscht */
+  function hatObjekte(co) {
+    var O = co.objekte || {};
+    return !!O.aktiv && (O.leerZeigen === true || list(O.liste).some(function (x) { return x && x.titel; }));
+  }
   function objects(co) {
     var O = co.objekte || {};
-    if (!O.aktiv) return '';
+    if (!hatObjekte(co)) return '';
     var items = list(O.liste).filter(function (x) { return x.titel; });
     var body;
     if (!items.length) {
@@ -1331,7 +1336,10 @@
         weit = false;
         var anteil = clamp(-r.top / strecke, 0, 1), phase = anteil * (n - 1);
         kamera.style.setProperty('--bau-zoom', (1 + 0.07 * anteil).toFixed(4));
-        var g = glBereit() ? glZeichnen(phase) : null;
+        /* Ebene vor dem Zeichnen einblenden, sonst misst sie 0 px und zeigt beim Sprung in den Ablauf nur eine Farbfläche */
+        var glOk = glBereit();
+        if (glOk && !bereich.hasAttribute('data-gl')) bereich.setAttribute('data-gl', '');
+        var g = glOk ? glZeichnen(phase) : null;
         bereich.toggleAttribute('data-gl', !!g);
         if (g) glStaub(g);
         var glanz = 0, kanteY = 0, kanteX = null;
@@ -1510,7 +1518,7 @@
       ladeHaus3D().then(function () {
         if (tot) return;
         api = W.AderaHaus3D.start(buehne, { B: d.B, T: d.T, attika: d.attika, namen: d.namen, whg: d.whg.map(function (x) { return { nr: x.nr, g: x.g, fl: x.fl }; }) }, {
-          reduziert: REDUCED, farbe: (co.design && co.design.farbe) || '#b08a4e', pins: pins, basis: 'assets/3d/',
+          reduziert: REDUCED, farbe: (co.design && co.design.farbe) || '#00a3d9', pins: pins, basis: 'assets/3d/',
           onZustand: ui, onFehler: fehler,
           onHover: function (g) { [].forEach.call(root.querySelectorAll('[data-h3d-g]'), function (b) { b.classList.toggle('is-hover', +b.getAttribute('data-h3d-g') === g); }); },
           onDrehen: function () { root.classList.add('is-gedreht'); }
@@ -1814,7 +1822,6 @@
     var key = PAGE === 'haustechnik' || PAGE === 'immobilien' ? PAGE : null;
     var co = key ? C[key] : null;
     setRootBrand(co ? co.design : C.haustechnik.design);
-    if ((key || LIVE.home) === 'immobilien') [].forEach.call(D.querySelectorAll('link[rel="icon"], link[rel="apple-touch-icon"]'), function (l) { l.href = 'assets/img/favicon-immobilien.png'; });
     var html;
     if (co) html = companyPage(key);
     else if (PAGE === 'impressum' || PAGE === 'datenschutz') html = legalPage(PAGE);

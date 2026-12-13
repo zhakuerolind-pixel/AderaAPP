@@ -93,7 +93,6 @@ Braucht Node, Playwright mit Chromium und ffmpeg (Details im Kopf der Datei). Si
 
 - [x] Impressum Adera Immobilien AG: Vertretung, Firmennummer und UID aus dem Handelsregister (zefix.ch, SHAB vom 01.02.2022) eingetragen. Keine MWST-Nummer: Laut UID-Register (uid.admin.ch) ist die Immobilien AG seit 31.12.2023 nicht mehr im MWST-Register. Bitte kurz kontrollieren.
 - [x] Datenschutz: Hosting-Anbieter «hosttech GmbH, Schweiz» eingetragen. Bei einem anderen Hoster im Admin unter Rechtliches ändern.
-- [ ] Logo der Adera Immobilien AG hinterlegen. Bis dahin zeigt die Seite das Adera-Zeichen in der Immobilien-Farbe.
 - [ ] Kontaktformular für beide Firmen testen (siehe oben, SPF).
 - [ ] Bei den Badfotos: Einverständnis der Kunden vorhanden?
 
@@ -102,4 +101,5 @@ Braucht Node, Playwright mit Chromium und ffmpeg (Details im Kopf der Datei). Si
 - Nur eigene Fotos von eigenen Baustellen. Keine Stockbilder.
 - Bilder oder Videos, die mit KI erstellt wurden, als «Visualisierung» kennzeichnen (Feld *Hinweis im Bild*). Sonst kann es als irreführende Werbung gelten (UWG).
 - Keine Fotos von Mitarbeitenden, keine Firmenzahlen (Umsatz, Anzahl Mitarbeitende).
+- Beide Firmen zeigen dasselbe Adera-Logo und dieselbe Farbe (Entscheid der Inhaber, Dezember 2026). Unter dem Logo steht immer der Firmenname («Partner GmbH» oder «Immobilien AG»), auch auf dem Handy. Inhalte, Kontakt und Formulare bleiben getrennt.
 - Wird etwas eingebaut, das Daten betrifft (Google Maps, Analyse, Newsletter), zuerst die Datenschutzerklärung anpassen.
