@@ -736,6 +736,9 @@ h3 { font-size: clamp(19px, 1.45vw, 22px); letter-spacing: -.01em; line-height: 
 .logos img { height: 54px; width: auto; }
 .logos img[src*="suissetec"] { height: 26px; }
 @media (max-width: 860px) { .team { grid-template-columns: 1fr; } }
+/* Ohne Personen: Text über die ganze Breite, Zeilen nicht zu lang */
+.team--ohne { grid-template-columns: minmax(0, 1fr); }
+.team--ohne .lead { max-width: 760px; }
 
 /* ---------- Jobs ---------- */
 .jobs { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 420px), 1fr)); gap: 24px; }

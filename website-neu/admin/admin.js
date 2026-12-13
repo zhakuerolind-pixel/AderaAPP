@@ -1122,7 +1122,7 @@
     var co = S.c[k], T = obj(co, 'team');
     return [aktiv(T), grp('Text', null, [txt(T, 'kicker', 'Kleine Zeile'), area(T, 'titel', 'Titel', { rows: 2 }), area(T, 'text', 'Text', { rows: 5 }),
       k === 'haustechnik' ? sw(co, 'logos', 'Logos suissetec und Lehrbetrieb zeigen') : null]),
-      listEd(T, 'personen', 'Ansprechpersonen', { item: 'Person', hint: 'Gezeigt werden Name, Funktion und Initialen, keine Fotos.',
+      listEd(T, 'personen', 'Personen', { item: 'Person', hint: 'Gezeigt wird nur der Name, ohne Foto. Leer lassen, wenn keine Personen gezeigt werden sollen.',
         title: function (it) { return it.name; }, make: function () { return { name: '', rolle: '' }; },
         fields: function (it) { return [txt(it, 'name', 'Name'), txt(it, 'rolle', 'Funktion')]; } })];
   }

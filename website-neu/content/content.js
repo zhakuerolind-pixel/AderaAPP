@@ -234,7 +234,7 @@ window.ADERA_CONTENT = {
       "liste": [
         { "titel": "Klare Offerten", "text": "In der Offerte steht, was wir machen und was es kostet. Was Sie nicht brauchen, bieten wir nicht an." },
         { "titel": "Vor der Übergabe kontrolliert", "text": "Bevor wir eine Anlage übergeben, prüfen wir unsere Arbeit selbst: Dichtheit, Funktion und Einstellungen." },
-        { "titel": "Ein fester Ansprechpartner", "text": "Während des ganzen Auftrags haben Sie bei uns denselben Ansprechpartner. So müssen Sie nichts zweimal erklären." }
+        { "titel": "Service nach dem Einbau", "text": "Was wir einbauen, warten wir auch. Bei Störungen erreichen Sie uns rund um die Uhr." }
       ]
     },
     "team": {
@@ -242,10 +242,7 @@ window.ADERA_CONTENT = {
       "kicker": "Unternehmen",
       "titel": "Familienbetrieb in Spreitenbach",
       "text": "Im Januar 2022 haben die Brüder Erolind und Tosum Zhaku die Adera Partner GmbH gegründet. Wir sind Mitglied bei suissetec, dem Gebäudetechnikverband, und bilden Lernende aus.",
-      "personen": [
-        { "name": "Erolind Zhaku", "rolle": "" },
-        { "name": "Tosum Zhaku", "rolle": "" }
-      ]
+      "personen": []
     },
     "jobs": {
       "aktiv": true,
@@ -296,7 +293,7 @@ window.ADERA_CONTENT = {
     "hero": {
       "kicker": "Immobilien im Aargau",
       "titel": "Vom Grundstück bis zur Schlüsselübergabe.",
-      "text": "Wir begleiten Immobilienprojekte von der ersten Idee bis zum Tag, an dem Sie den Schlüssel bekommen. Mit klaren Zahlen und einem festen Ansprechpartner.",
+      "text": "Wir begleiten Immobilienprojekte von der ersten Idee bis zum Tag, an dem Sie den Schlüssel bekommen. Mit klaren Zahlen.",
       "button": "Kontakt aufnehmen",
       "punkte": "Projektentwicklung\nVerkauf und Vermietung\nBewertung\nSitz in Spreitenbach",
       "buehne": true,
@@ -465,7 +462,7 @@ window.ADERA_CONTENT = {
     "leistungen": {
       "kicker": "Angebot",
       "titel": "Rund um Ihre Immobilie.",
-      "text": "Ob Sie ein Grundstück haben, eine Wohnung suchen oder eine Liegenschaft verkaufen wollen: Bei uns haben Sie einen Ansprechpartner.",
+      "text": "Ob Sie ein Grundstück haben, eine Wohnung suchen oder eine Liegenschaft verkaufen wollen: Melden Sie sich bei uns.",
       "liste": [
         { "icon": "grundstueck", "titel": "Ankauf", "text": "Wir kaufen Grundstücke, Einfamilienhäuser und Mehrfamilienhäuser, auch mit Sanierungsbedarf. Wir prüfen jedes Angebot und sagen Ihnen offen, was möglich ist.", "thema": "Grundstück oder Liegenschaft verkaufen" },
         { "icon": "planung", "titel": "Projektentwicklung", "text": "Aus einem Grundstück oder einem älteren Haus entwickeln wir ein Projekt. Wir klären, was gebaut werden darf, und rechnen durch, ob es sich lohnt.", "thema": "Grundstück oder Liegenschaft verkaufen" },
@@ -497,12 +494,12 @@ window.ADERA_CONTENT = {
       "titel": "So arbeiten wir.",
       "liste": [
         { "titel": "Ehrliche Einschätzung", "text": "Wir sagen Ihnen, was ein Grundstück oder eine Liegenschaft hergibt, auch wenn die Antwort nicht die erhoffte ist." },
-        { "titel": "Ein fester Ansprechpartner", "text": "Vom ersten Gespräch bis zur Schlüsselübergabe haben Sie bei uns denselben Ansprechpartner." },
+        { "titel": "Eigene Bauprojekte", "text": "Wir entwickeln und bauen auch selbst, zuletzt in Würenlingen und Klingnau." },
         { "titel": "Haustechnik vom Fach", "text": "Heizung, Lüftung und Sanitär baut unsere Schwesterfirma, die Adera Partner GmbH. So sind die Wege auf der Baustelle kurz." }
       ]
     },
     "team": {
-      "aktiv": true,
+      "aktiv": false,
       "kicker": "Unternehmen",
       "titel": "Ihre Ansprechpersonen",
       "text": "",
