@@ -356,9 +356,15 @@
     var b = String(h.startbild || '').trim(), m = String(h.startbildHandy || '').trim(), t = String(h.startbildHinweis || '').trim();
     if (!b) return '';
     var img = '<img src="' + esc(b) + '" alt="' + esc(h.startbildAlt || '') + '" fetchpriority="high" decoding="async">';
+    /* Startfilm (hero.startfilm, hochkant hero.startfilmHandy): legt initStartfilm über das Bild, sobald er läuft.
+       Solange der Film zu sehen ist, steht im Bild sein eigener Hinweis (leer: «Visualisierung»). */
+    var fq = String(h.startfilm || '').trim(), fh = String(h.startfilmHandy || '').trim();
+    var film = fq || fh ? ' data-film="' + esc(fq) + '"' + (fh ? ' data-film-handy="' + esc(fh) + '"' : '') + (h.startfilmSchleife ? ' data-schleife' : '') : '';
+    var tag = t || film ? '<span class="hero__start-hinweis"' + (film ? ' data-text-bild="' + esc(t) + '" data-text-film="' + esc(String(h.startfilmHinweis || '').trim() || 'Visualisierung') + '"' : '') +
+      (t ? '' : ' hidden') + '>' + esc(t) + '</span>' : '';
     /* startbildHandy: eigenes Bild im Hochformat für Handys und Tablets hochkant */
-    return '<figure class="hero__start">' + (m ? '<picture><source media="(orientation: portrait)" srcset="' + esc(m) + '">' + img + '</picture>' : img) +
-      (t ? '<span class="hero__start-hinweis">' + esc(t) + '</span>' : '') + '</figure>';
+    return '<figure class="hero__start"' + film + '>' + (m ? '<picture><source media="(orientation: portrait)" srcset="' + esc(m) + '">' + img + '</picture>' : img) +
+      tag + '</figure>';
   }
 
   /* ---------- Kamerafahrt am Anfang (hero.flug) ----------
@@ -679,10 +685,13 @@
     var items = list(L.liste);
     return '<section class="sec" id="angebot"><div class="wrap">' + head(L) +
       '<div class="cards">' + items.map(function (x) {
-        /* Mit Bild: Foto oben in der Karte, das Symbol sitzt am unteren Bildrand. Hinweis (z.B. «Visualisierung») unten rechts im Bild. */
-        var note = String(x.hinweis || '').trim();
-        var bild = x.bild ? '<figure class="card__bild">' + pic(x.bild, x.alt || '', '(max-width: 700px) 92vw, 30vw') +
-          (note ? '<span class="card__tag">' + esc(note) + '</span>' : '') + '</figure>' : '';
+        /* Mit Bild: Foto oben in der Karte, das Symbol sitzt am unteren Bildrand. Hinweis (z.B. «Visualisierung») unten rechts im Bild.
+           Film (nur mit Bild): läuft ohne Ton in Schleife, sobald die Karte zur Hälfte zu sehen ist (initKartenfilme).
+           Solange er läuft, steht im Bild filmHinweis (leer: «Visualisierung»). */
+        var note = String(x.hinweis || '').trim(), film = String(x.film || '').trim();
+        var bild = x.bild ? '<figure class="card__bild"' + (film ? ' data-film="' + esc(film) + '" data-text-film="' + esc(String(x.filmHinweis || '').trim() || 'Visualisierung') + '"' : '') + '>' +
+          pic(x.bild, x.alt || '', '(max-width: 700px) 92vw, 30vw') +
+          (note || film ? '<span class="card__tag"' + (note ? '' : ' hidden') + '>' + esc(note) + '</span>' : '') + '</figure>' : '';
         return '<article class="card' + (bild ? ' card--bild' : '') + '">' + bild + '<div class="card__icon">' + icon(x.icon) + '</div><h3>' + esc(x.titel) + '</h3><p>' + esc(x.text) + '</p>' +
           (x.thema ? '<a class="arrow-link" href="#kontakt" data-thema="' + esc(x.thema) + '">Anfrage stellen' + icon('arrow') + '</a>' : '') + '</article>';
       }).join('') + '</div></div></section>';
@@ -2127,38 +2136,55 @@
     });
   }
 
-  /* Zahlen: zählen beim ersten Anschauen einmal von 0 hoch. Ohne Bewegung (Einstellung im System),
+  /* Zahlen: zählen beim ersten Anschauen (zur Hälfte zu sehen) einmal von 0 hoch, in 1,4 s, gegen Ende langsamer.
+     Am Schluss steht genau der Text aus dem Inhalt. Zusätze («550+», «über 30»), Tausender-Trennzeichen («1’200»)
+     und Kommastellen bleiben beim Zählen gleich. Jahreszahlen zählen nicht. Ohne Bewegung (Einstellung im System),
      in der Vorschau im Admin und beim Drucken stehen gleich die richtigen Zahlen da. */
+  function zahlTeile(s) {
+    var m = /^(\D*?)(\d{1,3}(?:['\u2019\u00a0\u202f\u2009 .]\d{3})+|\d+)(?:([.,])(\d+))?(\D*)$/.exec(s);
+    if (!m) return null;
+    var ganz = m[2].replace(/\D/g, ''), sep = m[2].replace(/\d/g, '').charAt(0);
+    var wert = parseFloat(ganz + (m[4] ? '.' + m[4] : ''));
+    if (!(wert > 0) || ganz.length > 9 || (!sep && !m[4] && ganz.length === 4 && wert >= 1800 && wert <= 2100)) return null;
+    return { vor: m[1], sep: sep, komma: m[3] || '', dez: m[4] ? m[4].length : 0, wert: wert, nach: m[5] };
+  }
+  function zahlText(z, v) {
+    var t = v.toFixed(z.dez).split('.'), g = t[0];
+    if (z.sep) g = g.replace(/\B(?=(\d{3})+(?!\d))/g, z.sep);
+    return z.vor + g + (z.dez ? z.komma + t[1] : '') + z.nach;
+  }
   function initZahlen() {
-    var box = D.querySelector('.zahlen__liste');
-    var els = box ? [].slice.call(box.querySelectorAll('[data-zahl]')) : [];
+    var els = [].slice.call(D.querySelectorAll('.zahlen__liste [data-zahl]'));
     if (!els.length || REDUCED || PREVIEW || !('IntersectionObserver' in W)) return;
-    var teile = els.map(function (el) { return /^(\D*)(\d{1,7})(\D*)$/.exec(el.getAttribute('data-zahl') || ''); });
-    var raf = 0, fertig = false;
-    function ende() { fertig = true; cancelAnimationFrame(raf); els.forEach(function (el) { el.textContent = el.getAttribute('data-zahl'); el.style.minWidth = ''; }); }
-    if (!teile.some(Boolean)) return;
-    /* Breite der fertigen Zahl festhalten (in em, passt sich der Schriftgrösse an), damit beim Hochzählen nichts springt */
-    els.forEach(function (el, i) {
-      var m = teile[i], fs = parseFloat(W.getComputedStyle(el).fontSize) || 16;
-      if (!m) return;
-      el.style.minWidth = (el.getBoundingClientRect().width / fs).toFixed(3) + 'em';
-      el.textContent = m[1] + '0' + m[3];
-    });
+    function ende(el) { cancelAnimationFrame(el._raf); el.textContent = el.getAttribute('data-zahl'); el.style.minWidth = ''; el._zahl = null; }
+    function alleEnde() { els.forEach(function (el) { if (el._zahl) ende(el); }); }
     var io = new IntersectionObserver(function (en) {
-      if (!en.some(function (x) { return x.isIntersecting; })) return;
-      io.disconnect();
-      var t0 = performance.now(), ms = 1600;
-      (function step(now) {
-        if (fertig) return;
-        var k = clamp((now - t0) / ms, 0, 1), e = 1 - Math.pow(1 - k, 3);
-        if (k >= 1) return ende();
-        els.forEach(function (el, i) { var m = teile[i]; if (m) el.textContent = m[1] + Math.round(+m[2] * e) + m[3]; });
-        raf = requestAnimationFrame(step);
-      })(t0);
-    }, { threshold: 0.35 });
-    io.observe(box);
-    on(W, 'beforeprint', ende);
-    offs.push(function () { io.disconnect(); cancelAnimationFrame(raf); });
+      en.forEach(function (e) {
+        var el = e.target, z = el._zahl;
+        if (!z || !e.isIntersecting || e.intersectionRatio < 0.49) return;
+        io.unobserve(el);
+        var t0 = performance.now(), ms = 1400;
+        (function step(now) {
+          if (el._zahl !== z) return;
+          var k = clamp((now - t0) / ms, 0, 1);
+          if (k >= 1) return ende(el);
+          el.textContent = zahlText(z, z.wert * (1 - Math.pow(1 - k, 3)));
+          el._raf = requestAnimationFrame(step);
+        })(t0);
+      });
+    }, { threshold: [0, 0.5] });
+    /* Breite der fertigen Zahl festhalten (in em, passt sich der Schriftgrösse an), damit beim Hochzählen nichts springt */
+    els.forEach(function (el) {
+      var z = zahlTeile(el.getAttribute('data-zahl') || ''), fs;
+      if (!z) return;
+      fs = parseFloat(W.getComputedStyle(el).fontSize) || 16;
+      el.style.minWidth = (el.getBoundingClientRect().width / fs).toFixed(3) + 'em';
+      el._zahl = z;
+      el.textContent = zahlText(z, 0);
+      io.observe(el);
+    });
+    on(W, 'beforeprint', alleEnde);
+    offs.push(function () { io.disconnect(); alleEnde(); });
   }
 
   /* Projekte: auf grossen Bildschirmen seitlich mit dem Scrollen, sonst wischen */
@@ -2311,7 +2337,8 @@
 
   function initParallax() {
     var els = [].slice.call(D.querySelectorAll('[data-par]'));
-    if (!els.length || REDUCED) return;
+    /* auf Handys keine Parallaxe */
+    if (!els.length || REDUCED || (W.matchMedia && W.matchMedia('(max-width: 760px), (hover: none) and (pointer: coarse)').matches)) return;
     var tick = false;
     function upd() {
       tick = false;
@@ -2356,6 +2383,224 @@
     }
     on(W, 'resize', function () { if (!tick) { tick = true; requestAnimationFrame(passen); } });
     passen();
+  }
+
+  /* ======================================================================
+     Bewegung und Filme (site.css «Bewegung und Filme»)
+     Ruhig und kurz: nur Einblenden, leichtes Hochschieben und Zoomen, keine Bibliotheken.
+     ====================================================================== */
+  var RUHIG = W.matchMedia ? W.matchMedia('(prefers-reduced-motion: reduce)') : null;
+  function ruhigAn(fn) { if (RUHIG && RUHIG.addEventListener) on(RUHIG, 'change', function () { if (RUHIG.matches) fn(); }); }
+  /* Filme nur mit Bewegung (Einstellung im System) und ohne Datensparen, sonst stehen die Bilder mit ihren Hinweisen */
+  function filmeErlaubt() {
+    if (REDUCED || (RUHIG && RUHIG.matches)) return false;
+    var nc = navigator.connection;
+    if (nc && nc.saveData) return false;
+    var v = D.createElement('video');
+    return !!(v.canPlayType && v.canPlayType('video/mp4'));
+  }
+  /* stummes Video ohne Bedienelemente; liegt über dem Bild und ist unsichtbar, bis es läuft (Klasse is-an) */
+  function filmEl(cls, src, poster, schleife, preload) {
+    var v = D.createElement('video');
+    v.className = cls;
+    v.muted = true; v.defaultMuted = true; v.setAttribute('muted', '');
+    v.playsInline = true; v.setAttribute('playsinline', '');
+    v.setAttribute('aria-hidden', 'true');
+    v.setAttribute('disablepictureinpicture', '');
+    v.setAttribute('disableremoteplayback', '');
+    v.tabIndex = -1;
+    v.preload = preload;
+    v.loop = !!schleife;
+    if (poster) v.poster = poster;
+    v.src = src;
+    return v;
+  }
+  function filmWeg(v) {
+    if (!v) return;
+    v.pause();
+    v.removeAttribute('src');
+    try { v.load(); } catch (e) { /* egal */ }
+    if (v.parentNode) v.parentNode.removeChild(v);
+  }
+  /* erst einblenden, wenn ein Bild vom Film wirklich auf dem Bildschirm ist (kein schwarzes Bild dazwischen) */
+  function nachBild(v, fn) {
+    var done = false;
+    function go() { if (!done) { done = true; v.removeEventListener('timeupdate', zeit); fn(); } }
+    function zeit() { if (v.currentTime > 0) go(); }
+    if (v.requestVideoFrameCallback) v.requestVideoFrameCallback(go);
+    v.addEventListener('timeupdate', zeit);
+  }
+  /* play() mit Rückmeldung: lehnt der Browser ab (kein Autoplay, Stromsparen), bleibt das Bild */
+  function abspielen(v, nein) {
+    var p;
+    try { p = v.play(); } catch (e) { nein(); return; }
+    if (p && p.catch) p.catch(function (e) { if (e && e.name === 'NotAllowedError') nein(); });
+  }
+
+  /* Startfilm über dem Startbild (hero.startfilm, hero.startfilmHandy, hero.startfilmSchleife, hero.startfilmHinweis).
+     Das Bild bleibt darunter stehen, der Film wird erst eingeblendet, wenn er läuft; nichts verschiebt sich.
+     Hochformat: der Film fürs Handy (fehlt er, der fürs Querformat). Dreht man das Gerät, wird nur neu geladen,
+     wenn es ein anderer Film ist. Ohne Schleife bleibt am Schluss das letzte Bild stehen. Ohne Autoplay, bei
+     «Bewegung reduzieren» und beim Datensparen bleibt das Bild mit seinem eigenen Hinweis.
+     Bauablauf über die ganze Seite: Der Film läuft nur ganz oben. Beim Scrollen blendet er in 0,3 s aus (darunter
+     steht das Startbild = erstes Bild vom Ablauf), oben wieder ein und läuft weiter.
+     Startbild ohne Film (Startbereich mit Foto): langsamer Zoom über 20 s (hero--zoom), nicht in der Vorschau im Admin
+     (dort wird bei jeder Änderung neu aufgebaut, das Bild spränge jedes Mal zurück). */
+  function initStartfilm() {
+    [].forEach.call(D.querySelectorAll('.hero__start'), function (fig) {
+      var held = fig.closest('.hero'), foto = !!held && held.classList.contains('hero--foto'), seite = !!held && held.classList.contains('hero--seite');
+      var quer = fig.getAttribute('data-film') || '', hoch = fig.getAttribute('data-film-handy') || quer;
+      function zoom(z) { if (foto && !PREVIEW) held.classList.toggle('hero--zoom', z); }
+      if (!(quer || hoch) || !filmeErlaubt()) { zoom(true); return; }
+      var img = fig.querySelector('img'), sb = fig.querySelector('source'), tag = fig.querySelector('.hero__start-hinweis');
+      var bild = img ? img.getAttribute('src') : '', bildHoch = sb ? sb.getAttribute('srcset') : '';
+      var mqHoch = W.matchMedia ? W.matchMedia('(orientation: portrait)') : null;
+      var v = null, sichtbar = !('IntersectionObserver' in W), oben = W.scrollY <= 2, aus = false, tPause = 0;
+      function istHoch() { return !!(mqHoch && mqHoch.matches); }
+      function quelle() { return istHoch() ? hoch : quer; }
+      function poster() { return istHoch() && bildHoch ? bildHoch : bild; }
+      function hinweis(film) {
+        if (!tag || !tag.hasAttribute('data-text-film')) return;
+        var t = tag.getAttribute(film ? 'data-text-film' : 'data-text-bild') || '';
+        tag.textContent = t;
+        tag.hidden = !t;
+      }
+      function zeigen(an) { if (v) { v.classList.toggle('is-an', an); hinweis(an); } }
+      function soll() { return sichtbar && (!seite || oben); }
+      function aufgeben() { aus = true; clearTimeout(tPause); filmWeg(v); v = null; hinweis(false); zoom(true); }
+      function laden() {
+        var src = quelle();
+        zoom(!src);
+        if (!src) return;
+        var el = v = filmEl('hero__film', src, poster(), fig.hasAttribute('data-schleife'), 'metadata');
+        el.autoplay = true;
+        on(el, 'playing', function () { nachBild(el, function () { if (el === v && soll() && !el.paused) zeigen(true); }); });
+        on(el, 'error', function () { if (el === v) aufgeben(); });
+        fig.insertBefore(el, tag);
+      }
+      function pruefen() {
+        if (aus) return;
+        clearTimeout(tPause);
+        if (soll()) {
+          if (!v) laden();
+          if (!v) return;
+          if (v.ended && !v.loop) zeigen(true);                         /* einmal gelaufen: das letzte Bild bleibt */
+          else if (v.paused) abspielen(v, aufgeben);
+          else if (v.readyState > 2 && v.currentTime > 0) zeigen(true); /* läuft noch (gleich wieder nach oben gescrollt) */
+        } else if (v) {
+          if (!seite) { v.pause(); return; }                            /* Startbereich weg: anhalten, Bild bleibt */
+          zeigen(false);
+          tPause = setTimeout(function () { if (v && !soll()) v.pause(); }, 320);
+        }
+      }
+      if (!sichtbar) {
+        var io = new IntersectionObserver(function (en) { sichtbar = en[en.length - 1].isIntersecting; pruefen(); });
+        io.observe(fig);
+        offs.push(function () { io.disconnect(); });
+      }
+      if (seite) {
+        var tick = false;
+        on(W, 'scroll', function () {
+          if (tick) return;
+          tick = true;
+          requestAnimationFrame(function () { tick = false; var o = W.scrollY <= 2; if (o !== oben) { oben = o; pruefen(); } });
+        }, { passive: true });
+      }
+      if (mqHoch && mqHoch.addEventListener) on(mqHoch, 'change', function () {
+        if (aus) return;
+        if (!v) return pruefen();
+        var src = quelle();
+        if (src === v.getAttribute('src')) return;                      /* derselbe Film: nichts neu laden */
+        zeigen(false);
+        if (!src) { filmWeg(v); v = null; zoom(true); return; }
+        v.poster = poster();
+        v.src = src;
+        v.load();
+        pruefen();
+      });
+      ruhigAn(aufgeben);
+      offs.push(function () { clearTimeout(tPause); filmWeg(v); v = null; });
+      pruefen();
+    });
+  }
+
+  /* Filme in den Karten (leistungen.liste[i].film, nur mit Bild): laden erst, wenn die Karte zur Hälfte zu sehen ist,
+     laufen dann ohne Ton in Schleife und halten an, wenn sie weniger als zur Hälfte zu sehen ist. Das Kartenbild ist
+     Vorschau und bleibt, bis der Film läuft. Im Bild steht filmHinweis, solange der Film läuft, sonst der Hinweis vom Bild.
+     Kommt die Karte gerade herein (initRein), startet der Film erst danach, damit Bild und Film gleich gross sind. */
+  function kartenFilm(fig, fertig) {
+    var img = fig.querySelector('img'), tag = fig.querySelector('.card__tag');
+    var text = tag ? tag.textContent : '', textFilm = fig.getAttribute('data-text-film') || 'Visualisierung';
+    var v = filmEl('card__film', fig.getAttribute('data-film'), img ? img.currentSrc || img.getAttribute('src') : '', true, 'none');
+    var tot = false, warte = 0;
+    function hinweis(film) { if (tag) { var t = film ? textFilm : text; tag.textContent = t; tag.hidden = !t; } }
+    function weg() { if (tot) return; tot = true; clearTimeout(warte); filmWeg(v); hinweis(false); fertig(); }
+    on(v, 'playing', function () { nachBild(v, function () { if (!tot && !v.paused) { v.classList.add('is-an'); hinweis(true); } }); });
+    on(v, 'error', weg);
+    fig.insertBefore(v, tag);
+    function an() {
+      clearTimeout(warte);
+      if (tot) return;
+      if (fig.closest('.rein')) { warte = setTimeout(an, 250); return; }
+      if (v.paused) abspielen(v, weg);
+    }
+    return { an: an, aus: function () { clearTimeout(warte); if (!tot) v.pause(); }, weg: weg };
+  }
+  function initKartenfilme() {
+    var figs = [].slice.call(D.querySelectorAll('.card__bild[data-film]'));
+    if (!figs.length || !filmeErlaubt() || !('IntersectionObserver' in W)) return;
+    var io = new IntersectionObserver(function (en) {
+      en.forEach(function (e) {
+        var fig = e.target;
+        if (e.isIntersecting && e.intersectionRatio >= 0.49) {
+          if (!fig._film) fig._film = kartenFilm(fig, function () { io.unobserve(fig); });
+          fig._film.an();
+        } else if (fig._film) fig._film.aus();
+      });
+    }, { threshold: [0, 0.5] });
+    figs.forEach(function (f) { io.observe(f); });
+    function alleWeg() { io.disconnect(); figs.forEach(function (f) { if (f._film) f._film.weg(); f._film = null; }); }
+    ruhigAn(alleWeg);
+    offs.push(alleWeg);
+  }
+
+  /* Einblenden beim Scrollen: Titel, Texte und Karten kommen beim ersten Anschauen 16 px von unten und werden sichtbar,
+     Fotos gehen dabei von 1.04 auf 1 (Projekte und Referenzen: nur das Foto). Karten nebeneinander kurz nacheinander.
+     Nur, was beim Laden unter dem Bildschirm liegt; was man gleich sieht, steht sofort da. Versteckt wird nur über die
+     Klassen von hier: ohne JavaScript, ohne IntersectionObserver, bei «Bewegung reduzieren» und in der Vorschau im
+     Admin ist alles sofort sichtbar. Nach dem Einblenden fallen die Klassen wieder weg. */
+  var REIN = '.sec-head, .story__intro, .kap__liste > li, .zahlen .wrap > .kicker, .zahlen__titel, .zahl, .zahlen__hinweis, .cards > .card, .band__box, ' +
+    '.objs > .obj, .empty, .values-title, .value, .team > *, .jobs > .job, .contact__info, .form, .split > .door, .twin > .twin__card';
+  var REIN_FOTO = '.hs__item';
+  function initRein() {
+    if (REDUCED || PREVIEW || !('IntersectionObserver' in W) || !(PAGE === 'haustechnik' || PAGE === 'immobilien' || PAGE === 'start')) return;
+    var vh = W.innerHeight || 800, els = [];
+    function fertig(el) { el.classList.remove('rein', 'rein-foto', 'rein--da'); el.style.removeProperty('--rein-d'); }
+    var io = new IntersectionObserver(function (en) {
+      en.filter(function (e) { return e.isIntersecting; })
+        .sort(function (a, b) { return (Math.round(a.boundingClientRect.top / 8) - Math.round(b.boundingClientRect.top / 8)) || (a.boundingClientRect.left - b.boundingClientRect.left); })
+        .forEach(function (e, i) {
+          var el = e.target, d = Math.min(i, 5) * 70;
+          io.unobserve(el);
+          el.style.setProperty('--rein-d', d + 'ms');
+          el.classList.add('rein--da');
+          setTimeout(function () { fertig(el); }, d + 1250);
+        });
+    }, { rootMargin: '0px 0px -6% 0px' });
+    try {
+      /* zuerst alles messen, dann Klassen setzen (kein Hin und Her beim Layout) */
+      var kand = [].filter.call(D.querySelectorAll(REIN + ', ' + REIN_FOTO), function (el) {
+        return !el.closest('.hero, .bau, .flug, .story__track, .h3d, .lb') && el.getBoundingClientRect().top >= vh;
+      });
+      kand.forEach(function (el) {
+        if (el.parentNode.closest('.rein, .rein-foto')) return;
+        el.classList.add(el.matches(REIN_FOTO) ? 'rein-foto' : 'rein');
+        els.push(el);
+        io.observe(el);
+      });
+    } catch (err) { io.disconnect(); els.forEach(fertig); return; }
+    ruhigAn(function () { io.disconnect(); els.forEach(fertig); });
+    offs.push(function () { io.disconnect(); });
   }
 
   /* Adressen und Firmendaten für Suchmaschinen */
@@ -2429,6 +2674,10 @@
     initForms();
     initParallax();
     initTitel();
+    /* zuletzt: misst die fertige Seite (Fenster im Bauablauf, Höhe der Projekte, Schriftgrössen) */
+    initRein();
+    initStartfilm();
+    initKartenfilme();
   }
 
   /* Domain-Weiche: aderapartner.ch -> Haustechnik, aderaimmobilien.ch -> Immobilien.

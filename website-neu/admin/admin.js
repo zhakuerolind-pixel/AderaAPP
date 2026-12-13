@@ -586,8 +586,8 @@
       box.appendChild(h('div', { class: 'med__info' }, [
         h('div', { class: 'med__name', title: v }, v ? fileName(v) : h('span', { text: o.none || 'Keine Datei gewählt' })),
         h('div', { class: 'med__btns' }, [
-          btn('Hochladen', function () { chooseFile(kind, function (u) { set(u); }); }, 'btn--sm', 'upload'),
-          btn('Auswählen', function () { pickMedia(kind, function (u) { set(u); }); }, 'btn--sm btn--ghost'),
+          btn('Hochladen', function () { chooseFile(kind, function (u) { set(u); }, o.maxMb); }, 'btn--sm', 'upload'),
+          btn('Auswählen', function () { pickMedia(kind, function (u) { set(u); }, o.maxMb); }, 'btn--sm btn--ghost'),
           v ? btn('Entfernen', function () { set(''); }, 'btn--sm btn--ghost') : null
         ])
       ]));
@@ -735,6 +735,11 @@
       media(x, 'startbildHandy', 'Startbild Handy (Hochformat)', 'image', { none: 'Kein eigenes Bild für Handys, dort steht das Startbild', hint: 'Optional. Wird auf Handys und Tablets im Hochformat gezeigt, z.B. dasselbe Motiv hochkant fotografiert.' }),
       txt(x, 'startbildAlt', 'Bildbeschreibung Startbild', { ph: 'z.B. Rohinstallation mit Lüftungsrohren im Vorwand-Gestell' }),
       txt(x, 'startbildHinweis', 'Hinweis im Startbild', { ph: 'z.B. Foto von unserer Baustelle', hint: 'Bei KI-Bildern und Renderings «Visualisierung» eintragen.' })]);
+    var film = grp('Startfilm', 'Kurzer Film ohne Ton über dem eigenen Startbild. Bis er läuft, steht das Startbild. Bei «Bewegung reduzieren» und «Datensparen» bleibt das Startbild. Mit dem Bauablauf über die ganze Seite läuft der Film nur ganz oben.', [
+      media(x, 'startfilm', 'Startfilm (Computer)', 'video', { maxMb: 30, path: true, none: 'Kein Film, es steht das Startbild', hint: 'MP4 (H.264), ohne Ton, höchstens 30 MB. Gleicher Ausschnitt wie das Startbild, erstes Bild gleich wie das Startbild. Nur mit eigenem Startbild.' }),
+      media(x, 'startfilmHandy', 'Startfilm (Handy)', 'video', { maxMb: 30, path: true, none: 'Kein eigener Film für Handys, dort läuft der Film für den Computer', hint: 'Optional. Hochformat, passend zum Startbild Handy.' }),
+      txt(x, 'startfilmHinweis', 'Hinweis zum Film', { ph: 'Visualisierung', hint: 'Steht im Bild, solange der Film läuft. Leer: «Visualisierung». Das Startbild behält seinen eigenen Hinweis.' }),
+      sw(x, 'startfilmSchleife', 'Film wiederholen', { def: false, hint: 'Aus: Der Film läuft einmal und bleibt auf dem letzten Bild stehen. Für die Schleife müssen erstes und letztes Bild gleich sein.' })]);
     var fl = obj(x, 'flug');
     var flug = grp('Kamerafahrt am Anfang', 'Ganz oben läuft beim Scrollen ein Film über den ganzen Bildschirm, Titel und Buttons stehen auf dem ersten Bild. Die Filmbilder liegen in einem Ordner mit flug.json (gemacht mit werkzeuge/ki-medien.js).', [
       sw(fl, 'aktiv', 'Seite mit der Kamerafahrt beginnen', { def: false }),
@@ -745,7 +750,7 @@
       sw(fl, 'hell', 'Helles Bild (dunkle Schrift)', { def: false, hint: 'Für helle Räume wie ein Bad. Aus: weisse Schrift auf dunklerem Bild.' }),
       txt(fl, 'alt', 'Bildbeschreibung', { ph: 'z.B. Visualisierung: neues Mehrfamilienhaus am Abend' }),
       txt(fl, 'hinweis', 'Hinweis im Bild', { ph: 'Visualisierung', hint: 'Bei KI-Filmen und Renderings immer «Visualisierung» stehen lassen.' })]);
-    return [grp('Text', null, kids), flug, start, pics, grp('Laufband', 'Läuft unter dem Startbereich durch.', [linesF(co, 'laufband', 'Wörter', 'Ein Wort pro Zeile.', 5)])];
+    return [grp('Text', null, kids), flug, start, film, pics, grp('Laufband', 'Läuft unter dem Startbereich durch.', [linesF(co, 'laufband', 'Wörter', 'Ein Wort pro Zeile.', 5)])];
   }
 
   /* ---------- Bauablauf ---------- */
@@ -1027,13 +1032,15 @@
       listEd(L, 'liste', 'Leistungen', {
         item: 'Leistung', thumb: function (it) { return it.bild; },
         hint: 'Jede Leistung ist eine Karte mit Symbol und, wenn gewünscht, mit Bild. Der Button öffnet das Formular mit dem passenden Thema.',
-        make: function () { return { icon: 'service', titel: '', text: '', thema: '', bild: '', alt: '', hinweis: '' }; },
+        make: function () { return { icon: 'service', titel: '', text: '', thema: '', bild: '', alt: '', hinweis: '', film: '', filmHinweis: '' }; },
         fields: function (it, i, re) {
           return [pick(it, 'icon', 'Symbol', ICONS), txt(it, 'titel', 'Titel'), area(it, 'text', 'Text'),
             pick(it, 'thema', 'Thema im Formular', topics(), { hint: 'Die Themen stehen unter «Kontakt».' }),
             media(it, 'bild', 'Bild (freiwillig)', 'image', { on: re }),
             txt(it, 'alt', 'Bildbeschrieb', { hint: 'Was auf dem Bild zu sehen ist. Für Suchmaschinen und Screenreader.' }),
-            txt(it, 'hinweis', 'Hinweis im Bild', { ph: 'z.B. Visualisierung', hint: 'Bei Bildern, die mit KI erstellt wurden, «Visualisierung» eintragen. Bei eigenen Fotos leer lassen.' })];
+            txt(it, 'hinweis', 'Hinweis im Bild', { ph: 'z.B. Visualisierung', hint: 'Bei Bildern, die mit KI erstellt wurden, «Visualisierung» eintragen. Bei eigenen Fotos leer lassen.' }),
+            media(it, 'film', 'Film (MP4)', 'video', { maxMb: 30, path: true, none: 'Kein Film', hint: 'Optional, nur mit Bild. Läuft ohne Ton in Schleife, sobald die Karte zu sehen ist. MP4 (H.264), höchstens 30 MB, gleicher Ausschnitt wie das Bild.' }),
+            txt(it, 'filmHinweis', 'Hinweis zum Film', { ph: 'Visualisierung', hint: 'Steht im Bild, solange der Film läuft. Leer: «Visualisierung».' })];
         }
       })
     ];
@@ -1194,17 +1201,17 @@
       ]);
     }));
   }
-  function pickMedia(kind, cb) {
+  function pickMedia(kind, cb, maxMb) {
     var body = h('div', null, h('p', { class: 'muted', text: 'Lädt …' }));
     var d = dialog({ title: kind === 'image' ? 'Bild auswählen' : kind === 'video' ? 'Video auswählen' : 'PDF auswählen', head: true, wide: true, body: body });
     allMedia().then(function (list) {
       body.textContent = '';
-      body.appendChild(h('div', { class: 'row', style: 'margin-bottom:14px' }, [btn('Neue Datei hochladen', function () { chooseFile(kind, function (u) { d.close(); cb(u); }); }, 'btn--sm', 'upload')]));
+      body.appendChild(h('div', { class: 'row', style: 'margin-bottom:14px' }, [btn('Neue Datei hochladen', function () { chooseFile(kind, function (u) { d.close(); cb(u); }, maxMb); }, 'btn--sm', 'upload')]));
       body.appendChild(gallery(list.filter(function (m) { return m.typ === kind; }), function (m) { d.close(); cb(m.url); }));
     }, function (e) { body.textContent = ''; body.appendChild(h('p', { class: 'err', text: e.message })); });
   }
   var ACCEPT = { image: 'image/jpeg,image/png,image/webp,image/heic,image/heif,.heic', video: 'video/mp4,.mp4,.m4v', pdf: 'application/pdf,.pdf' };
-  function chooseFile(kind, cb) { chooseRaw(ACCEPT[kind], false, function (files) { uploadFile(files[0], kind).then(cb, errToast); }); }
+  function chooseFile(kind, cb, maxMb) { chooseRaw(ACCEPT[kind], false, function (files) { uploadFile(files[0], kind, maxMb).then(cb, errToast); }); }
 
   /* Bilder vor dem Hochladen verkleinern (schneller, und Handyfotos passen unter die Server-Grenze) */
   function shrink(file, maxPx, quality) {
@@ -1221,10 +1228,12 @@
     });
   }
   function baseName(n) { return String(n || 'datei').replace(/\.[^.]+$/, ''); }
-  function uploadFile(file, kind) {
+  /* maxMb: eigene Grenze, z.B. 30 MB für Filme, die auf der Website von selbst laufen (Startfilm, Karten) */
+  function uploadFile(file, kind, maxMb) {
     if (!file) return Promise.reject(new Error('Keine Datei.'));
     var isHeic = /hei[cf]$/i.test(file.type) || /\.hei[cf]$/i.test(file.name);
-    if (kind === 'video' && !/mp4|m4v/i.test(file.type + file.name)) return Promise.reject(new Error('Videos bitte als MP4 hochladen. iPhone-Videos (.mov) zuerst als MP4 speichern oder unter «Bauablauf» die Bildfolge verwenden.'));
+    if (kind === 'video' && !(/^video\/mp4$/i.test(file.type) || /\.(mp4|m4v)$/i.test(file.name))) return Promise.reject(new Error('Videos bitte als MP4 hochladen. iPhone-Videos (.mov) zuerst als MP4 speichern oder unter «Bauablauf» die Bildfolge verwenden.'));
+    if (maxMb && file.size > maxMb * 1048576) return Promise.reject(new Error('Der Film ist zu gross (' + kb(file.size) + '). Erlaubt sind ' + maxMb + ' MB. Bitte kürzer oder stärker komprimiert als MP4 speichern.'));
     if (kind === 'pdf' && !/pdf/i.test(file.type + file.name)) return Promise.reject(new Error('Hier bitte ein PDF hochladen.'));
     if (S.mode === 'lokal') {
       if (kind !== 'image') {
@@ -1409,6 +1418,11 @@
       if (s.aktiv && s.medium === 'phasen' && !kap.some(bilderIn)) w(k + '-ablauf', n + ': Bauablauf steht auf Bauphasen, aber es gibt noch keine Bilder. Bis dahin läuft die gezeichnete Animation.');
       if (s.aktiv && s.medium === 'phasen') kap.forEach(function (x, i) {
         if (bilderIn(x) === 1) w(k + '-ablauf', n + ': Im Ablauf «' + (x.name || x.titel || i + 1) + '» gibt es erst ein Bild. Zum Aufdecken braucht es mindestens zwei.', true);
+      });
+      var hr = co.hero || {};
+      if ((val(hr.startfilm).trim() || val(hr.startfilmHandy).trim()) && !val(hr.startbild).trim()) w(k + '-oben', n + ': Der Startfilm braucht ein eigenes Startbild. Ohne Startbild wird er nicht gezeigt.');
+      ((co.leistungen || {}).liste || []).forEach(function (x) {
+        if (x && val(x.film).trim() && !val(x.bild).trim()) w(k + '-angebot', n + ': Die Leistung «' + (x.titel || 'ohne Titel') + '» hat einen Film, aber kein Bild. Ohne Bild wird der Film nicht gezeigt.');
       });
       if (val(seo.titel).length > 60) w(k + '-google', n + ': Der Titel für Google ist länger als 60 Zeichen.', true);
       if (val(seo.beschreibung).length > 160) w(k + '-google', n + ': Die Beschreibung für Google ist länger als 160 Zeichen.', true);
