@@ -1033,3 +1033,53 @@ h3 { font-size: clamp(19px, 1.45vw, 22px); letter-spacing: -.01em; line-height: 
 /* Telefonnummern nie mitten in der Nummer umbrechen */
 a[href^="tel:"] { white-space: nowrap; }
 a[href^="tel:"] small { white-space: normal; }
+
+/* ==========================================================================
+   Bewegung und Filme
+   Startfilm, Filme in den Karten, Zoom im Startbild, Einblenden beim Scrollen (site.js «Bewegung und Filme»).
+   Nur transform und opacity. Bei «Bewegung reduzieren» setzt site.js keine Klassen und startet keine Filme.
+   ========================================================================== */
+/* Startfilm: genau über dem Startbild (gleicher Ausschnitt), unsichtbar, bis er läuft */
+.hero__start .hero__film { position: absolute; z-index: 0; inset: 0; display: block; width: 100%; height: 100%; margin: 0; object-fit: cover; object-position: 50% 55%;
+  opacity: 0; transition: opacity .6s ease; pointer-events: none; }
+.hero__start .hero__film.is-an { opacity: 1; }
+/* Bauablauf über die ganze Seite: beim Scrollen schnell zurück aufs Bild */
+.hero--seite .hero__start .hero__film { transition-duration: .3s; }
+/* Startbild ohne Film: sehr langsamer Zoom, einmal */
+@keyframes aderaZoom { from { transform: none; } to { transform: scale(1.05); } }
+.hero--zoom .hero__start img { transform-origin: 50% 55%; animation: aderaZoom 20s cubic-bezier(.3, .1, .4, 1) both; }
+
+/* Film in der Karte: über dem Kartenbild, der Hinweis bleibt darüber */
+.card__bild .card__film { position: absolute; inset: 0; display: block; width: 100%; height: 100%; object-fit: cover;
+  opacity: 0; transition: opacity .6s ease, transform .8s var(--ease); pointer-events: none; }
+.card__bild .card__film.is-an { opacity: 1; }
+
+/* Fotos: am Computer beim Darüberfahren leicht näher, im Rahmen der Karte */
+.obj__media { overflow: hidden; }
+.obj__media img { transition: transform .8s var(--ease); }
+@media (hover: hover) and (pointer: fine) {
+  .card--bild:hover .card__bild .card__film, .obj:hover .obj__media img { transform: scale(1.03); }
+}
+/* Touch: kein Zoom, der nach dem Antippen stehen bleibt */
+@media (hover: none) {
+  .card--bild:hover .card__bild img, .hs__item:hover img { transform: none; }
+}
+
+/* Einblenden beim Scrollen: 16 px von unten, Fotos von 1.04 auf 1. Die Klassen setzt nur site.js. */
+.rein { opacity: 0; transform: translate3d(0, 16px, 0); transition: none; }
+.rein.rein--da { opacity: 1; transform: none; transition: opacity .65s cubic-bezier(.25, .6, .3, 1) var(--rein-d, 0ms), transform .65s cubic-bezier(.25, .6, .3, 1) var(--rein-d, 0ms); }
+.rein .card__bild img, .rein .door__scene--foto img, .rein .obj__media img, .rein-foto img { transform: scale(1.04); transition: none; }
+.rein.rein--da .card__bild img, .rein.rein--da .door__scene--foto img, .rein.rein--da .obj__media img, .rein-foto.rein--da img {
+  transform: none; transition: transform 1.1s cubic-bezier(.25, .6, .3, 1) var(--rein-d, 0ms); }
+
+@media (prefers-reduced-motion: reduce) {
+  .rein, .rein.rein--da { opacity: 1; transform: none; transition: none; }
+  .rein img, .rein-foto img { transform: none !important; transition: none !important; }
+  .hero--zoom .hero__start img { animation: none; }
+  .hero__film, .card__film { display: none; }
+}
+@media print {
+  .rein { opacity: 1 !important; transform: none !important; }
+  .rein img, .rein-foto img, .hero--zoom .hero__start img { transform: none !important; animation: none !important; }
+  .hero__film, .card__film { display: none !important; }
+}
