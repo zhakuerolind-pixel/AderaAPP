@@ -1,6 +1,6 @@
 ---
 name: ki-medien
-description: Fotorealistische KI-Bilder und KI-Videos für die Adera-Website über fal.ai erzeugen (Bauablauf Immobilien vom Grundstück bis zum fertigen Haus, Haustechnik vom Rohbau bis zur Fertigmontage) und als Scroll-Bildfolge einbauen. Verwenden, wenn Bilder oder Videos für website-neu echt wirken sollen.
+description: Fotorealistische KI-Bilder und KI-Videos für die Adera-Website über fal.ai oder Higgsfield erzeugen (Bauablauf Immobilien vom Grundstück bis zum fertigen Haus, Haustechnik vom Rohbau bis zur Fertigmontage) und als Scroll-Bildfolge einbauen. Verwenden, wenn Bilder oder Videos für website-neu echt wirken sollen.
 ---
 
 # KI-Bilder und KI-Videos für die Website
@@ -37,6 +37,21 @@ Vor dem ersten Auftrag `node werkzeuge/ki-medien.js pruefen` laufen lassen.
   true-to-life colours, no HDR» und die Kamerabewegung genau beschreiben. Für eine neue Kamerasicht
   zuerst das Endbild aus dieser Sicht machen (`bild --bild <stufe> --prompt-datei ...`), dann den Film.
 - Prüfen mit Kontaktbogen und Abweichung erstes/letztes Bild zu Start-/Endbild.
+
+## Higgsfield (Connector in claude.ai)
+
+Ist Higgsfield verbunden (Connector-Adresse `https://mcp.higgsfield.ai/mcp`), stehen die Werkzeuge
+direkt in der Sitzung bereit. Laut higgsfield.ai/mcp gibt es über 35 Modelle, z.B. Seedance 2.5,
+Kling 3.0, Nano Banana Pro, und eine Hochskalierung bis 4K.
+- Bezahlt wird mit den Credits im Higgsfield-Konto. Vor einer Serie einen kurzen Test machen und den
+  Verbrauch melden.
+- Das Angebot «365 Tage unbegrenzt» gilt nur für Seedance 2.5 in 480p (Draft). Für Tests der
+  Kamerafahrt gut, für die Website zu klein (Filmbilder am Computer 1120 px breit).
+- Echte Fotos damit bereinigen (Logos, Personen, Flaschen entfernen) ist erlaubt. Nichts dazuerfinden,
+  was es auf der Baustelle nicht gab.
+- Fertige Filme herunterladen und wie bei fal.ai mit `filmteile` in Einzelbilder zerlegen.
+- Es gelten dieselben Regeln: Start- und Endbild halten, keine Marken, keine Gesichter,
+  Hinweis «Visualisierung».
 
 ## Bildsprache
 
