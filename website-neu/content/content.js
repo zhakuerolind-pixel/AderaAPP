@@ -431,17 +431,31 @@ window.ADERA_CONTENT = {
       ],
       "hinweis": "Die Zahlen umfassen sämtliche privaten und geschäftlichen Immobilienaktivitäten unserer Familie. Als Familienunternehmen entwickeln, realisieren und bewirtschaften wir Immobilien mit einer langfristigen Perspektive."
     },
+    "projekte": {
+      "aktiv": true,
+      "kicker": "Referenzen",
+      "titel": "Unsere Neubauten.",
+      "text": "Zwei unserer Projekte: ein Mehrfamilienhaus und Reiheneinfamilienhäuser.",
+      "liste": [
+        { "bild": "assets/referenzen/mehrfamilienhaus-ecke.webp", "gross": "assets/referenzen/mehrfamilienhaus-ecke-gross.webp", "titel": "Mehrfamilienhaus, Neubau", "alt": "Neues Mehrfamilienhaus mit Flachdach, von der Strassenecke aus: weisser Verputz, dunkle Fensterrahmen und ein grauer Treppenhausturm mit Glasfront über die ganze Höhe.", "hinweis": "Visualisierung" },
+        { "bild": "assets/referenzen/mehrfamilienhaus-garten.webp", "titel": "Mehrfamilienhaus, Neubau", "alt": "Gartenseite des Mehrfamilienhauses mit Balkonen, dunklen Stabgeländern und grossen Fenstern. Davor Rasen.", "hinweis": "Foto" },
+        { "bild": "assets/referenzen/mehrfamilienhaus-seite.webp", "gross": "assets/referenzen/mehrfamilienhaus-seite-gross.webp", "titel": "Mehrfamilienhaus, Neubau", "alt": "Seitenfassade des Mehrfamilienhauses mit zurückversetztem Attikageschoss, weissem Verputz und dunklen Fensterrahmen.", "hinweis": "Visualisierung" },
+        { "bild": "assets/referenzen/reihenhaeuser-gaerten.webp", "gross": "assets/referenzen/reihenhaeuser-gaerten-gross.webp", "titel": "Reiheneinfamilienhäuser, Neubau", "alt": "Reiheneinfamilienhäuser mit Flachdach, die Fassaden abwechselnd weiss und beige verputzt. Davor neu angelegte Gärten mit jungen Sträuchern hinter einer Mauer aus Natursteinblöcken.", "hinweis": "Foto" },
+        { "bild": "assets/referenzen/reihenhaeuser-zeile.webp", "gross": "assets/referenzen/reihenhaeuser-zeile-gross.webp", "titel": "Reiheneinfamilienhäuser, Neubau", "alt": "Häuserzeile mit weissen und beigen Fassaden, grossen Fenstern im Erdgeschoss und Sichtschutzwänden zwischen den Sitzplätzen. Davor eine Mauer aus Natursteinblöcken.", "hinweis": "Foto" },
+        { "bild": "assets/referenzen/reihenhaeuser-zugang.webp", "gross": "assets/referenzen/reihenhaeuser-zugang-gross.webp", "titel": "Reiheneinfamilienhäuser, Neubau", "alt": "Reiheneinfamilienhaus mit weisser Fassade und dunklen Fensterrahmen. Davor die Briefkästen und der neu angelegte Garten.", "hinweis": "Foto" }
+      ]
+    },
     "leistungen": {
       "kicker": "Angebot",
       "titel": "Rund um Ihre Immobilie.",
       "text": "Ob Sie ein Grundstück haben, eine Wohnung suchen oder eine Liegenschaft verkaufen wollen: Bei uns haben Sie einen Ansprechpartner.",
       "liste": [
         { "icon": "grundstueck", "titel": "Ankauf", "text": "Wir kaufen Grundstücke, Einfamilienhäuser und Mehrfamilienhäuser, auch mit Sanierungsbedarf. Wir prüfen jedes Angebot und sagen Ihnen offen, was möglich ist.", "thema": "Grundstück oder Liegenschaft verkaufen" },
-        { "icon": "planung", "titel": "Projektentwicklung", "text": "Aus einem Grundstück oder einem älteren Haus machen wir ein Projekt, das sich rechnet und in dem man gerne wohnt.", "thema": "Grundstück oder Liegenschaft verkaufen" },
+        { "icon": "planung", "titel": "Projektentwicklung", "text": "Aus einem Grundstück oder einem älteren Haus entwickeln wir ein Projekt. Wir klären, was gebaut werden darf, und rechnen durch, ob es sich lohnt.", "thema": "Grundstück oder Liegenschaft verkaufen" },
         { "icon": "umbau", "titel": "Umbau und Sanierung", "text": "Wir bauen ältere Häuser und Wohnungen um, von der einzelnen Wohnung bis zum ganzen Mehrfamilienhaus. Vom Kauf über die Planung bis zur Übergabe.", "thema": "Umbau oder Sanierung" },
-        { "icon": "verkauf", "titel": "Verkauf", "text": "Wir verkaufen Wohnungen und Häuser, mit vollständigen Unterlagen und ehrlichen Angaben.", "thema": "Wohnung oder Haus kaufen" },
+        { "icon": "verkauf", "titel": "Verkauf", "text": "Wir verkaufen Wohnungen und Häuser. Sie erhalten zu jedem Objekt vollständige Unterlagen.", "thema": "Wohnung oder Haus kaufen" },
         { "icon": "vermietung", "titel": "Vermietung", "text": "Erstvermietung von Neubauten und Vermietung von bestehenden Wohnungen.", "thema": "Wohnung mieten" },
-        { "icon": "bewertung", "titel": "Bewertung", "text": "Sie wollen wissen, was Ihre Liegenschaft wert ist? Wir schätzen sie nachvollziehbar ein.", "thema": "Bewertung" }
+        { "icon": "bewertung", "titel": "Bewertung", "text": "Wir schätzen ein, was Ihre Liegenschaft wert ist, und zeigen Ihnen, wie wir auf den Wert kommen.", "thema": "Bewertung" }
       ]
     },
     "objekte": {
