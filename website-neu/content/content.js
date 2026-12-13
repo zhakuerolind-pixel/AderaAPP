@@ -254,7 +254,7 @@ window.ADERA_CONTENT = {
       "aktiv": true,
       "kicker": "Umbau",
       "titel": "Vom Kauf bis zum Bezug.",
-      "text": "So wird aus einem alten Mehrfamilienhaus ein Haus mit mehr Wohnungen, vom Kauf über die Planung bis zum Bezug.",
+      "text": "Eine einzelne Wohnung oder ein ganzes Mehrfamilienhaus: So läuft ein Umbau bei uns, vom Kauf über die Planung bis zum Bezug.",
       "medium": "phasen",
       "video": "",
       "bilderfolge": null,
@@ -269,6 +269,20 @@ window.ADERA_CONTENT = {
             { "bild": "assets/adera-bauablauf/02-rohbau.webp", "titel": "Rohbau", "text": "Geschoss für Geschoss wächst das Haus. Wir behalten Termine, Kosten und Qualität im Blick.", "alt": "Das Gebäude im Rohbau", "uebergang": "unten" },
             { "bild": "assets/adera-bauablauf/03-ausbau.webp", "titel": "Ausbau", "text": "Fenster, Fassade und Balkone. Innen arbeiten jetzt Haustechnik, Elektriker, Gipser und Schreiner.", "alt": "Das Gebäude während des Ausbaus", "uebergang": "unten" },
             { "bild": "assets/adera-bauablauf/04-uebergabe.webp", "titel": "Übergabe", "text": "Zum Schluss kommen Abnahme und Übergabe. Sie bekommen die Schlüssel und alle Unterlagen.", "alt": "Das fertiggestellte Gebäude mit Umgebung", "uebergang": "oben" }
+          ]
+        },
+        {
+          "name": "Umbau Wohnung",
+          "titel": "Eine Wohnung vom Kauf bis zum Bezug",
+          "text": "Eine Wohnung aus den 70er-Jahren bekommt eine neue Küche, neue Leitungen und neue Böden.",
+          "thema": "Umbau oder Sanierung",
+          "phasen": [
+            { "bild": "assets/adera-bauablauf/umbau-wohnung/01-kauf.webp", "titel": "Kauf", "text": "Eine Wohnung, innen noch im Zustand der 70er-Jahre. Vor dem Kauf prüfen wir Bausubstanz, Leitungen und Grundriss und rechnen den Umbau durch.", "alt": "Leere Wohnung aus den 70er-Jahren: Küche mit braunen Holzfronten, Chromstahlabdeckung, Kochherd und braunen Wandplatten, darüber eine Täferdecke mit zwei Kugelleuchten. Vor der Küche liegt ein Kunststoffbelag, im übrigen Raum ein abgetretener Spannteppich. Unter dem Fenster steht ein alter Radiator, daneben die Balkontür." },
+            { "bild": "assets/adera-bauablauf/umbau-wohnung/02-projektierung.webp", "titel": "Projektierung", "text": "Wir planen die neue Küche und die Leitungen und legen die Materialien fest. Das Klebeband auf dem Boden zeigt, wo die Kücheninsel hinkommt.", "alt": "Die gleiche Wohnung vor dem Umbau. Blaues Klebeband markiert auf dem Boden den Umriss der geplanten Kücheninsel, ein Klebebandkreuz an der Wand die Lage einer neuen Steckdose. Auf dem alten Kochherd liegen Muster für Eichenparkett, Steinabdeckung und Küchenfront.", "uebergang": "blende" },
+            { "bild": "assets/adera-bauablauf/umbau-wohnung/03-rueckbau.webp", "titel": "Rückbau", "text": "Küche, Täferdecke und Bodenbeläge werden ausgebaut und getrennt entsorgt. Im Unterlagsboden ist ein Schlitz für die Leitungen zur neuen Kücheninsel ausgespitzt.", "alt": "Die ausgeräumte Wohnung: Betondecke mit offenen Lampenanschlüssen, Wände mit Resten von Verputz und Wandplatten, an der früheren Küchenwand Wasseranschlüsse und ein Abwasserrohr. Auf dem Boden stehen Schuttsäcke, daneben liegen Schutt und Latten, ein frisch ausgespitzter Schlitz führt von der Fensterwand durch den Raum.", "uebergang": "oben" },
+            { "bild": "assets/adera-bauablauf/umbau-wohnung/04-installationen.webp", "titel": "Installationen", "text": "Neue Wasser-, Abwasser- und Elektroleitungen liegen in Wand und Boden, auch für die Kücheninsel. Der alte Heizkörper ist demontiert, die Anschlüsse für den neuen sind bereit.", "alt": "Rohbauzustand mit neuen Installationen: an der Küchenwand Wasserleitungen mit roten und blauen Ventilen, ein Abwasserstutzen und Elektrodosen, am Boden ein aufgerolltes graues Leerrohr. Mitten im Raum ragt ein Leerrohr für die Kücheninsel aus dem zugemachten Bodenschlitz, unter dem Fenster sind nur noch die Heizungsanschlüsse zu sehen.", "uebergang": "blende" },
+            { "bild": "assets/adera-bauablauf/umbau-wohnung/05-ausbau.webp", "titel": "Ausbau", "text": "Wände und Decke sind verputzt und gestrichen, das Eichenparkett ist verlegt. Jetzt montiert der Küchenbauer die Korpusse, die Fronten kommen zuletzt.", "alt": "Die Wohnung im Ausbau: weiss gestrichene Wände und Decke, Eichenparkett und ein neuer Flachheizkörper unter dem Fenster. Die Küchenschränke sind montiert, die meisten noch ohne Fronten, die Kücheninsel ohne Abdeckung; an der Insel lehnen eingepackte Fronten, aus der Decke hängen noch die Lampenkabel.", "uebergang": "unten" },
+            { "bild": "assets/adera-bauablauf/umbau-wohnung/06-fertig.webp", "titel": "Fertig", "text": "Der Umbau ist abgeschlossen, die Wohnung ist bereit zum Bezug. Auf Wunsch übernehmen wir den Verkauf oder die Vermietung.", "alt": "Die fertig umgebaute Wohnung: weisse Küche mit Einbaubackofen und Steinrückwand, Kücheninsel mit heller Steinabdeckung und zwei Holzhockern, Eichenparkett und Deckenleuchten. Vor dem Fenster steht ein Esstisch aus Holz mit Stühlen, rechts ein hellgraues Sofa mit Salontisch und Teppich, an der Balkontür grosse Zimmerpflanzen.", "uebergang": "blende" }
           ]
         },
         {
