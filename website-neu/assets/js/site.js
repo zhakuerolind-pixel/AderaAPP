@@ -635,7 +635,7 @@
     var t = String(Z.titel || '').trim();
     return '<section class="sec zahlen" id="zahlen" ' + (t ? 'aria-labelledby="zahlen-titel"' : 'aria-label="Zahlen"') + '><div class="wrap">' + kicker(Z.kicker) +
       (t ? '<h2 class="zahlen__titel" id="zahlen-titel">' + esc(t) + '</h2>' : '') +
-      '<ul class="zahlen__liste">' + items.map(function (x) {
+      '<ul class="zahlen__liste" data-n="' + items.length + '">' + items.map(function (x) {
         var w = String(x.wert).trim();
         return '<li class="zahl"><p class="zahl__wert"><span aria-hidden="true" data-zahl="' + esc(w) + '">' + esc(w) + '</span><span class="sr">' + esc(w) + '</span></p>' +
           '<div class="zahl__info">' + (x.titel ? '<p class="zahl__titel">' + esc(x.titel) + '</p>' : '') +

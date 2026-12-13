@@ -1077,7 +1077,7 @@
     var Z = obj(S.c[k], 'zahlen'), im = k === 'immobilien';
     return [aktiv(Z), grp('Text', null, [txt(Z, 'kicker', 'Kleine Zeile'), area(Z, 'titel', 'Titel', { rows: 2 })]),
       listEd(Z, 'liste', 'Zahlen', {
-        item: 'Zahl', hint: 'Am besten drei. Steht im Feld «Zahl» nur eine Zahl, zählt sie auf der Website beim Scrollen von 0 hoch.',
+        item: 'Zahl', hint: 'Drei oder vier, dann stehen sie am PC in einer Reihe. Steht im Feld «Zahl» eine Zahl, z.B. 178 oder 550+, zählt sie auf der Website beim Scrollen von 0 hoch.',
         title: function (it) { return [val(it.wert).trim(), val(it.titel).trim()].filter(Boolean).join(' '); },
         make: function () { return { wert: '', titel: '', text: '' }; },
         fields: function (it) {

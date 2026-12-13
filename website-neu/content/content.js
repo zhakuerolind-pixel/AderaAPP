@@ -152,9 +152,10 @@ window.ADERA_CONTENT = {
       "kicker": "Adera Partner GmbH",
       "titel": "Unsere Leistungen in Zahlen",
       "liste": [
-        { "wert": "17", "titel": "Wohnungen in Bauleitung", "text": "Beauftragte Bauleitungsmandate" },
+        { "wert": "17", "titel": "Wohnungen in Bauleitung", "text": "Nur eigene Bauleitungsmandate, keine externen" },
         { "wert": "178", "titel": "Realisierte Einheiten", "text": "Haustechnik bis Ende 2026" },
-        { "wert": "215", "titel": "Einheiten in Auftrag", "text": "Haustechnik – laufende und bevorstehende Projekte" }
+        { "wert": "215", "titel": "Einheiten in Auftrag", "text": "Haustechnik – laufende und bevorstehende Projekte" },
+        { "wert": "550+", "titel": "Serviceaufträge", "text": "Service bis Ende 2026" }
       ],
       "hinweis": "Die Zahlen im Bereich Haustechnik umfassen Wohnungen und Einfamilienhäuser in den Bereichen Sanitär, Heizung und Lüftung."
     },
