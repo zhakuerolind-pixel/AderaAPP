@@ -185,12 +185,12 @@ window.ADERA_CONTENT = {
       "titel": "Heizung, Lüftung und Sanitär aus einem Betrieb.",
       "text": "Heizung, Lüftung und Sanitär können Sie bei uns zusammen in Auftrag geben. Dann stimmen wir die Arbeiten untereinander ab.",
       "liste": [
-        { "icon": "heizung", "titel": "Heizung & Wärmepumpen", "text": "Beim Wechsel von Öl oder Gas zur Wärmepumpe nehmen wir zuerst die bestehende Anlage vor Ort auf und bestimmen die nötige Heizleistung. In Neubauten installieren wir die ganze Heizung mit Heizkörpern oder Fussbodenheizung.", "thema": "Heizung oder Wärmepumpe", "bild": "assets/img/leistung-heizung-900.jpg", "alt": "Visualisierung: Aussengerät einer Luft-Wasser-Wärmepumpe neben einem Einfamilienhaus, auf einem Betonsockel mit Kondensatablauf ins Kiesbett", "hinweis": "Visualisierung" },
-        { "icon": "lueftung", "titel": "Lüftung", "text": "Für Wohnungen und Einfamilienhäuser installieren wir Komfortlüftungen, für Gewerbebauten planen wir grössere Lüftungsanlagen. Bestehende Anlagen warten wir, samt Filterwechsel.", "thema": "Lüftung", "bild": "assets/img/leistung-lueftung-900.jpg", "alt": "Visualisierung: Komfortlüftungsgerät in einem Technikraum mit vier Anschlüssen, gedämmten Leitungen für Aussen- und Fortluft und Kondensatablauf", "hinweis": "Visualisierung" },
-        { "icon": "sanitaer", "titel": "Sanitär", "text": "Im Neubau verlegen wir Trinkwasser- und Abwasserleitungen und montieren WC, Lavabo und Dusche. Alte Leitungen ersetzen wir auch in bewohnten Häusern. Dazu kommen Reparaturen an Armaturen und Spülkästen.", "thema": "Sanitär", "bild": "assets/img/leistung-sanitaer-900.jpg", "alt": "Visualisierung: Hauswasseranschluss mit Hauptabsperrventil, Wasserzähler, Rückspülfilter und Druckreduzierventil, daneben Verteiler für Kalt- und Warmwasser", "hinweis": "Visualisierung" },
+        { "icon": "heizung", "titel": "Heizung & Wärmepumpen", "text": "Beim Wechsel von Öl oder Gas zur Wärmepumpe nehmen wir zuerst die bestehende Anlage vor Ort auf und bestimmen die nötige Heizleistung. In Neubauten installieren wir die ganze Heizung mit Heizkörpern oder Fussbodenheizung.", "thema": "Heizung oder Wärmepumpe", "bild": "assets/img/foto-heizung-waermepumpen-900.jpg", "alt": "Zwei Wärmepumpen-Aussengeräte auf einem Betonsockel vor der Hausfassade", "hinweis": "" },
+        { "icon": "lueftung", "titel": "Lüftung", "text": "Für Wohnungen und Einfamilienhäuser installieren wir Komfortlüftungen, für Gewerbebauten planen wir grössere Lüftungsanlagen. Bestehende Anlagen warten wir, samt Filterwechsel.", "thema": "Lüftung", "bild": "assets/img/foto-lueftung-decke-900.jpg", "alt": "Blaue Lüftungsrohre auf der Bewehrung der Geschossdecke vor dem Betonieren", "hinweis": "" },
+        { "icon": "sanitaer", "titel": "Sanitär", "text": "Im Neubau verlegen wir Trinkwasser- und Abwasserleitungen und montieren WC, Lavabo und Dusche. Alte Leitungen ersetzen wir auch in bewohnten Häusern. Dazu kommen Reparaturen an Armaturen und Spülkästen.", "thema": "Sanitär", "bild": "assets/img/foto-sanitaer-vorwand-900.jpg", "alt": "Vorwandinstallation mit blauen Leitungen und WC-Element im Rohbau", "hinweis": "" },
         { "icon": "bad", "titel": "Badumbau", "text": "Beim Umbau Ihres Bads machen wir die Sanitärarbeiten. Wenn Sie möchten, koordinieren wir den ganzen Umbau mit Plattenleger, Elektriker und Maler.", "thema": "Badumbau", "bild": "assets/img/leistung-bad-900.jpg", "alt": "Badezimmer in Betonoptik mit Badewanne, Waschtisch aus Holz und schwarzen Armaturen", "hinweis": "" },
-        { "icon": "planung", "titel": "Planung", "text": "Wir planen Heizung, Lüftung und Sanitär für Neu- und Umbauten. Was wir planen, können wir auch selber ausführen und warten.", "thema": "Planung", "bild": "assets/img/leistung-planung-900.jpg", "alt": "Visualisierung: Besprechung auf der Baustelle, eine Hand zeigt auf einen Grundriss mit eingezeichneten Leitungen", "hinweis": "Visualisierung" },
-        { "icon": "service", "titel": "Service & Wartung", "text": "Wir warten Heizungen und Lüftungsanlagen und beheben Störungen. Unseren Störungsdienst erreichen Sie auch nachts und am Wochenende.", "thema": "Störung oder Reparatur", "bild": "assets/img/leistung-service-900.jpg", "alt": "Visualisierung: Filterwechsel an einem Komfortlüftungsgerät", "hinweis": "Visualisierung" }
+        { "icon": "planung", "titel": "Planung", "text": "Wir planen Heizung, Lüftung und Sanitär für Neu- und Umbauten. Was wir planen, können wir auch selber ausführen und warten.", "thema": "Planung", "bild": "assets/img/foto-planung-neubau-900.jpg", "alt": "Rohbau mit Kran: Lüftungs- und Elektrorohre auf der Bewehrung der Geschossdecke", "hinweis": "" },
+        { "icon": "service", "titel": "Service & Wartung", "text": "Wir warten Heizungen und Lüftungsanlagen und beheben Störungen. Unseren Störungsdienst erreichen Sie auch nachts und am Wochenende.", "thema": "Störung oder Reparatur", "bild": "assets/img/service-technik-900.jpg", "alt": "Technikraum mit Pumpe, Steuerung und Leitungen an der Betonwand", "hinweis": "" }
       ]
     },
     "band": {
@@ -216,7 +216,6 @@ window.ADERA_CONTENT = {
         { "bild": "assets/img/kueche-armatur-schwarz-900.jpg", "titel": "Küchenarmaturen in Schwarz" },
         { "bild": "assets/img/dusche-armatur-bronze-900.jpg", "titel": "Duscharmatur in Bronze" },
         { "bild": "assets/img/doppellavabo-rundspiegel-900.jpg", "titel": "Doppelwaschtisch mit Lichtspiegeln" },
-        { "bild": "assets/img/service-technik-900.jpg", "titel": "Technikraum" },
         { "bild": "assets/img/bad-beton-900.jpg", "titel": "Bad in Betonoptik" },
         { "bild": "assets/img/lavabo-rundspiegel-blau-900.jpg", "titel": "Lavabo mit rundem Spiegel" },
         { "bild": "assets/img/gaeste-wc-holz-900.jpg", "titel": "Gäste-WC" },
@@ -303,6 +302,10 @@ window.ADERA_CONTENT = {
       "startbildHandy": "assets/wuerenlingen/start-handy.webp",
       "startbildAlt": "Mehrfamilienhaus in Würenlingen von der Strassenecke aus, davor eine Hecke",
       "startbildHinweis": "Visualisierung auf Basis eigener Fotos",
+      "startfilm": "assets/clips/immobilien-start-pc.mp4",
+      "startfilmHandy": "assets/clips/immobilien-start-handy.mp4",
+      "startfilmHinweis": "Visualisierung auf Basis eigener Fotos",
+      "startfilmSchleife": true,
       "flug": {
         "aktiv": false,
         "pfad": "assets/flug/haus",
@@ -318,8 +321,8 @@ window.ADERA_CONTENT = {
     "story": {
       "aktiv": true,
       "kicker": "Referenz",
-      "titel": "Mehrfamilienhaus in Würenlingen.",
-      "text": "Fertig 2024 und verkauft.",
+      "titel": "Reihenhäuser in Klingnau.",
+      "text": "Fertig 2026 und verkauft. Die Häuserzeile von der Strasse aus, am Tag und am Abend.",
       "medium": "phasen",
       "video": "",
       "bilderfolge": null,
@@ -337,6 +340,21 @@ window.ADERA_CONTENT = {
             { "bild": "assets/wuerenlingen/03-abend-strasse.webp", "titel": "Am Abend", "text": "Hinter den ersten Fenstern brennt Licht.", "alt": "Dieselbe Strassenseite in der Abenddämmerung, hinter einigen Fenstern brennt Licht" },
             { "bild": "assets/wuerenlingen/04-abend-ecke.webp", "titel": "Treppenhaus", "text": "Die Glasfront zeigt das beleuchtete Treppenhaus.", "alt": "Das Haus von der Strassenecke aus am Abend, das Treppenhaus hinter der Glasfront ist beleuchtet" },
             { "bild": "assets/wuerenlingen/01-tag-ecke.webp", "titel": "Verkauft", "text": "Das Haus ist fertig und verkauft.", "alt": "Mehrfamilienhaus in Würenlingen am Tag von der Strassenecke aus" }
+          ]
+        },
+        {
+          "name": "Klingnau",
+          "titel": "Reihenhäuser in Klingnau",
+          "text": "Fertig 2026 und verkauft. Die Häuserzeile von der Strasse aus, am Tag und am Abend.",
+          "thema": "Wohnung oder Haus kaufen",
+          "film": "assets/filme/klingnau",
+          "hinweis": "Visualisierung auf Basis eigener Fotos",
+          "phasen": [
+            { "bild": "assets/klingnau/01-tag-zeile.webp", "titel": "Klingnau", "text": "Reihenhäuser, fertig 2026.", "alt": "Neue Reihenhäuser in Klingnau von der Strasse aus: Flachdächer, weisser und beiger Verputz, dunkle Fensterrahmen, davor eine Mauer aus Granitblöcken und frisch gepflanzte Sträucher" },
+            { "bild": "assets/klingnau/02-tag-ende.webp", "titel": "Das letzte Haus", "text": "Zurückversetzter Eingang mit Sichtschutz, davor der neu angelegte Garten.", "alt": "Das letzte Haus der Zeile aus der Nähe: weisser Verputz, zwei Fenster im Obergeschoss, zurückversetzter Eingang mit Glastür, dunkler Sichtschutz, Briefkasten und junge Sträucher" },
+            { "bild": "assets/klingnau/03-abend-ende.webp", "titel": "Am Abend", "text": "Im Obergeschoss brennt Licht.", "alt": "Dasselbe Haus in der Abenddämmerung, hinter einem Fenster im Obergeschoss brennt Licht" },
+            { "bild": "assets/klingnau/04-abend-zeile.webp", "titel": "Die ganze Zeile", "text": "Hinter den ersten Fenstern brennt Licht.", "alt": "Die Häuserzeile in der Abenddämmerung von der Strasse aus, hinter drei Fenstern brennt Licht" },
+            { "bild": "assets/klingnau/01-tag-zeile.webp", "titel": "Verkauft", "text": "Die Häuser sind fertig und verkauft.", "alt": "Die Reihenhäuser in Klingnau am Tag von der Strasse aus" }
           ]
         },
         {
