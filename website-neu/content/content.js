@@ -71,7 +71,7 @@ window.ADERA_CONTENT = {
       "aktiv": true,
       "kicker": "Schritt für Schritt",
       "titel": "Vom Rohbau bis zur Fertigmontage.",
-      "text": "Wählen Sie einen Ablauf und scrollen Sie nach unten, vom Rohbau bis zur Übergabe.",
+      "text": "Wählen Sie einen Ablauf: Bad, Heizung oder Lüftung. Beim Scrollen sehen Sie jeden Arbeitsschritt bis zur Übergabe.",
       "medium": "phasen",
       "video": "",
       "bilderfolge": null,
@@ -89,6 +89,19 @@ window.ADERA_CONTENT = {
             { "bild": "assets/adera-haustechnik/05-lueftung.webp", "titel": "Lüftung", "text": "Die Lüftungsrohre liegen seit dem Rohbau in der Betondecke. Im Bad schliessen wir das Abluftventil in der Vorwand an. So zieht die Komfortlüftung die feuchte Luft ab, ohne dass Sie das Fenster aufreissen müssen.", "alt": "Weisses Lüftungsrohr aus der Decke mit Anschlusskasten für das Abluftventil in der Vorwand oberhalb des WC-Elements", "uebergang": "oben" },
             { "bild": "assets/adera-haustechnik/06-ausbau.webp", "titel": "Ausbau", "text": "Unterlagsboden, Vorwand, Abdichtung und Platten. Die Anschlüsse sind schon da, wo später WC, Lavabo und Dusche hinkommen.", "alt": "Bad im Ausbau mit gespachtelter Vorwand, Abdichtung im Duschbereich und ersten Grossformatplatten", "uebergang": "unten" },
             { "bild": "assets/adera-haustechnik/07-fertigmontage.webp", "titel": "Fertigmontage", "text": "Zum Schluss montieren wir WC, Lavabo, Dusche und Armaturen. Dann gehört das Bad Ihnen.", "alt": "Fertiges Badezimmer mit Wand-WC, Waschtisch aus Eiche, rundem LED-Spiegel und bodenebener Dusche", "uebergang": "blende" }
+          ]
+        },
+        {
+          "name": "Heizung",
+          "titel": "Von der Ölheizung zur Wärmepumpe",
+          "text": "So ersetzen wir eine Ölheizung durch eine Luft-Wasser-Wärmepumpe, von der Aufnahme bis zur Inbetriebnahme.",
+          "thema": "Heizung oder Wärmepumpe",
+          "phasen": [
+            { "bild": "assets/adera-haustechnik/heizung/01-bestand.webp", "titel": "Bestand", "text": "Zuerst nehmen wir Ihre Ölheizung auf: Kessel, Tank, Warmwasser und Verteilung. Daraus legen wir die neue Wärmepumpe aus.", "alt": "Heizraum im Keller mit alter Ölheizung: Heizkessel mit blauem Ölbrenner, Abgasrohr zum Kamin, alter Warmwasserspeicher, Heizungsverteilung mit Umwälzpumpe, rotes Ausdehnungsgefäss und Ölleitung mit Filter" },
+            { "bild": "assets/adera-haustechnik/heizung/02-demontage.webp", "titel": "Demontage", "text": "Wir bauen Kessel, Brenner, Speicher und die alten Leitungen aus. Der Öltank wird gereinigt und entsorgt, der Kaminanschluss dicht verschlossen.", "alt": "Leerer Heizraum nach dem Rückbau: verschlossener Kaminanschluss, gekappte Heizleitungen unter der Decke, Schmutzränder an der Wand und Abdrücke von Kessel und Speicher am Boden", "uebergang": "oben" },
+            { "bild": "assets/adera-haustechnik/heizung/03-vorbereitung.webp", "titel": "Vorbereitung", "text": "Wir machen die Kernbohrungen für die Leitungen zur Wärmepumpe im Freien. Dazu kommen die Halterungen für Pumpengruppe und Inneneinheit und ein Anschluss ans Abwasser.", "alt": "Heizraum in der Vorbereitung: zwei Edelstahlleitungen aus Kernbohrungen in der Seitenwand, verzinkte Halterungen an der Rückwand und ein neuer Ablaufstutzen am Boden", "uebergang": "blende" },
+            { "bild": "assets/adera-haustechnik/heizung/04-montage.webp", "titel": "Montage", "text": "Speicher, Inneneinheit, Pumpengruppe und Ausdehnungsgefäss werden montiert und mit Edelstahlrohren verbunden. Vor dem Dämmen machen wir die Druckprobe.", "alt": "Heizraum während der Montage: Warmwasser- und Pufferspeicher, Inneneinheit der Wärmepumpe, Pumpengruppe, Abscheider, Sicherheitsventil mit Manometer und Ausdehnungsgefäss, verbunden mit noch ungedämmten Edelstahlleitungen", "uebergang": "unten" },
+            { "bild": "assets/adera-haustechnik/heizung/05-inbetriebnahme.webp", "titel": "Inbetriebnahme", "text": "Wir dämmen alle Leitungen, füllen und entlüften die Anlage und stellen sie ein. Dann zeigen wir Ihnen, wie Sie die Wärmepumpe bedienen.", "alt": "Fertiger Heizraum mit Wärmepumpe: Warmwasser- und Pufferspeicher, Inneneinheit mit eingeschalteter Anzeige, Pumpengruppe in schwarzer Dämmschale und hellgrau gedämmte Leitungen bis unter die Decke", "uebergang": "blende" }
           ]
         },
         {
