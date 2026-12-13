@@ -275,7 +275,7 @@
       ];
     }
     var n = [{ href: '#angebot', t: 'Angebot' }];
-    if (co.story && co.story.aktiv) n.push({ href: '#ablauf', t: 'Ablauf' });
+    if (co.story && co.story.aktiv && (!heroKapitel(co) || restKapitel(co).length)) n.push({ href: '#ablauf', t: 'Ablauf' });
     if (key === 'immobilien' && co.objekt3d && co.objekt3d.aktiv && list(co.objekt3d.wohnungen).length) n.push({ href: '#wohnungen', t: 'Wohnungen' });
     if (key === 'haustechnik' && co.projekte && co.projekte.aktiv && list(co.projekte.liste).length) n.push({ href: '#projekte', t: 'Projekte' });
     if (key === 'immobilien' && hatObjekte(co)) n.push({ href: '#objekte', t: 'Objekte' });
@@ -312,7 +312,30 @@
     }).join(' ');
   }
   function tropfenOf(h) { return h && h.effekt === 'tropfen' && h.tropfen && h.tropfen.bild ? h.tropfen : null; }
+  /* Seite beginnt mit einem Ablauf im Vollbild (hero.buehne): Titel auf dem ersten Bild, beim Scrollen wächst das Haus */
+  function heroKapitel(co) {
+    var h = co.hero || {}, s = co.story || {};
+    if (!h.buehne || !s.aktiv || s.medium !== 'phasen' || !Array.isArray(s.kapitel)) return null;
+    var K = s.kapitel.filter(function (k) { return k && k.aktiv !== false && phasenOf(k).length > 1; });
+    return K.filter(function (k) { return h.ablauf && k.name === h.ablauf; })[0] || K[0] || null;
+  }
+  /* die übrigen Abläufe für den Abschnitt «Ablauf» */
+  function restKapitel(co) {
+    var hk = heroKapitel(co);
+    return kapitelOf(co.story || {}).filter(function (k) { return k !== hk; });
+  }
+  function heroBuehne(co, k) {
+    var h = co.hero || {}, f = co.firma;
+    var auftakt = '<div class="bau__auftakt">' + kicker(h.kicker) + '<h1>' + esc(h.titel) + '</h1>' +
+      (h.text ? '<p class="lead">' + esc(h.text) + '</p>' : '') +
+      '<div class="btns"><a class="btn" href="#kontakt">' + esc(h.button || 'Kontakt') + icon('arrow') + '</a>' +
+      '<a class="btn btn--ghost" href="' + telHref(f.telefon) + '">' + icon('phone') + esc(f.telefon) + '</a></div>' +
+      '<span class="bau__weiter" aria-hidden="true"><i></i>' + esc(h.scrollText || 'Scrollen') + '</span></div>';
+    return '<section class="hero hero--buehne" id="start">' + phasen(co, k, co.story || {}, null, auftakt) + '</section>';
+  }
   function hero(key, co) {
+    var hk = heroKapitel(co);
+    if (hk) return heroBuehne(co, hk);
     var h = co.hero || {}, f = co.firma, alt1 = altFor(co, h.bild1), alt2 = altFor(co, h.bild2);
     var tr = tropfenOf(h);
     var media;
@@ -410,7 +433,7 @@
     }).join(' ');
   }
   /* s: ein Ablauf (Bilder, Hinweis, Thema); story: der ganze Bereich; nav: Nummer und Liste aller Abläufe */
-  function phasen(co, s, story, nav) {
+  function phasen(co, s, story, nav, auftakt) {
     story = story || s;
     var items = phasenOf(s), n = items.length, note = String(s.hinweis || story.hinweis || '').trim(), cta = co.hero && co.hero.button;
     var tag = note ? '<span class="bau__tag">' + esc(note) + '</span>' : '';
@@ -419,15 +442,16 @@
     var wahl = nav && nav.K.length > 1 ? '<div class="bau__kap" role="navigation" aria-label="Abläufe">' + nav.K.map(function (k, j) {
       return '<a href="#' + kapitelId(j) + '"' + (j === nav.i ? ' class="is-on" aria-current="true"' : '') + '>' + esc(kapitelName(k, j)) + '</a>';
     }).join('') + '</div>' : '';
-    return '<div class="bau" data-adera-bauablauf role="group" aria-label="' + esc((name ? 'Ablauf ' + name : 'Bauablauf') + ' in ' + n + ' Bildern') + '" style="--n:' + n + '">' +
+    return '<div class="bau' + (auftakt ? ' bau--auftakt' : '') + '" data-adera-bauablauf role="group" aria-label="' + esc((name ? 'Ablauf ' + name : 'Bauablauf') + ' in ' + n + ' Bildern') + '" style="--n:' + n + '">' +
       '<div class="bau__buehne">' + wahl + '<div class="bau__kamera">' +
       items.map(function (p, i) {
+        var laden = auftakt && i < 2 ? (i ? 'eager' : 'eager" fetchpriority="high') : 'lazy';
         return '<figure class="bau__bild" data-art="' + (i ? artOf(p, i, n) : 'start') + '">' +
-          '<img src="' + esc(p.bild) + '" alt="' + esc(p.alt || p.titel || '') + '" loading="lazy" decoding="async">' + tag +
+          '<img src="' + esc(p.bild) + '" alt="' + esc(p.alt || p.titel || '') + '" loading="' + laden + '" decoding="async">' + tag +
           '<figcaption><b>' + pad(i + 1) + '</b> ' + esc(p.titel || '') + (p.text ? '<span>' + esc(p.text) + '</span>' : '') + '</figcaption></figure>';
       }).join('') +
       '<canvas class="bau__gl" aria-hidden="true"></canvas><i class="bau__kante" aria-hidden="true"></i><canvas class="bau__staub" aria-hidden="true"></canvas>' +
-      '</div>' +
+      '</div>' + (auftakt || '') +
       (note ? '<span class="bau__hinweis">' + esc(note) + '</span>' : '') +
       '<div class="bau__info">' +
       '<div class="bau__nr" aria-hidden="true"><span class="bau__ziffern">' + items.map(function (p, i) { return '<b class="bau__ziffer">' + zeichen(pad(i + 1)) + '</b>'; }).join('') + '</span><span class="bau__von">/ ' + pad(n) + '</span></div>' +
@@ -445,7 +469,9 @@
     var s = co.story || {};
     if (!s.aktiv) return '';
     var intro = '<div class="wrap story__intro">' + kicker(s.kicker) + '<h2>' + esc(s.titel) + '</h2>' + (s.text ? '<p class="lead">' + esc(s.text) + '</p>' : '') + '</div>';
-    var K = s.medium === 'phasen' ? kapitelOf(s) : [];
+    var hk = heroKapitel(co);
+    var K = s.medium === 'phasen' ? kapitelOf(s).filter(function (k) { return k !== hk; }) : [];
+    if (hk && !K.length) return '';
     if (K.length === 1) return '<section class="story story--phasen" id="ablauf">' + intro + phasen(co, K[0], s) + '</section>';
     if (K.length > 1) return '<section class="story story--phasen story--kapitel" id="ablauf">' + intro + kapitelWahl(K) +
       K.map(function (k, i) { return kapitelBlock(co, s, k, i, K); }).join('') + '</section>';
@@ -1222,6 +1248,7 @@
       var ziffern = [].slice.call(bereich.querySelectorAll('.bau__ziffer'));
       var ziele = [].slice.call(bereich.querySelectorAll('[data-bau-ziel]'));
       var kante = bereich.querySelector('.bau__kante'), cv = bereich.querySelector('.bau__staub');
+      var auftakt = bereich.classList.contains('bau--auftakt');
       var staub = cv && cv.getContext ? Staub(cv) : null;
       /* WebGL erst, wenn der Ablauf in die Nähe kommt; bei mehreren Abläufen pro Seite spart das Speicher */
       var glc = bereich.querySelector('.bau__gl'), einbau = null, glVersucht = false, weit = true, kartenGL = {}, glVorher = null, glKey = '';
@@ -1336,6 +1363,7 @@
         weit = false;
         var anteil = clamp(-r.top / strecke, 0, 1), phase = anteil * (n - 1);
         kamera.style.setProperty('--bau-zoom', (1 + 0.07 * anteil).toFixed(4));
+        if (auftakt) bereich.classList.toggle('ist-los', anteil > 0.012);
         /* Ebene vor dem Zeichnen einblenden, sonst misst sie 0 px und zeigt beim Sprung in den Ablauf nur eine Farbfläche */
         var glOk = glBereit();
         if (glOk && !bereich.hasAttribute('data-gl')) bereich.setAttribute('data-gl', '');

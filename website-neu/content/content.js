@@ -71,7 +71,7 @@ window.ADERA_CONTENT = {
       "aktiv": true,
       "kicker": "Schritt für Schritt",
       "titel": "Vom Rohbau bis zur Fertigmontage.",
-      "text": "So bauen wir Heizung, Lüftung und Sanitär ein, vom nackten Beton bis zum fertigen Bad.",
+      "text": "Wählen Sie einen Ablauf und scrollen Sie nach unten, vom Rohbau bis zur Übergabe.",
       "medium": "phasen",
       "video": "",
       "bilderfolge": null,
@@ -82,13 +82,26 @@ window.ADERA_CONTENT = {
           "text": "So bauen wir Heizung, Lüftung und Sanitär ein, vom nackten Beton bis zum fertigen Bad.",
           "thema": "Badumbau",
           "phasen": [
-        { "bild": "assets/adera-haustechnik/01-rohbau.webp", "titel": "Rohbau", "text": "Wände und Decke stehen. Wir zeichnen an, wo WC, Lavabo und Dusche hinkommen. Jetzt kommt die Haustechnik, lange bevor der Plattenleger da ist.", "alt": "Rohbau eines Badezimmers mit Backsteinwänden, Kernbohrung im Boden sowie Achs- und Höhenmarkierungen für WC, Lavabo und Dusche" },
-        { "bild": "assets/adera-haustechnik/02-abwasser.webp", "titel": "Abwasser", "text": "Zuerst das Abwasser: Fallleitung und die Anschlüsse für WC, Lavabo und Dusche, alles mit dem richtigen Gefälle.", "alt": "Badezimmer im Rohbau mit schwarzer Fallleitung, Abwasseranschlüssen für WC und Lavabo und Duschrinne", "uebergang": "blende" },
-        { "bild": "assets/adera-haustechnik/03-wasser.webp", "titel": "Wasserleitungen", "text": "Installationselemente für WC und Lavabo, dann Kalt- und Warmwasser bis zu jeder Entnahmestelle. Bevor etwas zugemacht wird, machen wir die Druckprobe.", "alt": "Vorwand-Montageelemente für WC und Lavabo mit Rohr-in-Rohr-Leitungen und Druckprüfpumpe", "uebergang": "blende" },
-        { "bild": "assets/adera-haustechnik/04-heizung.webp", "titel": "Heizung", "text": "Zuerst die Dämmung, dann die Rohre der Bodenheizung. Sie liegen später im Unterlagsboden.", "alt": "Fussbodenheizung mit roten Heizrohren auf Systemplatten vor der Installationswand", "uebergang": "unten" },
-        { "bild": "assets/adera-haustechnik/05-lueftung.webp", "titel": "Lüftung", "text": "Die Lüftungsrohre liegen seit dem Rohbau in der Betondecke. Im Bad schliessen wir das Abluftventil in der Vorwand an. So zieht die Komfortlüftung die feuchte Luft ab, ohne dass Sie das Fenster aufreissen müssen.", "alt": "Weisses Lüftungsrohr aus der Decke mit Anschlusskasten für das Abluftventil in der Vorwand oberhalb des WC-Elements", "uebergang": "oben" },
-        { "bild": "assets/adera-haustechnik/06-ausbau.webp", "titel": "Ausbau", "text": "Unterlagsboden, Vorwand, Abdichtung und Platten. Die Anschlüsse sind schon da, wo später WC, Lavabo und Dusche hinkommen.", "alt": "Bad im Ausbau mit gespachtelter Vorwand, Abdichtung im Duschbereich und ersten Grossformatplatten", "uebergang": "unten" },
-        { "bild": "assets/adera-haustechnik/07-fertigmontage.webp", "titel": "Fertigmontage", "text": "Zum Schluss montieren wir WC, Lavabo, Dusche und Armaturen. Dann gehört das Bad Ihnen.", "alt": "Fertiges Badezimmer mit Wand-WC, Waschtisch aus Eiche, rundem LED-Spiegel und bodenebener Dusche", "uebergang": "blende" }
+            { "bild": "assets/adera-haustechnik/01-rohbau.webp", "titel": "Rohbau", "text": "Wände und Decke stehen. Wir zeichnen an, wo WC, Lavabo und Dusche hinkommen. Jetzt kommt die Haustechnik, lange bevor der Plattenleger da ist.", "alt": "Rohbau eines Badezimmers mit Backsteinwänden, Kernbohrung im Boden sowie Achs- und Höhenmarkierungen für WC, Lavabo und Dusche" },
+            { "bild": "assets/adera-haustechnik/02-abwasser.webp", "titel": "Abwasser", "text": "Zuerst das Abwasser: Fallleitung und die Anschlüsse für WC, Lavabo und Dusche, alles mit dem richtigen Gefälle.", "alt": "Badezimmer im Rohbau mit schwarzer Fallleitung, Abwasseranschlüssen für WC und Lavabo und Duschrinne", "uebergang": "blende" },
+            { "bild": "assets/adera-haustechnik/03-wasser.webp", "titel": "Wasserleitungen", "text": "Installationselemente für WC und Lavabo, dann Kalt- und Warmwasser bis zu jeder Entnahmestelle. Bevor etwas zugemacht wird, machen wir die Druckprobe.", "alt": "Vorwand-Montageelemente für WC und Lavabo mit Rohr-in-Rohr-Leitungen und Druckprüfpumpe", "uebergang": "blende" },
+            { "bild": "assets/adera-haustechnik/04-heizung.webp", "titel": "Heizung", "text": "Zuerst die Dämmung, dann die Rohre der Bodenheizung. Sie liegen später im Unterlagsboden.", "alt": "Fussbodenheizung mit roten Heizrohren auf Systemplatten vor der Installationswand", "uebergang": "unten" },
+            { "bild": "assets/adera-haustechnik/05-lueftung.webp", "titel": "Lüftung", "text": "Die Lüftungsrohre liegen seit dem Rohbau in der Betondecke. Im Bad schliessen wir das Abluftventil in der Vorwand an. So zieht die Komfortlüftung die feuchte Luft ab, ohne dass Sie das Fenster aufreissen müssen.", "alt": "Weisses Lüftungsrohr aus der Decke mit Anschlusskasten für das Abluftventil in der Vorwand oberhalb des WC-Elements", "uebergang": "oben" },
+            { "bild": "assets/adera-haustechnik/06-ausbau.webp", "titel": "Ausbau", "text": "Unterlagsboden, Vorwand, Abdichtung und Platten. Die Anschlüsse sind schon da, wo später WC, Lavabo und Dusche hinkommen.", "alt": "Bad im Ausbau mit gespachtelter Vorwand, Abdichtung im Duschbereich und ersten Grossformatplatten", "uebergang": "unten" },
+            { "bild": "assets/adera-haustechnik/07-fertigmontage.webp", "titel": "Fertigmontage", "text": "Zum Schluss montieren wir WC, Lavabo, Dusche und Armaturen. Dann gehört das Bad Ihnen.", "alt": "Fertiges Badezimmer mit Wand-WC, Waschtisch aus Eiche, rundem LED-Spiegel und bodenebener Dusche", "uebergang": "blende" }
+          ]
+        },
+        {
+          "name": "Lüftung",
+          "titel": "Eine Komfortlüftung vom Rohbau bis zur Inbetriebnahme",
+          "text": "Lüftungsgerät mit Wärmerückgewinnung im Technikraum: von den Rohren in der Betondecke bis zum Einregulieren der Luftmengen.",
+          "thema": "Lüftung",
+          "phasen": [
+            { "bild": "assets/adera-haustechnik/lueftung/01-rohbau.webp", "titel": "Rohbau", "text": "Die Lüftungsrohre zu den Zimmern sind bereits in die Betondecke eingelegt. In der Aussenwand sind die Öffnungen für Aussen- und Fortluft gebohrt.", "alt": "Technikraum im Rohbau mit Betonwänden, zwei Kernbohrungen in der Aussenwand, einem Bündel verschlossener Lüftungsrohre aus der Betondecke und einem verschlossenen Ablaufstutzen an der Rückwand" },
+            { "bild": "assets/adera-haustechnik/lueftung/02-leitungen.webp", "titel": "Leitungen", "text": "Wir montieren die gedämmten Leitungen für Aussen- und Fortluft und schliessen die Rohre aus der Decke an die Verteilkästen an. Bis das Gerät kommt, bleiben alle Enden verschlossen.", "alt": "Technikraum im Rohbau mit schwarzen, gedämmten Aussen- und Fortluftleitungen, verzinkten Zu- und Abluftleitungen mit Schalldämpfern und zwei Verteilkästen mit weissen Lüftungsrohren; die Leitungsenden sind mit grauen Kappen verschlossen", "uebergang": "oben" },
+            { "bild": "assets/adera-haustechnik/lueftung/03-geraet.webp", "titel": "Gerätemontage", "text": "Das Lüftungsgerät mit Wärmerückgewinnung hängt an der Wand und ist an alle vier Leitungen angeschlossen. Das Kondenswasser fliesst über einen Siphon ab.", "alt": "Weisses Lüftungsgerät auf einer Wandkonsole an der Betonwand, oben an die vier Leitungen angeschlossen, darunter der Kondensatschlauch mit Trichtersiphon", "uebergang": "blende" },
+            { "bild": "assets/adera-haustechnik/lueftung/04-ausbau.webp", "titel": "Ausbau", "text": "Der Raum ist gestrichen und der Boden belegt. Bis zur Inbetriebnahme bleibt das Gerät abgedeckt, damit kein Baustaub hineinkommt.", "alt": "Fertig gestrichener Technikraum mit Plattenboden; das Lüftungsgerät ist mit Schutzfolie abgedeckt, Leitungen, Schalldämpfer und Verteilkästen sind sauber befestigt", "uebergang": "oben" },
+            { "bild": "assets/adera-haustechnik/lueftung/05-inbetriebnahme.webp", "titel": "Inbetriebnahme", "text": "Wir setzen neue Filter ein, messen in jedem Zimmer die Luftmenge und stellen sie ein. Am Bedienteil wählen Sie die Lüftungsstufe.", "alt": "Fertiger Technikraum mit Lüftungsgerät in Betrieb und Bedienteil mit grüner Betriebsanzeige an der Wand neben dem Gerät", "uebergang": "blende" }
           ]
         }
       ],
@@ -229,6 +242,8 @@ window.ADERA_CONTENT = {
       "bild1": "assets/img/haus-fertig-visualisierung-900.jpg",
       "bild2": "assets/img/haus-rohbau-visualisierung-900.jpg",
       "hinweis": "Visualisierung",
+      "buehne": true,
+      "ablauf": "Neubau",
       "alt": {
         "assets/img/haus-fertig-visualisierung-900.jpg": "Visualisierung eines fertigen Mehrfamilienhauses mit Garten",
         "assets/img/haus-rohbau-visualisierung-900.jpg": "Visualisierung desselben Hauses im Rohbau"
@@ -237,9 +252,9 @@ window.ADERA_CONTENT = {
     "laufband": "Grundstück\nPlanung\nBaugespann\nRohbau\nFassade\nUmgebung\nSchlüsselübergabe",
     "story": {
       "aktiv": true,
-      "kicker": "So entsteht ein Haus",
-      "titel": "Vom leeren Grundstück zum Zuhause.",
-      "text": "So wird aus einer Wiese ein Haus, vom ersten Plan bis zur Übergabe.",
+      "kicker": "Umbau",
+      "titel": "Vom Kauf bis zum Bezug.",
+      "text": "So wird aus einem alten Mehrfamilienhaus ein Haus mit mehr Wohnungen, vom Kauf über die Planung bis zum Bezug.",
       "medium": "phasen",
       "video": "",
       "bilderfolge": null,
@@ -250,10 +265,25 @@ window.ADERA_CONTENT = {
           "text": "",
           "thema": "",
           "phasen": [
-        { "bild": "assets/adera-bauablauf/01-grundstueck.webp", "titel": "Grundstück", "text": "Am Anfang steht eine leere Wiese. Wir prüfen Lage, Zone und Baurecht und sagen offen, was auf dem Grundstück möglich ist.", "alt": "Das Grundstück vor dem Baustart" },
-        { "bild": "assets/adera-bauablauf/02-rohbau.webp", "titel": "Rohbau", "text": "Geschoss für Geschoss wächst das Haus. Wir behalten Termine, Kosten und Qualität im Blick.", "alt": "Das Gebäude im Rohbau", "uebergang": "unten" },
-        { "bild": "assets/adera-bauablauf/03-ausbau.webp", "titel": "Ausbau", "text": "Fenster, Fassade und Balkone. Innen arbeiten jetzt Haustechnik, Elektriker, Gipser und Schreiner.", "alt": "Das Gebäude während des Ausbaus", "uebergang": "unten" },
-        { "bild": "assets/adera-bauablauf/04-uebergabe.webp", "titel": "Übergabe", "text": "Zum Schluss kommen Abnahme und Übergabe. Sie bekommen die Schlüssel und alle Unterlagen.", "alt": "Das fertiggestellte Gebäude mit Umgebung", "uebergang": "oben" }
+            { "bild": "assets/adera-bauablauf/01-grundstueck.webp", "titel": "Grundstück", "text": "Am Anfang steht eine leere Wiese. Wir prüfen Lage, Zone und Baurecht und sagen offen, was auf dem Grundstück möglich ist.", "alt": "Das Grundstück vor dem Baustart" },
+            { "bild": "assets/adera-bauablauf/02-rohbau.webp", "titel": "Rohbau", "text": "Geschoss für Geschoss wächst das Haus. Wir behalten Termine, Kosten und Qualität im Blick.", "alt": "Das Gebäude im Rohbau", "uebergang": "unten" },
+            { "bild": "assets/adera-bauablauf/03-ausbau.webp", "titel": "Ausbau", "text": "Fenster, Fassade und Balkone. Innen arbeiten jetzt Haustechnik, Elektriker, Gipser und Schreiner.", "alt": "Das Gebäude während des Ausbaus", "uebergang": "unten" },
+            { "bild": "assets/adera-bauablauf/04-uebergabe.webp", "titel": "Übergabe", "text": "Zum Schluss kommen Abnahme und Übergabe. Sie bekommen die Schlüssel und alle Unterlagen.", "alt": "Das fertiggestellte Gebäude mit Umgebung", "uebergang": "oben" }
+          ]
+        },
+        {
+          "name": "Umbau Haus",
+          "titel": "Ein Mehrfamilienhaus vom Kauf bis zum Bezug",
+          "text": "Aufstockung und Gesamtsanierung eines Hauses aus den 60er-Jahren: mehr Wohnungen, eine gedämmte Fassade und grössere Balkone.",
+          "thema": "Umbau oder Sanierung",
+          "phasen": [
+            { "bild": "assets/adera-bauablauf/umbau-haus/01-kauf.webp", "titel": "Kauf", "text": "Ein Mehrfamilienhaus aus den 60er-Jahren im Originalzustand. Vor dem Kauf prüfen wir Bausubstanz, Lage und Ausbaureserven.", "alt": "Dreigeschossiges Mehrfamilienhaus aus den 60er-Jahren mit Ziegeldach, verwittertem beigem Verputz, braunen Rollläden und kleinen Betonbalkonen. Davor Rasen, eine Birke und eine niedrige Gartenmauer an der Strasse." },
+            { "bild": "assets/adera-bauablauf/umbau-haus/02-projektierung.webp", "titel": "Projektierung", "text": "Wir planen die Aufstockung und die Gesamtsanierung und reichen das Baugesuch ein. Das Baugespann zeigt die Höhe des neuen Attikageschosses.", "alt": "Das unveränderte Haus mit einem Baugespann auf dem Dach: fünf Holzstangen mit rot-weissen Spitzen, oben durch eine waagrechte Latte verbunden, markieren die Höhe der geplanten Aufstockung.", "uebergang": "unten" },
+            { "bild": "assets/adera-bauablauf/umbau-haus/03-rueckbau.webp", "titel": "Rückbau", "text": "Das Gerüst steht, Dachziegel und alte Fenster werden ausgebaut und getrennt entsorgt. Wir koordinieren die Unternehmer und überwachen Termine und Kosten.", "alt": "Das Haus ist eingerüstet und mit einem weissen Schutznetz bespannt. Auf der linken Dachhälfte fehlen die Ziegel, einige Fensteröffnungen sind leer. Vor dem Haus steht eine blaue Mulde mit alten Fenstern und Ziegeln.", "uebergang": "unten" },
+            { "bild": "assets/adera-bauablauf/umbau-haus/04-aufstockung.webp", "titel": "Aufstockung", "text": "Das alte Dach ist abgebrochen, das neue Attikageschoss in Holzbauweise steht. Gleichzeitig werden neue Fenster eingesetzt und die Fassade wird gedämmt.", "alt": "Über dem Gerüst steht ein neues Attikageschoss im Holzrahmenbau mit Flachdach. Die Fenster sind ersetzt und noch mit blauer Schutzfolie abgeklebt, ein Teil der Fassade ist mit grauen Dämmplatten belegt.", "uebergang": "oben" },
+            { "bild": "assets/adera-bauablauf/umbau-haus/05-fassade.webp", "titel": "Fassade und Balkone", "text": "Neue, grössere Balkone werden vor die Fassade gestellt, der Verputz ist aufgetragen. Wo die Arbeiten fertig sind, wird das Gerüst abgebaut.", "alt": "Die Fassade ist weiss verputzt, links und rechts stehen neue Balkone mit dunklen Stahlgeländern auf schlanken Stützen. Das Attikageschoss hat eine Lärchenholzfassade und ein Glasgeländer. In der Mitte steht noch ein Teil des Gerüsts, davor die Mulde.", "uebergang": "blende" },
+            { "bild": "assets/adera-bauablauf/umbau-haus/06-fertig.webp", "titel": "Fertig", "text": "Der Umbau ist abgeschlossen und die Umgebung instand gestellt. Das Haus hat zusätzliche Wohnungen im Attikageschoss, eine gedämmte Fassade, neue Fenster und grössere Balkone.", "alt": "Das umgebaute Mehrfamilienhaus mit weissem Verputz, neuen Fenstern mit Storenkästen, vorgestellten Balkonen, neuer Eingangstür und einem Attikageschoss mit Holzfassade und Dachterrasse. Davor gepflegter Rasen.", "uebergang": "blende" },
+            { "bild": "assets/adera-bauablauf/umbau-haus/07-vermietung.webp", "titel": "Bezug", "text": "Die Wohnungen sind bezogen. Auf Wunsch übernehmen wir die Vermietung oder den Verkauf im Stockwerkeigentum.", "alt": "Das umgebaute Haus ist bewohnt: Auf den Balkonen stehen Tische, Stühle und Topfpflanzen, an zwei Geländern hängen Blumenkisten mit Geranien. Auf der Dachterrasse stehen Pflanzkübel, ein Tisch und ein Sonnenschirm, hinter einigen Fenstern hängen Vorhänge.", "uebergang": "blende" }
           ]
         }
       ],

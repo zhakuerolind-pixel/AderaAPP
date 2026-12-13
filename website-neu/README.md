@@ -64,6 +64,8 @@ Keine Cookies, keine Tracker, keine fremden Schriften oder Skripte.
 - Nicht gespeicherte Änderungen bleiben im Browser, auch wenn das Fenster zugeht.
 - **Hinweise** zeigt fehlende Pflichtangaben, z.B. im Impressum.
 - **Bilder** werden beim Hochladen verkleinert, gedreht und ohne GPS- und Kameradaten gespeichert.
+- **Bauablauf → Abläufe:** Pro Seite mehrere Abläufe (z.B. Bad und Lüftung), je höchstens zehn Bilder vom gleichen Standort. Bei Renderings oder KI-Bildern muss der Hinweis «Visualisierung» stehen bleiben (UWG).
+- **Startbereich → Start mit dem Bauablauf:** Die Seite beginnt mit einem Ablauf im Vollbild, Titel und Buttons stehen darauf. Beim Scrollen baut sich alles auf. Dieser Ablauf erscheint dann nicht noch einmal weiter unten.
 - **Bauablauf → Bildfolge:** Ein Baustellenvideo oder eine Fotoserie wird im Browser in Einzelbilder zerlegt und hochgeladen. Beim Scrollen läuft es dann vor und zurück, statt der gezeichneten Animation.
 
 ### Ohne PHP (z.B. GitHub Pages)
