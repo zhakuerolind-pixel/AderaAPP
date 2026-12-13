@@ -630,6 +630,25 @@ h3 { font-size: clamp(21px, 1.7vw, 25px); letter-spacing: -.01em; line-height: 1
 .values-title { max-width: 20ch; margin-bottom: clamp(36px, 5vw, 64px); }
 @media (max-width: 860px) { .values { grid-template-columns: 1fr; gap: 34px; } }
 
+/* ---------- Zahlen (beide Firmen) ---------- */
+.zahlen__titel { max-width: 20ch; margin-bottom: clamp(36px, 5vw, 64px); }
+.zahlen__liste { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; }
+.zahl { padding-top: 26px; border-top: 2px solid var(--ink); }
+.zahl__wert { margin: 0 0 20px; font-size: clamp(72px, 9vw, 136px); font-weight: 700; line-height: .85; letter-spacing: -.045em; color: var(--brand); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.zahl__wert [data-zahl] { display: inline-block; }
+.zahl__titel { margin: 0 0 4px; color: var(--ink); font-size: clamp(19px, 1.5vw, 22px); font-weight: 700; line-height: 1.25; }
+.zahl__text { margin: 0; color: var(--muted); }
+.zahlen__hinweis { max-width: 68ch; margin: clamp(36px, 4.4vw, 56px) 0 0; color: var(--muted); }
+/* Handy: Zahl links, Text rechts. Alle Texte beginnen auf derselben Linie (subgrid), auch bei dreistelligen Zahlen. */
+@media (max-width: 700px) {
+  .zahlen__liste { grid-template-columns: max-content minmax(0, 1fr); gap: 0 18px; }
+  .zahl { grid-column: 1 / -1; display: grid; grid-template-columns: minmax(6.75rem, max-content) minmax(0, 1fr); gap: 0 18px; align-items: center; padding: 20px 0; border-top: 1px solid var(--line-2); }
+  @supports (grid-template-columns: subgrid) { .zahl { grid-template-columns: subgrid; } }
+  .zahl:first-child { border-top: 2px solid var(--ink); }
+  .zahl:last-child { border-bottom: 1px solid var(--line-2); }
+  .zahl__wert { margin: 0; font-size: 68px; }
+}
+
 /* ---------- Team ---------- */
 .team { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 40px 80px; align-items: start; }
 .team__people { display: grid; gap: 14px; }

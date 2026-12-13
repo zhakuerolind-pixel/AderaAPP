@@ -145,6 +145,10 @@
       if (t.hinweis === undefined) t.hinweis = dt.hinweis || '';
       if (t.alt === undefined && dt.alt) t.alt = clone(dt.alt);
     });
+    /* neuer Bereich «Zahlen» (gleich wie in site.js) */
+    ['haustechnik', 'immobilien'].forEach(function (key) {
+      if (c[key] && c[key].zahlen === undefined && def && def[key] && def[key].zahlen) c[key].zahlen = clone(def[key].zahlen);
+    });
     return c;
   }
   function lines(s) { return String(s || '').split(/\r?\n/).map(function (x) { return x.trim(); }).filter(Boolean); }
@@ -457,6 +461,7 @@
       def(k + '-firma', g, 'Firma & Farben', k, 'fuss', function () { return buildFirma(k); });
       def(k + '-oben', g, 'Startbereich', k, 'top', function () { return buildHero(k); });
       def(k + '-ablauf', g, 'Bauablauf', k, 'ablauf', function () { return buildStory(k); }, { flag: 'story' });
+      def(k + '-zahlen', g, 'Zahlen', k, 'zahlen', function () { return buildZahlen(k); }, { flag: 'zahlen' });
       def(k + '-angebot', g, 'Angebot', k, 'angebot', function () { return buildAngebot(k); });
       def(k + '-band', g, k === 'haustechnik' ? 'Störungsdienst' : 'Hinweis-Band', k, 'band', function () { return buildBand(k); }, { flag: 'band' });
       if (k === 'haustechnik') def(k + '-projekte', g, 'Projektfotos', k, 'projekte', function () { return buildProjekte(k); }, { flag: 'projekte' });
@@ -1068,6 +1073,21 @@
       }),
       grp('Wenn keine Objekte ausgeschrieben sind', null, [sw(O, 'leerZeigen', 'Abschnitt trotzdem zeigen', { def: false, hint: 'Aus: Ohne Objekte verschwindet der Abschnitt samt Menüpunkt, damit kein leerer Kasten auf der Seite steht.' }), txt(O, 'leerTitel', 'Titel'), area(O, 'leerText', 'Text')])];
   }
+  function buildZahlen(k) {
+    var Z = obj(S.c[k], 'zahlen'), im = k === 'immobilien';
+    return [aktiv(Z), grp('Text', null, [txt(Z, 'kicker', 'Kleine Zeile'), area(Z, 'titel', 'Titel', { rows: 2 })]),
+      listEd(Z, 'liste', 'Zahlen', {
+        item: 'Zahl', hint: 'Am besten drei. Steht im Feld «Zahl» nur eine Zahl, zählt sie auf der Website beim Scrollen von 0 hoch.',
+        title: function (it) { return [val(it.wert).trim(), val(it.titel).trim()].filter(Boolean).join(' '); },
+        make: function () { return { wert: '', titel: '', text: '' }; },
+        fields: function (it) {
+          return [txt(it, 'wert', 'Zahl', { ph: im ? 'z.B. 31' : 'z.B. 178' }), txt(it, 'titel', 'Bezeichnung', { ph: im ? 'z.B. Verkaufte Einheiten' : 'z.B. Realisierte Einheiten' }),
+            txt(it, 'text', 'Zusatz (freiwillig)', { ph: im ? 'z.B. Wohnungen und Einfamilienhäuser' : 'z.B. Haustechnik bis Ende 2026' })];
+        }
+      }),
+      grp('Hinweis unter den Zahlen', im ? 'Hier steht, was die Zahlen umfassen. Nicht löschen, solange auch private Immobilien der Familie mitgezählt sind.' : 'Hier steht, was die Zahlen umfassen.',
+        [area(Z, 'hinweis', 'Text', { rows: 4 })])];
+  }
   function buildWerte(k) {
     var V = obj(S.c[k], 'werte');
     return [aktiv(V), grp(null, null, [area(V, 'titel', 'Titel', { rows: 2 })]),
@@ -1372,6 +1392,9 @@
     });
     if (!val((c.rechtliches || {}).hoster).trim()) w('recht-datenschutz', 'Datenschutz: Der Hosting-Anbieter fehlt.');
     if (!val(((c.immobilien || {}).design || {}).logo)) w('immobilien-firma', 'Adera Immobilien AG: Kein eigenes Logo, es wird das Adera-Zeichen gezeigt.', true);
+    var Z = (c.immobilien || {}).zahlen;
+    if (Z && Z.aktiv && Array.isArray(Z.liste) && Z.liste.some(function (x) { return x && val(x.wert).trim(); }) && !val(Z.hinweis).trim())
+      w('immobilien-zahlen', 'Adera Immobilien AG: Unter den Zahlen fehlt der Hinweis, was sie umfassen (auch private Immobilien der Familie).');
     var st = c.start || {};
     if (val((st.seo || {}).titel).length > 60) w('start-google', 'Startseite: Der Titel für Google ist länger als 60 Zeichen.', true);
     return out;

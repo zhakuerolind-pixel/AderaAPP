@@ -67,6 +67,9 @@
     var hh = c.haustechnik && c.haustechnik.hero, dh = def && def.haustechnik && def.haustechnik.hero;
     if (hh && hh.effekt === undefined && dh && dh.effekt) { hh.effekt = dh.effekt; hh.tropfen = JSON.parse(JSON.stringify(dh.tropfen || {})); }
     if (c.immobilien && c.immobilien.objekt3d === undefined && def && def.immobilien && def.immobilien.objekt3d) c.immobilien.objekt3d = JSON.parse(JSON.stringify(def.immobilien.objekt3d));
+    ['haustechnik', 'immobilien'].forEach(function (key) {
+      if (c[key] && c[key].zahlen === undefined && def && def[key] && def[key].zahlen) c[key].zahlen = JSON.parse(JSON.stringify(def[key].zahlen));
+    });
     return c;
   }
   /* Mehrere Abläufe pro Seite (story.kapitel). Ältere Inhalte haben nur die Liste «phasen»:
@@ -622,6 +625,26 @@
       '<p class="h3d-liste__note">' + esc(O.vorbehalt || 'Das Modell ist vereinfacht und nicht massstäblich. Verbindlich sind die Pläne und der Vertrag.') + '</p></div></section>';
   }
 
+  /* ---------- Zahlen (beide Firmen) ---------- */
+  /* Grosse Zahlen mit Bezeichnung, darunter der Hinweis, was sie umfassen. Steht im Feld nur eine Zahl,
+     zählt sie beim ersten Anschauen von 0 hoch (initZahlen). Screenreader lesen die Zahl aus .sr. */
+  function zahlen(co) {
+    var Z = co.zahlen || {};
+    var items = list(Z.liste).filter(function (x) { return String(x.wert || '').trim(); });
+    if (!Z.aktiv || !items.length) return '';
+    var t = String(Z.titel || '').trim();
+    return '<section class="sec zahlen" id="zahlen" ' + (t ? 'aria-labelledby="zahlen-titel"' : 'aria-label="Zahlen"') + '><div class="wrap">' + kicker(Z.kicker) +
+      (t ? '<h2 class="zahlen__titel" id="zahlen-titel">' + esc(t) + '</h2>' : '') +
+      '<ul class="zahlen__liste">' + items.map(function (x) {
+        var w = String(x.wert).trim();
+        return '<li class="zahl"><p class="zahl__wert"><span aria-hidden="true" data-zahl="' + esc(w) + '">' + esc(w) + '</span><span class="sr">' + esc(w) + '</span></p>' +
+          '<div class="zahl__info">' + (x.titel ? '<p class="zahl__titel">' + esc(x.titel) + '</p>' : '') +
+          (x.text ? '<p class="zahl__text">' + esc(x.text) + '</p>' : '') + '</div></li>';
+      }).join('') + '</ul>' +
+      (String(Z.hinweis || '').trim() ? '<p class="zahlen__hinweis">' + esc(Z.hinweis) + '</p>' : '') +
+      '</div></section>';
+  }
+
   /* ---------- Angebot ---------- */
   function services(co) {
     var L = co.leistungen || {};
@@ -797,7 +820,7 @@
      ====================================================================== */
   function companyPage(key) {
     var co = C[key];
-    return header(key, co) + '<main id="inhalt">' + hero(key, co) + ticker(co) + story(key, co) + (key === 'immobilien' ? objekt3d(co) : '') + services(co) + band(co) +
+    return header(key, co) + '<main id="inhalt">' + hero(key, co) + ticker(co) + story(key, co) + (key === 'immobilien' ? objekt3d(co) : '') + zahlen(co) + services(co) + band(co) +
       (key === 'haustechnik' ? projects(co) : objects(co)) + values(co) + team(co) + jobs(co) + contact(key, co) + '</main>' + footer(key, co);
   }
 
@@ -2060,6 +2083,40 @@
     });
   }
 
+  /* Zahlen: zählen beim ersten Anschauen einmal von 0 hoch. Ohne Bewegung (Einstellung im System),
+     in der Vorschau im Admin und beim Drucken stehen gleich die richtigen Zahlen da. */
+  function initZahlen() {
+    var box = D.querySelector('.zahlen__liste');
+    var els = box ? [].slice.call(box.querySelectorAll('[data-zahl]')) : [];
+    if (!els.length || REDUCED || PREVIEW || !('IntersectionObserver' in W)) return;
+    var teile = els.map(function (el) { return /^(\D*)(\d{1,7})(\D*)$/.exec(el.getAttribute('data-zahl') || ''); });
+    var raf = 0, fertig = false;
+    function ende() { fertig = true; cancelAnimationFrame(raf); els.forEach(function (el) { el.textContent = el.getAttribute('data-zahl'); el.style.minWidth = ''; }); }
+    if (!teile.some(Boolean)) return;
+    /* Breite der fertigen Zahl festhalten (in em, passt sich der Schriftgrösse an), damit beim Hochzählen nichts springt */
+    els.forEach(function (el, i) {
+      var m = teile[i], fs = parseFloat(W.getComputedStyle(el).fontSize) || 16;
+      if (!m) return;
+      el.style.minWidth = (el.getBoundingClientRect().width / fs).toFixed(3) + 'em';
+      el.textContent = m[1] + '0' + m[3];
+    });
+    var io = new IntersectionObserver(function (en) {
+      if (!en.some(function (x) { return x.isIntersecting; })) return;
+      io.disconnect();
+      var t0 = performance.now(), ms = 1600;
+      (function step(now) {
+        if (fertig) return;
+        var k = clamp((now - t0) / ms, 0, 1), e = 1 - Math.pow(1 - k, 3);
+        if (k >= 1) return ende();
+        els.forEach(function (el, i) { var m = teile[i]; if (m) el.textContent = m[1] + Math.round(+m[2] * e) + m[3]; });
+        raf = requestAnimationFrame(step);
+      })(t0);
+    }, { threshold: 0.35 });
+    io.observe(box);
+    on(W, 'beforeprint', ende);
+    offs.push(function () { io.disconnect(); cancelAnimationFrame(raf); });
+  }
+
   /* Projekte: auf grossen Bildschirmen seitlich mit dem Scrollen, sonst wischen */
   function initGallery() {
     var sec = D.querySelector('.hs');
@@ -2318,6 +2375,7 @@
     initTropfen();
     initHaus3D();
     initStills();
+    initZahlen();
     initGallery();
     initForms();
     initParallax();

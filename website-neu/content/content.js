@@ -147,6 +147,17 @@ window.ADERA_CONTENT = {
         { "titel": "Fertigmontage", "text": "WC, Lavabo, Dusche, Badewanne und Armaturen. Bevor wir übergeben, kontrollieren wir unsere Arbeit selber. Dann gehört das Bad Ihnen." }
       ]
     },
+    "zahlen": {
+      "aktiv": true,
+      "kicker": "Adera Partner GmbH",
+      "titel": "Unsere Leistungen in Zahlen",
+      "liste": [
+        { "wert": "17", "titel": "Wohnungen in Bauleitung", "text": "Beauftragte Bauleitungsmandate" },
+        { "wert": "178", "titel": "Realisierte Einheiten", "text": "Haustechnik bis Ende 2026" },
+        { "wert": "215", "titel": "Einheiten in Auftrag", "text": "Haustechnik – laufende und bevorstehende Projekte" }
+      ],
+      "hinweis": "Die Zahlen im Bereich Haustechnik umfassen Wohnungen und Einfamilienhäuser in den Bereichen Sanitär, Heizung und Lüftung."
+    },
     "leistungen": {
       "kicker": "Angebot",
       "titel": "Heizung, Lüftung und Sanitär aus einem Betrieb.",
@@ -387,6 +398,17 @@ window.ADERA_CONTENT = {
         { "nr": "4.01", "geschoss": 4, "zimmer": "4.5", "flaeche": 128, "aussen": 62, "aussenArt": "Dachterrasse", "lage": "Süd-West", "status": "frei", "preis": "", "text": "", "bilder": [] },
         { "nr": "4.02", "geschoss": 4, "zimmer": "3.5", "flaeche": 96, "aussen": 44, "aussenArt": "Dachterrasse", "lage": "Süd-Ost", "status": "reserviert", "preis": "", "text": "", "bilder": [] }
       ]
+    },
+    "zahlen": {
+      "aktiv": true,
+      "kicker": "",
+      "titel": "Unsere Immobilien in Zahlen",
+      "liste": [
+        { "wert": "31", "titel": "Verkaufte Einheiten", "text": "Wohnungen und Einfamilienhäuser" },
+        { "wert": "17", "titel": "Einheiten im Bestand", "text": "" },
+        { "wert": "17", "titel": "Einheiten in Entwicklung", "text": "" }
+      ],
+      "hinweis": "Die Zahlen umfassen sämtliche privaten und geschäftlichen Immobilienaktivitäten unserer Familie. Als Familienunternehmen entwickeln, realisieren und bewirtschaften wir Immobilien mit einer langfristigen Perspektive."
     },
     "leistungen": {
       "kicker": "Angebot",
