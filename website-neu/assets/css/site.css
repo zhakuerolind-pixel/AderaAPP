@@ -359,6 +359,11 @@ h3 { font-size: clamp(19px, 1.45vw, 22px); letter-spacing: -.01em; line-height: 
 .hero--foto .btn--ghost { color: #fff; border-color: rgba(255, 255, 255, .7); background: rgba(255, 255, 255, .08); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); }
 .hero--foto .btn--ghost:hover { border-color: #fff; background: rgba(255, 255, 255, .16); }
 .hero--foto :focus-visible { outline-color: #fff; }
+/* Handy und Hochformat: Text steht über der hellen Wand, deshalb dunkler von oben nach unten */
+@media (max-width: 760px), (orientation: portrait) {
+  .hero--foto::after { background: linear-gradient(180deg, rgba(10, 20, 28, .34) 0%, rgba(10, 20, 28, .56) 36%, rgba(10, 20, 28, .76) 100%); }
+  .hero--foto .lead { color: #fff; text-shadow: 0 1px 14px rgba(0, 0, 0, .35); }
+}
 .bau__auftakt { width: 100%; max-width: var(--container); margin: 0 auto; padding: 8px var(--gutter) 36px; }
 .bau__auftakt h1 { margin: 0 0 20px; font-size: clamp(38px, 4.9vw, 76px); text-wrap: balance; }
 .bau__auftakt .lead { max-width: 46ch; margin: 0 0 28px; }
