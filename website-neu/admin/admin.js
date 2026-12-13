@@ -723,7 +723,17 @@
       sw(x, 'buehne', 'Seite mit dem Bauablauf im Vollbild beginnen', { def: false, hint: 'Geht nur, wenn der Bauablauf eingeschaltet ist und als Bauphasen läuft.' }),
       abl.length ? pick(x, 'ablauf', 'Welcher Ablauf', [['', 'Der erste Ablauf']].concat(abl), { redo: true }) : null,
       sw(x, 'ganzeSeite', 'Bauablauf über die ganze Seite', { def: true, hint: 'Das Bild bleibt beim Scrollen hinter allen Abschnitten stehen. Zwischen den Abschnitten sieht man den Bau, dort kommt jeweils ein Schritt dazu. Aus: Der Ablauf läuft nur oben im Startbereich.' })]);
-    return [grp('Text', null, kids), start, pics, grp('Laufband', 'Läuft unter dem Startbereich durch.', [linesF(co, 'laufband', 'Wörter', 'Ein Wort pro Zeile.', 5)])];
+    var fl = obj(x, 'flug');
+    var flug = grp('Kamerafahrt am Anfang', 'Ganz oben läuft beim Scrollen ein Film über den ganzen Bildschirm, Titel und Buttons stehen auf dem ersten Bild. Die Filmbilder liegen in einem Ordner mit flug.json (gemacht mit werkzeuge/ki-medien.js).', [
+      sw(fl, 'aktiv', 'Seite mit der Kamerafahrt beginnen', { def: false }),
+      txt(fl, 'pfad', 'Ordner mit den Filmbildern', { ph: k === 'haustechnik' ? 'assets/flug/bad' : 'assets/flug/haus', spell: false }),
+      txt(fl, 'wort', 'Grosses Wort hinter dem Haus', { ph: 'z.B. ADERA', hint: 'Geht nur, wenn im Ordner der Ausschnitt dazu liegt (vorne-d.webp und vorne-m.webp). Leer lassen für kein Wort.' }),
+      linesF(fl, 'zeilen', 'Zeilen während der Fahrt', 'Eine Zeile pro Schritt, am besten drei kurze.', 3),
+      txt(fl, 'ende', 'Satz am Schluss', { ph: k === 'haustechnik' ? 'z.B. Dann gehört das Bad Ihnen.' : 'z.B. Willkommen zu Hause.' }),
+      sw(fl, 'hell', 'Helles Bild (dunkle Schrift)', { def: false, hint: 'Für helle Räume wie ein Bad. Aus: weisse Schrift auf dunklerem Bild.' }),
+      txt(fl, 'alt', 'Bildbeschreibung', { ph: 'z.B. Visualisierung: neues Mehrfamilienhaus am Abend' }),
+      txt(fl, 'hinweis', 'Hinweis im Bild', { ph: 'Visualisierung', hint: 'Bei KI-Filmen und Renderings immer «Visualisierung» stehen lassen.' })]);
+    return [grp('Text', null, kids), flug, start, pics, grp('Laufband', 'Läuft unter dem Startbereich durch.', [linesF(co, 'laufband', 'Wörter', 'Ein Wort pro Zeile.', 5)])];
   }
 
   /* ---------- Bauablauf ---------- */

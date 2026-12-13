@@ -63,6 +63,16 @@ window.ADERA_CONTENT = {
       "buehne": true,
       "ablauf": "Bad",
       "ganzeSeite": true,
+      "flug": {
+        "aktiv": true,
+        "pfad": "assets/flug/bad",
+        "wort": "",
+        "hell": true,
+        "zeilen": "Heizung\nLüftung\nSanitär",
+        "ende": "Dann gehört das Bad Ihnen.",
+        "alt": "Visualisierung: fertiges Bad mit Waschtisch aus Eiche, rundem Spiegel mit Licht und Wand-WC",
+        "hinweis": "Visualisierung"
+      },
       "effekt": "",
       "tropfen": { "bild": "assets/img/armatur-spuele.webp", "alt": "Armatur und Spüle aus Chromstahl", "x": 49.3, "y": 38.7, "boden": 80, "groesse": 1.55 },
       "bild1": "assets/img/bad-marmor-schwarz-900.jpg",
@@ -262,6 +272,15 @@ window.ADERA_CONTENT = {
       "buehne": true,
       "ablauf": "Neubau",
       "ganzeSeite": true,
+      "flug": {
+        "aktiv": true,
+        "pfad": "assets/flug/haus",
+        "wort": "ADERA",
+        "zeilen": "Projektentwicklung\nVerkauf und Vermietung\nBewertung",
+        "ende": "Willkommen zu Hause.",
+        "alt": "Visualisierung: neues Mehrfamilienhaus in der Abenddämmerung, hinter den Fenstern brennt Licht",
+        "hinweis": "Visualisierung"
+      },
       "alt": {
         "assets/img/neubau-fertig-900.jpg": "Visualisierung eines neuen Mehrfamilienhauses mit Garten",
         "assets/img/neubau-rohbau-900.jpg": "Visualisierung desselben Hauses im Rohbau mit Gerüst"

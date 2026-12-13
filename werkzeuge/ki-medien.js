@@ -8,6 +8,9 @@ Was es macht:
              Gibt die Angaben aus, die in content.js bei story.bilderfolge eingetragen werden.
   filmteile  Kurze Filme zwischen den Bildern eines Ablaufs (Teil 1 = Bild 1 → 2 usw.) in Einzelbilder
              zerlegen, für PC und Handy. Beim Ablauf "film": "assets/filme/<name>" eintragen.
+  roh        Beliebiges Modell mit eigenen Feldern aufrufen und das Ergebnis speichern, z.B. eine Tiefenkarte
+             für den Schriftzug hinter dem Haus (Kamerafahrt am Anfang, assets/flug/):
+             roh --modell fal-ai/image-preprocessors/depth-anything/v2 --datei image_url=bild.png --aus tiefe.png
   schema     Eingabefelder eines Modells anzeigen (wenn fal.ai ein Modell ändert).
   pruefen    Testen, ob der Schlüssel funktioniert (kostet nichts).
 
@@ -173,6 +176,15 @@ function videoInput(model, o) {
     if (mid.length) fail('Seedance kann keine Zwischenbilder. Kling 4.0 nehmen oder in Teilen rechnen.');
     input = { image_url: start, prompt: prompt, duration: String(dauer), resolution: o.aufloesung || '1080p', generate_audio: false };
     if (end) input.end_image_url = end;
+  } else if (/gemini-omni-flash|minimax\/h3|happy-wan/.test(model)) {
+    /* Google Gemini Omni Flash (Rangliste Dez. 2026 vorne), MiniMax H3, Wan: Startbild, optional Endbild */
+    if (mid.length) fail('Dieses Modell kann keine Zwischenbilder. Kling 4.0 nehmen oder in Teilen rechnen.');
+    const minimax = /minimax/.test(model);
+    input = { prompt: prompt, duration: dauer, resolution: o.aufloesung || (minimax ? '1080P' : '1080p') };
+    input[/happy-wan/.test(model) ? 'start_image_url' : 'image_url'] = start;
+    if (end) input.end_image_url = end;
+    if (minimax) input.prompt_expansion_mode = 'disabled';
+    else if (o.format) input.aspect_ratio = o.format;   /* Gemini: 16:9 oder 9:16 (Handy) */
   } else {
     input = {};
   }
@@ -497,11 +509,28 @@ async function pruefen() {
   console.log('Schlüssel wird angenommen (Testabfrage: HTTP ' + res.status + ').');
 }
 
+/* Beliebiges Modell mit eigenem JSON aufrufen (z.B. Tiefenkarte); --datei feld=pfad setzt eine Datei als URL ein.
+   Gespeichert wird das erste Bild oder Video der Antwort. */
+async function roh(o) {
+  if (!o.modell) fail('Es fehlt --modell');
+  if (!o.aus) fail('Es fehlt --aus datei');
+  const input = o.json ? JSON.parse(o.json) : {};
+  many(o.datei).forEach(function (x) {
+    const m = /^([^=]+)=(.+)$/.exec(String(x));
+    if (!m) fail('--datei feld=pfad');
+    input[m[1]] = asUrl(m[2]);
+  });
+  const out = await run(o.modell, input, 'Auftrag');
+  const f = out && (out.image || (out.images && out.images[0]) || out.video || (out.videos && out.videos[0]));
+  if (!f || !f.url) throw new Error('Keine Datei in der Antwort: ' + JSON.stringify(out).slice(0, 500));
+  await save(f.url, o.aus);
+}
+
 const o = args(process.argv.slice(3));
 const cmd = process.argv[2];
-const CMDS = { bild: bild, video: video, bildfolge: bildfolge, filmteile: filmteile, schema: schema, pruefen: pruefen };
+const CMDS = { bild: bild, video: video, bildfolge: bildfolge, filmteile: filmteile, schema: schema, pruefen: pruefen, roh: roh };
 if (!CMDS[cmd]) {
-  console.error('Aufruf: node werkzeuge/ki-medien.js <bild|video|bildfolge|filmteile|schema|pruefen> ...  (Beschreibung oben in der Datei)');
+  console.error('Aufruf: node werkzeuge/ki-medien.js <bild|video|bildfolge|filmteile|roh|schema|pruefen> ...  (Beschreibung oben in der Datei)');
   process.exit(1);
 }
 Promise.resolve(CMDS[cmd](o)).catch(function (e) { fail(e.message); });

@@ -324,20 +324,65 @@
     var hk = heroKapitel(co);
     return kapitelOf(co.story || {}).filter(function (k) { return k !== hk; });
   }
+  function heroBtns(h, f) {
+    return '<div class="btns"><a class="btn" href="#kontakt">' + esc(h.button || 'Kontakt') + icon('arrow') + '</a>' +
+      '<a class="btn btn--ghost" href="' + telHref(f.telefon) + '">' + icon('phone') + esc(f.telefon) + '</a></div>';
+  }
   function heroBuehne(co, k) {
-    var h = co.hero || {}, f = co.firma, seite = h.ganzeSeite !== false;
-    var auftakt = '<div class="bau__auftakt">' + kicker(h.kicker) + '<h1>' + esc(h.titel) + '</h1>' +
-      (h.text ? '<p class="lead">' + esc(h.text) + '</p>' : '') +
-      '<div class="btns"><a class="btn" href="#kontakt">' + esc(h.button || 'Kontakt') + icon('arrow') + '</a>' +
-      '<a class="btn btn--ghost" href="' + telHref(f.telefon) + '">' + icon('phone') + esc(f.telefon) + '</a></div>' +
-      '<span class="bau__weiter" aria-hidden="true"><i></i>' + esc(h.scrollText || 'Scrollen') + '</span></div>';
+    var h = co.hero || {}, f = co.firma, seite = h.ganzeSeite !== false, fl = flugOf(co);
+    var weiter = '<span class="bau__weiter" aria-hidden="true"><i></i>' + esc(h.scrollText || 'Scrollen') + '</span>';
+    /* Mit Kamerafahrt stehen Titel und Buttons im Film. Hier beginnt dann der Ablauf mit seinem eigenen Titel. */
+    var auftakt = fl
+      ? '<div class="bau__auftakt bau__auftakt--kapitel">' + kicker(fl.ablaufKicker) + '<h2>' + esc(k.titel || k.name) + '</h2>' +
+        (k.text ? '<p class="lead">' + esc(k.text) + '</p>' : '') + weiter + '</div>'
+      : '<div class="bau__auftakt">' + kicker(h.kicker) + '<h1>' + esc(h.titel) + '</h1>' +
+        (h.text ? '<p class="lead">' + esc(h.text) + '</p>' : '') + heroBtns(h, f) + weiter + '</div>';
+    var vor = fl ? flug(co, fl) : '';
     /* ganze Seite: Titel im Startbereich, der Bau steht fest dahinter (site.css «Ganze Seite») */
-    if (seite) return '<section class="hero hero--buehne hero--seite" id="start">' + auftakt + phasen(co, k, co.story || {}, null, null, true) + '</section>';
-    return '<section class="hero hero--buehne" id="start">' + phasen(co, k, co.story || {}, null, auftakt) + '</section>';
+    if (seite) return vor + '<section class="hero hero--buehne hero--seite" id="start">' + auftakt + phasen(co, k, co.story || {}, null, null, true) + '</section>';
+    return vor + '<section class="hero hero--buehne" id="start">' + phasen(co, k, co.story || {}, null, auftakt) + '</section>';
+  }
+
+  /* ---------- Kamerafahrt am Anfang (hero.flug) ----------
+     Ganz oben ein Film über den ganzen Bildschirm, der beim Scrollen läuft. Die Einzelbilder liegen in einem Ordner mit
+     flug.json: PC in d/, Handy im Hochformat in m/ (001.webp, 002.webp …). Titel und Buttons stehen auf dem ersten Bild.
+     Gibt es im Ordner einen Ausschnitt (vorne-d.webp, vorne-m.webp), steht ein grosses Wort zwischen Hügel und Haus
+     und sinkt beim Scrollen hinter das Haus. Danach fährt die Kamera los, dazwischen kommen die Zeilen. */
+  function flugOf(co) {
+    var fl = co && co.hero && co.hero.flug;
+    if (!fl || typeof fl !== 'object' || !fl.aktiv) return null;
+    var p = String(fl.pfad || '').trim().replace(/\/+$/, '');
+    /* nur Ordner auf der eigenen Website */
+    if (!p || /^(?:[a-z][a-z0-9+.-]*:|\/)/i.test(p) || /(^|\/)\.\.(\/|$)/.test(p) || /[^\w\/.\-]/.test(p)) return null;
+    return {
+      pfad: p, wort: String(fl.wort || '').trim().slice(0, 14), zeilen: lines(fl.zeilen).slice(0, 5), ende: String(fl.ende || '').trim(),
+      alt: String(fl.alt || '').trim(), hinweis: String(fl.hinweis == null ? 'Visualisierung' : fl.hinweis).trim(),
+      hell: !!fl.hell, ablaufKicker: String(fl.ablaufKicker == null ? 'Schritt für Schritt' : fl.ablaufKicker).trim()
+    };
+  }
+  function flug(co, fl) {
+    var h = co.hero || {}, f = co.firma, P = esc(fl.pfad);
+    return '<section class="flug' + (fl.hell ? ' flug--hell' : '') + '" id="flug" data-flug="' + P + '"' + (fl.wort ? ' data-wort="' + esc(fl.wort) + '"' : '') + '>' +
+      '<div class="flug__buehne">' +
+      '<picture class="flug__bild"><source media="(max-aspect-ratio: 9/10)" srcset="' + P + '/m/001.webp">' +
+      '<img src="' + P + '/d/001.webp" alt="' + esc(fl.alt) + '" fetchpriority="high" decoding="async"></picture>' +
+      '<canvas class="flug__film" aria-hidden="true"></canvas>' +
+      '<div class="flug__schatten" aria-hidden="true"></div>' +
+      '<div class="flug__auftakt">' + kicker(h.kicker) + '<h1>' + esc(h.titel) + '</h1>' +
+      (h.text ? '<p class="lead">' + esc(h.text) + '</p>' : '') + heroBtns(h, f) + '</div>' +
+      (fl.zeilen.length ? '<ol class="flug__zeilen">' + fl.zeilen.map(function (z, i) {
+        return '<li class="flug__zeile"><span class="flug__nr" aria-hidden="true">' + pad(i + 1) + '</span><span class="flug__z">' + esc(z) + '</span></li>';
+      }).join('') + '</ol>' : '') +
+      '<div class="flug__ende">' + (fl.ende ? '<p class="flug__satz">' + esc(fl.ende) + '</p>' : '') + heroBtns(h, f) + '</div>' +
+      (fl.hinweis ? '<span class="flug__tag">' + esc(fl.hinweis) + '</span>' : '') +
+      '<span class="flug__weiter" aria-hidden="true"><i></i>' + esc(h.scrollText || 'Scrollen') + '</span>' +
+      '</div></section>';
   }
   function hero(key, co) {
     var hk = heroKapitel(co);
     if (hk) return heroBuehne(co, hk);
+    var fl = flugOf(co);
+    if (fl) return flug(co, fl);
     var h = co.hero || {}, f = co.firma, alt1 = altFor(co, h.bild1), alt2 = altFor(co, h.bild2);
     var tr = tropfenOf(h);
     var media;
@@ -1485,7 +1530,8 @@
         fenster.forEach(function (el) { el.style.marginTop = ''; });
         fenster = [];
         if (!an) return;
-        var L = deckel().filter(function (el) { return !el.classList.contains('ftr'); }).slice(1), T = n - 1, S = L.length, k = [], i;
+        /* die Kamerafahrt am Anfang (#flug) deckt zwar zu, bekommt aber kein Fenster */
+        var L = deckel().filter(function (el) { return !el.classList.contains('ftr') && el.id !== 'flug'; }).slice(1), T = n - 1, S = L.length, k = [], i;
         if (!S || T < 1) return;
         for (i = 0; i < S; i++) k.push(T >= S ? Math.floor(T / S) + (i < T % S ? 1 : 0) : 0);
         if (T < S) for (i = 0; i < T; i++) k[Math.round((i + 1) * S / T) - 1] = 1;
@@ -1499,7 +1545,7 @@
           .filter(function (d) { return d[1] - d[0] > 1; })
           .sort(function (p, q) { return p[0] - q[0]; })
           .forEach(function (d) { var l = zus[zus.length - 1]; if (l && d[0] <= l[1] + 1) l[1] = Math.max(l[1], d[1]); else zus.push(d); });
-        var held = bereich.closest('.hero'), start = held ? held.getBoundingClientRect().bottom + y0 : 0;
+        var held = bereich.closest('.hero'), hr = held ? held.getBoundingClientRect() : null, start = hr ? hr.bottom + y0 : 0;
         function zu(a, b, mitStart) {   /* wie viel von [a, b] ist verdeckt (mitStart: der Startbereich zählt als zu) */
           var z = mitStart ? Math.max(0, Math.min(b, start) - Math.max(a, 0)) : 0;
           for (var i = 0; i < zus.length; i++) {
@@ -1513,7 +1559,7 @@
         var max = Math.max(1, D.documentElement.scrollHeight - vh), m = Math.ceil(max / SCHRITT), F = new Float32Array(m + 1);
         for (var i = 1; i <= m; i++) F[i] = F[i - 1] + (1 - zu(i * SCHRITT, i * SCHRITT + vh, true) / vh) * SCHRITT;
         tab = {
-          max: max, ende: F[m], vh: vh, zu: zu,
+          max: max, ende: F[m], vh: vh, zu: zu, los0: hr ? Math.max(0, hr.top + y0) : 0,
           anteil: function (s) {
             var x = clamp(s, 0, max) / SCHRITT, i = Math.floor(x), j = Math.min(i + 1, m), v = F[i] + (F[j] - F[i]) * (x - i);
             return F[m] > 0 ? clamp(v / F[m], 0, 1) : 0;
@@ -1540,7 +1586,7 @@
           /* ganz zugedeckt (mit einem Bildschirm Reserve): Bühne aus, nichts zeichnen */
           var y = W.scrollY, nah = tab.zu(y - vh, y + 2 * vh, false) < 3 * vh - 1;
           buehne.style.visibility = nah ? '' : 'hidden';
-          bereich.classList.toggle('ist-los', y > vh * 0.3);
+          bereich.classList.toggle('ist-los', y > tab.los0 + vh * 0.3);
           if (!nah) return;
           anteil = tab.anteil(y);
         } else {
@@ -1627,6 +1673,218 @@
       }
       modus();
     });
+  }
+
+  /* Kamerafahrt am Anfang (siehe flug()). Scrollen steuert den Film:
+     bis A sinkt das Wort hinter das Haus (das erste Bild steht still), von B0 bis B1 fährt die Kamera, danach die Buttons.
+     Die Bilder laden erst nach der Seite, zuerst grob (erstes, letztes, Mitte), dann fein. Zwei Nachbarbilder werden weich
+     überblendet, die Bewegung zieht dem Scrollen leicht nach. Reduzierte Bewegung: nur das erste Bild, ohne Film. */
+  function initFlug() {
+    var sek = D.querySelector('[data-flug]');
+    if (!sek) return;
+    var pfad = sek.getAttribute('data-flug'), buehne = sek.querySelector('.flug__buehne'), cv = sek.querySelector('.flug__film');
+    var poster = sek.querySelector('.flug__bild img'), zeilen = [].slice.call(sek.querySelectorAll('.flug__zeile')), ende = sek.querySelector('.flug__ende');
+    var mq = W.matchMedia ? W.matchMedia('(prefers-reduced-motion: no-preference)') : null;
+    var hoch = W.matchMedia ? W.matchMedia('(max-aspect-ratio: 9/10)') : null;
+    var A = 0.085, B0 = 0.1, B1 = 0.9;
+    var m = null, satz = '', bild = {}, warte = [], laeuft = 0, geplant = false, ziel = 0, ist = -1, tLetzt = 0;
+    var wortG = [], hebenAb = 0, nachLaden = false;
+    function an() { return sek.hasAttribute('data-scroll'); }
+    function sparen() { var c = W.navigator && navigator.connection; return !!(c && c.saveData); }
+    function welcher() { return hoch && hoch.matches ? 'm' : 'd'; }
+    function einplanen() { if (!geplant) { geplant = true; requestAnimationFrame(zeichnen); } }
+    function nr(i) { return ('00' + (i + 1)).slice(-3); }
+
+    /* Ladereihenfolge: erstes und letztes Bild, dann die Mitte, dann immer feiner */
+    function reihe(N) {
+      var r = [0, N - 1], st = N - 1, j;
+      while (st > 1) {
+        var hl = st / 2;
+        for (var x = hl; x < N - 1; x += st) { j = Math.round(x); if (r.indexOf(j) < 0) r.push(j); }
+        st = hl;
+      }
+      for (j = 0; j < N; j++) if (r.indexOf(j) < 0) r.push(j);
+      return r;
+    }
+    function pumpe() {
+      while (laeuft < 6 && warte.length) {
+        var b = warte.shift();
+        if (b.weg || b.ok || b.laedt) continue;
+        b.laedt = true; laeuft++;
+        (function (b) {
+          var im = new Image();
+          im.decoding = 'async';
+          var fertig = function () { laeuft--; b.laedt = false; if (!b.weg) { b.im = im; b.ok = true; einplanen(); } pumpe(); };
+          im.onload = function () { if (im.decode) im.decode().then(fertig, fertig); else fertig(); };
+          im.onerror = function () { laeuft--; b.laedt = false; b.fehler = true; pumpe(); };
+          im.src = pfad + '/' + b.s + '/' + nr(b.i) + '.' + (m.typ || 'webp');
+        })(b);
+      }
+    }
+    function freigeben() {
+      Object.keys(bild).forEach(function (k) { bild[k].weg = true; });
+      bild = {}; warte = []; satz = '';
+    }
+    function satzLaden() {
+      var s = welcher();
+      if (!m || !m[s] || satz === s) return;
+      freigeben();
+      satz = s;
+      reihe(m.bilder).forEach(function (i) { var b = { s: s, i: i, ok: false }; bild[i] = b; warte.push(b); });
+      pumpe();
+    }
+    function frame(i) { var b = bild[i]; return b && b.ok ? b : null; }
+    function naechstes(i) {
+      for (var d = 0; d < m.bilder; d++) { var x = frame(i - d) || frame(i + d); if (x) return x; }
+      return null;
+    }
+    /* Bild f (mit Bruchteil) auf die Leinwand, wie object-fit: cover */
+    function malen(f) {
+      var cw = buehne.clientWidth, ch = buehne.clientHeight;
+      if (!cw || !ch || !satz) return false;
+      var i0 = Math.floor(f), fr = f - i0, a = frame(i0), b = fr > 0.004 ? frame(i0 + 1) : null;
+      if (!a || (fr > 0.004 && !b)) { a = naechstes(Math.round(f)); b = null; }
+      if (!a) return false;
+      var dpr = Math.min(W.devicePixelRatio || 1, 2);
+      if (cw * ch * dpr * dpr > 4.2e6) dpr = Math.sqrt(4.2e6 / (cw * ch));
+      var w = Math.round(cw * dpr), h = Math.round(ch * dpr);
+      if (cv.width !== w || cv.height !== h) { cv.width = w; cv.height = h; }
+      var cx = cv.getContext('2d');
+      if (!cx) return false;
+      cx.imageSmoothingQuality = 'high';
+      var FW = m[satz][0], FH = m[satz][1], s = Math.max(w / FW, h / FH), dw = FW * s, dh = FH * s, dx = (w - dw) / 2, dy = (h - dh) / 2;
+      cx.globalAlpha = 1;
+      cx.drawImage(a.im, dx, dy, dw, dh);
+      if (b) { cx.globalAlpha = fr; cx.drawImage(b.im, dx, dy, dw, dh); cx.globalAlpha = 1; }
+      return true;
+    }
+
+    /* Wort zwischen Hügel und Haus: steigt beim Laden hinter dem Dach hervor, sinkt beim Scrollen wieder dahinter */
+    function wortBauen() {
+      var wort = sek.getAttribute('data-wort');
+      if (!wort || !m.vorne || !m.wort || !m.wort.d || !m.wort.m || !m.d || !m.m) return;
+      var svg = function (s) {
+        var g = m.wort[s], FW = m[s][0], FH = m[s][1];
+        return '<svg class="flug__wort flug__wort--' + s + '" viewBox="0 0 ' + FW + ' ' + FH + '" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false">' +
+          '<g class="flug__wg" data-hub="' + Math.round(g[3] * 0.9) + '" opacity="0"><text x="' + (g[0] - g[2] / 2) + '" y="' + g[1] + '" font-size="' + g[3] + '" textLength="' + g[2] + '" lengthAdjust="spacingAndGlyphs">' +
+          esc(wort) + '</text></g></svg>';
+      };
+      cv.insertAdjacentHTML('afterend', svg('d') + svg('m') +
+        '<picture class="flug__vorne" aria-hidden="true"><source media="(max-aspect-ratio: 9/10)" srcset="' + esc(pfad) + '/vorne-m.webp">' +
+        '<img src="' + esc(pfad) + '/vorne-d.webp" alt="" decoding="async"></picture>');
+      wortPassen();
+      var vorne = sek.querySelector('.flug__vorne img');
+      /* erst zeigen, wenn Bild und Ausschnitt da sind, sonst stünde das Wort kurz vor dem Haus */
+      var los = function () {
+        if (wortG.length || !vorne.complete || !vorne.naturalWidth || !poster.complete) return;
+        wortG = [].slice.call(sek.querySelectorAll('.flug__wg'));
+        sek.setAttribute('data-wort-an', '');
+        hebenAb = an() && !REDUCED ? performance.now() + 250 : 0;
+        einplanen();
+      };
+      on(vorne, 'load', los);
+      on(poster, 'load', los);
+      los();
+    }
+    /* Das Bild ist je nach Bildschirm seitlich beschnitten (cover). Das Wort bleibt ganz sichtbar: rechts mit Rand,
+       links nicht weiter als bis zum Baum (wort[s][4]); wenn es nicht passt, wird es kleiner. Die Grundlinie bleibt. */
+    function wortPassen() {
+      var cw = buehne.clientWidth, ch = buehne.clientHeight;
+      if (!cw || !ch || !m || !m.wort) return;
+      ['d', 'm'].forEach(function (s) {
+        var t = sek.querySelector('.flug__wort--' + s + ' text'), g = m.wort[s];
+        if (!t || !g || !m[s]) return;
+        var FW = m[s][0], FH = m[s][1], sc = Math.max(cw / FW, ch / FH), halb = cw / sc / 2, rand = (cw < 820 ? 18 : 44) / sc;
+        var R = Math.min(g[0] + g[2] / 2, FW / 2 + halb - rand), L = Math.max(g[4] || 0, FW / 2 - halb + rand);
+        var w = Math.max(g[2] * 0.4, Math.min(g[2], R - L)), fs = g[3] * w / g[2];
+        t.setAttribute('x', (R - w).toFixed(1));
+        t.setAttribute('textLength', w.toFixed(1));
+        t.setAttribute('font-size', fs.toFixed(1));
+        t.parentNode.setAttribute('data-hub', Math.round(fs * 0.9));
+      });
+    }
+    /* Zeilen: ein langes Wort (z.B. Projektentwicklung) darf auf dem Handy nicht über den Rand laufen */
+    function zeilenPassen() {
+      zeilen.forEach(function (z) {
+        var t = z.querySelector('.flug__z');
+        if (!t) return;
+        t.style.fontSize = '';
+        var w = t.clientWidth, sw = t.scrollWidth;
+        if (w && sw > w + 1) t.style.fontSize = (parseFloat(getComputedStyle(t).fontSize) * w / sw * 0.98).toFixed(1) + 'px';
+      });
+    }
+    function wortSetzen(a) {
+      if (!wortG.length) return;
+      var k = 1;
+      if (hebenAb) {
+        k = clamp((performance.now() - hebenAb) / 1500, 0, 1);
+        k = 1 - Math.pow(1 - k, 3);
+        if (k < 1) einplanen(); else hebenAb = 0;
+      }
+      var o = (1 - weich(clamp((a - 0.4) / 0.6, 0, 1))) * clamp(k * 1.8, 0, 1);
+      wortG.forEach(function (g) {
+        g.setAttribute('transform', 'translate(0 ' + ((1 - k + a) * +g.getAttribute('data-hub')).toFixed(1) + ')');
+        g.setAttribute('opacity', o.toFixed(3));
+      });
+    }
+
+    function zeichnen() {
+      geplant = false;
+      if (!an()) { wortSetzen(0); return; }
+      var r = sek.getBoundingClientRect(), vh = W.innerHeight || 800, strecke = r.height - buehne.offsetHeight;
+      if (strecke <= 0) return;
+      ziel = clamp(-r.top / strecke, 0, 1);
+      /* weit weg: Bilder aus dem Speicher nehmen (unten läuft der Bau mit eigenen Bildern) */
+      if (r.bottom < -vh * 2) { if (satz) freigeben(); ist = ziel; return; }
+      if (nachLaden && m) satzLaden();
+      var t = performance.now(), dt = tLetzt ? Math.min(t - tLetzt, 100) : 16;
+      tLetzt = t;
+      /* der Film zieht dem Scrollen weich nach; ausserhalb des Bildschirms sofort */
+      if (ist < 0 || r.bottom < 0 || REDUCED) ist = ziel;
+      else ist += (ziel - ist) * (1 - Math.exp(-dt / 110));
+      if (Math.abs(ziel - ist) < 0.0003) ist = ziel;
+      var p = ist;
+      sek.classList.toggle('ist-los', ziel > 0.008);
+      wortSetzen(clamp(p / A, 0, 1));
+      var N = m && m.bilder > 1 ? m.bilder : 1, f = weich(clamp((p - B0) / (B1 - B0), 0, 1)) * (N - 1);
+      var film = N > 1 && p >= A && malen(f);
+      sek.toggleAttribute('data-film-an', film);
+      var Z = zeilen.length;
+      zeilen.forEach(function (z, i) {
+        z.classList.toggle('is-on', Z > 0 && p > B0 + (B1 - B0) * (i + 0.1) / Z && p < B0 + (B1 - B0) * (i + 0.86) / Z);
+      });
+      if (ende) ende.classList.toggle('is-on', p > B1 - 0.015);
+      if (ist !== ziel) einplanen(); else tLetzt = 0;
+    }
+    function starten() {
+      if (m || !W.fetch) return;
+      m = {};
+      fetch(pfad + '/flug.json', { cache: 'no-cache' }).then(function (x) { return x.ok ? x.json() : null; }).then(function (j) {
+        if (!j || !(j.bilder > 1) || !Array.isArray(j.d) || j.d.length < 2) { m = null; return; }
+        m = j;
+        wortBauen();
+        if (an() && !sparen()) {
+          /* Filmbilder erst nach der Seite, damit Startbild und Schrift zuerst kommen */
+          var lade = function () { setTimeout(function () { nachLaden = true; satzLaden(); einplanen(); }, 250); };
+          if (D.readyState === 'complete') lade(); else on(W, 'load', lade);
+        }
+        einplanen();
+      }).catch(function () { m = null; });
+    }
+    function modus() {
+      var mit = !mq || mq.matches;
+      sek.toggleAttribute('data-scroll', mit);
+      if (!mit) { sek.removeAttribute('data-film-an'); sek.classList.remove('ist-los'); zeilen.forEach(function (z) { z.classList.remove('is-on'); }); if (ende) ende.classList.remove('is-on'); }
+      ist = -1;
+      einplanen();
+    }
+    on(D, 'scroll', einplanen, { passive: true, capture: true });
+    on(W, 'resize', function () { if (nachLaden && m && m.bilder) satzLaden(); wortPassen(); zeilenPassen(); einplanen(); }, { passive: true });
+    on(W, 'pageshow', einplanen);
+    if (mq && mq.addEventListener) on(mq, 'change', modus);
+    modus();
+    zeilenPassen();
+    starten();
   }
 
   /* Startbereich mit Wassertropfen; der Titel verblasst beim Scrollen */
@@ -2056,6 +2314,7 @@
     initHeader();
     initStories();
     initPhasen();
+    initFlug();
     initTropfen();
     initHaus3D();
     initStills();
