@@ -1,6 +1,6 @@
 # Übergabe Website Adera
 
-Stand: 12.12.2026. Für den Informatiker, der die zwei Websites online bringt und betreut.
+Stand: 13.12.2026. Für den Informatiker, der die zwei Websites online bringt und betreut.
 
 ## Was es ist
 
@@ -34,7 +34,7 @@ Stand: 12.12.2026. Für den Informatiker, der die zwei Websites online bringt un
 - Browser, Git (oder GitHub Desktop), Python 3 für das DNS-Skript, ein Texteditor (z.B. VS Code).
 - Plesk ist im Hosting dabei.
 - Blender (gratis, blender.org) nur, wenn die Bad-Bilder neu gerechnet werden sollen, siehe `werkzeuge/haustechnik-bad/`.
-- KI-Bilder und KI-Filme laufen über fal.ai mit Guthaben im Voraus. Nur nötig für neue Visualisierungen. Ablauf und Kosten: `werkzeuge/ki-medien.js` (Kopf der Datei) und `werkzeuge/haustechnik-bad/README.md`. Zum Ausrichten der Fotos: `werkzeuge/foto-ausrichten.py` (Python 3 mit `pip install opencv-python-headless numpy`).
+- Die Filme aus eigenen Fotos (Klingnau, Startfilm Immobilien) sind mit Higgsfield gemacht (eigenes Abo). Ältere Visualisierungen liefen über fal.ai mit Guthaben im Voraus. Beides braucht es nur für neue Filme. Ablauf fal.ai: `werkzeuge/ki-medien.js` (Kopf der Datei) und `werkzeuge/haustechnik-bad/README.md`. Zum Ausrichten der Fotos: `werkzeuge/foto-ausrichten.py` (Python 3 mit `pip install opencv-python-headless numpy`).
 
 ## Kosten
 
@@ -55,15 +55,25 @@ Laufend etwa CHF 170 im ersten Jahr und etwa CHF 195 pro Jahr danach (Hosting, S
 
 ## Bilder: was echt ist und was nicht
 
-Seit 13.12.2026 zeigen beide Seiten nur noch eigene Fotos. Die alten KI-Bilder liegen noch im Ordner, sind aber ausgeschaltet.
+Seit 13.12.2026 zeigen beide Seiten nur noch eigene Fotos. KI wird nur noch gebraucht, um eigene Fotos zu bewegen oder zu bereinigen, und dann steht im Bild «Visualisierung». Die alten KI-Bilder liegen noch im Ordner, sind aber ausgeschaltet.
 
 - Echt (Hinweis «Foto»):
-  - `website-neu/assets/img/`: Fotos von eigenen Baustellen und Bädern, ohne fremde Logos. Ausnahmen sind die alten KI-Dateien `leistung-heizung`, `leistung-lueftung`, `leistung-sanitaer`, `leistung-planung`, `leistung-service`, `neubau-fertig` und `neubau-rohbau`; sie werden nicht mehr gezeigt.
+  - `website-neu/assets/img/`: Fotos von eigenen Baustellen und Bädern. Fremde Logos, Etiketten und Markennamen sind wegretuschiert, die Fotos sind gerade gerichtet.
+  - Leistungskarten Haustechnik: `foto-heizung-waermepumpen`, `foto-lueftung-decke`, `foto-sanitaer-vorwand`, `foto-planung-neubau`, `service-technik` und `leistung-bad`.
+  - Nicht mehr gezeigt werden die alten KI-Dateien `leistung-heizung`, `leistung-lueftung`, `leistung-sanitaer`, `leistung-planung`, `leistung-service`, `neubau-fertig` und `neubau-rohbau`.
   - `startbild-duschanlage-*`: Duschanlage, nur gerade gerichtet.
   - `assets/referenzen/`: Würenlingen (fertig 2024) und Klingnau (fertig 2026).
 - Eigene Fotos mit KI bearbeitet (Hinweis «Visualisierung»):
   - Würenlingen: Hecke statt Kunststoff-Sichtschutz in `assets/wuerenlingen/` und `assets/referenzen/wuerenlingen-*`.
   - Abendbilder mit Licht und der Film `assets/filme/wuerenlingen`: Kamerafahrt und Abend aus den eigenen Fotos.
+  - Klingnau: Bilder in `assets/klingnau/` und der Film `assets/filme/klingnau`: Kamerafahrt der Häuserzeile entlang, Tag und Abend.
+  - Startfilm Immobilien `assets/clips/immobilien-start-pc.mp4` und `-handy.mp4`: das eigene Foto von Würenlingen, nur die Wolken bewegen sich.
 - Ausgeschaltet, reine KI: Bauabläufe `assets/adera-haustechnik/`, `assets/adera-bauablauf/`, `assets/rohinstallation/` (Stufen 01–03), Filme `neubau`, `bad`, `rohinstallation`, Flug `assets/flug/`.
 - Logo suissetec und Vignette «Lehrbetrieb» (Seite Haustechnik, Teil Unternehmen): offizielle Dateien. Nur zeigen, solange Mitgliedschaft und Bildungsbewilligung bestehen.
 - Kundenbäder nur mit schriftlichem Einverständnis der Kunden zeigen.
+
+## Filme und Bewegung
+
+- Kurze Filme liegen in `website-neu/assets/clips/` als MP4 (H.264, ohne Ton). Eingetragen werden sie im Admin: «Startfilm» im Startbereich und «Film (MP4)» bei jeder Leistung. Grenze im Admin: 30 MB pro Film.
+- Bis ein Film läuft, steht das Foto. Bei «Bewegung reduzieren» im Betriebssystem und bei «Datensparen» laufen keine Filme, und es wird nichts eingeblendet.
+- Nach dem Livegang einmal kontrollieren, dass der Server `.mp4` als `video/mp4` ausliefert.

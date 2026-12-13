@@ -9,6 +9,7 @@ Zwei Firmen, nie vermischen:
 - `website-neu/`: die neue Website. Alle Inhalte stehen in `content/content.js`, die Seiten baut `assets/js/site.js`, der Admin liegt in `admin/`.
 - `UEBERGABE.md`: Stand für den Informatiker (Livegang, Kosten, was echt ist und was nicht).
 - `werkzeuge/`: Skripte. KI-Bilder und KI-Filme: Skill `ki-medien` (fal.ai oder Higgsfield).
+- `website-neu/assets/clips/`: kurze Filme (MP4) für den Startbereich und die Leistungskarten. Eingetragen in `hero.startfilm` und `leistungen.liste[i].film`.
 
 ## Regeln
 - Texte auf Deutsch (Schweiz): ss statt ß, Anführungszeichen «», sachlich und kurz, ohne Floskeln und ohne Werbesprache. Kein Schweizerdeutsch.
@@ -24,11 +25,14 @@ Zwei Firmen, nie vermischen:
 ## Vorschauen (Claude-Artefakte, privat)
 - «Adera Partner GmbH – Vorschau» (index.html = haustechnik.html) und «Adera Immobilien AG – Vorschau» (index.html = immobilien.html). Mit `list_artifacts` finden.
 - Höchstens 512 Dateien pro Artefakt und 256 Pfade pro Aufruf. Nur geänderte Dateien hochladen, der Rest bleibt.
-- Der Neubau-Film hat in der Vorschau 17 statt 25 Bilder pro Teil (Dateigrenze). Auf der Website bleiben alle.
+- Filme (MP4) und Filmbilder zählen zur Dateigrenze.
 - Dateien mit mehreren Hardlinks werden abgelehnt: kopieren, nicht verlinken.
 
 ## Offen (Stand 13.12.2026)
-- Entscheid 13.12.2026: nur eigene Fotos. KI-Bilder, KI-Abläufe und KI-Filme sind ausgeschaltet und werden nicht mehr gezeigt. Ausnahme: Würenlingen (eigene Fotos, Hecke und Abendlicht mit KI, Hinweis «Visualisierung»).
-- Klingnau als zweite Bildfolge aus eigenen Fotos.
+- Entscheid 13.12.2026: nur eigene Fotos. KI nur, um eigene Fotos zu bewegen oder zu bereinigen, immer mit Hinweis «Visualisierung». Reine KI-Bilder, KI-Abläufe und KI-Filme bleiben ausgeschaltet.
+- Erledigt 13.12.2026: Leistungskarten Haustechnik mit eigenen Fotos, Klingnau als zweite Bildfolge, Startfilm Immobilien (Würenlingen, nur die Wolken bewegen sich), Bewegung auf beiden Seiten (Einblenden, Zahlen, Filme).
+- Haustechnik: Startfilm Duschanlage und Filme in den Leistungskarten prüfen und einbauen.
+- Sanitär-Foto (`foto-sanitaer-vorwand`): weisser Stuhl im Bild.
+- Klingnau: Gartenschlauch in 02 und 03, Schweizer und Aargauer Fahne zu sehen.
 - Echte Fotos: Die Originale kommen in den OneDrive-Ordner «Website Fotos». Dann sichten, Logos, Personen und Flaschen entfernen und den Ablauf «So arbeiten wir» bauen, aber erst nach OK.
 - Livegang bei hosttech (siehe `UEBERGABE.md`).
