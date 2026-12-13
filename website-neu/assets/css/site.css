@@ -264,7 +264,7 @@ h3 { font-size: clamp(21px, 1.7vw, 25px); letter-spacing: -.01em; line-height: 1
 .bau__bild figcaption span { display: block; margin-top: 6px; color: var(--muted); font-weight: 400; font-size: 16px; line-height: 1.5; }
 .bau__tag, .bau__hinweis { position: absolute; z-index: 3; padding: 4px 9px; border-radius: 999px; background: rgba(255, 255, 255, .78); color: rgba(47, 48, 46, .88); font: 600 11px/1.2 var(--font); letter-spacing: .03em; pointer-events: none; }
 .bau__tag { left: 12px; top: 12px; }
-.bau__hinweis, .bau__info, .bau__kante, .bau__staub { display: none; }
+.bau__hinweis, .bau__info { display: none; }
 @media (max-width: 40rem) { .bau__kamera { grid-template-columns: 1fr; } }
 
 .bau[data-scroll] { height: calc(100vh + (var(--n, 4) - 1) * 80vh + 30vh); }
@@ -274,17 +274,12 @@ h3 { font-size: clamp(21px, 1.7vw, 25px); letter-spacing: -.01em; line-height: 1
 .bau[data-scroll] .bau__bild + .bau__bild { visibility: hidden; }
 .bau[data-scroll] .bau__bild img { width: 100%; height: 100%; aspect-ratio: auto; border-radius: 0; }
 .bau[data-scroll] .bau__bild figcaption, .bau[data-scroll] .bau__tag { display: none; }
-.bau[data-scroll] .bau__staub { display: block; position: absolute; inset: 0; z-index: 2; width: 100%; height: 100%; pointer-events: none; }
-.bau[data-scroll] .bau__kante { display: block; position: absolute; z-index: 1; top: 50%; left: 0; width: 0; height: 2px; margin-top: -1px; opacity: 0; pointer-events: none;
-  background: linear-gradient(90deg, rgba(255, 250, 240, 0), rgba(255, 250, 240, .95) 10%, rgba(255, 250, 240, .95) 90%, rgba(255, 250, 240, 0));
-  box-shadow: 0 0 18px 4px rgba(var(--brand-rgb), .45), 0 0 3px 1px rgba(255, 255, 255, .8); }
 .bau[data-scroll] .bau__hinweis { display: block; right: var(--gutter); bottom: 28px; }
-/* Mit WebGL zeichnet eine Fläche das Bad: neue Teile erscheinen dort, wo sie eingebaut werden (site.js, Einbau) */
+/* Mit WebGL zeichnet eine Fläche die Bauphasen: neue Teile erscheinen dort, wo sie eingebaut werden (site.js, Einbau) */
 .bau__gl { display: none; }
 @media screen {
   .bau[data-scroll][data-gl] .bau__gl { display: block; position: absolute; inset: 0; z-index: 1; width: 100%; height: 100%; pointer-events: none; }
   .bau[data-scroll][data-gl] .bau__bild { visibility: hidden !important; }
-  .bau[data-scroll][data-gl] .bau__kante { display: none; }
 }
 
 /* Info: grosse Nummer, Titel, Text, Leiste */
@@ -329,14 +324,14 @@ h3 { font-size: clamp(21px, 1.7vw, 25px); letter-spacing: -.01em; line-height: 1
   padding: calc(var(--header-h) + 24px) var(--gutter) clamp(44px, 10vh, 120px); color: #fff; pointer-events: none;
   background: linear-gradient(90deg, rgba(10, 20, 28, .58), rgba(10, 20, 28, .26) 46%, rgba(10, 20, 28, 0) 70%), linear-gradient(0deg, rgba(10, 20, 28, .5), rgba(10, 20, 28, 0) 52%);
   transition: opacity .55s ease, transform .8s var(--ease); }
-.bau--auftakt[data-scroll] .bau__auftakt > * { max-width: 780px; pointer-events: auto; }
-.bau--auftakt[data-scroll] .bau__auftakt .kicker { color: #fff; }
-.bau--auftakt[data-scroll] .bau__auftakt .kicker::before { background: #fff; }
-.bau--auftakt[data-scroll] .bau__auftakt h1 { color: #fff; font-size: clamp(44px, 6.3vw, 100px); line-height: .98; letter-spacing: -.035em; text-shadow: 0 2px 30px rgba(0, 0, 0, .18); }
-.bau--auftakt[data-scroll] .bau__auftakt .lead { color: rgba(255, 255, 255, .92); }
-.bau--auftakt[data-scroll] .bau__auftakt .btn--ghost { color: #fff; border-color: rgba(255, 255, 255, .7); background: rgba(255, 255, 255, .08); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); }
-.bau--auftakt[data-scroll] .bau__auftakt .btn--ghost:hover { border-color: #fff; background: rgba(255, 255, 255, .16); }
-.bau--auftakt[data-scroll] .bau__weiter { position: absolute; left: 50%; bottom: 22px; display: inline-flex; flex-direction: column; align-items: center; gap: 8px; max-width: none; transform: translateX(-50%); color: rgba(255, 255, 255, .9); font: 700 12px/1 var(--font); letter-spacing: .14em; text-transform: uppercase; pointer-events: none; }
+.bau--auftakt[data-scroll] .bau__auftakt > *, .seite-ganz .hero--seite .bau__auftakt > * { max-width: 780px; pointer-events: auto; }
+.bau--auftakt[data-scroll] .bau__auftakt .kicker, .seite-ganz .hero--seite .bau__auftakt .kicker { color: #fff; }
+.bau--auftakt[data-scroll] .bau__auftakt .kicker::before, .seite-ganz .hero--seite .bau__auftakt .kicker::before { background: #fff; }
+.bau--auftakt[data-scroll] .bau__auftakt h1, .seite-ganz .hero--seite .bau__auftakt h1 { color: #fff; font-size: clamp(44px, 6.3vw, 100px); line-height: .98; letter-spacing: -.035em; text-shadow: 0 2px 30px rgba(0, 0, 0, .18); }
+.bau--auftakt[data-scroll] .bau__auftakt .lead, .seite-ganz .hero--seite .bau__auftakt .lead { color: rgba(255, 255, 255, .92); }
+.bau--auftakt[data-scroll] .bau__auftakt .btn--ghost, .seite-ganz .hero--seite .bau__auftakt .btn--ghost { color: #fff; border-color: rgba(255, 255, 255, .7); background: rgba(255, 255, 255, .08); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); }
+.bau--auftakt[data-scroll] .bau__auftakt .btn--ghost:hover, .seite-ganz .hero--seite .bau__auftakt .btn--ghost:hover { border-color: #fff; background: rgba(255, 255, 255, .16); }
+.bau--auftakt[data-scroll] .bau__weiter, .seite-ganz .hero--seite .bau__weiter { position: absolute; left: 50%; bottom: 22px; display: inline-flex; flex-direction: column; align-items: center; gap: 8px; max-width: none; transform: translateX(-50%); color: rgba(255, 255, 255, .9); font: 700 12px/1 var(--font); letter-spacing: .14em; text-transform: uppercase; pointer-events: none; }
 .bau__weiter i { position: relative; width: 22px; height: 34px; border: 2px solid currentColor; border-radius: 12px; }
 .bau__weiter i::after { content: ""; position: absolute; left: 50%; top: 6px; width: 4px; height: 8px; margin-left: -2px; border-radius: 2px; background: currentColor; animation: weiter 1.8s var(--ease) infinite; }
 @keyframes weiter { 0% { opacity: 0; transform: translateY(-3px); } 30% { opacity: 1; } 80%, 100% { opacity: 0; transform: translateY(10px); } }
@@ -346,6 +341,26 @@ h3 { font-size: clamp(21px, 1.7vw, 25px); letter-spacing: -.01em; line-height: 1
 .bau--auftakt[data-scroll]:not(.ist-los) .bau__info { opacity: 0; transform: translateY(24px); pointer-events: none; }
 .bau--auftakt[data-scroll] .bau__hinweis { z-index: 7; top: calc(var(--header-h) + 14px); bottom: auto; }
 @media (prefers-reduced-motion: reduce) { .bau__weiter i::after { animation: none; } }
+
+/* Ganze Seite (hero.ganzeSeite): Der Bau steht fest hinter allen Abschnitten. Zwischen den Abschnitten sind Fenster
+   offen (Abstand oben, gesetzt von site.js); dort kommt beim Scrollen der nächste Schritt dazu. */
+@media screen {
+  .seite-ganz .bau--seite[data-scroll] { height: 0; }
+  .seite-ganz .bau--seite[data-scroll] .bau__buehne { position: fixed; z-index: 0; top: 0; left: 0; width: 100%; height: 100vh; height: 100lvh; }
+  .seite-ganz #inhalt > :not(#start), .seite-ganz .ftr { position: relative; z-index: 1; box-shadow: 0 -14px 40px rgba(10, 20, 28, .14), 0 14px 40px rgba(10, 20, 28, .14); }
+  :where(.seite-ganz #inhalt > :not(#start)) { background-color: var(--bg); }
+  .seite-ganz .hero--seite { padding: 0; }
+  .seite-ganz .hero--seite .bau__auftakt { position: relative; z-index: 2; display: flex; flex-direction: column; justify-content: flex-end; min-height: 100vh; min-height: 100svh; max-width: none;
+    margin: calc(-1 * var(--header-h)) 0 0; padding: calc(var(--header-h) + 24px) var(--gutter) clamp(44px, 10vh, 120px); color: #fff; pointer-events: none;
+    background: linear-gradient(90deg, rgba(10, 20, 28, .58), rgba(10, 20, 28, .26) 46%, rgba(10, 20, 28, 0) 70%), linear-gradient(0deg, rgba(10, 20, 28, .5), rgba(10, 20, 28, 0) 52%); }
+  /* Info zum Schritt erst nach dem Startbereich; unten über der Handy-Leiste (100lvh - 100svh) */
+  .seite-ganz .bau--seite[data-scroll] .bau__info { bottom: 28px; bottom: calc(28px + 100lvh - 100svh); transition: opacity .55s ease, transform .7s var(--ease); }
+  .seite-ganz .bau--seite[data-scroll]:not(.ist-los) .bau__info { opacity: 0; transform: translateY(24px); pointer-events: none; }
+  .seite-ganz .bau--seite[data-scroll] .bau__hinweis { z-index: 7; top: calc(var(--header-h) + 14px); bottom: auto; }
+  /* Was beim Scrollen kleben bleibt (andere Abläufe, Projekte), nicht ganz deckend: Chrome deckt sonst am Ende
+     der Strecke einen Teil vom Bau dahinter falsch zu (schwarze Fläche im Fenster darunter). */
+  .seite-ganz .bau[data-scroll]:not(.bau--seite) .bau__buehne, .seite-ganz .story__stage, .seite-ganz .hs.is-pinned .hs__sticky { opacity: .999; }
+}
 
 /* Mehrere Abläufe (story.kapitel): Übersicht oben, Zwischentitel, Auswahl in der Bühne */
 .kap { margin-bottom: clamp(8px, 2vw, 24px); }
@@ -401,6 +416,24 @@ h3 { font-size: clamp(21px, 1.7vw, 25px); letter-spacing: -.01em; line-height: 1
   .bau--auftakt[data-scroll] .bau__weiter { display: none; }
   .bau--auftakt[data-scroll]:not(.ist-los) .bau__info { opacity: 1; transform: none; pointer-events: auto; }
   .bau--auftakt[data-scroll] .bau__hinweis { top: auto; }
+  /* Ganze Seite auf dem Handy: Bild über den ganzen Bildschirm, Info als Karte unten */
+  .seite-ganz .bau--seite[data-scroll] .bau__buehne { display: block; background: #e9e5dd; }
+  .seite-ganz .bau--seite[data-scroll] .bau__kamera { position: absolute; inset: 0; }
+  .seite-ganz .bau--seite[data-scroll] .bau__hinweis { position: absolute; top: calc(var(--header-h) + 10px); right: 12px; margin: 0; }
+  .seite-ganz .bau--seite[data-scroll] .bau__info { position: absolute; left: 10px; right: 10px; bottom: 10px; bottom: calc(10px + 100lvh - 100svh); width: auto; padding: 14px 16px 12px; border-radius: 18px;
+    background: rgba(255, 255, 255, .94); box-shadow: 0 12px 34px rgba(10, 20, 28, .24); }
+  .seite-ganz .bau--seite[data-scroll] .bau__ziffer { font-size: 38px; }
+  .seite-ganz .bau--seite[data-scroll] .bau__phase h3 { font-size: 24px; margin-bottom: 6px; }
+  .seite-ganz .bau--seite[data-scroll] .bau__phase p { font-size: 15px; line-height: 1.45; }
+  .seite-ganz .bau--seite[data-scroll] .bau__leiste { margin-top: 12px; }
+  .seite-ganz .hero--seite .bau__auftakt { padding: calc(var(--header-h) + 16px) var(--gutter) 28px;
+    background: linear-gradient(0deg, rgba(10, 20, 28, .66), rgba(10, 20, 28, .2) 55%, rgba(10, 20, 28, 0) 80%); }
+  .seite-ganz .hero--seite .bau__auftakt h1 { font-size: clamp(32px, 9vw, 44px); margin-bottom: 14px; }
+  .seite-ganz .hero--seite .bau__auftakt .kicker { margin-bottom: 10px; font-size: 14px; }
+  .seite-ganz .hero--seite .bau__auftakt .lead { display: none; }
+  .seite-ganz .hero--seite .bau__auftakt .btns { gap: 10px; }
+  .seite-ganz .hero--seite .bau__auftakt .btn { min-height: 46px; padding: 0 18px; font-size: 15px; }
+  .seite-ganz .hero--seite .bau__weiter { display: none; }
   .bau__kap a { padding: 7px 12px; font-size: 12px; }
   .kap__liste { display: flex; overflow-x: auto; scroll-snap-type: x mandatory; gap: 12px; margin: 0 calc(-1 * var(--gutter)); padding: 4px var(--gutter) 16px; scrollbar-width: none; }
   .kap__liste::-webkit-scrollbar { display: none; }

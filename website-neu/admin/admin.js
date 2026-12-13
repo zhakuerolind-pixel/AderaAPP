@@ -721,7 +721,8 @@
     var abl = (co.story && Array.isArray(co.story.kapitel) ? co.story.kapitel : []).map(function (kp, i) { var n = String(kp.name || kp.titel || 'Ablauf ' + (i + 1)); return [n, n]; });
     var start = grp('Start mit dem Bauablauf', 'Statt der Startbilder füllt der Bauablauf den ganzen Bildschirm, Titel und Buttons stehen darauf. Beim Scrollen baut sich alles Schritt für Schritt auf. Die Bilder unten werden dann nicht gezeigt.', [
       sw(x, 'buehne', 'Seite mit dem Bauablauf im Vollbild beginnen', { def: false, hint: 'Geht nur, wenn der Bauablauf eingeschaltet ist und als Bauphasen läuft.' }),
-      abl.length ? pick(x, 'ablauf', 'Welcher Ablauf', [['', 'Der erste Ablauf']].concat(abl), { redo: true }) : null]);
+      abl.length ? pick(x, 'ablauf', 'Welcher Ablauf', [['', 'Der erste Ablauf']].concat(abl), { redo: true }) : null,
+      sw(x, 'ganzeSeite', 'Bauablauf über die ganze Seite', { def: true, hint: 'Das Bild bleibt beim Scrollen hinter allen Abschnitten stehen. Zwischen den Abschnitten sieht man den Bau, dort kommt jeweils ein Schritt dazu. Aus: Der Ablauf läuft nur oben im Startbereich.' })]);
     return [grp('Text', null, kids), start, pics, grp('Laufband', 'Läuft unter dem Startbereich durch.', [linesF(co, 'laufband', 'Wörter', 'Ein Wort pro Zeile.', 5)])];
   }
 

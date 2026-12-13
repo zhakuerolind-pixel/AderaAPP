@@ -60,6 +60,9 @@ window.ADERA_CONTENT = {
       "titel": "Heizung, Lüftung und Sanitär aus Spreitenbach.",
       "text": "Wir ersetzen alte Heizungen durch Wärmepumpen und bauen Bäder um. In Neu- und Umbauten installieren wir Lüftung und Sanitär, für Private und Firmen im Limmattal.",
       "button": "Offerte anfragen",
+      "buehne": true,
+      "ablauf": "Bad",
+      "ganzeSeite": true,
       "effekt": "",
       "tropfen": { "bild": "assets/img/armatur-spuele.webp", "alt": "Armatur und Spüle aus Chromstahl", "x": 49.3, "y": 38.7, "boden": 80, "groesse": 1.55 },
       "bild1": "assets/img/bad-marmor-schwarz-900.jpg",
@@ -71,7 +74,7 @@ window.ADERA_CONTENT = {
       "aktiv": true,
       "kicker": "Schritt für Schritt",
       "titel": "Vom Rohbau bis zur Fertigmontage.",
-      "text": "Wählen Sie einen Ablauf: Bad, Heizung oder Lüftung. Beim Scrollen sehen Sie jeden Arbeitsschritt bis zur Übergabe.",
+      "text": "Wählen Sie einen Ablauf: Heizung oder Lüftung. Beim Scrollen sehen Sie jeden Arbeitsschritt bis zur Übergabe.",
       "medium": "phasen",
       "video": "",
       "bilderfolge": null,
@@ -257,6 +260,7 @@ window.ADERA_CONTENT = {
       "hinweis": "Visualisierung",
       "buehne": true,
       "ablauf": "Neubau",
+      "ganzeSeite": true,
       "alt": {
         "assets/img/neubau-fertig-900.jpg": "Visualisierung eines neuen Mehrfamilienhauses mit Garten",
         "assets/img/neubau-rohbau-900.jpg": "Visualisierung desselben Hauses im Rohbau mit Gerüst"
@@ -278,14 +282,14 @@ window.ADERA_CONTENT = {
           "text": "So entsteht ein Mehrfamilienhaus, von der grünen Wiese bis die Lichter brennen.",
           "thema": "Wohnung oder Haus kaufen",
           "phasen": [
-            { "bild": "assets/adera-bauablauf/neubau/01-kauf.webp", "titel": "Grundstück", "text": "Vor dem Kauf prüfen wir Zone, Baurecht und Erschliessung. So wissen Sie, was auf dem Grundstück möglich ist.", "alt": "Unbebaute, gemähte Wiese zwischen zwei Nachbarhäusern mit Ziegeldach. Im Rasen stecken einige Holzpflöcke mit roten Spitzen, vorne trennt eine niedrige Betonmauer die Wiese vom Trottoir, links steht ein grosser Strassenbaum. Dahinter Bäume und ein bewaldeter Hügel mit Sendemast." },
-            { "bild": "assets/adera-bauablauf/neubau/02-projektierung.webp", "titel": "Baugespann", "text": "Mit dem Architekten entwickeln wir das Projekt und reichen das Baugesuch ein. Während der Auflage zeigt das Baugespann, wo das Haus steht und wie hoch es wird.", "alt": "Die gleiche Wiese mit einem Baugespann: Rot-weiss gestreifte Profilstangen, oben mit Holzlatten verbunden, zeigen Umriss und Höhe des geplanten Hauses. Einzelne Stangen sind mit Seilen abgespannt.", "uebergang": "blende" },
-            { "bild": "assets/adera-bauablauf/neubau/03-tiefbau.webp", "titel": "Tiefbau", "text": "Liegt die Baubewilligung vor, wird die Baugrube ausgehoben. Wir koordinieren die Unternehmer und überwachen Termine und Kosten.", "alt": "Baugrube mit einem gelben Raupenbagger, dahinter ein Erdhaufen vom Aushub. Die Böschungen sind mit Folien abgedeckt, an der Strasse steht ein Bauzaun, rechts ein weisser Baucontainer. Der Stamm des Strassenbaums ist mit Holzlatten geschützt.", "uebergang": "blende" },
-            { "bild": "assets/adera-bauablauf/neubau/04-rohbau.webp", "titel": "Rohbau", "text": "Geschoss für Geschoss entsteht der Rohbau aus Backstein und Beton. Der Kran bleibt stehen, bis die Dachdecke betoniert ist.", "alt": "Das Erdgeschoss steht im Rohbau: Wände aus Backstein und Beton, dazwischen Schalungselemente. Davor Backsteinpaletten unter Folie und gestapeltes Schalungsmaterial, rechts ein gelber Baukran.", "uebergang": "unten" },
-            { "bild": "assets/adera-bauablauf/neubau/05-fenster.webp", "titel": "Fenster", "text": "Der Rohbau ist fertig, die Fenster sind eingebaut und das Haus ist dicht. Jetzt beginnt innen der Ausbau mit den Installationen.", "alt": "Der dreigeschossige Rohbau aus Backstein und Beton mit eingebauten Fenstern. Das Haus ist ringsum eingerüstet, links hängt ein weisses Schutznetz am Gerüst. Vor dem Haus stehen Backsteinpaletten und eine Mischmaschine.", "uebergang": "unten" },
-            { "bild": "assets/adera-bauablauf/neubau/06-fassade.webp", "titel": "Fassade", "text": "Die Fassade wird gedämmt und verputzt. Ist sie fertig, kommt das Gerüst weg.", "alt": "Die Fassade ist mit weissen Dämmplatten verkleidet, das Gerüst steht noch. Vor dem Haus liegen verpackte Dämmplatten und Zementsäcke auf Paletten.", "uebergang": "blende" },
-            { "bild": "assets/adera-bauablauf/neubau/07-fertig.webp", "titel": "Übergabe", "text": "Das Haus ist fertig, Garten, Weg und Mauern sind angelegt. Nach der Abnahme bekommen Sie Schlüssel und Unterlagen.", "alt": "Das fertige dreigeschossige Mehrfamilienhaus mit weissem Verputz, dunklen Fensterrahmen, senkrechten Holzlamellen und Flachdach, rechts Balkone mit Gartenmöbeln und Pflanzen. Ein Plattenweg mit Pollerleuchte führt zum Eingang, davor liegt ein neu angelegter Garten mit Hortensien, Gräsern und jungen Bäumen hinter Betonmauern an der Strasse.", "uebergang": "oben" },
-            { "bild": "assets/adera-bauablauf/neubau/08-abend.webp", "titel": "Bezug", "text": "Die Wohnungen sind bezogen. Am Abend brennt hinter den ersten Fenstern Licht.", "alt": "Das gleiche Haus in der Abenddämmerung unter dunkelblauem Himmel. Hinter mehreren Fenstern, auf dem oberen Balkon und im Eingang brennt warmes Licht, die Pollerleuchte am Weg ist eingeschaltet.", "uebergang": "licht" }
+            { "bild": "assets/adera-bauablauf/neubau/01-kauf.webp", "gross": "assets/adera-bauablauf/neubau/01-kauf-2448.webp", "titel": "Grundstück", "text": "Vor dem Kauf prüfen wir Zone, Baurecht und Erschliessung. So wissen Sie, was auf dem Grundstück möglich ist.", "alt": "Unbebaute, gemähte Wiese zwischen zwei Nachbarhäusern mit Ziegeldach. Im Rasen stecken einige Holzpflöcke mit roten Spitzen, vorne trennt eine niedrige Betonmauer die Wiese vom Trottoir, links steht ein grosser Strassenbaum. Dahinter Bäume und ein bewaldeter Hügel mit Sendemast." },
+            { "bild": "assets/adera-bauablauf/neubau/02-projektierung.webp", "gross": "assets/adera-bauablauf/neubau/02-projektierung-2448.webp", "titel": "Baugespann", "text": "Mit dem Architekten entwickeln wir das Projekt und reichen das Baugesuch ein. Während der Auflage zeigt das Baugespann, wo das Haus steht und wie hoch es wird.", "alt": "Die gleiche Wiese mit einem Baugespann: Rot-weiss gestreifte Profilstangen, oben mit Holzlatten verbunden, zeigen Umriss und Höhe des geplanten Hauses. Einzelne Stangen sind mit Seilen abgespannt.", "uebergang": "blende" },
+            { "bild": "assets/adera-bauablauf/neubau/03-tiefbau.webp", "gross": "assets/adera-bauablauf/neubau/03-tiefbau-2448.webp", "titel": "Tiefbau", "text": "Liegt die Baubewilligung vor, wird die Baugrube ausgehoben. Wir koordinieren die Unternehmer und überwachen Termine und Kosten.", "alt": "Baugrube mit einem gelben Raupenbagger, dahinter ein Erdhaufen vom Aushub. Die Böschungen sind mit Folien abgedeckt, an der Strasse steht ein Bauzaun, rechts ein weisser Baucontainer. Der Stamm des Strassenbaums ist mit Holzlatten geschützt.", "uebergang": "blende" },
+            { "bild": "assets/adera-bauablauf/neubau/04-rohbau.webp", "gross": "assets/adera-bauablauf/neubau/04-rohbau-2448.webp", "titel": "Rohbau", "text": "Geschoss für Geschoss entsteht der Rohbau aus Backstein und Beton. Der Kran bleibt stehen, bis die Dachdecke betoniert ist.", "alt": "Das Erdgeschoss steht im Rohbau: Wände aus Backstein und Beton, dazwischen Schalungselemente. Davor Backsteinpaletten unter Folie und gestapeltes Schalungsmaterial, rechts ein gelber Baukran.", "uebergang": "unten" },
+            { "bild": "assets/adera-bauablauf/neubau/05-fenster.webp", "gross": "assets/adera-bauablauf/neubau/05-fenster-2448.webp", "titel": "Fenster", "text": "Der Rohbau ist fertig, die Fenster sind eingebaut und das Haus ist dicht. Jetzt beginnt innen der Ausbau mit den Installationen.", "alt": "Der dreigeschossige Rohbau aus Backstein und Beton mit eingebauten Fenstern. Das Haus ist ringsum eingerüstet, links hängt ein weisses Schutznetz am Gerüst. Vor dem Haus stehen Backsteinpaletten und eine Mischmaschine.", "uebergang": "unten" },
+            { "bild": "assets/adera-bauablauf/neubau/06-fassade.webp", "gross": "assets/adera-bauablauf/neubau/06-fassade-2448.webp", "titel": "Fassade", "text": "Die Fassade wird gedämmt und verputzt. Ist sie fertig, kommt das Gerüst weg.", "alt": "Die Fassade ist mit weissen Dämmplatten verkleidet, das Gerüst steht noch. Vor dem Haus liegen verpackte Dämmplatten und Zementsäcke auf Paletten.", "uebergang": "blende" },
+            { "bild": "assets/adera-bauablauf/neubau/07-fertig.webp", "gross": "assets/adera-bauablauf/neubau/07-fertig-2448.webp", "titel": "Übergabe", "text": "Das Haus ist fertig, Garten, Weg und Mauern sind angelegt. Nach der Abnahme bekommen Sie Schlüssel und Unterlagen.", "alt": "Das fertige dreigeschossige Mehrfamilienhaus mit weissem Verputz, dunklen Fensterrahmen, senkrechten Holzlamellen und Flachdach, rechts Balkone mit Gartenmöbeln und Pflanzen. Ein Plattenweg mit Pollerleuchte führt zum Eingang, davor liegt ein neu angelegter Garten mit Hortensien, Gräsern und jungen Bäumen hinter Betonmauern an der Strasse.", "uebergang": "oben" },
+            { "bild": "assets/adera-bauablauf/neubau/08-abend.webp", "gross": "assets/adera-bauablauf/neubau/08-abend-2448.webp", "titel": "Bezug", "text": "Die Wohnungen sind bezogen. Am Abend brennt hinter den ersten Fenstern Licht.", "alt": "Das gleiche Haus in der Abenddämmerung unter dunkelblauem Himmel. Hinter mehreren Fenstern, auf dem oberen Balkon und im Eingang brennt warmes Licht, die Pollerleuchte am Weg ist eingeschaltet.", "uebergang": "licht" }
           ]
         },
         {
