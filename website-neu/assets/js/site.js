@@ -1355,9 +1355,10 @@
           if (!filmWartet) { filmWartet = true; on(W, 'load', function () { setTimeout(function () { filmStart(); einplanen(); }, 300); }); }
           return;
         }
-        film = { m: null, bild: {}, warte: [], laeuft: 0, plan: '', reihe: null };
+        film = { m: null, bild: {}, warte: [], laeuft: 0, plan: '', reihen: {} };
         fetch(filmPfad + '/film.json', { cache: 'no-cache' }).then(function (r) { return r.ok ? r.json() : null; }).then(function (m) {
-          if (!m || !(m.teile > 0) || !(m.bilder > 1) || !m.d) return;
+          var bz = m && (Array.isArray(m.bilder) ? m.bilder : [m.bilder]);
+          if (!m || !(m.teile > 0) || !m.d || !bz.length || !bz.every(function (x) { return x > 1; }) || (bz.length > 1 && bz.length < m.teile)) return;
           film.m = m;
           einplanen();
         }).catch(function () { /* ohne Film */ });
@@ -1373,6 +1374,8 @@
         for (j = 0; j < B; j++) if (r.indexOf(j) < 0) r.push(j);
         return r;
       }
+      /* Bilder pro Teil: eine Zahl für alle Teile oder eine Liste (nur die scharfen Bilder eines Teils) */
+      function filmZahl(teil) { var b = film.m.bilder; return Array.isArray(b) ? +b[teil - 1] || 0 : +b; }
       function filmUrl(b) { return filmPfad + '/' + b.satz + '/' + b.teil + '-' + (b.j < 9 ? '0' : '') + (b.j + 1) + '.' + (film.m.typ || 'webp'); }
       function filmPumpe() {
         while (film.laeuft < 6 && film.warte.length) {
@@ -1390,7 +1393,7 @@
       }
       /* Teil «teil» zuerst, dann die Nachbarn; weiter entfernte Teile aus dem Speicher nehmen */
       function filmPlan(teil, satz, vor) {
-        var key = satz + teil + (vor ? '+' : '-');
+        var key = satz + teil + (vor ? '+' : '-') + (filmGescrollt ? 'g' : '');
         if (film.plan === key) return;
         film.plan = key;
         Object.keys(film.bild).forEach(function (k) {
@@ -1398,10 +1401,12 @@
           if (b.satz !== satz || Math.abs(b.teil - teil) > 1) { b.weg = true; delete film.bild[k]; }
         });
         film.warte = [];
-        if (!film.reihe) film.reihe = filmReihe(film.m.bilder);
-        [teil, vor ? teil + 1 : teil - 1, vor ? teil - 1 : teil + 1].forEach(function (t) {
+
+        /* vor dem ersten Scrollen nur der erste Teil, die Nachbarn erst danach */
+        (filmGescrollt ? [teil, vor ? teil + 1 : teil - 1, vor ? teil - 1 : teil + 1] : [teil]).forEach(function (t) {
           if (t < 1 || t > film.m.teile) return;
-          film.reihe.forEach(function (j) {
+          var B = filmZahl(t);
+          (film.reihen[B] || (film.reihen[B] = filmReihe(B))).forEach(function (j) {
             var k = satz + t + '-' + j, b = film.bild[k] || (film.bild[k] = { satz: satz, teil: t, j: j, ok: false });
             if (!b.ok && !b.laedt && !b.fehler) film.warte.push(b);
           });
@@ -1415,13 +1420,13 @@
         var FW = m.d[0], FH = m.d[1], s = Math.max(cw / FW, ch / FH), sicht = cw / (FW * s), x = fokus[0] * (1 - sicht);
         return x >= m.m[2] - 0.003 && x + sicht <= m.m[2] + m.m[3] + 0.003 ? 'm' : 'd';
       }
-      var filmVor = true, filmLetzt = -1;
+      var filmVor = true, filmLetzt = -1, filmGescrollt = false;
       function filmZeichnen(phase) {
         if (!film || !film.m || n < 2) return false;
         var m = film.m, ib = 0, t = 0;
         for (var k = 1; k < n; k++) { var tk = clamp((phase - (k - 1) - HALT) / (1 - 2 * HALT), 0, 1); if (tk > 0) { ib = k; t = tk; } }
         if (!ib) { ib = 1; t = 0; }
-        if (filmLetzt >= 0 && phase !== filmLetzt) filmVor = phase > filmLetzt;
+        if (filmLetzt >= 0 && phase !== filmLetzt) { filmVor = phase > filmLetzt; filmGescrollt = true; }
         filmLetzt = phase;
         var cw = kamera.offsetWidth, ch = kamera.offsetHeight;
         if (!cw || !ch) return false;
@@ -1434,14 +1439,17 @@
         var naechst = t >= 1 && filmVor && ib < m.teile ? ib + 1 : t <= 0 && !filmVor && ib > 1 ? ib - 1 : ib;
         filmPlan(Math.min(naechst, m.teile), satz, filmVor);
         if (t <= 0 || t >= 1 || ib > m.teile) return false;
-        /* Bild im Film: das nächste geladene, zwischen zwei Nachbarn weich überblendet */
-        var B = m.bilder, p = t * (B - 1), i0 = Math.floor(p), fr = p - i0;
-        var A = film.bild[satz + ib + '-' + i0], N = film.bild[satz + ib + '-' + Math.min(i0 + 1, B - 1)];
-        var a = null, b = null;
-        if (A && A.ok && N && N.ok) { a = A; b = fr > 0.002 ? N : null; }
-        else {
+        /* Bild im Film: hart geschnitten wie bei einer Zeitraffer-Kamera (immer ein ganzes, scharfes Bild).
+           Nur mit «blende» in film.json (z.B. Drohnenflug ohne Personen) zwischen zwei Nachbarn weich überblendet. */
+        var B = filmZahl(ib), p = t * (B - 1), i0 = Math.floor(p), fr = p - i0, a = null, b = null;
+        if (m.blende) {
+          var A = film.bild[satz + ib + '-' + i0], N = film.bild[satz + ib + '-' + Math.min(i0 + 1, B - 1)];
+          if (A && A.ok && N && N.ok) { a = A; b = fr > 0.002 ? N : null; }
+        }
+        if (!a) {
+          var ic = Math.round(p);
           for (var dd = 0; dd < B && !a; dd++) {
-            var lo = film.bild[satz + ib + '-' + Math.round(p - dd)], hi = film.bild[satz + ib + '-' + Math.round(p + dd)];
+            var lo = film.bild[satz + ib + '-' + (ic - dd)], hi = film.bild[satz + ib + '-' + (ic + dd)];
             a = lo && lo.ok ? lo : hi && hi.ok ? hi : null;
           }
           if (!a) return false;

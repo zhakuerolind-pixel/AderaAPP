@@ -26,6 +26,9 @@ Beispiele:
        --prompt "Zeitraffer einer Baustelle, Kamera steht still" --dauer 15 --aus bau.mp4
   node werkzeuge/ki-medien.js bildfolge --video bau.mp4 --aus website-neu/assets/film/immobilien/quer --breite 1600
   node werkzeuge/ki-medien.js filmteile --video t1.mp4 --video t2.mp4 --aus website-neu/assets/filme/neubau
+  Zeitraffer mit Personen (nur scharfe Bilder, harte Schnitte, eigene Standbilder an fester Stelle):
+  node werkzeuge/ki-medien.js filmteile --video b1.mp4 --video b2.mp4 --scharf --extra 1=leute-anfang.jpg@3 \
+       --extra 1=leute-ende.jpg@117 --aus website-neu/assets/filme/bad
 */
 'use strict';
 const fs = require('fs');
@@ -242,37 +245,229 @@ function bildzahl(file) {
   if (!(n > 1)) fail('Kann die Bilder von ' + file + ' nicht zählen.');
   return n;
 }
+/* Bewegung pro Bild: Unterschied zwischen dem Bild davor und danach (99.5 %-Wert, 12er-Blöcke, 441 px breit, grau).
+   Viel Bewegung heisst im KI-Film fast immer: Person verschwommen oder halb durchsichtig. */
+function graubilder(v, w) {
+  const r = spawnSync('ffmpeg', ['-hide_banner', '-loglevel', 'error', '-i', v, '-vf', 'scale=' + w + ':-2,format=gray', '-f', 'rawvideo', '-'], { maxBuffer: 1 << 30 });
+  if (r.status !== 0) fail('ffmpeg kann ' + v + ' nicht lesen.');
+  return r.stdout;
+}
+function graubild(bild, w, h) {
+  const r = spawnSync('ffmpeg', ['-hide_banner', '-loglevel', 'error', '-i', bild, '-vf', 'scale=' + w + ':' + h + ',format=gray', '-f', 'rawvideo', '-'], { maxBuffer: 1 << 28 });
+  if (r.status !== 0) fail('ffmpeg kann ' + bild + ' nicht lesen.');
+  return r.stdout;
+}
+function bewegung(buf, w, h) {
+  const N = w * h, n = Math.floor(buf.length / N), m = [], R = 6;
+  for (let i = 0; i < n; i++) {
+    const a = Math.max(0, i - 1) * N, b = Math.min(n - 1, i + 1) * N;
+    /* Summenbild der Unterschiede, dann Mittel in 12 x 12 Blöcken */
+    const S = new Float64Array((w + 1) * (h + 1));
+    for (let y = 0; y < h; y++) {
+      let z = 0;
+      for (let x = 0; x < w; x++) {
+        z += Math.abs(buf[b + y * w + x] - buf[a + y * w + x]);
+        S[(y + 1) * (w + 1) + x + 1] = S[y * (w + 1) + x + 1] + z;
+      }
+    }
+    const v = [];
+    for (let y = 0; y < h; y += 2) for (let x = 0; x < w; x += 2) {
+      const x0 = Math.max(0, x - R), x1 = Math.min(w, x + R), y0 = Math.max(0, y - R), y1 = Math.min(h, y + R);
+      v.push((S[y1 * (w + 1) + x1] - S[y0 * (w + 1) + x1] - S[y1 * (w + 1) + x0] + S[y0 * (w + 1) + x0]) / ((x1 - x0) * (y1 - y0)));
+    }
+    v.sort(function (p, q) { return p - q; });
+    m.push(v[Math.floor(v.length * 0.995)]);
+  }
+  return m;
+}
+/* Unschärfe der Personen pro Bild (Verfahren nach Crete: wie viel Kante geht beim zusätzlichen Weichzeichnen noch verloren?).
+   Gemessen nur dort, wo sich das Bild vom Zeit-Median (±12 Bilder) unterscheidet, also bei den Personen.
+   Ergebnis 0 (scharf) bis 1 (ganz verschwommen), null = keine Person im Bild. Bilder 882 px breit, grau. */
+function kasten(src, w, h, rx, ry, out) {
+  /* Mittelwert über ein Rechteck (2rx+1) x (2ry+1), Rand wird abgeschnitten */
+  const S = new Float64Array((w + 1) * (h + 1));
+  for (let y = 0; y < h; y++) {
+    let z = 0;
+    for (let x = 0; x < w; x++) { z += src[y * w + x]; S[(y + 1) * (w + 1) + x + 1] = S[y * (w + 1) + x + 1] + z; }
+  }
+  for (let y = 0; y < h; y++) {
+    const y0 = Math.max(0, y - ry), y1 = Math.min(h, y + ry + 1);
+    for (let x = 0; x < w; x++) {
+      const x0 = Math.max(0, x - rx), x1 = Math.min(w, x + rx + 1);
+      out[y * w + x] = (S[y1 * (w + 1) + x1] - S[y0 * (w + 1) + x1] - S[y1 * (w + 1) + x0] + S[y0 * (w + 1) + x0]) / ((x1 - x0) * (y1 - y0));
+    }
+  }
+  return out;
+}
+function unschaerfe(buf, w, h) {
+  const N = w * h, n = Math.floor(buf.length / N), R = 12, out = [];
+  const med = new Float32Array(N), tmp = new Float32Array(16), D = new Float32Array(N), T = new Float32Array(N), I = new Float32Array(N), B = new Float32Array(N);
+  for (let i = 0; i < n; i++) {
+    const st = [];
+    for (let k = Math.max(0, i - R); k <= Math.min(n - 1, i + R); k += 2) st.push(k * N);
+    const L = st.length, h1 = (L - 1) >> 1, h2 = L >> 1;
+    for (let p = 0; p < N; p++) {
+      for (let k = 0; k < L; k++) {
+        const v = buf[st[k] + p];
+        let j = k - 1;
+        while (j >= 0 && tmp[j] > v) { tmp[j + 1] = tmp[j]; j--; }
+        tmp[j + 1] = v;
+      }
+      med[p] = (tmp[h1] + tmp[h2]) / 2;
+      I[p] = buf[i * N + p];
+      D[p] = Math.abs(I[p] - med[p]);
+    }
+    /* weich (zweimal 5 x 5), Schwelle, öffnen (5 x 5), Anteil prüfen, etwas grösser machen */
+    kasten(kasten(D, w, h, 2, 2, T), w, h, 2, 2, D);
+    for (let p = 0; p < N; p++) T[p] = D[p] > 18 ? 1 : 0;
+    kasten(T, w, h, 2, 2, D);
+    for (let p = 0; p < N; p++) T[p] = D[p] > 0.999 ? 1 : 0;
+    kasten(T, w, h, 2, 2, D);
+    let flaeche = 0;
+    for (let p = 0; p < N; p++) { T[p] = D[p] > 0.001 ? 1 : 0; flaeche += T[p]; }
+    if (flaeche / N < 0.004) { out.push(null); continue; }
+    kasten(T, w, h, 2, 2, D);
+    /* Kanten waagrecht und senkrecht, im Original und weichgezeichnet (9 Bildpunkte) */
+    let sIh = 0, sVh = 0, sIv = 0, sVv = 0;
+    kasten(I, w, h, 4, 0, B);
+    for (let y = 0; y < h; y++) for (let x = 1; x < w; x++) {
+      const p = y * w + x;
+      if (D[p] <= 0.001) continue;
+      const dI = Math.abs(I[p] - I[p - 1]), dB = Math.abs(B[p] - B[p - 1]);
+      sIh += dI; sVh += Math.max(0, dI - dB);
+    }
+    kasten(I, w, h, 0, 4, B);
+    for (let y = 1; y < h; y++) for (let x = 0; x < w; x++) {
+      const p = y * w + x;
+      if (D[p] <= 0.001) continue;
+      const dI = Math.abs(I[p] - I[p - w]), dB = Math.abs(B[p] - B[p - w]);
+      sIv += dI; sVv += Math.max(0, dI - dB);
+    }
+    out.push(sIh < 1 || sIv < 1 ? 0 : Math.max((sIh - sVh) / sIh, (sIv - sVv) / sIv));
+  }
+  return out;
+}
+/* Scharfe Bilder wählen: Anfang und Ende immer, dazwischen pro Zeitfenster das ruhigste unter der Schwelle
+   (und, wenn gemessen, nur Bilder mit scharfen Personen) */
+function scharfWaehlen(m, schwelle, maxb, u, uschwelle) {
+  const n = m.length, aus = [0], slots = maxb - 1, gap = 3;
+  for (let s = 1; s < slots; s++) {
+    const a = Math.round(s * (n - 1) / slots - (n - 1) / slots / 2), b = Math.round(s * (n - 1) / slots + (n - 1) / slots / 2);
+    let best = -1;
+    for (let i = Math.max(a, 0); i < b; i++) {
+      if (m[i] > schwelle || i - aus[aus.length - 1] < gap || n - 1 - i < gap) continue;
+      if (u && u[i] !== null && u[i] > uschwelle) continue;
+      if (best < 0 || m[i] < m[best]) best = i;
+    }
+    if (best >= 0) aus.push(best);
+  }
+  aus.push(n - 1);
+  return aus;
+}
 function filmteile(o) {
   const vids = many(o.video);
-  if (!vids.length || !o.aus) fail('Aufruf: filmteile --video teil1.mp4 [--video teil2.mp4 ...] --aus website-neu/assets/filme/name [--bilder 25] [--breite 1120] [--handy 640] [--fokus 0.53]');
+  if (!vids.length || !o.aus) fail('Aufruf: filmteile --video teil1.mp4 [--video teil2.mp4 ...] --aus website-neu/assets/filme/name [--bilder 25] [--breite 1120] [--handy 640] [--fokus 0.53] [--scharf [45]] [--unschaerfe 0.34|0] [--ohne 3=60-92] [--extra 5=bild.jpg[@zeit]] [--blende]');
   const dir = path.resolve(o.aus);
-  const B = Math.max(3, Math.min(60, +(o.bilder || 25)));
+  const scharf = o.scharf !== undefined, schwelle = scharf && o.scharf !== true ? +o.scharf : 45;
+  /* Personen-Unschärfe (0 = aus): Bilder mit verschwommenen Personen fallen weg */
+  const uschwelle = o.unschaerfe === undefined || o.unschaerfe === true ? 0.34 : +o.unschaerfe;
+  const B = Math.max(3, Math.min(60, +(o.bilder || (scharf ? 14 : 25))));
   const breite = +(o.breite || 1120), handy = +(o.handy || 640), fokus = +(o.fokus || 0.53), q = String(o.qualitaet || 60);
+  /* Filmbilder, die nach Sichtkontrolle nicht in Frage kommen (verschwommene Personen): --ohne 3=60-92 --ohne 1=49,53 */
+  const ohne = {};
+  many(o.ohne).forEach(function (e) {
+    const mm = /^(\d+)=([\d,\-]+)$/.exec(String(e));
+    if (!mm) fail('--ohne braucht teil=bilder, z.B. --ohne 3=60-92 oder --ohne 1=49,53 (' + e + ')');
+    const set = ohne[+mm[1]] = ohne[+mm[1]] || {};
+    mm[2].split(',').forEach(function (t) {
+      const r = t.split('-').map(Number);
+      for (let k = r[0]; k <= (r.length > 1 ? r[1] : r[0]); k++) set[k] = true;
+    });
+  });
+  /* Zusatzbilder (scharfe Standbilder, z.B. Zwischenbilder für Kling) pro Teil: --extra 5=z-t5a.jpg
+     Mit @zeit an einer festen Stelle (Bildnummer im Video): --extra 5=leute.jpg@3 */
+  const extra = {};
+  many(o.extra).forEach(function (e) {
+    const mm = /^(\d+)=(.+?)(?:@(\d+))?$/.exec(String(e));
+    if (!mm || !fs.existsSync(mm[2])) fail('--extra braucht teil=bild oder teil=bild@zeit, z.B. --extra 5=z-t5a.jpg (' + e + ')');
+    (extra[+mm[1]] = extra[+mm[1]] || []).push({ bild: mm[2], zeit: mm[3] === undefined ? -1 : +mm[3] });
+  });
   /* Handy: halbe Bildbreite, das reicht im Hochformat bis zum Seitenverhältnis 3:4. Lage wie object-position im CSS (53 %). */
   const anteil = 0.5;
   ['d', 'm'].forEach(function (s) {
     fs.mkdirSync(path.join(dir, s), { recursive: true });
     fs.readdirSync(path.join(dir, s)).filter(function (f) { return /^\d+-\d+\.webp$/.test(f); }).forEach(function (f) { fs.unlinkSync(path.join(dir, s, f)); });
   });
+  const tmp = fs.mkdtempSync(path.join(require('os').tmpdir(), 'filmteile-'));
   let mx = 0, mw = 0;
+  const zahlen = [];
   vids.forEach(function (v, i) {
-    const info = probe(v), n = bildzahl(v), idx = [];
-    for (let j = 0; j < B; j++) idx.push(Math.round(j * (n - 1) / (B - 1)));
-    const sel = "select='" + idx.map(function (k) { return 'eq(n,' + k + ')'; }).join('+') + "'";
+    const info = probe(v), n = bildzahl(v);
     const cw = Math.floor(info.w * anteil / 2) * 2, cx = Math.floor(info.w * fokus * (1 - anteil));
     if (!i) { mx = cx / info.w; mw = cw / info.w; }
+    let idx = [];
+    if (scharf) {
+      const gw = 441, gh = Math.round(info.h * gw / info.w / 2) * 2;
+      const buf = graubilder(v, gw), m = bewegung(buf, gw, gh);
+      const uw = 882, uh = Math.round(info.h * uw / info.w / 2) * 2;
+      const u = uschwelle > 0 ? unschaerfe(graubilder(v, uw), uw, uh) : null;
+      if (ohne[i + 1]) Object.keys(ohne[i + 1]).forEach(function (k) { if (+k > 0 && +k < n - 1 && +k < m.length) m[+k] = Infinity; });
+      idx = scharfWaehlen(m, schwelle, B, u, uschwelle);
+      /* Zusatzbilder an die passende Stelle im Film setzen (dort, wo der Film dem Bild am nächsten ist) */
+      (extra[i + 1] || []).forEach(function (x) {
+        let best = x.zeit;
+        if (best < 0) {
+          const g = graubild(x.bild, gw, gh), N = gw * gh, nn = Math.floor(buf.length / N);
+          let bestV = Infinity;
+          for (let k = 0; k < nn; k++) {
+            let z = 0;
+            for (let p = 0; p < N; p += 3) z += Math.abs(buf[k * N + p] - g[p]);
+            if (z < bestV) { bestV = z; best = k; }
+          }
+        }
+        best = Math.max(0, Math.min(n - 1, best));
+        /* ein gewähltes Filmbild, das zu nahe liegt, weicht dem Standbild */
+        idx = idx.filter(function (k) { return typeof k !== 'number' || Math.abs(k - best) >= 3 || k === 0 || k === n - 1; });
+        idx.push({ bild: x.bild, zeit: best });
+      });
+      idx.sort(function (a, b) { return (typeof a === 'number' ? a : a.zeit) - (typeof b === 'number' ? b : b.zeit); });
+      console.log('  Teil ' + (i + 1) + ': scharf ' + idx.map(function (k) { return typeof k === 'number' ? k + '(' + Math.round(m[k]) + (u && u[k] !== null ? '/' + u[k].toFixed(2) : '') + ')' : path.basename(k.bild) + '@' + k.zeit; }).join(' '));
+    } else {
+      for (let j = 0; j < B; j++) idx.push(Math.round(j * (n - 1) / (B - 1)));
+    }
+    /* Filmbilder in einen Zwischenordner, Standbilder auf die Filmgrösse bringen, dann in der richtigen Reihenfolge nummerieren */
+    const nums = idx.filter(function (k) { return typeof k === 'number'; });
+    const sel = "select='" + nums.map(function (k) { return 'eq(n,' + k + ')'; }).join('+') + "'";
     const webp = ['-fps_mode', 'passthrough', '-c:v', 'libwebp', '-quality', q, '-compression_level', '6', '-start_number', '1'];
-    ff(['-i', v, '-vf', sel + ',scale=' + breite + ':-2,setsar=1'].concat(webp, [path.join(dir, 'd', (i + 1) + '-%02d.webp')]));
-    ff(['-i', v, '-vf', sel + ',crop=' + cw + ':ih:' + cx + ':0,scale=' + handy + ':-2,setsar=1'].concat(webp, [path.join(dir, 'm', (i + 1) + '-%02d.webp')]));
+    ff(['-i', v, '-vf', sel + ',scale=' + breite + ':-2,setsar=1'].concat(webp, [path.join(tmp, 'd-%03d.webp')]));
+    ff(['-i', v, '-vf', sel + ',crop=' + cw + ':ih:' + cx + ':0,scale=' + handy + ':-2,setsar=1'].concat(webp, [path.join(tmp, 'm-%03d.webp')]));
+    const one = ['-frames:v', '1', '-c:v', 'libwebp', '-quality', q, '-compression_level', '6'];
+    let fi = 0;
+    idx.forEach(function (k, j) {
+      const nr = (j < 9 ? '0' : '') + (j + 1), ziel = function (s) { return path.join(dir, s, (i + 1) + '-' + nr + '.webp'); };
+      if (typeof k === 'number') {
+        fi++;
+        const von = (fi < 10 ? '00' : fi < 100 ? '0' : '') + fi;
+        fs.renameSync(path.join(tmp, 'd-' + von + '.webp'), ziel('d'));
+        fs.renameSync(path.join(tmp, 'm-' + von + '.webp'), ziel('m'));
+      } else {
+        ff(['-i', k.bild, '-vf', 'scale=' + info.w + ':' + info.h + ',scale=' + breite + ':-2,setsar=1'].concat(one, [ziel('d')]));
+        ff(['-i', k.bild, '-vf', 'scale=' + info.w + ':' + info.h + ',crop=' + cw + ':ih:' + cx + ':0,scale=' + handy + ':-2,setsar=1'].concat(one, [ziel('m')]));
+      }
+    });
     const zahl = fs.readdirSync(path.join(dir, 'd')).filter(function (f) { return f.indexOf((i + 1) + '-') === 0; }).length;
-    if (zahl !== B) fail('Teil ' + (i + 1) + ': ' + zahl + ' statt ' + B + ' Bilder.');
-    console.log('  Teil ' + (i + 1) + ': ' + path.basename(v) + ', ' + n + ' Bilder im Video, ' + B + ' übernommen');
+    if (zahl !== idx.length) fail('Teil ' + (i + 1) + ': ' + zahl + ' statt ' + idx.length + ' Bilder.');
+    zahlen.push(zahl);
+    if (!scharf) console.log('  Teil ' + (i + 1) + ': ' + path.basename(v) + ', ' + n + ' Bilder im Video, ' + zahl + ' übernommen');
   });
+  fs.rmSync(tmp, { recursive: true, force: true });
   const d1 = probe(path.join(dir, 'd', '1-01.webp')), m1 = probe(path.join(dir, 'm', '1-01.webp'));
-  const film = { teile: vids.length, bilder: B, typ: 'webp', d: [d1.w, d1.h], m: [m1.w, m1.h, +mx.toFixed(4), +mw.toFixed(4)] };
+  const gleich = zahlen.every(function (z) { return z === zahlen[0]; });
+  const film = { teile: vids.length, bilder: gleich ? zahlen[0] : zahlen, typ: 'webp', d: [d1.w, d1.h], m: [m1.w, m1.h, +mx.toFixed(4), +mw.toFixed(4)] };
+  if (o.blende) film.blende = true;
   fs.writeFileSync(path.join(dir, 'film.json'), JSON.stringify(film) + '\n');
   const mb = function (s) { return (fs.readdirSync(path.join(dir, s)).reduce(function (t, f) { return t + fs.statSync(path.join(dir, s, f)).size; }, 0) / 1048576).toFixed(1); };
-  console.log(vids.length + ' Teile à ' + B + ' Bilder. PC ' + d1.w + ' x ' + d1.h + ' (' + mb('d') + ' MB), Handy ' + m1.w + ' x ' + m1.h + ' (' + mb('m') + ' MB)');
+  console.log(vids.length + ' Teile, Bilder pro Teil: ' + zahlen.join(', ') + '. PC ' + d1.w + ' x ' + d1.h + ' (' + mb('d') + ' MB), Handy ' + m1.w + ' x ' + m1.h + ' (' + mb('m') + ' MB)');
   console.log('Beim Ablauf eintragen: "film": "' + path.relative(path.resolve(o.website || 'website-neu'), dir).split(path.sep).join('/') + '"');
 }
 
