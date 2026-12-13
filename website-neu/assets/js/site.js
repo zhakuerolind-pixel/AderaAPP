@@ -815,18 +815,19 @@
     if (!co) {
       var H = C.haustechnik, I = C.immobilien;
       var box = function (k, c) {
-        return '<div><h4>' + esc(c.firma.name) + '</h4>' + addr(c.firma) + '<ul style="margin-top:12px"><li><a href="' + telHref(c.firma.telefon) + '">' + esc(c.firma.telefon) + '</a></li>' +
+        return '<div><h4>' + esc(c.firma.name) + '</h4>' + addr(c.firma) + '<ul class="ftr__links"><li><a href="' + telHref(c.firma.telefon) + '">' + esc(c.firma.telefon) + '</a></li>' +
           '<li><a href="' + esc(mailHref(c.firma.email)) + '">' + esc(c.firma.email) + '</a></li><li><a href="' + pageOf(k) + '">Zur Website</a></li></ul></div>';
       };
-      return '<footer class="ftr" id="fuss"><div class="wrap"><div class="ftr__grid"><div>' + brandLink(null, startOf(), 'Adera, zur Startseite') +
+      return '<footer class="ftr" id="fuss"><div class="wrap"><div class="ftr__grid ftr__grid--start"><div>' + brandLink(null, startOf(), 'Adera, zur Startseite') +
         '<p>' + esc(C.start.adresseText) + '</p></div>' + box('haustechnik', H) + box('immobilien', I) + '</div>' +
         '<div class="ftr__bottom"><span>© ' + year + ' ' + esc(H.firma.name) + ' und ' + esc(I.firma.name) + '</span>' + legalLinks() + '</div></div></footer>';
     }
     var f = co.firma, o = C[other(key)];
+    /* Spalten: Firma mit Adresse | ihr Kontakt | Seite | Schwesterfirma (site.css «Fuss») */
     return '<footer class="ftr" id="fuss"><div class="wrap"><div class="ftr__grid">' +
-      '<div>' + brandLink(co, pageOf(key), f.name) + addr(f) +
-      '<ul style="margin-top:12px"><li><a href="' + telHref(f.telefon) + '">' + esc(f.telefon) + '</a>' + (f.hinweis ? ' · ' + esc(f.hinweis) : '') + '</li><li><a href="' + esc(mailHref(f.email)) + '">' + esc(f.email) + '</a></li></ul></div>' +
-      '<div><h4>Seite</h4><ul>' + navItems(key, co).map(function (x) { return '<li><a href="' + x.href + '">' + esc(x.t) + '</a></li>'; }).join('') + '</ul></div>' +
+      '<div>' + brandLink(co, pageOf(key), f.name) + addr(f) + '</div>' +
+      '<div><h4>Kontakt</h4><ul class="ftr__links"><li><a href="' + telHref(f.telefon) + '">' + esc(f.telefon) + '</a>' + (f.hinweis ? '<small>' + esc(f.hinweis) + '</small>' : '') + '</li><li><a href="' + esc(mailHref(f.email)) + '">' + esc(f.email) + '</a></li></ul></div>' +
+      '<div><h4>Seite</h4><ul class="ftr__links">' + navItems(key, co).map(function (x) { return '<li><a href="' + x.href + '">' + esc(x.t) + '</a></li>'; }).join('') + '</ul></div>' +
       '<div><h4>Auch an dieser Adresse</h4><a class="ftr__sister" href="' + pageOf(other(key)) + '"><small>Schwesterfirma</small><b>' + esc(o.firma.name) + '</b><span>' + esc(C.start[other(key)] ? C.start[other(key)].titel : '') + '</span></a></div>' +
       '</div><div class="ftr__bottom"><span>© ' + year + ' ' + esc(f.name) + '</span>' + legalLinks() + '</div></div></footer>';
   }
