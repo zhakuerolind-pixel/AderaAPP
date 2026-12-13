@@ -141,7 +141,7 @@
   function tintOf(c, k) { return toHex(c.map(function (v) { return v + (255 - v) * k; })); }
   function brand(d) {
     d = d || {};
-    var c = rgbOf(d.farbe, '#00a3d9'), ink = rgbOf(d.farbeDunkel || d.farbe, '#00729b');
+    var c = rgbOf(d.farbe, '#009ee3'), ink = rgbOf(d.farbeDunkel || d.farbe, '#00729b');
     return { brand: toHex(c), ink: toHex(ink), rgb: c.join(','), tint: tintOf(c, 0.9), tint2: tintOf(c, 0.8),
       soft: toHex(c.map(function (v) { return 248 * 0.97 + v * 0.03; })) };
   }
@@ -1587,7 +1587,7 @@
       ladeHaus3D().then(function () {
         if (tot) return;
         api = W.AderaHaus3D.start(buehne, { B: d.B, T: d.T, attika: d.attika, namen: d.namen, whg: d.whg.map(function (x) { return { nr: x.nr, g: x.g, fl: x.fl }; }) }, {
-          reduziert: REDUCED, farbe: (co.design && co.design.farbe) || '#00a3d9', pins: pins, basis: 'assets/3d/',
+          reduziert: REDUCED, farbe: (co.design && co.design.farbe) || '#009ee3', pins: pins, basis: 'assets/3d/',
           onZustand: ui, onFehler: fehler,
           onHover: function (g) { [].forEach.call(root.querySelectorAll('[data-h3d-g]'), function (b) { b.classList.toggle('is-hover', +b.getAttribute('data-h3d-g') === g); }); },
           onDrehen: function () { root.classList.add('is-gedreht'); }

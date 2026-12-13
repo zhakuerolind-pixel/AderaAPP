@@ -4,9 +4,9 @@
    ========================================================================== */
 
 :root {
-  --brand: #00a3d9;
+  --brand: #009ee3;
   --brand-ink: #00729b;
-  --brand-rgb: 0, 163, 217;
+  --brand-rgb: 0, 158, 227;
   --brand-tint: #e8f6fb;
   --brand-tint-2: #d2eef8;
   --ink: #2f302e;
@@ -86,7 +86,7 @@ h3 { font-size: clamp(21px, 1.7vw, 25px); letter-spacing: -.01em; line-height: 1
 .hdr__in { display: flex; align-items: center; gap: 24px; height: var(--header-h); }
 .brand { display: flex; align-items: center; gap: 14px; color: var(--ink); flex: none; }
 .brand:hover { text-decoration: none; }
-.brand__logo { height: 36px; width: auto; }
+.brand__logo { height: 46px; width: auto; }   /* Originallogo mit Firmenzeile darunter */
 .brand__mark { height: 36px; width: auto; color: var(--ink); }
 .brand__mark .m-icon { fill: var(--brand); }
 .brand__sub { font-size: 12px; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; color: var(--muted); border-left: 1px solid var(--line-2); padding-left: 14px; line-height: 1.25; }
@@ -110,7 +110,7 @@ h3 { font-size: clamp(21px, 1.7vw, 25px); letter-spacing: -.01em; line-height: 1
 .mnav__other { margin-top: 24px; font-size: 15px; color: var(--muted); }
 @media (max-width: 1080px) { .nav { display: none; } .burger { display: block; } .hdr__call span { display: none; } .hdr__call { padding: 8px; } }
 /* Handy: Firmenname klein unter dem Logo, damit man die beiden Firmen auseinanderhält (gleiches Logo, gleiche Farbe) */
-@media (max-width: 560px) { .hdr .brand { flex-direction: column; align-items: flex-start; gap: 4px; } .hdr .brand__sub { border-left: 0; padding-left: 0; font-size: 9px; letter-spacing: .24em; line-height: 1; } .brand__logo, .brand__mark { height: 27px; } }
+@media (max-width: 560px) { .hdr .brand { flex-direction: column; align-items: flex-start; gap: 4px; } .hdr .brand__sub { border-left: 0; padding-left: 0; font-size: 9px; letter-spacing: .24em; line-height: 1; } .brand__mark { height: 27px; } .brand__logo { height: 36px; } }
 
 /* ---------- Hero ---------- */
 .hero { position: relative; padding: clamp(40px, 6vw, 90px) 0 clamp(56px, 7vw, 110px); overflow: hidden; }
@@ -646,7 +646,7 @@ h3 { font-size: clamp(21px, 1.7vw, 25px); letter-spacing: -.01em; line-height: 1
 .intro__tel small { display: block; font-weight: 400; color: var(--muted); font-size: 14px; }
 @media (max-width: 900px) { .intro__grid { grid-template-columns: 1fr; } }
 .split { display: flex; gap: 16px; padding: 0 var(--gutter); max-width: calc(var(--container) + 160px); margin: 0 auto; }
-.door { --brand: #00a3d9; --brand-ink: #00729b; --brand-tint: #e8f6fb; position: relative; flex: 1 1 0; min-height: min(78vh, 760px); display: flex; flex-direction: column; border-radius: 32px; overflow: hidden; background: var(--brand-tint); color: var(--ink); transition: flex-grow .7s var(--ease), box-shadow .4s; isolation: isolate; }
+.door { --brand: #009ee3; --brand-ink: #00729b; --brand-tint: #e8f6fb; position: relative; flex: 1 1 0; min-height: min(78vh, 760px); display: flex; flex-direction: column; border-radius: 32px; overflow: hidden; background: var(--brand-tint); color: var(--ink); transition: flex-grow .7s var(--ease), box-shadow .4s; isolation: isolate; }
 .door:hover { text-decoration: none; box-shadow: var(--shadow); }
 .door__scene { position: relative; flex: 1; min-height: 300px; }
 .door__scene canvas { position: absolute; inset: 0; width: 100%; height: 100%; }

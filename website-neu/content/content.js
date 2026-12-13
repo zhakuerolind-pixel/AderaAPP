@@ -46,10 +46,10 @@ window.ADERA_CONTENT = {
       "hinweis": "Störungsdienst rund um die Uhr"
     },
     "design": {
-      "farbe": "#00a3d9",
+      "farbe": "#009ee3",
       "farbeDunkel": "#00729b",
-      "logo": "assets/img/logo-adera.svg",
-      "logoUnterzeile": "Partner GmbH"
+      "logo": "assets/img/logo-adera-partner.svg",
+      "logoUnterzeile": ""
     },
     "seo": {
       "titel": "Adera Partner – Heizung, Lüftung, Sanitär in Spreitenbach",
@@ -240,10 +240,10 @@ window.ADERA_CONTENT = {
       "hinweis": ""
     },
     "design": {
-      "farbe": "#00a3d9",
+      "farbe": "#009ee3",
       "farbeDunkel": "#00729b",
-      "logo": "assets/img/logo-adera.svg",
-      "logoUnterzeile": "Immobilien AG"
+      "logo": "assets/img/logo-adera-immobilien.svg",
+      "logoUnterzeile": ""
     },
     "seo": {
       "titel": "Adera Immobilien – vom Grundstück bis zur Schlüsselübergabe",
