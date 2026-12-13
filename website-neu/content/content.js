@@ -241,10 +241,10 @@ window.ADERA_CONTENT = {
       "aktiv": true,
       "kicker": "Unternehmen",
       "titel": "Familienbetrieb in Spreitenbach",
-      "text": "Im Januar 2022 haben die Brüder Erolind und Tosum Zhaku die Adera Partner GmbH gegründet. Beide sind Mitinhaber und Geschäftsführer. Wir sind Mitglied bei suissetec, dem Gebäudetechnikverband, und bilden Lernende aus.",
+      "text": "Im Januar 2022 haben die Brüder Erolind und Tosum Zhaku die Adera Partner GmbH gegründet. Wir sind Mitglied bei suissetec, dem Gebäudetechnikverband, und bilden Lernende aus.",
       "personen": [
-        { "name": "Erolind Zhaku", "rolle": "Mitinhaber und Geschäftsführer" },
-        { "name": "Tosum Zhaku", "rolle": "Mitinhaber und Geschäftsführer" }
+        { "name": "Erolind Zhaku", "rolle": "" },
+        { "name": "Tosum Zhaku", "rolle": "" }
       ]
     },
     "jobs": {
@@ -264,7 +264,7 @@ window.ADERA_CONTENT = {
       "themen": "Heizung oder Wärmepumpe\nLüftung\nSanitär\nBadumbau\nPlanung\nStörung oder Reparatur\nAnderes"
     },
     "impressum": {
-      "vertretung": "Erolind Zhaku, Gesellschafter und Vorsitzender der Geschäftsführung\nTosum Zhaku, Gesellschafter und Geschäftsführer",
+      "vertretung": "Erolind Zhaku\nTosum Zhaku",
       "register": "Handelsregister des Kantons Aargau",
       "firmennummer": "CH-400.4.450.565-8",
       "uid": "CHE-190.687.776",
@@ -507,8 +507,8 @@ window.ADERA_CONTENT = {
       "titel": "Ihre Ansprechpersonen",
       "text": "",
       "personen": [
-        { "name": "Erolind Zhaku", "rolle": "Präsident des Verwaltungsrates" },
-        { "name": "Tosum Zhaku", "rolle": "Mitglied des Verwaltungsrates" }
+        { "name": "Erolind Zhaku", "rolle": "" },
+        { "name": "Tosum Zhaku", "rolle": "" }
       ]
     },
     "kontakt": {
@@ -518,7 +518,7 @@ window.ADERA_CONTENT = {
       "themen": "Wohnung oder Haus kaufen\nWohnung mieten\nGrundstück oder Liegenschaft verkaufen\nUmbau oder Sanierung\nBewertung\nAnderes"
     },
     "impressum": {
-      "vertretung": "Erolind Zhaku, Präsident des Verwaltungsrates\nTosum Zhaku, Mitglied des Verwaltungsrates",
+      "vertretung": "Erolind Zhaku\nTosum Zhaku",
       "register": "Handelsregister des Kantons Aargau",
       "firmennummer": "CH-400.3.450.564-9",
       "uid": "CHE-370.493.744",

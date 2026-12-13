@@ -778,7 +778,7 @@
     return '<section class="sec sec--soft" id="unternehmen"><div class="wrap team"><div>' + kicker(T.kicker) + '<h2>' + esc(T.titel) + '</h2>' +
       (T.text ? '<p class="lead">' + esc(T.text) + '</p>' : '') + logos + '</div>' +
       (people.length ? '<div class="team__people">' + people.map(function (p) {
-        return '<div class="person"><div><b>' + esc(p.name) + '</b><span>' + esc(p.rolle) + '</span></div></div>';
+        return '<div class="person"><div><b>' + esc(p.name) + '</b>' + (String(p.rolle || '').trim() ? '<span>' + esc(p.rolle) + '</span>' : '') + '</div></div>';
       }).join('') + '</div>' : '') +
       '</div></section>';
   }

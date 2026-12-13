@@ -1144,7 +1144,7 @@
     return [
       empty ? h('div', { class: 'msg msg--warn', text: 'Es fehlen Pflichtangaben. Die Angaben stehen im Handelsregister (zefix.ch).' }) : null,
       grp(NAME[k], 'Erscheint auf der Seite Impressum. Adresse, Telefon und E-Mail kommen aus «Firma & Farben».', [
-        area(im, 'vertretung', 'Vertretungsberechtigte Personen', { rows: 2, req: true, hint: 'Eine Person pro Zeile, mit Funktion.' }),
+        area(im, 'vertretung', 'Vertretungsberechtigte Personen', { rows: 2, req: true, hint: 'Eine Person pro Zeile, nur der Name.' }),
         txt(im, 'register', 'Handelsregister', { ph: 'Handelsregister des Kantons Aargau' }),
         txt(im, 'firmennummer', 'Firmennummer', { req: true, ph: 'CH-400.…', spell: false }),
         txt(im, 'uid', 'UID', { req: true, ph: 'CHE-123.456.789', spell: false }),
