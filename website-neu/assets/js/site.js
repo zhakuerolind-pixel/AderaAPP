@@ -800,11 +800,15 @@
     if (!T.aktiv) return '';
     var people = list(T.personen).filter(function (p) { return p.name; });
     var logos = co.logos ? '<div class="logos"><img src="assets/img/logo-suissetec.svg" alt="Mitglied bei suissetec" width="150" height="54"><img src="assets/img/vignette-lehrbetrieb.svg" alt="Lehrbetrieb" width="54" height="54"></div>' : '';
-    return '<section class="sec sec--soft" id="unternehmen"><div class="wrap team' + (people.length ? '' : ' team--ohne') + '"><div>' + kicker(T.kicker) + '<h2>' + esc(T.titel) + '</h2>' +
+    /* freiwilliges Bild (3:2): am PC neben dem Text, am Handy darunter (site.css «Unternehmen») */
+    var bild = String(T.bild || '').trim(), bh = String(T.bildHinweis || '').trim();
+    var fig = bild ? '<figure class="team__bild">' + pic(bild, String(T.bildAlt || '').trim() || altFor(co, bild), '(max-width: 860px) 92vw, (max-width: 1300px) 45vw, 600px') +
+      (bh ? '<span class="hero__tag">' + esc(bh) + '</span>' : '') + '</figure>' : '';
+    return '<section class="sec sec--soft" id="unternehmen"><div class="wrap team' + (people.length ? '' : bild ? ' team--bild' : ' team--ohne') + '"><div>' + kicker(T.kicker) + '<h2>' + esc(T.titel) + '</h2>' +
       (T.text ? '<p class="lead">' + esc(T.text) + '</p>' : '') + logos + '</div>' +
       (people.length ? '<div class="team__people">' + people.map(function (p) {
         return '<div class="person"><div><b>' + esc(p.name) + '</b>' + (String(p.rolle || '').trim() ? '<span>' + esc(p.rolle) + '</span>' : '') + '</div></div>';
-      }).join('') + '</div>' : '') +
+      }).join('') + '</div>' : '') + fig +
       '</div></section>';
   }
 

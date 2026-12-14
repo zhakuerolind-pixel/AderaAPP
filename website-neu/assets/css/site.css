@@ -799,6 +799,11 @@ h3 { font-size: clamp(19px, 1.45vw, 22px); letter-spacing: -.01em; line-height: 
 /* Ohne Personen: Text über die ganze Breite, Zeilen nicht zu lang */
 .team--ohne { grid-template-columns: minmax(0, 1fr); }
 .team--ohne .lead { max-width: 760px; }
+/* Mit Bild (team.bild, 3:2): am PC rechts neben dem Text, am Handy darunter. Mit Personen steht es unter den Personen. */
+.team--bild { align-items: center; }
+.team__bild { position: relative; margin: 0; aspect-ratio: 3 / 2; border-radius: var(--radius); overflow: hidden; background: var(--line); }
+.team__bild picture, .team__bild img { display: block; width: 100%; height: 100%; object-fit: cover; }
+@media (min-width: 861px) { .team__people + .team__bild { grid-column: 2; } }
 
 /* ---------- Jobs ---------- */
 .jobs { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 420px), 1fr)); gap: 24px; }
