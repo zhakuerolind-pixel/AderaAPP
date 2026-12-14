@@ -15,6 +15,13 @@ Stand: 14.12.2026. Für den Informatiker, der die zwei Websites online bringt un
   - Ausgeschaltete KI-Bilder und KI-Filme kommen nicht in den Zweig `live` (Liste `NICHT_LIVE` im Skript). Das spart rund 90 MB auf dem Server. Wird ein solcher Ablauf im Admin wieder eingeschaltet, muss sein Ordner aus der Liste.
 - Die genaue Anleitung steht in `website-neu/README.md` im Abschnitt «Live schalten».
 
+## Ändern vor dem Livegang
+
+- Bis der Server läuft, ändert die Firma Texte und Bilder im privaten Claude-Programm «Adera Website bearbeiten». Es ist der gleiche Admin wie unter `/admin/`, speichert aber nur für sich, mit den letzten 30 Ständen als Sicherung. Online kommt davon nichts.
+- Sagt die Firma Claude «übernehmen», kommen die Änderungen in `website-neu/content/content.js` (Zweig `claude/jolly-einstein-koiwsa`). Hochgeladene Bilder werden dabei normale Dateien in `website-neu/assets/img/`, ohne EXIF und GPS.
+- Nach dem Livegang wird nur noch im Admin auf dem Server geändert. Dort gespeicherte Inhalte gehen vor `content.js`.
+- Code des Programms: `werkzeuge/programm/`. Der normale Admin bleibt gleich: Ohne `window.ADERA_BACKEND` läuft er wie bisher.
+
 ## Was noch zu tun ist (der Reihe nach)
 
 | # | Was | Wer |

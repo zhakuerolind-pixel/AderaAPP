@@ -28,12 +28,25 @@ Zwei Firmen, nie vermischen:
 - Filme (MP4) und Filmbilder zählen zur Dateigrenze.
 - Dateien mit mehreren Hardlinks werden abgelehnt: kopieren, nicht verlinken.
 
+## Programm zum Selber-Ändern (Claude-Artefakt, privat)
+- «Adera Website bearbeiten», Slug `43124f28-0cb1-4d98-8cee-609d86e17add`. Das ist der Admin aus `website-neu/admin/` mit eigenem Speicher. Code in `werkzeuge/programm/`. Ohne `window.ADERA_BACKEND` läuft der normale Admin wie bisher.
+- Speicher (db): `inhalte/aktuell` (`{json, savedAt}`, `json` = ganzer Inhalt wie `content.js`), `sicherungen/stand-…` (die letzten 30 Stände), `dateien/a-…` (Name zu jeder hochgeladenen Datei), `bildfolgen/…`. Hochgeladene Dateien liegen im Artefakt unter `/_blob/<id>`. Bei Fotos sind EXIF und GPS beim Hochladen schon entfernt.
+- Gespeichert wird nur im Programm. Online kommt nichts, bis der Inhaber «übernehmen» sagt.
+- Neu bauen: `python3 -I werkzeuge/programm/bauen.py website-neu <ziel>`. Es nimmt nur Dateien, die die Seiten brauchen, ohne `NICHT_LIVE`, und schreibt `programm-dateien.json` (Pfad, Grösse, sha256) neben `<ziel>`. Hochladen mit `publish_files`, höchstens 256 Pfade pro Aufruf, nur geänderte Dateien. Die Freigaben (db, assets, desktop, ui) bleiben dabei, mit `read_declaration` prüfen.
+- «übernehmen»:
+  1. `db_get` auf `inhalte/aktuell`, Feld `json` lesen.
+  2. Jede `/_blob/…`-Datei darin mit `read_asset` holen. Bild ansehen: keine Gesichter, keine Kennzeichen, keine fremden Logos. Fotos als `-600/-900/-1200.jpg` nach `website-neu/assets/img/`, Filme mit `ffmpeg -map_metadata -1`.
+  3. Pfade ersetzen, `content/content.js` schreiben (`window.ADERA_CONTENT = ` + JSON mit 2 Leerzeichen + `;`), testen, committen, pushen. Live erst mit OK.
+  4. Den Stand mit den neuen Pfaden zurück nach `inhalte/aktuell` schreiben, das Programm neu bauen und die neuen Dateien hochladen.
+- Nach dem Livegang gilt der Admin auf dem Server: Dort gespeicherte Inhalte gehen vor `content.js`. Dann ändert der Inhaber direkt unter `/admin/`.
+
 ## Offen (Stand 14.12.2026)
 - Entscheid 13.12.2026: nur eigene Fotos. KI nur, um eigene Fotos zu bewegen oder zu bereinigen, immer mit Hinweis «Visualisierung». Reine KI-Bilder, KI-Abläufe und KI-Filme bleiben ausgeschaltet.
 - Erledigt 13.12.2026: Leistungskarten Haustechnik mit eigenen Fotos, Startfilm Immobilien (Würenlingen, nur die Wolken bewegen sich), Stuhl im Sanitär-Foto mit KI entfernt, Bewegung auf beiden Seiten. Startfilm Haustechnik und Filme in den Leistungskarten sind später wieder entfernt worden.
 - Erledigt 14.12.2026: Firmen auf den Seiten ganz getrennt (auch im Fuss kein Verweis auf die andere Firma), Handy-Korrekturen (Formular-Meldung, Tippflächen, Handy quer), Technik für den Livegang (`.htaccess`, 404, robots, sitemap, Icons pro Firma), echter Zeitraffer Klingnau statt KI-Film.
 - Livegang: Ausgeschaltete KI-Dateien kommen nicht auf den Server (Liste `NICHT_LIVE` in `werkzeuge/live/veroeffentlichen.sh`). Wird ein Ablauf im Admin wieder eingeschaltet, seinen Ordner dort aus der Liste nehmen.
 - Erledigt 14.12.2026: `content/content.js` kommt auf dem Server aus `api/inhalte.php`. Es legt `standard.js` unter die gespeicherten Inhalte, damit neue Bereiche nach einem Update nicht fehlen (gespeichert gilt immer, Listen werden nie gemischt).
+- Erledigt 14.12.2026: Programm zum Selber-Ändern («Adera Website bearbeiten», siehe oben).
 - Haustechnik: Die Karten «Lüftung» und «Planung» zeigen fast das gleiche Motiv (blaue Rohre auf der Bewehrung). Für «Planung» ein anderes eigenes Foto suchen.
 - Fragen an den Inhaber: Innenfoto 06 Würenlingen (wer hat es gemacht, dürfen wir es zeigen), stimmt «Störungsdienst rund um die Uhr», was zählen 178 und 550+, schriftliches Einverständnis für die Kundenbäder.
 - Echte Fotos: Die Originale kommen in den OneDrive-Ordner «Website Fotos». Dann sichten, Logos, Personen und Flaschen entfernen und den Ablauf «So arbeiten wir» bauen, aber erst nach OK.

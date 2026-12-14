@@ -24,6 +24,11 @@
     ['service', 'Service'], ['grundstueck', 'Grundstück'], ['verkauf', 'Verkauf'], ['vermietung', 'Vermietung'],
     ['bewertung', 'Bewertung'], ['umbau', 'Umbau'], ['phone', 'Telefon'], ['doc', 'Dokument'], ['route', 'Route'], ['clock', 'Uhr'], ['check', 'Haken']];
   var PAGES = [['index', 'Startseite'], ['haustechnik', 'Haustechnik'], ['immobilien', 'Immobilien'], ['impressum', 'Impressum'], ['datenschutz', 'Datenschutz']];
+  /* Anderer Speicher statt PHP, z.B. das Programm in Claude (werkzeuge/programm/backend.js).
+     Er übernimmt api() und send(). Ohne window.ADERA_BACKEND läuft alles wie bisher über den Ordner api/. */
+  var BACKEND = W.ADERA_BACKEND || null;
+  var ROOT = BACKEND && typeof BACKEND.root === 'string' ? BACKEND.root : '../';
+  function pageFile(p) { return ROOT + ((BACKEND && BACKEND.seiten && BACKEND.seiten[p]) || p) + '.html'; }
 
   var S = {
     mode: '',            // 'server' | 'lokal'
@@ -172,9 +177,9 @@
   function writeJSON(key, v) { try { W.localStorage.setItem(key, JSON.stringify(v)); return true; } catch (e) { return false; } }
   function drop(key) { try { W.localStorage.removeItem(key); } catch (e) { /* egal */ } }
   /* Pfad aus den Inhalten (relativ zur Website) für den Admin auflösen */
-  function src(u) { u = val(u); return /^(data:|blob:|https?:)/.test(u) ? u : '../' + u; }
-  function thumb(u) { u = val(u); return /^assets\/img\/.+-(900|1200)\.jpg$/.test(u) ? '../' + u.replace(/-(900|1200)\.jpg$/, '-600.jpg') : src(u); }
-  function fileName(u) { u = val(u); if (/^data:/.test(u)) return 'Bild aus diesem Browser'; if (/^blob:/.test(u)) return 'Datei aus diesem Browser'; return u.split('/').pop(); }
+  function src(u) { u = val(u); return /^(data:|blob:|https?:|\/)/.test(u) ? u : ROOT + u; }
+  function thumb(u) { u = val(u); return /^assets\/img\/.+-(900|1200)\.jpg$/.test(u) ? ROOT + u.replace(/-(900|1200)\.jpg$/, '-600.jpg') : src(u); }
+  function fileName(u) { u = val(u); var n = BACKEND && BACKEND.dateiname ? BACKEND.dateiname(u) : ''; if (n) return n; if (/^data:/.test(u)) return 'Bild aus diesem Browser'; if (/^blob:/.test(u)) return 'Datei aus diesem Browser'; return u.split('/').pop(); }
   function bytes(s) { var m = /^(\d+(?:\.\d+)?)\s*([kmg]?)/i.exec(String(s || '')); if (!m) return 0; var n = parseFloat(m[1]), u = m[2].toLowerCase(); return Math.round(n * (u === 'g' ? 1073741824 : u === 'm' ? 1048576 : u === 'k' ? 1024 : 1)); }
   function rgb(hex) { var m = /^#?([0-9a-f]{6})$/i.exec(val(hex)); if (!m) return null; var n = parseInt(m[1], 16); return [n >> 16 & 255, n >> 8 & 255, n & 255]; }
   function lum(c) { return c.map(function (v) { v /= 255; return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); }).reduce(function (a, v, i) { return a + v * [0.2126, 0.7152, 0.0722][i]; }, 0); }
@@ -252,6 +257,7 @@
   function noServer(msg) { var e = new Error(msg || 'Kein Server'); e.noServer = true; return e; }
   function api(path, o) {
     o = o || {};
+    if (BACKEND) return BACKEND.api(path, o);
     var init = { method: o.method || 'GET', credentials: 'same-origin', headers: { Accept: 'application/json' }, cache: 'no-store' };
     if (o.json !== undefined) { init.headers['Content-Type'] = 'application/json'; init.body = JSON.stringify(o.json); }
     if (init.method !== 'GET' && S.csrf) init.headers['X-CSRF-Token'] = S.csrf;
@@ -267,6 +273,7 @@
   }
   /* Upload mit Fortschritt */
   function send(path, form, onP) {
+    if (BACKEND) return BACKEND.send(path, form, onP);
     return new Promise(function (resolve, reject) {
       var x = new XMLHttpRequest();
       x.open('POST', API + path);
@@ -320,7 +327,7 @@
       S.csrf = st.csrf;
       loadServer();
     }, function (e) {
-      if (e.noServer) return startLocal(e.offline ? 'Keine Verbindung zum Server.' : 'Auf diesem Server läuft kein PHP (oder der Ordner «api» fehlt).');
+      if (e.noServer) return startLocal(e.why || (e.offline ? 'Keine Verbindung zum Server.' : 'Auf diesem Server läuft kein PHP (oder der Ordner «api» fehlt).'));
       fatal(e.message);
     });
   }
@@ -862,7 +869,9 @@
         }
         var set = k + '-' + Date.now().toString(36);
         return uploadFrames(set, res, function (p) { prog('Hochladen … ' + Math.round(p * 100) + ' %', 0.5 + p * 0.5); }, isC).then(function (d) {
-          return { base: d.base, count: d.count, width: d.width, height: d.height, ext: d.ext, pad: d.pad };
+          var m = { base: d.base, count: d.count, width: d.width, height: d.height, ext: d.ext, pad: d.pad };
+          if (Array.isArray(d.urls)) m.urls = d.urls; /* Speicher ohne Ordner (Programm): eine Adresse pro Bild */
+          return m;
         });
       }).then(function (m) {
         job.running = false; job.text = ''; paint(job);
@@ -1330,8 +1339,9 @@
         box.appendChild(h('div', { class: 'bk__row' }, [h('b', { text: b.date }), h('span', { class: 'muted', text: kb(b.size) }), btn('Wiederherstellen', function () { restore(b); }, 'btn--sm btn--ghost')]));
       });
     }, function (e) { box.textContent = ''; box.appendChild(h('p', { class: 'err', text: e.message })); });
-    return [h('p', { class: 'sec__intro', text: 'Vor jedem Speichern sichert der Server den bisherigen Stand. Die letzten 30 Stände bleiben erhalten.' }),
-      btn('Alles herunterladen (content.js)', download, 'btn--sm btn--ghost', 'download'), h('div', { style: 'height:14px' }), box];
+    return [h('p', { class: 'sec__intro', text: 'Vor jedem Speichern wird der bisherige Stand gesichert. Die letzten 30 Stände bleiben erhalten.' }),
+      BACKEND ? btn('Alles kopieren (content.js)', function () { copy(contentJs()); }, 'btn--sm btn--ghost', 'copy')
+        : btn('Alles herunterladen (content.js)', download, 'btn--sm btn--ghost', 'download'), h('div', { style: 'height:14px' }), box];
   }
   function restore(b) {
     dialog({
@@ -1406,7 +1416,8 @@
         txt(e, 'domainHaustechnik', 'Domain Haustechnik', { ph: 'aderapartner.ch', spell: false, hint: 'Wer diese Domain aufruft, landet direkt bei der Haustechnik.' }),
         txt(e, 'domainImmobilien', 'Domain Immobilien', { ph: 'aderaimmobilien.ch', spell: false, hint: 'Wer diese Domain aufruft, landet direkt bei den Immobilien.' })
       ]),
-      S.mode === 'server' ? grp('Server', null, [h('dl', { class: 'kv' }, [
+      BACKEND && BACKEND.einstellungen ? BACKEND.einstellungen({ h: h, btn: btn, grp: grp, toast: toast }) : null,
+      S.mode === 'server' && !BACKEND ? grp('Server', null, [h('dl', { class: 'kv' }, [
         h('dt', { text: 'PHP' }), h('dd', { text: val(st.php) }),
         h('dt', { text: 'Bildbearbeitung (GD)' }), h('dd', { text: st.gd ? 'vorhanden' : 'fehlt, Bilder werden unverändert gespeichert' }),
         h('dt', { text: 'Grösste Datei' }), h('dd', { text: val(st.uploadMax) + ' (upload_max_filesize)' }),
@@ -1549,7 +1560,7 @@
         S.saving = false; S.saved = snap; S.savedAt = d.savedAt; drop(KEY_DRAFT);
         if (dirty()) saveDraft();
         status();
-        toast('Gespeichert. Die Website ist aktualisiert.');
+        toast((BACKEND && BACKEND.gespeichert) || 'Gespeichert. Die Website ist aktualisiert.');
       }, function (e) { S.saving = false; status(); errToast(e); });
     }
     /* Wurde inzwischen anderswo gespeichert (anderes Fenster, anderes Gerät)? Dann nicht still überschreiben. */
@@ -1628,8 +1639,8 @@
       S.page = page; S.ready = false; S.loading = page;
       ui.pageSel.value = page;
       ui.load.hidden = false;
-      ui.frame.src = '../' + page + '.html?vorschau=1';
-      ui.open.href = '../' + page + '.html';
+      ui.frame.src = pageFile(page) + '?vorschau=1';
+      ui.open.href = pageFile(page);
     } else if (S.ready) post({ type: 'adera:goto', ziel: S.goto });
   }
   function onMessage(e) {
@@ -1642,7 +1653,7 @@
     S.loading = '';
     S.ready = true;
     ui.load.hidden = true;
-    if (p && p !== S.page) { S.page = p; ui.pageSel.value = p; ui.open.href = '../' + p + '.html'; S.goto = ''; }
+    if (p && p !== S.page) { S.page = p; ui.pageSel.value = p; ui.open.href = pageFile(p); S.goto = ''; }
     post({ type: 'adera:content', content: S.c });
     if (S.goto) { var z = S.goto; setTimeout(function () { post({ type: 'adera:goto', ziel: z }); }, 80); }
   }
@@ -1701,7 +1712,8 @@
     ui.seg = h('div', { class: 'seg', role: 'group', 'aria-label': 'Ansicht' }, [
       h('button', { type: 'button', 'data-d': 'computer', title: 'Computer', onclick: function () { setDevice('computer'); } }, [icn('desktop'), h('span', { class: 't-long', text: 'Computer' })]),
       h('button', { type: 'button', 'data-d': 'handy', title: 'Handy', onclick: function () { setDevice('handy'); } }, [icn('mobile'), h('span', { class: 't-long', text: 'Handy' })])]);
-    ui.open = h('a', { class: 'pv__open', href: '../index.html', target: '_blank', rel: 'noopener', title: 'Gespeicherte Seite in neuem Fenster öffnen' }, [icn('ext'), h('span', { text: 'Öffnen' })]);
+    var hier = !!(BACKEND && BACKEND.gleichesFenster);
+    ui.open = h('a', { class: 'pv__open', href: pageFile('index'), target: hier ? null : '_blank', rel: hier ? null : 'noopener', title: hier ? 'Gespeicherte Seite gross ansehen' : 'Gespeicherte Seite in neuem Fenster öffnen' }, [icn('ext'), h('span', { text: 'Öffnen' })]);
     ui.pv = h('aside', { class: 'pv', 'aria-label': 'Vorschau' }, [
       h('div', { class: 'pv__bar' }, [h('button', { type: 'button', class: 'btn btn--sm btn--ghost pv__close', onclick: function () { D.body.classList.remove('pv-open'); } }, [icn('close'), h('span', { class: 't-long', text: 'Schliessen' })]), ui.pageSel, ui.seg, ui.open]),
       ui.pvBox]);
@@ -1711,11 +1723,12 @@
       S.mode === 'lokal' ? h('span', { class: 'badge', title: S.note, text: 'Ohne Server' }) : null,
       ui.status,
       h('div', { class: 'top__act' }, [
+        BACKEND && BACKEND.knopf ? BACKEND.knopf({ h: h, btn: btn, icn: icn, toast: toast }) : null,
         h('button', { type: 'button', class: 'btn btn--ghost', onclick: showChecks, title: 'Hinweise zu fehlenden Angaben' }, [h('span', { class: 't-long', text: 'Hinweise' }), ui.chkN]),
         h('button', { type: 'button', class: 'btn btn--ghost top__pv', title: 'Vorschau', onclick: function () { D.body.classList.add('pv-open'); setTimeout(fit, 30); } }, [icn('eye'), h('span', { class: 't-long', text: 'Vorschau' })]),
         ui.save])]);
     var app = h('div', { class: 'app' }, [top,
-      S.mode === 'lokal' ? h('div', { class: 'lokal' }, [h('b', { text: 'Ohne Server: ' }), 'Änderungen bleiben in diesem Browser. Zum Veröffentlichen unter «Verwaltung → Veröffentlichen» die Datei content.js herunterladen.']) : null,
+      S.mode === 'lokal' ? h('div', { class: 'lokal' }, BACKEND ? [h('b', { text: 'Achtung: ' }), S.note] : [h('b', { text: 'Ohne Server: ' }), 'Änderungen bleiben in diesem Browser. Zum Veröffentlichen unter «Verwaltung → Veröffentlichen» die Datei content.js herunterladen.']) : null,
       ui.side, ui.main, ui.pv]);
     if (S.mode === 'lokal') app.style.gridTemplateRows = 'auto auto minmax(0,1fr)';
     r.appendChild(app);
