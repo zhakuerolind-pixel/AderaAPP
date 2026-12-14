@@ -835,8 +835,13 @@ h3 { font-size: clamp(19px, 1.45vw, 22px); letter-spacing: -.01em; line-height: 
 /* Fokus deutlich: Rand und Ring in der dunklen Firmenfarbe */
 .field input:focus, .field select:focus, .field textarea:focus { outline: none; border-color: var(--brand-ink); box-shadow: 0 0 0 1px var(--brand-ink), 0 0 0 5px rgba(var(--brand-rgb), .22); }
 .field.is-error input, .field.is-error textarea, .field.is-error select { border-color: #c2410c; box-shadow: 0 0 0 1px #c2410c; }
-.check { display: flex; gap: 12px; align-items: flex-start; font-size: 15px; line-height: 1.5; color: var(--muted); }
+.check { display: flex; flex-wrap: wrap; gap: 12px; align-items: flex-start; font-size: 15px; line-height: 1.5; color: var(--muted); }
 .check input { width: 24px; height: 24px; margin: 0; accent-color: var(--brand-ink); flex: none; }   /* 24px: Mindestgrösse für Tippziele (WCAG 2.5.8) */
+.check > label { flex: 1 1 0; min-width: 0; }
+/* Fehlertext am Feld (site.js initForms): nicht nur rot, sondern in Worten */
+.field__fehler { margin: 6px 0 0; color: #c2410c; font-size: 15px; font-weight: 700; line-height: 1.35; }
+.check .field__fehler { flex-basis: 100%; margin: 0 0 0 36px; }
+.check.is-error input { outline: 2px solid #c2410c; outline-offset: 2px; }
 .hp { position: absolute !important; left: -9999px !important; width: 1px; height: 1px; overflow: hidden; }
 .form__foot { display: flex; flex-wrap: wrap; align-items: center; gap: 16px 24px; margin-top: 24px; }
 .form__foot .soft { color: var(--muted); font-size: 14px; }
@@ -1067,7 +1072,8 @@ h3 { font-size: clamp(19px, 1.45vw, 22px); letter-spacing: -.01em; line-height: 
 .rise { animation: rise .9s var(--ease) both; }
 .rise-1 { animation-delay: .08s; } .rise-2 { animation-delay: .16s; } .rise-3 { animation-delay: .24s; } .rise-4 { animation-delay: .32s; }
 @media (prefers-reduced-motion: reduce) { .rise { animation: none; } }
-[id] { scroll-margin-top: 12px; }
+/* Sprungziele nicht unter dem Kopf */
+[id] { scroll-margin-top: calc(var(--header-h) + 12px); }
 
 /* Vorschau im Admin: Hinweis, wenn Pflichtangaben fehlen */
 .preview-note { position: fixed; left: 12px; bottom: 12px; z-index: 300; max-width: 360px; padding: 12px 14px; border-radius: 12px; background: #fff3b0; color: #5c4400; font-size: 13px; box-shadow: var(--shadow-s); }

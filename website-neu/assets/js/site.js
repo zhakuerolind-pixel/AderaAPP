@@ -330,7 +330,7 @@
     return kapitelOf(co.story || {}).filter(function (k) { return k !== hk; });
   }
   function heroBtns(h, f) {
-    return '<div class="btns"><a class="btn" href="#kontakt">' + esc(h.button || 'Kontakt') + icon('arrow') + '</a>' +
+    return '<div class="btns"><a class="btn" href="#formular">' + esc(h.button || 'Kontakt') + icon('arrow') + '</a>' +
       '<a class="btn btn--ghost" href="' + telHref(f.telefon) + '">' + icon('phone') + esc(f.telefon) + '</a></div>';
   }
   function heroBuehne(co, k) {
@@ -433,7 +433,7 @@
       '<div class="rise">' + kicker(h.kicker) + '</div>' +
       (tr ? '<h1 class="geist">' + geistTitel(h.titel) + '</h1>' : '<h1 class="rise rise-1">' + esc(h.titel) + '</h1>') +
       '<p class="lead rise rise-2">' + esc(h.text) + '</p>' +
-      '<div class="btns rise rise-3"><a class="btn" href="#kontakt">' + esc(h.button || 'Kontakt') + icon('arrow') + '</a>' +
+      '<div class="btns rise rise-3"><a class="btn" href="#formular">' + esc(h.button || 'Kontakt') + icon('arrow') + '</a>' +
       '<a class="btn btn--ghost" href="' + telHref(f.telefon) + '">' + icon('phone') + esc(f.telefon) + '</a></div>' +
       (pts.length ? '<ul class="hero__points rise rise-4">' + pts.map(function (p) { return '<li>' + icon('check') + '<span>' + esc(p) + '</span></li>'; }).join('') + '</ul>' : '') +
       (co.story && co.story.aktiv ? '<a class="hero__scroll rise rise-4" href="#ablauf"><i aria-hidden="true"></i>' + esc(co.story.titel) + '</a>' : '') +
@@ -555,7 +555,7 @@
       '<div class="bau__phasen">' + items.map(function (p, i) {
         return '<article class="bau__phase" aria-hidden="true"><h3 aria-label="' + esc(p.titel || '') + '"><span aria-hidden="true">' + zeichen(p.titel) + '</span></h3>' +
           (p.text ? '<p>' + esc(p.text) + '</p>' : '') +
-          (i === n - 1 && n > 1 && cta ? '<a class="btn" href="#kontakt"' + thema + '>' + esc(cta) + icon('arrow') + '</a>' : '') + '</article>';
+          (i === n - 1 && n > 1 && cta ? '<a class="btn" href="#formular"' + thema + '>' + esc(cta) + icon('arrow') + '</a>' : '') + '</article>';
       }).join('') + '</div>' +
       '<div class="bau__leiste">' + items.map(function (p, i) {
         return '<button type="button" data-bau-ziel="' + i + '" aria-label="Phase ' + (i + 1) + ': ' + esc(p.titel || '') + '"><i><span></span></i><em>' + esc(p.titel || '') + '</em></button>';
@@ -693,7 +693,7 @@
           pic(x.bild, x.alt || '', '(max-width: 700px) 92vw, 30vw') +
           (note || film ? '<span class="card__tag"' + (note ? '' : ' hidden') + '>' + esc(note) + '</span>' : '') + '</figure>' : '';
         return '<article class="card' + (bild ? ' card--bild' : '') + '">' + bild + '<div class="card__icon">' + icon(x.icon) + '</div><h3>' + esc(x.titel) + '</h3><p>' + esc(x.text) + '</p>' +
-          (x.thema ? '<a class="arrow-link" href="#kontakt" data-thema="' + esc(x.thema) + '">Anfrage stellen' + icon('arrow') + '</a>' : '') + '</article>';
+          (x.thema ? '<a class="arrow-link" href="#formular" data-thema="' + esc(x.thema) + '">Anfrage stellen' + icon('arrow') + '</a>' : '') + '</article>';
       }).join('') + '</div></div></section>';
   }
 
@@ -756,7 +756,7 @@
     var body;
     if (!items.length) {
       body = '<div class="empty"><div class="card__icon">' + icon('verkauf') + '</div><div><h3>' + esc(O.leerTitel) + '</h3><p>' + esc(O.leerText) + '</p></div>' +
-        '<a class="btn" href="#kontakt" data-thema="' + esc(themen(co)[0] || '') + '">Benachrichtigen lassen' + icon('arrow') + '</a></div>';
+        '<a class="btn" href="#formular" data-thema="' + esc(themen(co)[0] || '') + '">Benachrichtigen lassen' + icon('arrow') + '</a></div>';
     } else {
       body = '<div class="objs">' + items.map(function (x) {
         var facts = [['Zimmer', x.zimmer], ['Fläche', x.flaeche], ['Preis', x.preis], ['Bezug', x.bezug]].filter(function (p) { return p[1]; });
@@ -769,7 +769,7 @@
           '<div class="obj__body">' + (x.ort ? '<p class="obj__ort">' + esc(x.ort) + '</p>' : '') + '<h3>' + esc(x.titel) + '</h3>' +
           (facts.length ? '<div class="obj__facts">' + facts.map(function (p) { return '<span><b>' + p[0] + '</b>' + esc(p[1]) + '</span>'; }).join('') + '</div>' : '') +
           (x.text ? '<p>' + esc(x.text) + '</p>' : '') +
-          '<div class="btns"><a class="btn btn--sm" href="#kontakt" data-thema="' + esc('Objekt: ' + x.titel) + '">Anfragen</a>' +
+          '<div class="btns"><a class="btn btn--sm" href="#formular" data-thema="' + esc('Objekt: ' + x.titel) + '">Anfragen</a>' +
           (x.dokument ? '<a class="btn btn--sm btn--ghost" href="' + esc(x.dokument) + '" target="_blank" rel="noopener">' + icon('doc') + 'Dokumentation</a>' : '') +
           '</div></div></article>';
       }).join('') + '</div>';
@@ -818,7 +818,7 @@
     return '<div class="contact__list">' +
       '<a href="' + telHref(f.telefon) + '">' + icon('phone') + '<span>' + esc(f.telefon) + (f.hinweis ? '<small>' + esc(f.hinweis) + '</small>' : '') + '</span></a>' +
       '<a href="' + esc(mailHref(f.email)) + '">' + icon('mail') + '<span>' + esc(f.email) + '</span></a>' +
-      '<a href="' + maps(f) + '" target="_blank" rel="noopener">' + icon('pin') + '<span>' + esc(f.strasse) + ', ' + esc(f.plz) + '&nbsp;' + esc(f.ort) + '<small>Route planen</small></span></a>' +
+      '<a href="' + maps(f) + '" target="_blank" rel="noopener">' + icon('pin') + '<span>' + esc(f.strasse) + ', ' + esc(f.plz) + '&nbsp;' + esc(f.ort) + '<small>Route planen<span class="sr"> (öffnet in neuem Fenster)</span></small></span></a>' +
       '</div>';
   }
   function contact(key, co) {
@@ -838,7 +838,7 @@
       '<div class="field"><label for="f-plz">PLZ</label><input id="f-plz" name="plz" inputmode="numeric" autocomplete="postal-code"></div>' +
       '<div class="field"><label for="f-ort">Ort</label><input id="f-ort" name="ort" autocomplete="address-level2"></div>' +
       '<div class="hp" aria-hidden="true"><label for="f-hp">Bitte leer lassen</label><input id="f-hp" name="hp_adera" tabindex="-1" autocomplete="off"></div>' +
-      '<div class="check form__full"><input id="f-dsg" type="checkbox" name="datenschutz" value="ja" required><label for="f-dsg">Ich habe die <a href="datenschutz.html#kontaktformular" target="_blank" rel="noopener">Datenschutzerklärung</a> gelesen.*</label></div>' +
+      '<div class="check form__full"><input id="f-dsg" type="checkbox" name="datenschutz" value="ja" required><label for="f-dsg">Ich habe die <a href="datenschutz.html#kontaktformular" target="_blank" rel="noopener">Datenschutzerklärung<span class="sr"> (öffnet in neuem Fenster)</span></a> gelesen.*</label></div>' +
       '</div>' +
       '<div class="form__foot"><button class="btn" type="submit">' + icon('arrow') + 'Anfrage senden</button><span class="soft">*Pflichtfelder</span></div>' +
       '<p class="form__msg" role="status" hidden></p>' +
@@ -2031,7 +2031,7 @@
         (facts.length ? '<dl>' + facts.map(function (p) { return '<div><dt>' + esc(p[0]) + '</dt><dd>' + esc(p[1]) + '</dd></div>'; }).join('') + '</dl>' : '') +
         (w.text ? '<p class="h3d__txt">' + esc(w.text) + '</p>' : '') +
         '<div class="h3d__btns"><button class="btn btn--sm btn--ghost" type="button" data-h3d-naeher>' + (b.length ? 'Bilder ansehen' : Z.nah ? 'Zurück zum Geschoss' : 'Näher ansehen') + '</button>' +
-        '<a class="btn btn--sm" href="#kontakt" data-thema="' + esc(d.art === 'kauf' ? 'Wohnung oder Haus kaufen' : 'Wohnung mieten') + '" data-nachricht="' + esc(nachricht) + '">' + (x.st === 'vergeben' ? 'Ähnliche anfragen' : 'Besichtigung anfragen') + '</a></div>';
+        '<a class="btn btn--sm" href="#formular" data-thema="' + esc(d.art === 'kauf' ? 'Wohnung oder Haus kaufen' : 'Wohnung mieten') + '" data-nachricht="' + esc(nachricht) + '">' + (x.st === 'vergeben' ? 'Ähnliche anfragen' : 'Besichtigung anfragen') + '</a></div>';
       karte.hidden = false;
     }
     function ui(z) {
@@ -2336,18 +2336,44 @@
         var href = 'mailto:' + f.email + '?subject=' + encodeURIComponent('Anfrage: ' + (get('thema') || 'Website')) + '&body=' + encodeURIComponent(body);
         say('err', esc(reason || 'Die Anfrage konnte nicht gesendet werden.') + ' Sie können uns auch direkt schreiben: <a href="' + esc(href) + '">E-Mail an ' + esc(f.email) + '</a> oder anrufen: <a href="' + telHref(f.telefon) + '">' + esc(f.telefon) + '</a>.');
       }
-      on(form, 'input', function (e) { var box = e.target.closest('.field, .check'); if (box) box.classList.remove('is-error'); });
+      /* Fehler am Feld: roter Rand, Text darunter, für Screenreader aria-invalid und aria-describedby. Leerer Text: weg. */
+      function fehler(el, text) {
+        var box = el.closest('.field, .check');
+        if (!box) return;
+        var p = box.querySelector('.field__fehler');
+        box.classList.toggle('is-error', !!text);
+        if (text) {
+          if (!p) { p = D.createElement('p'); p.className = 'field__fehler'; p.id = el.id + '-fehler'; box.appendChild(p); }
+          p.textContent = text;
+          el.setAttribute('aria-invalid', 'true');
+          el.setAttribute('aria-describedby', p.id);
+        } else {
+          if (p) p.parentNode.removeChild(p);
+          el.removeAttribute('aria-invalid');
+          el.removeAttribute('aria-describedby');
+        }
+      }
+      function korrigiert(e) { if (e.target.closest && e.target.closest('.field, .check')) fehler(e.target, ''); }
+      on(form, 'input', korrigiert);
+      on(form, 'change', korrigiert);   /* Häkchen */
       on(form, 'submit', function (e) {
         e.preventDefault();
         var first = null;
         [].forEach.call(form.querySelectorAll('[required]'), function (el) {
           var v = String(el.value || '').trim();
-          var bad = el.type === 'checkbox' ? !el.checked : (!v || (el.type === 'email' && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v)));
-          var box = el.closest('.field, .check');
-          if (box) box.classList.toggle('is-error', bad);
-          if (bad && !first) first = el;
+          var leer = el.type === 'checkbox' ? !el.checked : !v;
+          var falsch = !leer && el.type === 'email' && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v);
+          fehler(el, leer ? (el.type === 'checkbox' ? 'Bitte bestätigen Sie, dass Sie die Datenschutzerklärung gelesen haben.' : 'Bitte ausfüllen.')
+            : falsch ? 'Bitte prüfen Sie die E-Mail-Adresse, zum Beispiel name@beispiel.ch.' : '');
+          if ((leer || falsch) && !first) first = el;
         });
-        if (first) { first.focus(); say('err', 'Bitte füllen Sie die markierten Felder aus.'); return; }
+        if (first) {
+          /* Feld mit Fehler in die Mitte holen (nicht unter den Kopf) */
+          first.focus({ preventScroll: true });
+          (first.closest('.field, .check') || first).scrollIntoView({ block: 'center', behavior: REDUCED ? 'auto' : 'smooth' });
+          say('err', 'Bitte prüfen Sie die markierten Felder.');
+          return;
+        }
         if (PREVIEW || DEMO) { say('ok', 'Vorschau: Hier wird nichts gesendet. Auf der richtigen Website geht die Anfrage an ' + esc(f.email) + '.'); return; }
         btn.disabled = true;
         var fd = new FormData(form);
