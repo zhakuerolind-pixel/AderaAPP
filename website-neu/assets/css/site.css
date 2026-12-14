@@ -1129,6 +1129,32 @@ a[href^="tel:"] small { white-space: normal; }
 .hero__start .hero__film.is-an { opacity: 1; }
 /* Bauablauf über die ganze Seite: beim Scrollen schnell zurück aufs Bild */
 .hero--seite .hero__start .hero__film { transition-duration: .3s; }
+/* Immobilien (Würenlingen): Ausschnitt von Startbild und Startfilm, auf dieses Foto abgestimmt. Wird hero.startbild
+   ersetzt, den Ausschnitt neu prüfen. Bild und Film mit derselben Regel, damit sie deckungsgleich bleiben.
+   Quer: oben anlegen und 8 % vergrössern, das Haus steht ganz unter dem Kopf. Ab 19:10 ohne Zoom etwas tiefer, ab 21:9
+   noch tiefer (sonst fehlt die Hecke). Hochformat: weiter rechts, damit der Glasturm ganz zu sehen ist. */
+@media screen and (orientation: landscape) {
+  .seite-ganz [data-page="immobilien"] .hero__start img,
+  .seite-ganz [data-page="immobilien"] .hero__start .hero__film { object-position: 50% 0%; transform: scale(1.08); transform-origin: 50% 0%; }
+}
+@media screen and (orientation: landscape) and (min-aspect-ratio: 19/10) {
+  .seite-ganz [data-page="immobilien"] .hero__start img,
+  .seite-ganz [data-page="immobilien"] .hero__start .hero__film { object-position: 50% 10%; transform: none; }
+}
+@media screen and (orientation: landscape) and (min-aspect-ratio: 21/9) {
+  .seite-ganz [data-page="immobilien"] .hero__start img,
+  .seite-ganz [data-page="immobilien"] .hero__start .hero__film { object-position: 50% 20%; }
+}
+@media screen and (orientation: portrait) {
+  .seite-ganz [data-page="immobilien"] .hero__start img,
+  .seite-ganz [data-page="immobilien"] .hero__start .hero__film { object-position: 75% 0%; }
+}
+@media screen {
+  /* Kicker über Wolken und Hausecke: leichter Schatten */
+  .seite-ganz [data-page="immobilien"] .hero--seite .bau__auftakt .kicker { text-shadow: 0 1px 12px rgba(10, 20, 28, .6); }
+  /* Bühne dahinter (Würenlingen in den Fenstern): etwas höher, weniger Strasse. site.js liest diesen Wert (fokus). */
+  .seite-ganz [data-page="immobilien"] .bau--seite[data-scroll] .bau__bild img { object-position: 53% 30%; }
+}
 /* Startbild ohne Film: sehr langsamer Zoom, einmal */
 @keyframes aderaZoom { from { transform: none; } to { transform: scale(1.05); } }
 .hero--zoom .hero__start img { transform-origin: 50% 55%; animation: aderaZoom 20s cubic-bezier(.3, .1, .4, 1) both; }

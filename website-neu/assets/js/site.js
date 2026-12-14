@@ -1446,12 +1446,14 @@
         if (!iw || !ih || !cw || !ch) return null;
         if (!fokus) {
           var op = (W.getComputedStyle(im).objectPosition || '50% 50%').split(' ');
-          fokus = [parseFloat(op[0]) / 100 || 0.5, parseFloat(op[1] || op[0]) / 100 || 0.5];
+          fokus = [prozent(op[0]), prozent(op[1] || op[0])];
         }
         var s = Math.max(cw / iw, ch / ih);
         return { s: s, iw: iw, ih: ih, cw: cw, ch: ch, ox: (cw - iw * s) * fokus[0], oy: (ch - ih * s) * fokus[1] };
       }
       function bereit(im) { return im && im.complete && im.naturalWidth > 0; }
+      /* «0%» ist ein gültiger Ausschnitt (oben oder links), nur Unlesbares wird zur Mitte */
+      function prozent(v) { var x = parseFloat(v) / 100; return isNaN(x) ? 0.5 : x; }
       /* WebGL: welches Bildpaar, wie weit? Neue Teile erscheinen dort, wo sie eingebaut werden. */
       function glZeichnen(phase) {
         if (n < 2) return false;
@@ -1578,7 +1580,7 @@
         if (!cw || !ch) return false;
         if (!fokus) {
           var op = (W.getComputedStyle(imgs[0]).objectPosition || '50% 50%').split(' ');
-          fokus = [parseFloat(op[0]) / 100 || 0.5, parseFloat(op[1] || op[0]) / 100 || 0.5];
+          fokus = [prozent(op[0]), prozent(op[1] || op[0])];
         }
         var satz = filmSatz(cw, ch);
         /* in der Ruhe nach einem Schritt: den nächsten Teil vorbereiten */
