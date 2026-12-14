@@ -1,6 +1,6 @@
 # Übergabe Website Adera
 
-Stand: 13.12.2026. Für den Informatiker, der die zwei Websites online bringt und betreut.
+Stand: 14.12.2026. Für den Informatiker, der die zwei Websites online bringt und betreut.
 
 ## Was es ist
 
@@ -12,6 +12,7 @@ Stand: 13.12.2026. Für den Informatiker, der die zwei Websites online bringt un
 - Code auf GitHub: `zhakuerolind-pixel/AderaAPP`.
   - Aktueller Stand im Zweig `claude/jolly-einstein-koiwsa`.
   - Online geht nur der Zweig `live`. Den baut `werkzeuge/live/veroeffentlichen.sh --push`.
+  - Ausgeschaltete KI-Bilder und KI-Filme kommen nicht in den Zweig `live` (Liste `NICHT_LIVE` im Skript). Das spart rund 90 MB auf dem Server. Wird ein solcher Ablauf im Admin wieder eingeschaltet, muss sein Ordner aus der Liste.
 - Die genaue Anleitung steht in `website-neu/README.md` im Abschnitt «Live schalten».
 
 ## Was noch zu tun ist (der Reihe nach)
@@ -34,7 +35,7 @@ Stand: 13.12.2026. Für den Informatiker, der die zwei Websites online bringt un
 - Browser, Git (oder GitHub Desktop), Python 3 für das DNS-Skript, ein Texteditor (z.B. VS Code).
 - Plesk ist im Hosting dabei.
 - Blender (gratis, blender.org) nur, wenn die Bad-Bilder neu gerechnet werden sollen, siehe `werkzeuge/haustechnik-bad/`.
-- Die Filme aus eigenen Fotos (Klingnau, beide Startfilme, Filme in den Leistungskarten) sind mit Higgsfield gemacht (eigenes Abo). Ältere Visualisierungen liefen über fal.ai mit Guthaben im Voraus. Beides braucht es nur für neue Filme. Ablauf fal.ai: `werkzeuge/ki-medien.js` (Kopf der Datei) und `werkzeuge/haustechnik-bad/README.md`. Zum Ausrichten der Fotos: `werkzeuge/foto-ausrichten.py` (Python 3 mit `pip install opencv-python-headless numpy`).
+- Die Filme aus eigenen Fotos (Startfilm Immobilien, Kamerafahrt Würenlingen) sind mit Higgsfield gemacht (eigenes Abo). Der Zeitraffer Klingnau besteht aus echten Bildern der Baustellenkamera, ohne KI. Ältere Visualisierungen liefen über fal.ai mit Guthaben im Voraus. Beides braucht es nur für neue Filme. Ablauf fal.ai: `werkzeuge/ki-medien.js` (Kopf der Datei) und `werkzeuge/haustechnik-bad/README.md`. Zum Ausrichten der Fotos: `werkzeuge/foto-ausrichten.py` (Python 3 mit `pip install opencv-python-headless numpy`).
 
 ## Kosten
 
@@ -69,8 +70,6 @@ Seit 13.12.2026 zeigen beide Seiten nur noch eigene Fotos. KI wird nur noch gebr
   - Würenlingen: Hecke statt Kunststoff-Sichtschutz in `assets/wuerenlingen/` und `assets/referenzen/wuerenlingen-*`.
   - Abendbilder mit Licht und der Film `assets/filme/wuerenlingen`: Kamerafahrt und Abend aus den eigenen Fotos.
   - Startfilm Immobilien `assets/clips/immobilien-start-pc.mp4` und `-handy.mp4`: das eigene Foto von Würenlingen, nur die Wolken bewegen sich.
-  - Startfilm Haustechnik `assets/clips/haustechnik-start-pc.mp4` und `-handy.mp4`: langsame Fahrt in den Duschraum, aus dem eigenen Foto. Läuft einmal und bleibt am Schluss stehen.
-  - Filme in den Leistungskarten `assets/clips/leistung-*.mp4` (Heizung, Lüftung, Sanitär, Bad, Planung): langsame Fahrt auf das eigene Foto, in Schleife.
   - Sanitär: `foto-sanitaer-vorwand-retusche`, der Stuhl im Bild ist mit KI entfernt.
 - Ausgeschaltet, reine KI: Bauabläufe `assets/adera-haustechnik/`, `assets/adera-bauablauf/`, `assets/rohinstallation/` (Stufen 01–03), Filme `neubau`, `bad`, `rohinstallation`, Flug `assets/flug/`.
 - Logo suissetec und Vignette «Lehrbetrieb» (Seite Haustechnik, Teil Unternehmen): offizielle Dateien. Nur zeigen, solange Mitgliedschaft und Bildungsbewilligung bestehen.
