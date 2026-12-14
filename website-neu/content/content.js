@@ -85,7 +85,7 @@ window.ADERA_CONTENT = {
       "tropfen": { "bild": "assets/img/armatur-spuele.webp", "alt": "Armatur und Spüle aus Chromstahl", "x": 49.3, "y": 38.7, "boden": 80, "groesse": 1.55 },
       "bild1": "assets/img/bad-marmor-schwarz-v2-900.jpg",
       "bild2": "assets/img/heizraum-v3-900.jpg",
-      "punkte": "Mitglied bei suissetec\nLehrbetrieb\nFamilienbetrieb, gegründet 2022",
+      "punkte": "Mitglied bei suissetec\nLehrbetrieb\nFamilienbetrieb, gegründet\u00a02022",
       "hinweis": "",
       "alt": {
         "assets/img/bad-marmor-schwarz-v2-900.jpg": "Bad mit dunklen Wandplatten in Marmoroptik, Waschtisch mit langem Becken, schwarzem Wand-WC und Glasdusche",
@@ -532,8 +532,7 @@ window.ADERA_CONTENT = {
       "titel": "So arbeiten wir.",
       "liste": [
         { "titel": "Ehrliche Einschätzung", "text": "Wir sagen Ihnen, was ein Grundstück oder eine Liegenschaft hergibt, auch wenn die Antwort nicht die erhoffte ist." },
-        { "titel": "Eigene Bauprojekte", "text": "Wir entwickeln und bauen auch selbst, zuletzt in Würenlingen und Klingnau." },
-        { "titel": "Schwesterfirma für Haustechnik", "text": "Heizung, Lüftung und Sanitär übernimmt die Adera Partner GmbH. So sind die Wege auf der Baustelle kurz." }
+        { "titel": "Eigene Bauprojekte", "text": "Wir entwickeln und bauen auch selbst, zuletzt in Würenlingen und Klingnau." }
       ]
     },
     "team": {

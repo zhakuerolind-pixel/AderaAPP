@@ -193,7 +193,7 @@ function respond(int $status, ?string $error = null, string $firmaName = 'Adera'
     header('Content-Type: text/html; charset=utf-8');
     if ($error === null) {
         $title = 'Vielen Dank';
-        $text = 'Ihre Anfrage ist bei uns angekommen. Wir melden uns so schnell wie möglich.';
+        $text = 'Ihre Anfrage ist bei uns angekommen. Wir melden uns so bald wie möglich.';
         $more = '<a href="../index.html">Zur Startseite</a>';
     } else {
         $title = 'Die Anfrage wurde nicht gesendet';

@@ -94,7 +94,7 @@ h3 { font-size: clamp(19px, 1.45vw, 22px); letter-spacing: -.01em; line-height: 
 .hdr.is-scrolled { border-bottom-color: var(--line); box-shadow: 0 4px 18px rgba(20, 40, 55, .05); }
 .hdr.is-hidden { transform: translateY(-100%); box-shadow: none; }   /* sonst bleibt oben ein Schattenstreifen stehen */
 .hdr__in { display: flex; align-items: center; gap: 20px; height: var(--header-h); }
-.brand { display: flex; align-items: center; gap: 14px; color: var(--ink); flex: none; }
+.brand { display: flex; align-items: center; gap: 14px; min-height: 44px; color: var(--ink); flex: none; }
 .brand:hover { text-decoration: none; }
 .brand__logo { height: 46px; width: auto; }   /* Originallogo mit Firmenzeile darunter */
 .brand__mark { height: 36px; width: auto; color: var(--ink); }
@@ -125,8 +125,6 @@ h3 { font-size: clamp(19px, 1.45vw, 22px); letter-spacing: -.01em; line-height: 
 .mnav a:not(.btn) { display: flex; align-items: center; min-height: 56px; padding: 8px 0; border-bottom: 1px solid var(--line); color: var(--ink); font-size: 20px; font-weight: 700; }
 .mnav a:not(.btn):hover { color: var(--brand-ink); text-decoration: none; }
 .mnav .btn { margin-top: 28px; width: 100%; }
-.mnav__other { margin-top: 24px; font-size: 15px; color: var(--muted); }
-.mnav .mnav__other a { display: inline-block; min-height: 0; padding: 12px 0; border: 0; font-size: inherit; color: var(--brand-ink); }
 /* Schmal: Telefon nur als Symbol, rechts neben dem Menü */
 @media (max-width: 1080px) {
   .nav { display: none; } .burger { display: block; }
@@ -155,7 +153,7 @@ h3 { font-size: clamp(19px, 1.45vw, 22px); letter-spacing: -.01em; line-height: 
 .hero__img2 { width: 46%; aspect-ratio: 3 / 4; right: 0; bottom: 0; border-radius: 24px; border: 8px solid #fff; box-shadow: var(--shadow); }
 .hero__img1 img, .hero__img2 img { width: 100%; height: 115%; object-fit: cover; will-change: transform; }
 .hero__badge { position: absolute; left: -14px; bottom: 20%; display: flex; align-items: center; gap: 12px; padding: 14px 20px 14px 16px; background: #fff; border-radius: 16px; box-shadow: var(--shadow); font-size: 14px; font-weight: 700; color: var(--ink); line-height: 1.3; max-width: 300px; }
-.hero__tag { position: absolute; z-index: 2; right: 12px; top: 12px; padding: 5px 10px; border-radius: 999px; background: rgba(255, 255, 255, .92); color: var(--ink); font: 600 12px/1.2 var(--font); letter-spacing: .02em; box-shadow: 0 1px 6px rgba(10, 20, 28, .14); pointer-events: none; }
+.hero__tag { position: absolute; z-index: 2; right: 12px; top: 12px; padding: 5px 10px; border-radius: 999px; background: rgba(255, 255, 255, .92); color: var(--ink); font: 600 13px/1.2 var(--font); letter-spacing: .02em; box-shadow: 0 1px 6px rgba(10, 20, 28, .14); pointer-events: none; }
 .hero__img2 .hero__tag { right: 10px; top: 10px; }
 .pulse { position: relative; width: 12px; height: 12px; flex: none; border-radius: 50%; background: #2fbf71; }
 .pulse::after { content: ""; position: absolute; inset: 0; border-radius: 50%; background: #2fbf71; animation: pulse 1.8s ease-out infinite; }
@@ -181,7 +179,7 @@ h3 { font-size: clamp(19px, 1.45vw, 22px); letter-spacing: -.01em; line-height: 
   .hero--bilder .hero__media { order: -1; aspect-ratio: 5 / 4; max-width: none; margin: 0; }
   .hero--bilder .hero__img1 { inset: 0 18% 10% 0; border-radius: 22px; }
   .hero--bilder .hero__img2 { width: 38%; border-width: 6px; border-radius: 18px; }
-  .hero--bilder .hero__badge { left: 10px; bottom: 14px; padding: 10px 14px 10px 12px; font-size: 13px; }
+  .hero--bilder .hero__badge { left: 10px; bottom: 14px; max-width: calc(62% - 22px); padding: 10px 14px 10px 12px; font-size: 13px; }
   .hero--bilder h1 { font-size: clamp(32px, 9.4vw, 44px); margin-bottom: 16px; }
   .hero--bilder .lead { margin-bottom: 24px; }
 }
@@ -301,7 +299,7 @@ h3 { font-size: clamp(19px, 1.45vw, 22px); letter-spacing: -.01em; line-height: 
 .bau__bild figcaption { padding: 14px 4px 6px; color: var(--ink); font-weight: 700; font-size: 19px; line-height: 1.3; }
 .bau__bild figcaption b { color: var(--brand-ink); margin-right: 6px; }
 .bau__bild figcaption span { display: block; margin-top: 6px; color: var(--muted); font-weight: 400; font-size: 16px; line-height: 1.5; }
-.bau__tag, .bau__hinweis { position: absolute; z-index: 3; padding: 5px 10px; border-radius: 999px; background: rgba(255, 255, 255, .92); color: var(--ink); font: 600 12px/1.2 var(--font); letter-spacing: .02em; box-shadow: 0 1px 6px rgba(10, 20, 28, .14); pointer-events: none; }
+.bau__tag, .bau__hinweis { position: absolute; z-index: 3; padding: 5px 10px; border-radius: 999px; background: rgba(255, 255, 255, .92); color: var(--ink); font: 600 13px/1.2 var(--font); letter-spacing: .02em; box-shadow: 0 1px 6px rgba(10, 20, 28, .14); pointer-events: none; }
 .bau__tag { right: 12px; top: 12px; }
 .bau__hinweis, .bau__info { display: none; }
 .bau__hinweis[hidden] { display: none !important; }
@@ -370,7 +368,7 @@ h3 { font-size: clamp(19px, 1.45vw, 22px); letter-spacing: -.01em; line-height: 
 .hero--foto .hero__start { position: absolute; z-index: auto; inset: 0; display: block; margin: 0; overflow: hidden; }
 .hero--foto .hero__start picture { display: block; width: 100%; height: 100%; }
 .hero--foto .hero__start img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: 50% 55%; }
-.hero--foto .hero__start-hinweis { position: absolute; z-index: 3; bottom: 14px; right: var(--rand); padding: 5px 10px; border-radius: 999px; background: rgba(255, 255, 255, .92); color: var(--ink); font: 600 12px/1.2 var(--font); letter-spacing: .02em; box-shadow: 0 1px 6px rgba(10, 20, 28, .14); pointer-events: none; }
+.hero--foto .hero__start-hinweis { position: absolute; z-index: 3; bottom: 14px; right: var(--rand); padding: 5px 10px; border-radius: 999px; background: rgba(255, 255, 255, .92); color: var(--ink); font: 600 13px/1.2 var(--font); letter-spacing: .02em; box-shadow: 0 1px 6px rgba(10, 20, 28, .14); pointer-events: none; }
 .hero--foto .hero__foto-text { position: relative; z-index: 2; padding-top: 48px; padding-bottom: clamp(44px, 10vh, 120px); }
 .hero--foto .hero__foto-text > * { max-width: 780px; }
 .hero--foto .kicker { color: #fff; }
@@ -465,7 +463,7 @@ h3 { font-size: clamp(19px, 1.45vw, 22px); letter-spacing: -.01em; line-height: 
 .flug__ende { opacity: 0; transform: translateY(24px); visibility: hidden; transition: opacity .6s ease, transform .8s var(--ease), visibility 0s .6s; }
 .flug__ende.is-on { opacity: 1; transform: none; visibility: visible; transition: opacity .6s ease, transform .8s var(--ease), visibility 0s; }
 .flug__satz { max-width: 16ch; margin: 0 0 24px; color: #fff; font-size: clamp(40px, 5.6vw, 96px); font-weight: 700; line-height: 1; letter-spacing: -.03em; text-shadow: 0 2px 30px rgba(0, 0, 0, .22); }
-.flug__tag { position: absolute; z-index: 4; right: var(--rand); bottom: 28px; padding: 5px 10px; border-radius: 999px; background: rgba(255, 255, 255, .92); color: var(--ink); font: 600 12px/1.2 var(--font); letter-spacing: .02em; box-shadow: 0 1px 6px rgba(10, 20, 28, .14); pointer-events: none; }
+.flug__tag { position: absolute; z-index: 4; right: var(--rand); bottom: 28px; padding: 5px 10px; border-radius: 999px; background: rgba(255, 255, 255, .92); color: var(--ink); font: 600 13px/1.2 var(--font); letter-spacing: .02em; box-shadow: 0 1px 6px rgba(10, 20, 28, .14); pointer-events: none; }
 .flug[data-scroll] .flug__tag { bottom: calc(28px + 100lvh - 100svh); }
 .flug__weiter { position: absolute; z-index: 3; left: 50%; bottom: 22px; display: inline-flex; flex-direction: column; align-items: center; gap: 8px; transform: translateX(-50%); color: rgba(255, 255, 255, .9); font: 700 12px/1 var(--font); letter-spacing: .14em; text-transform: uppercase; pointer-events: none; transition: opacity .4s ease; }
 .flug[data-scroll] .flug__weiter { bottom: calc(22px + 100lvh - 100svh); }
@@ -536,7 +534,7 @@ h3 { font-size: clamp(19px, 1.45vw, 22px); letter-spacing: -.01em; line-height: 
   .seite-ganz .hero__start picture { display: block; width: 100%; height: 100%; }
   .seite-ganz .hero__start img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: 50% 55%; }
   /* Hinweis unten rechts: oben läge er nach wenigen Pixeln Scrollen unter dem Kopf, das Bild bliebe ohne Hinweis */
-  .seite-ganz .hero__start-hinweis { position: absolute; z-index: 3; bottom: 14px; right: var(--rand); padding: 5px 10px; border-radius: 999px; background: rgba(255, 255, 255, .92); color: var(--ink); font: 600 12px/1.2 var(--font); letter-spacing: .02em; box-shadow: 0 1px 6px rgba(10, 20, 28, .14); pointer-events: none; }
+  .seite-ganz .hero__start-hinweis { position: absolute; z-index: 3; bottom: 14px; right: var(--rand); padding: 5px 10px; border-radius: 999px; background: rgba(255, 255, 255, .92); color: var(--ink); font: 600 13px/1.2 var(--font); letter-spacing: .02em; box-shadow: 0 1px 6px rgba(10, 20, 28, .14); pointer-events: none; }
   /* Mit Startbild liegt der dunkle Verlauf im Bild unter dem Hinweis. Über dem ganzen Startbereich machte er den
      Hinweis unten rechts grau (schlecht lesbar). Gleicher Verlauf, gleiche Fläche. */
   .seite-ganz .hero--seite.hero--startbild .bau__auftakt { background: none; }
@@ -552,7 +550,7 @@ h3 { font-size: clamp(19px, 1.45vw, 22px); letter-spacing: -.01em; line-height: 
 :root:not(.seite-ganz) .hero--startbild .hero__start img { display: block; width: 100%; height: auto; aspect-ratio: 3 / 2; object-fit: cover; object-position: 50% 55%; border-radius: var(--radius); }
 /* Immobilien (i9): Handy zeigt hier das hohe Handy-Bild, mit 55 % wären Dach und Turm weg und viel Strasse zu sehen */
 :root:not(.seite-ganz) [data-page="immobilien"] .hero--startbild .hero__start img { object-position: 50% 20%; }
-:root:not(.seite-ganz) .hero--startbild .hero__start-hinweis { position: absolute; z-index: 3; top: 12px; right: calc(var(--gutter) + 12px); padding: 5px 10px; border-radius: 999px; background: rgba(255, 255, 255, .92); color: var(--ink); font: 600 12px/1.2 var(--font); letter-spacing: .02em; box-shadow: 0 1px 6px rgba(10, 20, 28, .14); pointer-events: none; }
+:root:not(.seite-ganz) .hero--startbild .hero__start-hinweis { position: absolute; z-index: 3; top: 12px; right: calc(var(--gutter) + 12px); padding: 5px 10px; border-radius: 999px; background: rgba(255, 255, 255, .92); color: var(--ink); font: 600 13px/1.2 var(--font); letter-spacing: .02em; box-shadow: 0 1px 6px rgba(10, 20, 28, .14); pointer-events: none; }
 :root:not(.seite-ganz) .hero--startbild .bau--seite { display: none; }
 
 /* Mehrere Abläufe (story.kapitel): Übersicht oben, Zwischentitel, Auswahl in der Bühne */
@@ -685,7 +683,7 @@ h3 { font-size: clamp(19px, 1.45vw, 22px); letter-spacing: -.01em; line-height: 
 .card__bild img { display: block; width: 100%; height: 100%; object-fit: cover; transition: transform .8s var(--ease); }
 .card--bild:hover .card__bild img { transform: scale(1.03); }
 .card--bild .card__icon { display: none; }
-.card__tag { position: absolute; z-index: 2; right: 12px; top: 12px; padding: 5px 10px; border-radius: 999px; background: rgba(255, 255, 255, .92); color: var(--ink); font: 600 12px/1.2 var(--font); letter-spacing: .02em; box-shadow: 0 1px 6px rgba(10, 20, 28, .14); pointer-events: none; }
+.card__tag { position: absolute; z-index: 2; right: 12px; top: 12px; padding: 5px 10px; border-radius: 999px; background: rgba(255, 255, 255, .92); color: var(--ink); font: 600 13px/1.2 var(--font); letter-spacing: .02em; box-shadow: 0 1px 6px rgba(10, 20, 28, .14); pointer-events: none; }
 
 /* ---------- Band ---------- */
 .band__box { position: relative; display: grid; grid-template-columns: minmax(0, 1.2fr) auto; gap: 28px 64px; align-items: center; padding: clamp(32px, 4.5vw, 64px); border-radius: var(--radius-l); background: var(--brand-tint); }
@@ -694,7 +692,7 @@ h3 { font-size: clamp(19px, 1.45vw, 22px); letter-spacing: -.01em; line-height: 
 .band__box .kicker .pulse { margin-right: 2px; }
 .band__box .kicker:has(.pulse)::before { display: none; }
 .band__act { position: relative; z-index: 1; display: flex; flex-direction: column; align-items: flex-start; gap: 16px; }
-.band__tel { display: inline-flex; align-items: center; gap: 12px; font-size: clamp(26px, 2.6vw, 36px); font-weight: 700; letter-spacing: -.02em; color: var(--ink); }
+.band__tel { display: inline-flex; align-items: center; gap: 12px; min-height: 44px; font-size: clamp(26px, 2.6vw, 36px); font-weight: 700; letter-spacing: -.02em; color: var(--ink); }
 .band__tel .i { width: 26px; height: 26px; color: var(--brand-ink); }
 .band__tel:hover { text-decoration: none; color: var(--brand-ink); }
 @media (max-width: 860px) { .band__box { grid-template-columns: 1fr; } }
@@ -734,7 +732,7 @@ h3 { font-size: clamp(19px, 1.45vw, 22px); letter-spacing: -.01em; line-height: 
 .lb figure { margin: 0; display: flex; flex-direction: column; align-items: center; gap: 14px; max-height: 100%; }
 .lb img { max-width: min(92vw, 1100px); max-height: calc(100vh - 170px); border-radius: var(--radius-s); box-shadow: var(--shadow); object-fit: contain; }
 .lb figcaption { max-width: min(92vw, 1100px); font-weight: 700; line-height: 1.4; color: var(--ink); text-align: center; }
-.lb__tag { display: inline-block; margin-left: 4px; padding: 3px 10px; border-radius: 999px; background: var(--soft); border: 1px solid var(--line-2); color: var(--ink); font-size: 12px; font-weight: 600; line-height: 1.3; letter-spacing: .02em; vertical-align: 1px; white-space: nowrap; }
+.lb__tag { display: inline-block; margin-left: 4px; padding: 3px 10px; border-radius: 999px; background: var(--soft); border: 1px solid var(--line-2); color: var(--ink); font-size: 13px; font-weight: 600; line-height: 1.3; letter-spacing: .02em; vertical-align: 1px; white-space: nowrap; }
 .lb button { position: absolute; width: 52px; height: 52px; display: grid; place-items: center; border-radius: 50%; border: 1px solid var(--line-3); background: #fff; color: var(--ink); cursor: pointer; }
 .lb button:hover { border-color: var(--ink); }
 .lb__close { top: 18px; right: 18px; }
@@ -768,7 +766,7 @@ h3 { font-size: clamp(19px, 1.45vw, 22px); letter-spacing: -.01em; line-height: 
 .bauschritt__zoom:focus-visible { outline: none; }
 .bauschritt__zoom img { width: 100%; height: 100%; object-fit: cover; transition: transform .9s var(--ease); }
 .bauschritt__zoom:hover img { transform: scale(1.03); }
-.bauschritt__tag { position: absolute; z-index: 2; right: 10px; top: 10px; padding: 5px 10px; border-radius: 999px; background: rgba(255, 255, 255, .92); color: var(--ink); font: 600 12px/1.2 var(--font); letter-spacing: .02em; box-shadow: 0 1px 6px rgba(10, 20, 28, .14); pointer-events: none; }
+.bauschritt__tag { position: absolute; z-index: 2; right: 10px; top: 10px; padding: 5px 10px; border-radius: 999px; background: rgba(255, 255, 255, .92); color: var(--ink); font: 600 13px/1.2 var(--font); letter-spacing: .02em; box-shadow: 0 1px 6px rgba(10, 20, 28, .14); pointer-events: none; }
 .bauschritt__titel { grid-area: titel; margin: 18px 0 0; font-size: 19px; }
 .bauschritt__text { grid-area: text; margin: 6px 0 0; color: var(--muted); font-size: 16px; line-height: 1.55; }
 @media (max-width: 1099px) { .bauschritte__liste { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
@@ -781,6 +779,7 @@ h3 { font-size: clamp(19px, 1.45vw, 22px); letter-spacing: -.01em; line-height: 
 
 /* ---------- Werte ---------- */
 .values { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 32px clamp(24px, 3vw, 40px); }
+.values--2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 .value { padding-top: 24px; border-top: 1px solid var(--ink); }
 .value .i { width: 26px; height: 26px; margin-bottom: 14px; color: var(--brand); stroke-width: 2.2; }
 .value h3 { margin-bottom: 10px; }
@@ -913,7 +912,7 @@ h3 { font-size: clamp(19px, 1.45vw, 22px); letter-spacing: -.01em; line-height: 
 /* ---------- Fuss ---------- */
 /* Jede Firma mit ihrem eigenen Kontakt. Firmenseiten: Adresse | Kontakt | Seite | Schwesterfirma. Startseite: Adera | Partner | Immobilien. */
 .ftr { background: #e8edf0; border-top: 1px solid #d9e0e4; padding: clamp(48px, 6vw, 80px) 0 28px; font-size: 15px; line-height: 1.6; }
-.ftr__grid { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr) minmax(0, .8fr) minmax(0, 1.1fr); gap: 36px 40px; padding-bottom: 40px; border-bottom: 1px solid var(--line-2); }
+.ftr__grid { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr) minmax(0, .8fr); gap: 36px 40px; padding-bottom: 40px; border-bottom: 1px solid var(--line-2); }
 .ftr__grid--start { grid-template-columns: minmax(0, 1.3fr) repeat(2, minmax(0, 1fr)); }
 .ftr .ftr__titel { font-size: 13px; line-height: 1.4; letter-spacing: .12em; text-transform: uppercase; color: var(--muted); margin: 0 0 12px; }
 .ftr p { max-width: 42ch; margin: 0; color: var(--text); }
@@ -926,11 +925,6 @@ h3 { font-size: clamp(19px, 1.45vw, 22px); letter-spacing: -.01em; line-height: 
 .ftr .brand { margin-bottom: 20px; }
 .ftr__logos { display: flex; gap: 20px; align-items: center; margin-top: 22px; }
 .ftr__logos img { height: 46px; width: auto; }
-.ftr__sister { display: flex; flex-direction: column; gap: 2px; padding: 16px 18px; border: 1px solid #d9e0e4; border-radius: var(--radius); background: #fff; transition: border-color .2s; }
-.ftr__sister:hover { text-decoration: none; border-color: var(--line-3); }
-.ftr__sister small { color: var(--muted); font-size: 13px; }
-.ftr__sister b { color: var(--ink); }
-.ftr__sister span { color: var(--muted); }
 .ftr__bottom { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px 24px; padding-top: 20px; color: var(--muted); font-size: 14px; }
 .ftr__bottom nav { display: flex; gap: 22px; }
 .ftr__bottom a { display: inline-flex; align-items: center; min-height: 32px; color: var(--muted); }
@@ -1261,4 +1255,14 @@ a[href^="tel:"] small { white-space: normal; }
   .hero--bilder .hero__media { order: 0; aspect-ratio: 5 / 4; max-width: none; margin: 0; }
   .hero--bilder h1 { font-size: 30px; margin-bottom: 14px; }
   .hero--bilder .lead { display: none; }
+  .hero--bilder .hero__badge { max-width: calc(62% - 22px); }
+  /* Hinweis «Scrollen» weg, sonst liegt er auf dem Telefon-Knopf */
+  .seite-ganz .hero--seite .bau__weiter, .bau--auftakt[data-scroll] .bau__weiter { display: none; }
+  /* Bilder nicht höher als der Bildschirm */
+  .door__scene { height: 80svh; min-height: 0; }
+  .hs__item { width: auto; height: 80svh; }
+  :root:not(.seite-ganz) .hero--startbild .hero__start img { max-height: 80svh; }
+  /* Menü ohne Scrollen: Punkte 44 statt 56 px hoch */
+  .mnav a:not(.btn) { min-height: 44px; font-size: 18px; }
+  .mnav .btn { margin-top: 16px; }
 }

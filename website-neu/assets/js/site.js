@@ -259,7 +259,6 @@
     return '<div class="sec-head"><div>' + kicker(o.kicker) + '<h2' + (id ? ' id="' + id + '"' : '') + '>' + esc(o.titel) + '</h2></div>' +
       (o.text ? '<p class="lead">' + esc(o.text) + '</p>' : '') + '</div>';
   }
-  function other(key) { return key === 'haustechnik' ? 'immobilien' : 'haustechnik'; }
   function pageOf(key) {
     if (!LIVE.home) return key + '.html';
     return key === LIVE.home ? './' : 'https://www.' + LIVE.domain[key] + '/';
@@ -297,7 +296,6 @@
     var items = navItems(key, co);
     var home = co ? pageOf(key) : startOf();
     var label = co ? f.name + ', zur Startseite' : 'Adera, zur Startseite';
-    var o = co ? C[other(key)] : null;
     return '<a class="skip" href="#inhalt">Zum Inhalt springen</a>' +
       '<header class="hdr"><div class="wrap hdr__in">' + brandLink(co, home, label) +
       '<nav class="nav" aria-label="Hauptnavigation">' + items.map(function (x) { return '<a href="' + x.href + '">' + esc(x.t) + '</a>'; }).join('') + '</nav>' +
@@ -306,7 +304,6 @@
       '</div></header>' +
       '<nav class="mnav" id="mnav" aria-label="Navigation">' + items.map(function (x) { return '<a href="' + x.href + '">' + esc(x.t) + '</a>'; }).join('') +
       '<a class="btn" href="' + telHref(f.telefon) + '">' + icon('phone') + esc(f.telefon) + '</a>' +
-      (o ? '<p class="mnav__other">Auch an dieser Adresse: <a href="' + pageOf(other(key)) + '">' + esc(o.firma.name) + '</a></p>' : '') +
       '</nav>';
   }
 
@@ -829,8 +826,9 @@
   function values(co) {
     var V = co.werte || {};
     if (!V.aktiv) return '';
-    return '<section class="sec" id="werte"><div class="wrap"><h2 class="values-title">' + esc(V.titel) + '</h2><div class="values">' +
-      list(V.liste).map(function (x) { return '<div class="value">' + icon('check') + '<h3>' + esc(x.titel) + '</h3><p>' + esc(x.text) + '</p></div>'; }).join('') +
+    var L = list(V.liste);
+    return '<section class="sec" id="werte"><div class="wrap"><h2 class="values-title">' + esc(V.titel) + '</h2><div class="values' + (L.length === 2 ? ' values--2' : '') + '">' +
+      L.map(function (x) { return '<div class="value">' + icon('check') + '<h3>' + esc(x.titel) + '</h3><p>' + esc(x.text) + '</p></div>'; }).join('') +
       '</div></div></section>';
   }
 
@@ -913,13 +911,12 @@
         (PAGE !== 'start' && C.start.adresseText ? '<p>' + esc(C.start.adresseText) + '</p>' : '') + '</div>' + box('haustechnik', H) + box('immobilien', I) + '</div>' +
         '<div class="ftr__bottom"><span>© ' + year + ' ' + esc(H.firma.name) + ' und ' + esc(I.firma.name) + '</span>' + legalLinks() + '</div></div></footer>';
     }
-    var f = co.firma, o = C[other(key)];
-    /* Spalten: Firma mit Adresse | ihr Kontakt | Seite | Schwesterfirma (site.css «Fuss») */
+    var f = co.firma;
+    /* Spalten: Firma mit Adresse | ihr Kontakt | Seite (site.css «Fuss»). Kein Verweis auf die andere Firma: die zwei Firmen bleiben getrennt. */
     return '<footer class="ftr" id="fuss"><div class="wrap"><div class="ftr__grid">' +
       '<div>' + brandLink(co, pageOf(key), f.name) + addr(f) + '</div>' +
       '<div><h2 class="ftr__titel">Kontakt</h2><ul class="ftr__links"><li><a href="' + telHref(f.telefon) + '">' + esc(f.telefon) + '</a>' + (f.hinweis ? '<small>' + esc(f.hinweis) + '</small>' : '') + '</li><li><a href="' + esc(mailHref(f.email)) + '">' + esc(f.email) + '</a></li></ul></div>' +
       '<div><h2 class="ftr__titel">Inhalt</h2><ul class="ftr__links">' + navItems(key, co).map(function (x) { return '<li><a href="' + x.href + '">' + esc(x.t) + '</a></li>'; }).join('') + '</ul></div>' +
-      '<div><h2 class="ftr__titel">Auch an dieser Adresse</h2><a class="ftr__sister" href="' + pageOf(other(key)) + '"><small>Schwesterfirma</small><b>' + esc(o.firma.name) + '</b><span>' + esc(C.start[other(key)] ? C.start[other(key)].titel : '') + '</span></a></div>' +
       '</div><div class="ftr__bottom"><span>© ' + year + ' ' + esc(f.name) + '</span>' + legalLinks() + '</div></div></footer>';
   }
 
@@ -2458,14 +2455,25 @@
     [].forEach.call(D.querySelectorAll('form[data-firma]'), function (form) {
       var key = form.getAttribute('data-firma'), co = C[key], f = co.firma;
       var msg = form.querySelector('.form__msg'), btn = form.querySelector('[type=submit]');
-      function say(kind, html) { msg.hidden = false; msg.className = 'form__msg is-' + kind; msg.innerHTML = html; }
+      /* holen: Meldung in den sichtbaren Bereich holen (am Handy steht sie sonst oft unter dem Bildschirmrand) */
+      function say(kind, html, holen) {
+        msg.hidden = false; msg.className = 'form__msg is-' + kind; msg.innerHTML = html;
+        if (!holen) return;
+        var r = msg.getBoundingClientRect(), h = window.innerHeight || D.documentElement.clientHeight;
+        if (r.top < 0 || r.bottom > h) msg.scrollIntoView({ block: 'center', behavior: REDUCED ? 'auto' : 'smooth' });
+      }
+      /* Telefonnummer als Link, ohne Zeilenumbruch in der Nummer */
+      function telLink() { return '<a href="' + telHref(f.telefon) + '">' + esc(f.telefon).replace(/ /g, '&nbsp;') + '</a>'; }
       function fallback(reason) {
         var get = function (n) { var el = form.elements[n]; return el ? String(el.value || '').trim() : ''; };
         var body = ['thema', 'nachricht', 'vorname', 'nachname', 'email', 'telefon', 'plz', 'ort'].map(function (n) {
           var v = get(n); return v ? n.charAt(0).toUpperCase() + n.slice(1) + ': ' + v : '';
         }).filter(Boolean).join('\n');
         var href = 'mailto:' + f.email + '?subject=' + encodeURIComponent('Anfrage: ' + (get('thema') || 'Website')) + '&body=' + encodeURIComponent(body);
-        say('err', esc(reason || 'Die Anfrage konnte nicht gesendet werden.') + ' Sie können uns auch direkt schreiben: <a href="' + esc(href) + '">E-Mail an ' + esc(f.email) + '</a> oder anrufen: <a href="' + telHref(f.telefon) + '">' + esc(f.telefon) + '</a>.');
+        /* Steht die Nummer schon in der Meldung des Servers, wird sie dort zum Link und nicht nochmals angehängt */
+        var text = esc(reason || 'Die Anfrage konnte nicht gesendet werden.'), mitTel = text.indexOf(esc(f.telefon)) > -1;
+        if (mitTel) text = text.split(esc(f.telefon)).join(telLink());
+        say('err', text + ' Sie können uns auch direkt schreiben: <a href="' + esc(href) + '">E-Mail an ' + esc(f.email) + '</a>' + (mitTel ? '.' : ' oder anrufen: ' + telLink() + '.'), true);
       }
       /* Fehler am Feld: roter Rand, Text darunter, für Screenreader aria-invalid und aria-describedby. Leerer Text: weg. */
       function fehler(el, text) {
@@ -2505,14 +2513,14 @@
           say('err', 'Bitte prüfen Sie die markierten Felder.');
           return;
         }
-        if (PREVIEW || DEMO) { say('ok', 'Vorschau: Hier wird nichts gesendet. Auf der richtigen Website geht die Anfrage an ' + esc(f.email) + '.'); return; }
+        if (PREVIEW || DEMO) { say('ok', 'Vorschau: Hier wird nichts gesendet. Auf der richtigen Website geht die Anfrage an ' + esc(f.email) + '.', true); return; }
         btn.disabled = true;
         var fd = new FormData(form);
         fd.append('firma', key);
         fetch('api/kontakt.php', { method: 'POST', body: fd, headers: { Accept: 'application/json' } })
           .then(function (r) { return r.json().catch(function () { return { ok: false }; }); })
           .then(function (j) {
-            if (j && j.ok) { form.reset(); say('ok', 'Danke. Ihre Anfrage ist bei uns angekommen. Wir melden uns so bald wie möglich.'); }
+            if (j && j.ok) { form.reset(); say('ok', 'Danke. Ihre Anfrage ist bei uns angekommen. Wir melden uns so bald wie möglich.', true); }
             else fallback(j && j.error);
           })
           .catch(function () { fallback(); })

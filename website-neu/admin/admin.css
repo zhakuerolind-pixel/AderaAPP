@@ -276,3 +276,10 @@ select.in { appearance: none; -webkit-appearance: none; padding-right: 32px; bac
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { transition: none !important; animation: none !important; scroll-behavior: auto !important; }
 }
+
+/* Handy und Tablet: Tippflächen mindestens 44 px */
+@media (max-width: 860px), (pointer: coarse) {
+  .nav__a { min-height: 44px; }
+  .ibtn { width: 44px; height: 44px; }
+  .btn--sm { min-height: 44px; }
+}
