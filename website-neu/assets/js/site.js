@@ -888,10 +888,10 @@
       /* mit Bild: Foto oder Visualisierung (mit Hinweis), sonst die Zeichnung */
       var hw = String(t.hinweis || '').trim();
       var szene = t.bild
-        ? '<div class="door__scene door__scene--foto">' + pic(t.bild, altFor(co, t.bild) || (t.alt && typeof t.alt === 'object' ? String(t.alt[t.bild] || '') : ''), '(max-width: 900px) 100vw, 50vw', false, true) +
+        ? '<div class="door__scene door__scene--foto">' + pic(t.bild, altFor(co, t.bild) || (t.alt && typeof t.alt === 'object' ? String(t.alt[t.bild] || '') : ''), '(max-width: 900px) 100vw, 50vw', true, true) +
           (hw ? '<span class="hero__tag">' + esc(hw) + '</span>' : '') + '</div>'
         : '<div class="door__scene" data-door="' + k + '"><canvas aria-hidden="true"></canvas></div>';
-      return '<a class="door" href="' + pageOf(k) + '" style="' + brandStyle(co.design) + '">' + szene +
+      return '<a class="door' + (t.bild ? ' door--foto' : '') + '" data-firma="' + k + '" href="' + pageOf(k) + '" style="' + brandStyle(co.design) + '">' + szene +
         '<div class="door__body">' + kicker(t.kicker) + '<h2>' + esc(t.titel) + '</h2><p>' + esc(t.text) + '</p>' +
         '<span class="door__go">' + esc(t.button) + icon('arrow') + '</span></div></a>';
     };

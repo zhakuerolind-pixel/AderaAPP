@@ -879,6 +879,28 @@ h3 { font-size: clamp(19px, 1.45vw, 22px); letter-spacing: -.01em; line-height: 
 .door:hover .door__go .i { transform: translateX(4px); }
 .door__hint { position: absolute; top: 20px; left: 22px; z-index: 2; padding: 7px 12px; border-radius: 999px; background: rgba(255, 255, 255, .85); font-size: 13px; font-weight: 700; color: var(--muted); }
 @media (max-width: 900px) { .split { flex-direction: column; } .door { flex: none; min-height: 0; } .door__scene { height: 62vw; min-height: 260px; flex: none; } }
+/* PC: Türen mit Foto als Bildkacheln. Foto über die ganze Kachel, Firma, Titel und Link unten weiss auf dem Foto
+   (wie der Startbereich der Firmenseiten). So hoch, dass beide Titel und Links im ersten Bildschirm stehen. */
+@media (min-width: 901px) {
+  .intro { padding: clamp(36px, 4.5vw, 72px) 0 clamp(28px, 2.8vw, 40px); }
+  .split { gap: 24px; }
+  .door--foto { min-height: clamp(380px, calc(100vh - 474px), 600px); min-height: clamp(380px, calc(100svh - 474px), 600px); background: #2b3136; color: #fff; }
+  .door--foto .door__scene--foto { position: absolute; inset: 0; margin: 0; border-radius: 0; min-height: 0; }
+  .door--foto .door__scene--foto::after { content: ""; position: absolute; inset: 0; pointer-events: none;
+    background: linear-gradient(0deg, rgba(10, 20, 28, .82) 0%, rgba(10, 20, 28, .56) 40%, rgba(10, 20, 28, 0) 70%); }
+  .door--foto .door__body { margin-top: auto; padding: 0 clamp(24px, 3vw, 40px) clamp(24px, 2.6vw, 36px); }
+  .door--foto .door__body .kicker { color: #fff; }
+  .door--foto .door__body .kicker::before { background: #fff; }
+  .door--foto .door__body h2 { color: #fff; margin-bottom: 8px; }
+  .door--foto .door__body p { color: rgba(255, 255, 255, .92); margin-bottom: 18px; }
+  .door--foto .door__go { color: #fff; }
+  .door--foto .door__go .i { background: #fff; color: var(--brand-ink); }
+  .door--foto:hover { box-shadow: var(--shadow); }
+}
+/* Immobilien: Ausschnitt nach oben, damit das Haus statt der Strasse zu sehen ist (auf dieses Foto abgestimmt) */
+.door[data-firma="immobilien"] .door__scene--foto img { object-position: 50% 12%; }
+/* Kleine Handys (320 px): die Firmenwahl beginnt schon im ersten Bildschirm */
+@media (max-width: 374px) { .intro { padding-top: 28px; } .intro h1 { font-size: 32px; } .intro .lead { display: none; } }
 .twin { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px; }
 .twin__card { display: flex; flex-direction: column; padding: clamp(24px, 3vw, 36px); border-radius: var(--radius); border: 1px solid var(--line); background: #fff; }
 .twin__card h3 { margin-bottom: 14px; }
