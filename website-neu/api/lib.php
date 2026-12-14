@@ -560,7 +560,45 @@ function content_valid($content): bool
 }
 
 /**
+ * Mitgelieferte Inhalte (content/standard.js, gibt es nur im Livebetrieb) unter die im Admin
+ * gespeicherten legen. So fehlt nach einem Update nichts, was neu dazugekommen ist (z.B. ein
+ * neuer Bereich), auch wenn im Admin schon gespeichert wurde. Was gespeichert ist, gilt immer,
+ * auch leere Felder, «aus» und gelöschte Bilder; Listen werden nie gemischt.
+ */
+function content_with_standard(stdClass $content): stdClass
+{
+    if (!is_file(CONTENT_STANDARD)) {
+        return $content;
+    }
+    $raw = @file_get_contents(CONTENT_STANDARD);
+    $json = is_string($raw) ? content_js_extract($raw) : null;
+    $standard = $json !== null ? content_decode($json) : null;
+    if ($standard === null) {
+        error_log('Admin: content/standard.js ist beschädigt, die gespeicherten Inhalte gelten allein.');
+        return $content;
+    }
+    return content_merge($standard, $content);
+}
+
+/** $saved über $base legen: Objekte Feld für Feld, alles andere (auch Listen) nimmt $saved. */
+function content_merge(stdClass $base, stdClass $saved): stdClass
+{
+    $out = clone $saved;
+    foreach (get_object_vars($base) as $key => $value) {
+        $key = (string) $key;
+        if (!property_exists($saved, $key)) {
+            $out->{$key} = $value;
+        } elseif ($value instanceof stdClass && $saved->{$key} instanceof stdClass) {
+            $out->{$key} = content_merge($value, $saved->{$key});
+        }
+    }
+    return $out;
+}
+
+/**
  * Aktuelle Inhalte lesen: content.json, sonst (fehlt oder beschädigt) content.js.
+ * Im Livebetrieb liegen darunter die mitgelieferten Inhalte (content/standard.js, siehe
+ * content_with_standard). Nie gespeichert: nur die mitgelieferten Inhalte.
  * $mtime erhält das Änderungsdatum der gelesenen Datei. null = keine Inhalte gefunden.
  * Bricht mit 500 ab, wenn eine Datei da ist, aber nicht gelesen werden kann.
  */
@@ -573,7 +611,7 @@ function content_load(int &$mtime = 0): ?stdClass
         $content = is_string($raw) ? content_decode($raw) : null;
         if ($content !== null) {
             $mtime = (int) filemtime(CONTENT_JSON);
-            return $content;
+            return content_with_standard($content);
         }
         error_log('Admin: content/content.json ist beschädigt, lese content/content.js.');
     }
@@ -584,7 +622,7 @@ function content_load(int &$mtime = 0): ?stdClass
         $content = $json !== null ? content_decode($json) : null;
         if ($content !== null) {
             $mtime = (int) filemtime(CONTENT_JS);
-            return $content;
+            return content_with_standard($content);
         }
     }
     // Livebetrieb: content.js ist nicht im Git, damit Updates die Inhalte aus dem Admin

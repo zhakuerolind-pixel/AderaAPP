@@ -52,11 +52,11 @@ ErrorDocument 404 /404.html
   RewriteRule ^api/(lib|config)\.php$ - [R=404,L]
 
   # ---------------------------------------------------------------------------
-  # 3. Inhalte aus dem Admin: Fehlt content/content.js (frisch aufgeschaltet, noch
-  #    nie gespeichert), werden die mitgelieferten Standardinhalte geladen.
+  # 3. Inhalte für die Seiten und den Admin: content/content.js kommt aus api/inhalte.php.
+  #    Das nimmt die Inhalte aus dem Admin und legt die mitgelieferten darunter
+  #    (content/standard.js). Nie gespeichert: nur die mitgelieferten Inhalte.
   # ---------------------------------------------------------------------------
-  RewriteCond %{REQUEST_FILENAME} !-f
-  RewriteRule ^content/content\.js$ content/standard.js [L]
+  RewriteRule ^content/content\.js$ api/inhalte.php [L]
 
   # ---------------------------------------------------------------------------
   # 4. robots.txt, sitemap.xml und Fehlerseite je Domain

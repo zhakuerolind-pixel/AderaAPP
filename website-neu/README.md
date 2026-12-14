@@ -53,7 +53,7 @@ Keine Cookies, keine Tracker, keine fremden Schriften oder Skripte.
 ### Zweig «live» und Updates
 
 - `werkzeuge/live/veroeffentlichen.sh --push` baut den Zweig `live` aus diesem Ordner. Was dort steht, ist online.
-- Im Zweig `live` fehlt `content/content.js`, dafür gibt es `content/standard.js`. Fehlt `content.js` auf dem Server, liefert der Server `standard.js` aus (`.htaccess`), bis im Admin das erste Mal gespeichert wird.
+- Im Zweig `live` fehlt `content/content.js`, dafür gibt es `content/standard.js`. Auf dem Server kommt `content/content.js` immer aus `api/inhalte.php` (`.htaccess`): Nie gespeichert sind es die Inhalte aus `standard.js`. Nach dem Speichern sind es die Inhalte aus dem Admin, und darunter liegen die aus `standard.js`. Bereiche, die ein Update neu bringt, sind so sofort da. Was im Admin gespeichert ist, gilt immer, auch leere Felder und ausgeschaltete Bereiche; Listen werden nie gemischt.
 - Nur auf dem Server und nie im Git: `content/content.js`, `content/content.json`, `content/backups/`, `uploads/`, `api/daten/` (Passwort, Sitzungen). Ein Update überschreibt deshalb nie, was im Admin gespeichert wurde.
 - Ohne Plesk Git (z.B. FTP): den Inhalt des Zweigs `live` hochladen. Die Ordner oben nie überschreiben.
 
@@ -77,7 +77,7 @@ Der Admin läuft dann «ohne Server»: Änderungen bleiben im Browser. Unter *Ve
 
 ### Updates aus dem Git
 
-Der Admin schreibt `content/content.js` auf dem Server. Diese Datei ist im Zweig `live` nicht enthalten, ein Update überschreibt sie also nicht (siehe «Zweig live und Updates»). Neue Standardtexte aus dem Git erscheinen deshalb nicht von selbst, wenn im Admin schon einmal gespeichert wurde. Dann im Admin anpassen.
+Der Admin schreibt `content/content.js` auf dem Server. Diese Datei ist im Zweig `live` nicht enthalten, ein Update überschreibt sie also nicht (siehe «Zweig live und Updates»). Neue Bereiche aus einem Update erscheinen trotzdem (`api/inhalte.php`). Geänderte Texte in Bereichen, die im Admin schon gespeichert sind, erscheinen nicht von selbst: Dann im Admin anpassen.
 
 ## Videos für Social Media
 
