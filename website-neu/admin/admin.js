@@ -16,10 +16,10 @@
   var KURZ = { haustechnik: 'Haustechnik', immobilien: 'Immobilien' };
   var MAIL = { haustechnik: 'info@aderapartner.ch', immobilien: 'info@aderaimmobilien.ch' };
   /* mitgelieferte Fotos (assets/img/<name>-600|900|1200.jpg) */
-  var FOTOS = ['bad-beton', 'bad-hell-dusche', 'bad-marmor-schwarz', 'bad-rundspiegel-dusche', 'baugrube-leitungen',
-    'doppellavabo-rundspiegel', 'dusche-armatur-bronze', 'dusche-nischen', 'gaeste-wc-holz', 'heizraum', 'kueche-armatur-schwarz',
-    'kueche-spuele', 'lavabo-rundspiegel-blau', 'service-technik', 'wanne-ecke-hell', 'wanne-marmor', 'waschtisch-blau-led',
-    'waschtisch-rundspiegel-hell', 'waschtisch-schale-messing', 'wc-schwarz-nische', 'wc-waschtisch-bronze'];
+  var FOTOS = ['karte-heizung-waermepumpen', 'karte-lueftung-gitter', 'karte-sanitaer-wc', 'karte-badumbau-eiche',
+    'karte-planung-decke-oben', 'karte-service-technikraum', 'bad-beton-v2', 'bad-marmor-schwarz-v2', 'bad-rundspiegel-dusche-v3',
+    'decke-lueftungsrohre-buendel-oben', 'doppellavabo-rundspiegel-v2', 'dusche-armatur-bronze-v2', 'gaeste-wc-holz-v2', 'heizraum-v3',
+    'kueche-armatur-schwarz-v2', 'kueche-spuele-v2', 'wanne-ecke-hell-v2', 'wanne-marmor-v2', 'waschtisch-blau-led-v2', 'baustelle-banner'];
   var ICONS = [['heizung', 'Heizung'], ['lueftung', 'Lüftung'], ['sanitaer', 'Sanitär'], ['bad', 'Bad'], ['planung', 'Planung'],
     ['service', 'Service'], ['grundstueck', 'Grundstück'], ['verkauf', 'Verkauf'], ['vermietung', 'Vermietung'],
     ['bewertung', 'Bewertung'], ['umbau', 'Umbau'], ['phone', 'Telefon'], ['doc', 'Dokument'], ['route', 'Route'], ['clock', 'Uhr'], ['check', 'Haken']];
