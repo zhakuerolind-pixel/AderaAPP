@@ -151,6 +151,8 @@
     });
     /* neuer Bereich «Referenzen» Immobilien (gleich wie in site.js) */
     if (c.immobilien && c.immobilien.projekte === undefined && def && def.immobilien && def.immobilien.projekte) c.immobilien.projekte = clone(def.immobilien.projekte);
+    /* neuer Bereich «Bauschritte» Immobilien, Bauablauf in Fotos (gleich wie in site.js) */
+    if (c.immobilien && c.immobilien.bauablauf === undefined && def && def.immobilien && def.immobilien.bauablauf) c.immobilien.bauablauf = clone(def.immobilien.bauablauf);
     return c;
   }
   function lines(s) { return String(s || '').split(/\r?\n/).map(function (x) { return x.trim(); }).filter(Boolean); }
@@ -465,6 +467,7 @@
       def(k + '-ablauf', g, 'Bauablauf', k, 'ablauf', function () { return buildStory(k); }, { flag: 'story' });
       def(k + '-zahlen', g, 'Zahlen', k, 'zahlen', function () { return buildZahlen(k); }, { flag: 'zahlen' });
       if (k === 'immobilien') def(k + '-referenzen', g, 'Referenzen', k, 'projekte', function () { return buildReferenzen(k); }, { flag: 'projekte' });
+      if (k === 'immobilien') def(k + '-bauschritte', g, 'Bauschritte', k, 'bauablauf', function () { return buildBauschritte(k); }, { flag: 'bauablauf' });
       def(k + '-angebot', g, 'Angebot', k, 'angebot', function () { return buildAngebot(k); });
       def(k + '-band', g, k === 'haustechnik' ? 'Störungsdienst' : 'Hinweis-Band', k, 'band', function () { return buildBand(k); }, { flag: 'band' });
       if (k === 'haustechnik') def(k + '-projekte', g, 'Projektfotos', k, 'projekte', function () { return buildProjekte(k); }, { flag: 'projekte' });
@@ -1105,6 +1108,23 @@
         }
       })];
   }
+  /* Bauablauf in Fotos: nummerierte Schritte mit Foto, Titel, Datum und einem Satz (steht nach den Referenzen) */
+  function buildBauschritte(k) {
+    var B = obj(S.c[k], 'bauablauf');
+    return [aktiv(B), grp('Text', null, [txt(B, 'kicker', 'Kleine Zeile', { ph: 'z.B. Bauablauf Würenlingen' }), area(B, 'titel', 'Titel', { rows: 2 }), area(B, 'text', 'Text')]),
+      listEd(B, 'liste', 'Schritte', {
+        item: 'Schritt', open: false, num: true, thumb: function (it) { return it.bild; },
+        hint: 'In der Reihenfolge des Baus, die Nummern setzt die Website. Am besten Fotos im Querformat 4:3. Nur eigene Fotos, keine Gesichter, keine Autokennzeichen, keine fremden Logos und keine Schilder der Adera Partner GmbH.',
+        make: function () { return { bild: '', titel: '', datum: '', text: '', alt: '', hinweis: 'Foto' }; },
+        fields: function (it, i, re) {
+          return [media(it, 'bild', 'Foto', 'image', { on: re }), txt(it, 'titel', 'Titel', { ph: 'z.B. Rohbau' }),
+            txt(it, 'datum', 'Datum', { ph: 'z.B. Februar 2024', hint: 'Nur wenn bekannt. Sonst leer lassen.' }),
+            area(it, 'text', 'Text', { rows: 2, hint: 'Ein kurzer Satz.' }),
+            txt(it, 'alt', 'Bildbeschrieb', { hint: 'Was auf dem Foto zu sehen ist. Für Suchmaschinen und Screenreader.' }),
+            txt(it, 'hinweis', 'Hinweis im Bild', { list: ['Foto', 'Visualisierung'], hint: 'Echte Fotos: «Foto». Mit KI erstellte oder bearbeitete Bilder: «Visualisierung».' })];
+        }
+      })];
+  }
   function buildZahlen(k) {
     var Z = obj(S.c[k], 'zahlen'), im = k === 'immobilien';
     return [aktiv(Z), grp('Text', null, [txt(Z, 'kicker', 'Kleine Zeile'), area(Z, 'titel', 'Titel', { rows: 2 })]),
@@ -1432,6 +1452,10 @@
       if (val(seo.titel).length > 60) w(k + '-google', n + ': Der Titel für Google ist länger als 60 Zeichen.', true);
       if (val(seo.beschreibung).length > 160) w(k + '-google', n + ': Die Beschreibung für Google ist länger als 160 Zeichen.', true);
       if (contrast(d.farbeDunkel, '#ffffff') < 4.5) w(k + '-firma', n + ': Die dunkle Farbe ist auf Weiss schlecht lesbar.', true);
+    });
+    var BA = (c.immobilien || {}).bauablauf;
+    if (BA && BA.aktiv && Array.isArray(BA.liste)) BA.liste.forEach(function (x) {
+      if (x && val(x.bild).trim() && !val(x.alt).trim()) w('immobilien-bauschritte', 'Adera Immobilien AG: Beim Schritt «' + (val(x.titel).trim() || 'ohne Titel') + '» fehlt der Bildbeschrieb.');
     });
     if (!val((c.rechtliches || {}).hoster).trim()) w('recht-datenschutz', 'Datenschutz: Der Hosting-Anbieter fehlt.');
     if (!val(((c.immobilien || {}).design || {}).logo)) w('immobilien-firma', 'Adera Immobilien AG: Kein eigenes Logo, es wird das Adera-Zeichen gezeigt.', true);

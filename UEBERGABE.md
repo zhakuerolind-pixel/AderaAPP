@@ -63,6 +63,7 @@ Seit 13.12.2026 zeigen beide Seiten nur noch eigene Fotos. KI wird nur noch gebr
   - Nicht mehr gezeigt werden die alten KI-Dateien `leistung-heizung`, `leistung-lueftung`, `leistung-sanitaer`, `leistung-planung`, `leistung-service`, `neubau-fertig` und `neubau-rohbau`.
   - `startbild-duschanlage-*`: Duschanlage, nur gerade gerichtet.
   - `assets/referenzen/`: Würenlingen (fertig 2024) und Klingnau (fertig 2026).
+  - `assets/wuerenlingen-bau/`: Bauablauf Würenlingen in sieben Schritten (Seite Immobilien, im Admin «Bauschritte»). Fremde Schriftzüge und Logos (z.B. des Gerüstbauers), Flaschen und ein Sack sind klassisch wegretuschiert, je höchstens 1 % der Bildfläche.
 - Eigene Fotos mit KI bearbeitet (Hinweis «Visualisierung»):
   - Würenlingen: Hecke statt Kunststoff-Sichtschutz in `assets/wuerenlingen/` und `assets/referenzen/wuerenlingen-*`.
   - Abendbilder mit Licht und der Film `assets/filme/wuerenlingen`: Kamerafahrt und Abend aus den eigenen Fotos.

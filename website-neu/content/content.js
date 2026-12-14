@@ -482,6 +482,21 @@ window.ADERA_CONTENT = {
         { "bild": "assets/referenzen/klingnau-gartenseite-sichtschutz.webp", "gross": "assets/referenzen/klingnau-gartenseite-sichtschutz-gross.webp", "titel": "Klingnau · Reihenhäuser · fertig 2026 · verkauft", "alt": "Gartenseite der Reihenhäuser in Klingnau mit weissen und beigen Fassaden, dunklen Fensterrahmen, grossen Fensterfronten im Erdgeschoss und dunklen Sichtschutzwänden zwischen den Sitzplätzen.", "hinweis": "Foto" }
       ]
     },
+    "bauablauf": {
+      "aktiv": true,
+      "kicker": "Bauablauf Würenlingen",
+      "titel": "So ist das Haus in Würenlingen entstanden.",
+      "text": "Vom Aushub bis zum fertigen Mehrfamilienhaus.",
+      "liste": [
+        { "bild": "assets/wuerenlingen-bau/01-aushub.webp", "klein": "assets/wuerenlingen-bau/01-aushub-600.webp", "titel": "Aushub", "datum": "", "text": "Die Baugrube wird ausgehoben.", "alt": "Ausgehobene Baugrube an einem sonnigen Tag. Oben links ein gelber Raupenbagger, vorne liegen Holzpfähle und eine Baggerschaufel, hinter dem Bauzaun Nachbarhäuser.", "hinweis": "Foto" },
+        { "bild": "assets/wuerenlingen-bau/02-fundamente.webp", "klein": "assets/wuerenlingen-bau/02-fundamente-600.webp", "titel": "Fundamente", "datum": "", "text": "Die Fundamente sind betoniert, die Armierung liegt bereit.", "alt": "Baugrube mit betonierten Fundamenten, darauf Bündel von Armierungseisen und gelbe Schalungsbretter, dazu Messgeräte auf Stativen. Die Böschung links ist mit Folie abgedeckt, oben hinter dem Bauzaun ein Nachbarhaus.", "hinweis": "Foto" },
+        { "bild": "assets/wuerenlingen-bau/03-bodenplatte.webp", "klein": "assets/wuerenlingen-bau/03-bodenplatte-600.webp", "titel": "Bodenplatte", "datum": "", "text": "Die Armierung der Bodenplatte ist verlegt.", "alt": "Verlegte Armierung der Bodenplatte, links stehen Anschlusseisen, schräg durch das Bild läuft ein langes, helles Betonteil. Hinten die Wand der Baugrube.", "hinweis": "Foto" },
+        { "bild": "assets/wuerenlingen-bau/04-rohbau.webp", "klein": "assets/wuerenlingen-bau/04-rohbau-600.webp", "titel": "Rohbau", "datum": "", "text": "Das Erdgeschoss steht, die Decke darüber ist noch abgestützt.", "alt": "Rohbau des Erdgeschosses mit Wänden aus Beton und Backstein. Unter der Decke stehen gelbe Schalungsträger und Stützen, vorne liegt Baumaterial, hinten Nachbarhäuser unter blauem Himmel.", "hinweis": "Foto" },
+        { "bild": "assets/wuerenlingen-bau/05-geruest.webp", "klein": "assets/wuerenlingen-bau/05-geruest-600.webp", "titel": "Gerüst", "datum": "", "text": "Die Wände aus Beton und Backstein stehen, das Haus ist eingerüstet.", "alt": "Rohbau mit Gerüst unter bedecktem Himmel. Die Wände sind aus Beton und Backstein, die Fensteröffnungen noch leer. Davor stehen mehrere Gerüstlagen mit Geländern.", "hinweis": "Foto" },
+        { "bild": "assets/wuerenlingen-bau/06-innenausbau.webp", "klein": "assets/wuerenlingen-bau/06-innenausbau-600.webp", "titel": "Innenausbau", "datum": "", "text": "Als Nächstes werden Platten und Parkett verlegt.", "alt": "Wohnraum im Innenausbau: weisse Wände, in der Decke Aussparungen für Leuchten, auf dem Unterlagsboden liegt ein Kabel. Rechts eine grosse Schiebetür zum Balkon, über den Fenstern blaue Bänder, draussen steht noch das Gerüst.", "hinweis": "Foto" },
+        { "bild": "assets/wuerenlingen-bau/07-fertig.webp", "klein": "assets/wuerenlingen-bau/07-fertig-600.webp", "titel": "Fertig", "datum": "2024", "text": "Das Mehrfamilienhaus ist fertig.", "alt": "Das fertige Mehrfamilienhaus mit weissem Verputz und einem verglasten Treppenhaus über alle Geschosse, unter blauem Himmel mit Wolken.", "hinweis": "Foto" }
+      ]
+    },
     "leistungen": {
       "kicker": "Angebot",
       "titel": "Für Eigentümer, Käufer und Mieter.",
