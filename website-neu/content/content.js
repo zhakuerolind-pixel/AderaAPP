@@ -18,17 +18,21 @@ window.ADERA_CONTENT = {
       "titel": "Haustechnik",
       "text": "Heizung, Lüftung, Sanitär, Planung und Service. Für Neubauten, Umbauten und bestehende Häuser.",
       "button": "Zur Haustechnik",
-      "bild": "assets/img/bad-hell-dusche-900.jpg"
+      "bild": "assets/img/wanne-ecke-hell-v2-900.jpg",
+      "alt": {
+        "assets/img/wanne-ecke-hell-v2-900.jpg": "Freistehende Badewanne mit Standarmatur in der Ecke eines Bads unter der Dachschräge"
+      },
+      "hinweis": ""
     },
     "immobilien": {
       "kicker": "Adera Immobilien AG",
       "titel": "Immobilien",
       "text": "Projektentwicklung, Umbau, Verkauf, Vermietung und Bewertung. Wir kaufen zudem Grundstücke und Liegenschaften.",
       "button": "Zu den Immobilien",
-      "bild": "assets/referenzen/reihenhaeuser-gaerten.webp",
-      "hinweis": "",
+      "bild": "assets/img/wuerenlingen-ecke-karte-900.jpg",
+      "hinweis": "Visualisierung auf Basis eigener Fotos",
       "alt": {
-        "assets/referenzen/reihenhaeuser-gaerten.webp": "Neubau in Klingnau mit hellen Fassaden und neu angelegten Gärten hinter einer Mauer aus Natursteinblöcken"
+        "assets/img/wuerenlingen-ecke-karte-900.jpg": "Mehrfamilienhaus in Würenlingen mit weissem Verputz, dunklen Fensterrahmen und grauem Treppenhausturm mit Glasfront. Die Hecke vorne ist mit KI ergänzt."
       }
     },
     "adresseTitel": "Kontakt",
@@ -83,8 +87,8 @@ window.ADERA_CONTENT = {
       },
       "effekt": "",
       "tropfen": { "bild": "assets/img/armatur-spuele.webp", "alt": "Armatur und Spüle aus Chromstahl", "x": 49.3, "y": 38.7, "boden": 80, "groesse": 1.55 },
-      "bild1": "assets/img/bad-marmor-schwarz-900.jpg",
-      "bild2": "assets/img/wanne-ecke-hell-900.jpg",
+      "bild1": "assets/img/bad-marmor-schwarz-v2-900.jpg",
+      "bild2": "assets/img/heizraum-v3-900.jpg",
       "punkte": "Mitglied bei suissetec\nLehrbetrieb\nFamilienbetrieb, gegründet 2022\nStörungsdienst rund um die Uhr"
     },
     "laufband": "",
@@ -158,7 +162,7 @@ window.ADERA_CONTENT = {
         }
       ],
       "hinweis": "Visualisierung",
-      "schlussbild": "assets/img/bad-marmor-schwarz-900.jpg",
+      "schlussbild": "assets/img/bad-marmor-schwarz-v2-900.jpg",
       "schlussText": "Echtes Projekt von uns",
       "schritte": [
         { "titel": "Rohbau", "text": "Wände und Decke stehen. Jetzt kommt die Haustechnik, und zwar bevor der Plattenleger auf der Baustelle ist." },
@@ -189,12 +193,12 @@ window.ADERA_CONTENT = {
       "titel": "Drei Gewerke aus einem Betrieb.",
       "text": "Sie können Heizung, Lüftung und Sanitär zusammen bei uns in Auftrag geben. Die Arbeiten stimmen wir aufeinander ab.",
       "liste": [
-        { "icon": "heizung", "titel": "Heizung und Wärmepumpen", "text": "Bevor wir eine Öl- oder Gasheizung durch eine Wärmepumpe ersetzen, bestimmen wir die nötige Heizleistung. In Neubauten installieren wir die ganze Heizung.", "thema": "Heizung oder Wärmepumpe", "bild": "assets/img/foto-heizung-waermepumpen-900.jpg", "alt": "Zwei Wärmepumpen-Aussengeräte auf einem Betonsockel vor der Hausfassade", "hinweis": "", "film": "assets/clips/leistung-heizung.mp4", "filmHinweis": "Visualisierung" },
-        { "icon": "lueftung", "titel": "Lüftung", "text": "Wir installieren Komfortlüftungen in Wohnungen und Einfamilienhäusern und planen Lüftungsanlagen für Gewerbebauten. Bestehende Anlagen warten wir ebenfalls.", "thema": "Lüftung", "bild": "assets/img/foto-lueftung-decke-900.jpg", "alt": "Blaue Lüftungsrohre auf der Bewehrung der Geschossdecke vor dem Betonieren", "hinweis": "", "film": "assets/clips/leistung-lueftung.mp4", "filmHinweis": "Visualisierung" },
-        { "icon": "sanitaer", "titel": "Sanitär", "text": "Wir verlegen im Neubau Trinkwasser- und Abwasserleitungen und montieren WC, Lavabo und Dusche. Alte Leitungen ersetzen wir auch in bewohnten Häusern.", "thema": "Sanitär", "bild": "assets/img/foto-sanitaer-vorwand-retusche-900.jpg", "alt": "Vorwandinstallation im Rohbau mit WC-Element, Fallleitung und blauen Lüftungsrohren", "hinweis": "Visualisierung", "film": "assets/clips/leistung-sanitaer.mp4", "filmHinweis": "Visualisierung" },
-        { "icon": "bad", "titel": "Badumbau", "text": "Wir übernehmen die Sanitärarbeiten beim Umbau Ihres Bads. Auf Wunsch koordinieren wir den ganzen Umbau mit Plattenleger, Elektriker und Maler.", "thema": "Badumbau", "bild": "assets/img/leistung-bad-900.jpg", "alt": "Badezimmer in Betonoptik mit Badewanne, Waschtisch aus Holz und schwarzen Armaturen", "hinweis": "", "film": "assets/clips/leistung-bad.mp4", "filmHinweis": "Visualisierung" },
-        { "icon": "planung", "titel": "Planung", "text": "Wir planen Heizung, Lüftung und Sanitär für Neu- und Umbauten. Die Arbeiten können wir danach selbst ausführen.", "thema": "Planung", "bild": "assets/img/foto-planung-neubau-900.jpg", "alt": "Rohbau mit Kran: Lüftungs- und Elektrorohre auf der Bewehrung der Geschossdecke", "hinweis": "", "film": "assets/clips/leistung-planung.mp4", "filmHinweis": "Visualisierung" },
-        { "icon": "service", "titel": "Service und Wartung", "text": "Wir warten Heizungen und Lüftungsanlagen und beheben Störungen. Zudem reparieren wir Armaturen und Spülkästen.", "thema": "Störung oder Reparatur", "bild": "assets/img/service-technik-900.jpg", "alt": "Technikraum mit Pumpe, Steuerung und Leitungen an der Betonwand", "hinweis": "" }
+        { "icon": "heizung", "titel": "Heizung und Wärmepumpen", "text": "Bevor wir eine Öl- oder Gasheizung durch eine Wärmepumpe ersetzen, bestimmen wir die nötige Heizleistung. In Neubauten installieren wir die ganze Heizung.", "thema": "Heizung oder Wärmepumpe", "bild": "assets/img/karte-heizung-waermepumpen-900.jpg", "alt": "Zwei Wärmepumpen-Aussengeräte auf einem Betonsockel vor der Hausfassade", "hinweis": "" },
+        { "icon": "lueftung", "titel": "Lüftung", "text": "Wir installieren Komfortlüftungen in Wohnungen und Einfamilienhäusern und planen Lüftungsanlagen für Gewerbebauten. Bestehende Anlagen warten wir ebenfalls.", "thema": "Lüftung", "bild": "assets/img/karte-lueftung-gitter-900.jpg", "alt": "Weisses Lüftungsgitter an einer hellen Wand", "hinweis": "" },
+        { "icon": "sanitaer", "titel": "Sanitär", "text": "Wir verlegen im Neubau Trinkwasser- und Abwasserleitungen und montieren WC, Lavabo und Dusche. Alte Leitungen ersetzen wir auch in bewohnten Häusern.", "thema": "Sanitär", "bild": "assets/img/karte-sanitaer-wc-900.jpg", "alt": "Schwarzes Dusch-WC vor einer Wand in Travertinoptik, darüber eine schwarze Betätigungsplatte", "hinweis": "" },
+        { "icon": "bad", "titel": "Badumbau", "text": "Wir übernehmen die Sanitärarbeiten beim Umbau Ihres Bads. Auf Wunsch koordinieren wir den ganzen Umbau mit Plattenleger, Elektriker und Maler.", "thema": "Badumbau", "bild": "assets/img/karte-badumbau-eiche-900.jpg", "alt": "Helles Bad mit bodenebener Dusche, Wand-WC und Waschtisch aus hellem Holz", "hinweis": "" },
+        { "icon": "planung", "titel": "Planung", "text": "Wir planen Heizung, Lüftung und Sanitär für Neu- und Umbauten. Die Arbeiten können wir danach selbst ausführen.", "thema": "Planung", "bild": "assets/img/karte-planung-decke-oben-900.jpg", "alt": "Geschossdecke vor dem Betonieren, von oben: Lüftungsrohre mit Verteiler und weitere Leitungen auf der Bewehrung", "hinweis": "" },
+        { "icon": "service", "titel": "Service und Wartung", "text": "Wir warten Heizungen und Lüftungsanlagen und beheben Störungen. Zudem reparieren wir Armaturen und Spülkästen.", "thema": "Störung oder Reparatur", "bild": "assets/img/karte-service-technikraum-900.jpg", "alt": "Technikraum mit Speicher, Ausdehnungsgefäss, gedämmten Leitungen und Wärmeerzeuger", "hinweis": "" }
       ]
     },
     "band": {
@@ -211,24 +215,17 @@ window.ADERA_CONTENT = {
       "titel": "Bäder, Küchen und Technikräume.",
       "text": "Alle Fotos stammen aus unseren eigenen Projekten.",
       "liste": [
-        { "bild": "assets/img/bad-marmor-schwarz-900.jpg", "titel": "Bad in dunkler Marmoroptik" },
-        { "bild": "assets/img/heizraum-900.jpg", "titel": "Heizungsraum" },
-        { "bild": "assets/img/bad-hell-dusche-900.jpg", "titel": "Bad mit bodenebener Dusche" },
-        { "bild": "assets/img/wanne-ecke-hell-900.jpg", "titel": "Freistehende Wanne" },
-        { "bild": "assets/img/baugrube-leitungen-900.jpg", "titel": "Grundleitungen in der Baugrube" },
-        { "bild": "assets/img/waschtisch-blau-led-900.jpg", "titel": "Waschtisch mit Lichtband" },
-        { "bild": "assets/img/kueche-armatur-schwarz-900.jpg", "titel": "Küchenarmaturen in Schwarz" },
-        { "bild": "assets/img/dusche-armatur-bronze-900.jpg", "titel": "Duscharmatur in Bronze" },
-        { "bild": "assets/img/doppellavabo-rundspiegel-900.jpg", "titel": "Doppelwaschtisch mit Lichtspiegeln" },
-        { "bild": "assets/img/bad-beton-900.jpg", "titel": "Bad in Betonoptik" },
-        { "bild": "assets/img/lavabo-rundspiegel-blau-900.jpg", "titel": "Lavabo mit rundem Lichtspiegel" },
-        { "bild": "assets/img/gaeste-wc-holz-900.jpg", "titel": "Gäste-WC" },
-        { "bild": "assets/img/wanne-marmor-900.jpg", "titel": "Wanne vor Platten in Marmoroptik" },
-        { "bild": "assets/img/bad-rundspiegel-dusche-900.jpg", "titel": "Bad mit Glasdusche" },
-        { "bild": "assets/img/kueche-spuele-900.jpg", "titel": "Spüle aus Chromstahl" },
-        { "bild": "assets/img/waschtisch-schale-messing-900.jpg", "titel": "Aufsatzschale mit Armatur in Bronze" },
-        { "bild": "assets/img/wc-waschtisch-bronze-900.jpg", "titel": "Wand-WC und Waschtisch" },
-        { "bild": "assets/img/waschtisch-rundspiegel-hell-900.jpg", "titel": "Waschtisch mit Lichtspiegel" }
+        { "bild": "assets/img/bad-marmor-schwarz-v2-900.jpg", "titel": "Bad in dunkler Marmoroptik" },
+        { "bild": "assets/img/heizraum-v3-900.jpg", "titel": "Heizungsraum" },
+        { "bild": "assets/img/waschtisch-blau-led-v2-900.jpg", "titel": "Waschtisch mit Lichtband" },
+        { "bild": "assets/img/dusche-armatur-bronze-v2-900.jpg", "titel": "Duscharmatur in Bronze" },
+        { "bild": "assets/img/bad-beton-v2-900.jpg", "titel": "Bad in Betonoptik" },
+        { "bild": "assets/img/decke-lueftungsrohre-buendel-oben-900.jpg", "titel": "Lüftungsrohre in der Decke, Neubau" },
+        { "bild": "assets/img/doppellavabo-rundspiegel-v2-900.jpg", "titel": "Doppelwaschtisch mit Lichtspiegeln" },
+        { "bild": "assets/img/kueche-armatur-schwarz-v2-900.jpg", "titel": "Küchenarmaturen in Schwarz" },
+        { "bild": "assets/img/wanne-marmor-v2-900.jpg", "titel": "Wanne vor Platten in Marmoroptik" },
+        { "bild": "assets/img/gaeste-wc-holz-v2-900.jpg", "titel": "Gäste-WC" },
+        { "bild": "assets/img/bad-rundspiegel-dusche-v3-900.jpg", "titel": "Bad mit Glasdusche" }
       ]
     },
     "werte": {
@@ -245,7 +242,10 @@ window.ADERA_CONTENT = {
       "kicker": "Unternehmen",
       "titel": "Familienbetrieb in Spreitenbach.",
       "text": "Im Januar 2022 haben die Brüder Erolind und Tosum Zhaku die Adera Partner GmbH gegründet. Wir sind Mitglied bei suissetec, dem Gebäudetechnikverband.",
-      "personen": []
+      "personen": [],
+      "bild": "assets/img/baustelle-banner-900.jpg",
+      "bildAlt": "Neubau im Rohbau mit Gerüst, am Bauzaun das Banner der Adera Partner GmbH",
+      "bildHinweis": "Foto von unserer Baustelle"
     },
     "jobs": {
       "aktiv": true,
@@ -339,11 +339,11 @@ window.ADERA_CONTENT = {
           "film": "assets/filme/wuerenlingen",
           "hinweis": "Visualisierung auf Basis eigener Fotos",
           "phasen": [
-            { "bild": "assets/wuerenlingen/01-tag-ecke.webp", "titel": "Würenlingen", "text": "Mehrfamilienhaus von der Strassenecke aus.", "alt": "Mehrfamilienhaus in Würenlingen von der Strassenecke aus: weisser Verputz, dunkle Fensterrahmen, grauer Treppenhausturm mit Glasfront, davor eine Hecke" },
+            { "bild": "assets/wuerenlingen/01-tag-ecke-buehne.webp", "titel": "Würenlingen", "text": "Mehrfamilienhaus von der Strassenecke aus.", "alt": "Mehrfamilienhaus in Würenlingen von der Strassenecke aus: weisser Verputz, dunkle Fensterrahmen, grauer Treppenhausturm mit Glasfront, davor eine Hecke" },
             { "bild": "assets/wuerenlingen/02-tag-strasse.webp", "titel": "Fassade", "text": "Weisser Verputz, dunkle Fensterrahmen, zurückversetztes Attikageschoss.", "alt": "Strassenseite des Mehrfamilienhauses mit drei Geschossen und Attika, davor eine Hecke und die Strasse" },
             { "bild": "assets/wuerenlingen/03-abend-strasse.webp", "titel": "Am Abend", "text": "In einigen Wohnungen brennt Licht.", "alt": "Dieselbe Strassenseite in der Abenddämmerung, hinter einigen Fenstern brennt Licht" },
             { "bild": "assets/wuerenlingen/04-abend-ecke.webp", "titel": "Glasfront", "text": "Dahinter liegt das beleuchtete Treppenhaus.", "alt": "Das Haus von der Strassenecke aus am Abend, das Treppenhaus hinter der Glasfront ist beleuchtet" },
-            { "bild": "assets/wuerenlingen/01-tag-ecke.webp", "titel": "Verkauft", "text": "Fertig 2024.", "alt": "Mehrfamilienhaus in Würenlingen am Tag von der Strassenecke aus" }
+            { "bild": "assets/wuerenlingen/01-tag-ecke-buehne.webp", "titel": "Verkauft", "text": "Fertig 2024.", "alt": "Mehrfamilienhaus in Würenlingen am Tag von der Strassenecke aus" }
           ]
         },
         {
@@ -474,12 +474,12 @@ window.ADERA_CONTENT = {
       "titel": "Unsere Projekte.",
       "text": "Mehrfamilienhaus in Würenlingen, fertig 2024 und verkauft. Reihenhäuser in Klingnau, fertig 2026 und verkauft. Projekt mit 8 Wohnungen in Othmarsingen, bewilligt und verkauft.",
       "liste": [
-        { "bild": "assets/referenzen/wuerenlingen-ecke.webp", "gross": "assets/referenzen/wuerenlingen-ecke-gross.webp", "titel": "Würenlingen · Mehrfamilienhaus · fertig 2024 · verkauft", "alt": "Mehrfamilienhaus in Würenlingen von der Strassenecke aus: weisser Verputz, dunkle Fensterrahmen und ein grauer Treppenhausturm mit Glasfront. Die Hecke vorne ist mit KI ergänzt.", "hinweis": "Visualisierung" },
-        { "bild": "assets/referenzen/mehrfamilienhaus-garten.webp", "titel": "Würenlingen · Mehrfamilienhaus · fertig 2024 · verkauft", "alt": "Gartenseite des Mehrfamilienhauses mit Balkonen, dunklen Stabgeländern und grossen Fenstern. Davor Rasen.", "hinweis": "Foto" },
-        { "bild": "assets/referenzen/wuerenlingen-strasse.webp", "gross": "assets/referenzen/wuerenlingen-strasse-gross.webp", "titel": "Würenlingen · Mehrfamilienhaus · fertig 2024 · verkauft", "alt": "Strassenseite des Mehrfamilienhauses in Würenlingen mit zurückversetztem Attikageschoss. Die Hecke vorne ist mit KI ergänzt.", "hinweis": "Visualisierung" },
-        { "bild": "assets/referenzen/reihenhaeuser-gaerten.webp", "gross": "assets/referenzen/reihenhaeuser-gaerten-gross.webp", "titel": "Klingnau · Reihenhäuser · fertig 2026 · verkauft", "alt": "Reiheneinfamilienhäuser mit Flachdach, die Fassaden abwechselnd weiss und beige verputzt. Davor neu angelegte Gärten mit jungen Sträuchern hinter einer Mauer aus Natursteinblöcken.", "hinweis": "Foto" },
-        { "bild": "assets/referenzen/reihenhaeuser-zeile.webp", "gross": "assets/referenzen/reihenhaeuser-zeile-gross.webp", "titel": "Klingnau · Reihenhäuser · fertig 2026 · verkauft", "alt": "Häuserzeile mit weissen und beigen Fassaden, grossen Fenstern im Erdgeschoss und Sichtschutzwänden zwischen den Sitzplätzen. Davor eine Mauer aus Natursteinblöcken.", "hinweis": "Foto" },
-        { "bild": "assets/referenzen/reihenhaeuser-zugang.webp", "gross": "assets/referenzen/reihenhaeuser-zugang-gross.webp", "titel": "Klingnau · Reihenhäuser · fertig 2026 · verkauft", "alt": "Reiheneinfamilienhaus mit weisser Fassade und dunklen Fensterrahmen. Davor die Briefkästen und der neu angelegte Garten.", "hinweis": "Foto" }
+        { "bild": "assets/referenzen/wuerenlingen-ecke-hecke.webp", "gross": "assets/referenzen/wuerenlingen-ecke-hecke-gross.webp", "titel": "Würenlingen · Mehrfamilienhaus · fertig 2024 · verkauft", "alt": "Mehrfamilienhaus in Würenlingen von der Strassenecke aus: weisser Verputz, dunkle Fensterrahmen und ein grauer Treppenhausturm mit Glasfront. Die Hecke vorne ist mit KI ergänzt.", "hinweis": "Visualisierung auf Basis eigener Fotos" },
+        { "bild": "assets/referenzen/wuerenlingen-gartenseite-balkone.webp", "titel": "Würenlingen · Mehrfamilienhaus · fertig 2024 · verkauft", "alt": "Gartenseite des Mehrfamilienhauses in Würenlingen mit Balkonen, dunklen Stabgeländern und grossen Fenstern.", "hinweis": "Foto" },
+        { "bild": "assets/referenzen/wuerenlingen-attikageschoss.webp", "titel": "Würenlingen · Mehrfamilienhaus · fertig 2024 · verkauft", "alt": "Fassadenecke des Mehrfamilienhauses in Würenlingen mit Attikageschoss, weissem Verputz und dunklen Fensterrahmen.", "hinweis": "Foto" },
+        { "bild": "assets/referenzen/klingnau-reihenhaeuser-garten.webp", "gross": "assets/referenzen/klingnau-reihenhaeuser-garten-gross.webp", "titel": "Klingnau · Reihenhäuser · fertig 2026 · verkauft", "alt": "Zwei Reihenhäuser in Klingnau, weiss und beige verputzt, mit Flachdach, zurückversetztem Attikageschoss und dunklen Fensterrahmen. Davor der neu angelegte Garten mit jungen Sträuchern und eine Mauer aus Natursteinblöcken.", "hinweis": "Foto" },
+        { "bild": "assets/referenzen/klingnau-reihenhaeuser-zeile.webp", "gross": "assets/referenzen/klingnau-reihenhaeuser-zeile-gross.webp", "titel": "Klingnau · Reihenhäuser · fertig 2026 · verkauft", "alt": "Häuserzeile in Klingnau mit abwechselnd weissen und beigen Fassaden, Flachdächern, grossen Fenstern im Erdgeschoss und Sichtschutzwänden zwischen den Sitzplätzen. Davor eine Mauer aus Natursteinblöcken.", "hinweis": "Foto" },
+        { "bild": "assets/referenzen/klingnau-gartenseite-sichtschutz.webp", "gross": "assets/referenzen/klingnau-gartenseite-sichtschutz-gross.webp", "titel": "Klingnau · Reihenhäuser · fertig 2026 · verkauft", "alt": "Gartenseite der Reihenhäuser in Klingnau mit weissen und beigen Fassaden, dunklen Fensterrahmen, grossen Fensterfronten im Erdgeschoss und dunklen Sichtschutzwänden zwischen den Sitzplätzen.", "hinweis": "Foto" }
       ]
     },
     "leistungen": {
