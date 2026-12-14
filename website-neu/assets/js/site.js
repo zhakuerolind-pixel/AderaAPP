@@ -280,12 +280,12 @@
       ];
     }
     var n = [{ href: '#angebot', t: 'Angebot' }];
-    if (co.story && co.story.aktiv && (!heroKapitel(co) || restKapitel(co).length)) n.push({ href: '#ablauf', t: 'Ablauf' });
+    if (co.story && co.story.aktiv && (!heroKapitel(co) || restKapitel(co).length)) n.push({ href: '#ablauf', t: String(co.story.menu || '').trim() || (heroKapitel(co) && restKapitel(co).length === 1 ? kapitelName(restKapitel(co)[0], 0) : 'Ablauf') });
     if (key === 'immobilien' && co.objekt3d && co.objekt3d.aktiv && list(co.objekt3d.wohnungen).length) n.push({ href: '#wohnungen', t: 'Wohnungen' });
     if (co.projekte && co.projekte.aktiv && list(co.projekte.liste).length) n.push({ href: '#projekte', t: key === 'immobilien' ? 'Referenzen' : 'Projekte' });
     if (key === 'immobilien' && hatObjekte(co)) n.push({ href: '#objekte', t: 'Objekte' });
     if (co.team && co.team.aktiv) n.push({ href: '#unternehmen', t: 'Unternehmen' });
-    if (co.jobs && co.jobs.aktiv) n.push({ href: '#jobs', t: 'Jobs' });
+    if (co.jobs && co.jobs.aktiv) n.push({ href: '#jobs', t: 'Stellen' });
     n.push({ href: '#kontakt', t: 'Kontakt' });
     return n;
   }
@@ -304,7 +304,7 @@
       '</div></header>' +
       '<nav class="mnav" id="mnav" aria-label="Navigation">' + items.map(function (x) { return '<a href="' + x.href + '">' + esc(x.t) + '</a>'; }).join('') +
       '<a class="btn" href="' + telHref(f.telefon) + '">' + icon('phone') + esc(f.telefon) + '</a>' +
-      (o ? '<p class="mnav__other">Auch an unserer Adresse: <a href="' + pageOf(other(key)) + '">' + esc(o.firma.name) + '</a></p>' : '') +
+      (o ? '<p class="mnav__other">Auch an dieser Adresse: <a href="' + pageOf(other(key)) + '">' + esc(o.firma.name) + '</a></p>' : '') +
       '</nav>';
   }
 
@@ -739,7 +739,7 @@
       '<div class="wrap"><div class="sec-head"><div>' + kicker(P.kicker) + '<h2>' + esc(P.titel) + '</h2></div>' +
       '<div>' + (P.text ? '<p class="lead">' + esc(P.text) + '</p>' : '') +
       '<div class="hs__nav"><button type="button" data-hs="-1" aria-label="Zurück">' + icon('left') + '</button><button type="button" data-hs="1" aria-label="Weiter">' + icon('right') + '</button></div></div></div></div>' +
-      '<div class="hs__row" tabindex="0" role="region" aria-label="Projektfotos">' + items.map(function (x, i) {
+      '<div class="hs__row" tabindex="0" role="region" aria-label="' + esc(P.kicker || 'Projektfotos') + '">' + items.map(function (x, i) {
         var note = String(x.hinweis || '').trim();
         /* Alt-Text nur, wenn er mehr sagt als der Titel darunter (sonst wird alles doppelt vorgelesen) */
         var alt = x.alt && x.alt !== x.titel ? x.alt : '';
@@ -873,7 +873,7 @@
     return '<footer class="ftr" id="fuss"><div class="wrap"><div class="ftr__grid">' +
       '<div>' + brandLink(co, pageOf(key), f.name) + addr(f) + '</div>' +
       '<div><h4>Kontakt</h4><ul class="ftr__links"><li><a href="' + telHref(f.telefon) + '">' + esc(f.telefon) + '</a>' + (f.hinweis ? '<small>' + esc(f.hinweis) + '</small>' : '') + '</li><li><a href="' + esc(mailHref(f.email)) + '">' + esc(f.email) + '</a></li></ul></div>' +
-      '<div><h4>Seite</h4><ul class="ftr__links">' + navItems(key, co).map(function (x) { return '<li><a href="' + x.href + '">' + esc(x.t) + '</a></li>'; }).join('') + '</ul></div>' +
+      '<div><h4>Inhalt</h4><ul class="ftr__links">' + navItems(key, co).map(function (x) { return '<li><a href="' + x.href + '">' + esc(x.t) + '</a></li>'; }).join('') + '</ul></div>' +
       '<div><h4>Auch an dieser Adresse</h4><a class="ftr__sister" href="' + pageOf(other(key)) + '"><small>Schwesterfirma</small><b>' + esc(o.firma.name) + '</b><span>' + esc(C.start[other(key)] ? C.start[other(key)].titel : '') + '</span></a></div>' +
       '</div><div class="ftr__bottom"><span>© ' + year + ' ' + esc(f.name) + '</span>' + legalLinks() + '</div></div></footer>';
   }
