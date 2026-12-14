@@ -718,6 +718,12 @@
     var b = String(x.bild || ''), g = String(x.gross || '');
     return g && g.indexOf(b.replace(/\.[a-z0-9]+$/i, '') + '-') === 0 ? g : b;
   }
+  /* Bildtitel als Faktenzeile («Würenlingen · Mehrfamilienhaus · fertig 2024»): Umbruch nur zwischen den Teilen */
+  function fakten(t) {
+    var teile = String(t || '').split(/\s+·\s+/);
+    if (teile.length < 2) return esc(t);
+    return teile.map(function (x, i) { return '<span class="fakt">' + esc(x) + (i < teile.length - 1 ? ' ·' : '') + '</span>'; }).join(' ');
+  }
   function projects(co) {
     var P = co.projekte || {}, items = list(P.liste).filter(function (x) { return x.bild; });
     if (!P.aktiv || !items.length) return '';
@@ -725,11 +731,13 @@
       '<div class="wrap"><div class="sec-head"><div>' + kicker(P.kicker) + '<h2>' + esc(P.titel) + '</h2></div>' +
       '<div>' + (P.text ? '<p class="lead">' + esc(P.text) + '</p>' : '') +
       '<div class="hs__nav"><button type="button" data-hs="-1" aria-label="Zurück">' + icon('left') + '</button><button type="button" data-hs="1" aria-label="Weiter">' + icon('right') + '</button></div></div></div></div>' +
-      '<div class="hs__row" tabindex="0" aria-label="Projektfotos">' + items.map(function (x, i) {
+      '<div class="hs__row" tabindex="0" role="region" aria-label="Projektfotos">' + items.map(function (x, i) {
         var note = String(x.hinweis || '').trim();
-        return '<button type="button" class="hs__item" data-lb="' + i + '">' + pic(x.bild, x.alt || x.titel, '(max-width: 700px) 78vw, 30vw') +
+        /* Alt-Text nur, wenn er mehr sagt als der Titel darunter (sonst wird alles doppelt vorgelesen) */
+        var alt = x.alt && x.alt !== x.titel ? x.alt : '';
+        return '<button type="button" class="hs__item" data-lb="' + i + '">' + pic(x.bild, alt, '(max-width: 700px) 78vw, 30vw') +
           (note ? '<span class="hero__tag">' + esc(note) + '</span>' : '') +
-          '<span class="hs__cap">' + esc(x.titel) + '</span></button>';
+          '<span class="hs__cap">' + fakten(x.titel) + '</span></button>';
       }).join('') + '</div>' +
       '<div class="hs__bar" aria-hidden="true"><span></span></div>' +
       '</div></section>';
@@ -2192,14 +2200,27 @@
     var sec = D.querySelector('.hs');
     if (!sec) return;
     var row = sec.querySelector('.hs__row'), bar = sec.querySelector('.hs__bar span'), dist = 0;
+    var sticky = sec.querySelector('.hs__sticky'), ROOT = D.documentElement;
     function pinned() { return W.innerWidth >= 960 && W.innerHeight >= 600 && !REDUCED; }
     function layout() {
       var p = pinned();
       sec.classList.toggle('is-pinned', p);
       row.style.transform = '';
-      if (!p) { sec.style.height = ''; return; }
-      dist = Math.max(0, row.scrollWidth - W.innerWidth);
-      sec.style.height = (W.innerHeight + dist) + 'px';
+      if (p) {
+        /* Strecke, bis das letzte Foto am rechten Inhaltsrand steht (Polster rechts = --rand) */
+        var last = row.lastElementChild, rr = row.getBoundingClientRect();
+        var pad = parseFloat(W.getComputedStyle(row).paddingRight) || 0;
+        dist = last ? Math.max(0, Math.round(last.getBoundingClientRect().right + pad - rr.right)) : 0;
+        /* passen alle Fotos auf den Bildschirm, klebt nichts */
+        if (dist < 48) { p = false; sec.classList.remove('is-pinned'); }
+      }
+      if (!p) { sec.style.height = ''; ROOT.style.removeProperty('--hs-frei'); upd(); return; }
+      /* Scroll-Strecke wächst mit der Zahl der Fotos: die Fotos laufen doppelt so schnell wie die Seite,
+         höchstens drei Bildschirmhöhen (bei sehr vielen Fotos laufen sie dann etwas schneller) */
+      sec.style.height = Math.round(W.innerHeight + Math.min(dist / 2, W.innerHeight * 3)) + 'px';
+      /* frei über dem Titel (der Inhalt steht in der Mitte); site.css zieht das vom Abstand zu den Nachbarn ab */
+      var frei = sticky.firstElementChild ? sticky.firstElementChild.getBoundingClientRect().top - sticky.getBoundingClientRect().top : 0;
+      ROOT.style.setProperty('--hs-frei', Math.max(0, Math.round(frei)) + 'px');
       upd();
     }
     function upd() {
@@ -2227,10 +2248,21 @@
       e.preventDefault();
       row.scrollBy({ left: (e.key === 'ArrowRight' ? 1 : -1) * row.clientWidth * 0.8, behavior: REDUCED ? 'auto' : 'smooth' });
     });
+    /* Tastatur in der klebenden Galerie: Der Browser würde die Bühne zur Seite schieben (Titel weg, Fotos halb).
+       Stattdessen die Seite so weit scrollen, dass das Foto mit dem Fokus in der Mitte steht. */
+    on(row, 'focusin', function (e) {
+      var item = e.target.closest && e.target.closest('.hs__item');
+      if (!item || !sec.classList.contains('is-pinned')) return;
+      sticky.scrollLeft = 0;
+      var x = item.getBoundingClientRect().left - row.getBoundingClientRect().left + item.offsetWidth / 2 - W.innerWidth / 2;
+      var k = dist ? clamp(x / dist, 0, 1) : 0;
+      W.scrollTo({ top: sec.getBoundingClientRect().top + W.scrollY + k * (sec.offsetHeight - W.innerHeight), behavior: 'instant' });
+    });
+    on(sticky, 'scroll', function () { if (sticky.scrollLeft) sticky.scrollLeft = 0; });
+    offs.push(function () { ROOT.style.removeProperty('--hs-frei'); });
     var P = (C[PAGE] && C[PAGE].projekte) || {};
     var items = list(P.liste).filter(function (x) { return x.bild; }).map(function (x) {
-      var note = String(x.hinweis || '').trim();
-      return { bild: projektGross(x), titel: (x.titel || '') + (note ? ' · ' + note : ''), alt: x.alt || '' };
+      return { bild: projektGross(x), titel: x.titel || '', hinweis: String(x.hinweis || '').trim(), alt: x.alt || '' };
     });
     on(row, 'click', function (e) { var b = e.target.closest('[data-lb]'); if (b) lightbox(items, +b.getAttribute('data-lb'), b); });
     layout();
@@ -2260,6 +2292,15 @@
         if (e.key === 'ArrowLeft') show(LB._i - 1);
         if (e.key === 'ArrowRight') show(LB._i + 1);
       });
+      /* Handy: wischen blättert */
+      var x0 = null, y0 = 0;
+      LB.addEventListener('touchstart', function (e) { x0 = e.touches.length === 1 ? e.touches[0].clientX : null; y0 = e.touches[0].clientY; }, { passive: true });
+      LB.addEventListener('touchend', function (e) {
+        if (x0 === null || !LB.classList.contains('is-open')) return;
+        var t = e.changedTouches[0], dx = t.clientX - x0, dy = t.clientY - y0;
+        x0 = null;
+        if (Math.abs(dx) > 50 && Math.abs(dx) > 1.5 * Math.abs(dy)) LB._show(LB._i + (dx < 0 ? 1 : -1));
+      }, { passive: true });
     }
     function show(k) {
       var n = LB._items.length;
@@ -2267,13 +2308,18 @@
       var it = LB._items[LB._i], img = LB.querySelector('img');
       img.src = bigSrc(it.bild);
       img.alt = it.alt || it.titel || '';
-      LB.querySelector('figcaption').textContent = it.titel || '';
+      /* Titel als Faktenzeile, der Hinweis («Foto», «Visualisierung») als eigenes Schild dahinter */
+      LB.querySelector('figcaption').innerHTML = fakten(it.titel) + (it.hinweis ? ' <span class="lb__tag">' + esc(it.hinweis) + '</span>' : '');
+      LB.setAttribute('aria-label', [it.titel, it.hinweis].filter(Boolean).join(', ') || 'Projektfoto');
     }
-    function close() { LB.classList.remove('is-open'); BODY.style.overflow = ''; if (LB._from) LB._from.focus(); }
-    LB._items = items; LB._from = from;
+    /* offen: die Seite dahinter ist für Tastatur und Screenreader gesperrt (der Fokus bleibt in der Grossansicht) */
+    function sperren(an) { var app = D.getElementById('app'); if (app) app.inert = an; }
+    function close() { LB.classList.remove('is-open'); BODY.style.overflow = ''; sperren(false); if (LB._from) LB._from.focus(); }
+    LB._items = items; LB._from = from; LB._show = show;
     show(i);
     LB.classList.add('is-open');
     BODY.style.overflow = 'hidden';
+    sperren(true);
     LB.querySelector('.lb__close').focus();
   }
 
