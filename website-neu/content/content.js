@@ -349,16 +349,16 @@ window.ADERA_CONTENT = {
         {
           "name": "Klingnau",
           "titel": "Reihenhäuser in Klingnau",
-          "text": "Fertig 2026 und verkauft. Die Häuserzeile von der Strasse aus, am Tag und am Abend.",
+          "text": "Fertig 2026 und verkauft. Der Bau im Zeitraffer, von der Baugrube bis zum fertigen Haus.",
           "thema": "Wohnung oder Haus kaufen",
-          "film": "assets/filme/klingnau",
-          "hinweis": "Visualisierung auf Basis eigener Fotos",
+          "film": "assets/filme/klingnau-zeitraffer",
+          "hinweis": "Zeitraffer",
           "phasen": [
-            { "bild": "assets/klingnau/01-tag-zeile.webp", "titel": "Klingnau", "text": "Flachdächer und Fassaden in Weiss und Beige.", "alt": "Neue Reihenhäuser in Klingnau von der Strasse aus: Flachdächer, weisser und beiger Verputz, dunkle Fensterrahmen, davor eine Mauer aus Natursteinblöcken und frisch gepflanzte Sträucher" },
-            { "bild": "assets/klingnau/02-tag-ende.webp", "titel": "Endhaus", "text": "Zurückversetzter Eingang mit Sichtschutz, davor der neu angelegte Garten.", "alt": "Das letzte Haus der Zeile aus der Nähe: weisser Verputz, zwei Fenster im Obergeschoss, zurückversetzter Eingang mit Glastür, dunkler Sichtschutz, Briefkasten und junge Sträucher" },
-            { "bild": "assets/klingnau/03-abend-ende.webp", "titel": "Am Abend", "text": "Im Obergeschoss brennt Licht.", "alt": "Dasselbe Haus in der Abenddämmerung, hinter einem Fenster im Obergeschoss brennt Licht" },
-            { "bild": "assets/klingnau/04-abend-zeile.webp", "titel": "Häuserzeile", "text": "Davor eine Mauer aus Natursteinblöcken.", "alt": "Die Häuserzeile in der Abenddämmerung von der Strasse aus, hinter drei Fenstern brennt Licht" },
-            { "bild": "assets/klingnau/01-tag-zeile.webp", "titel": "Verkauft", "text": "Fertig 2026.", "alt": "Die Reihenhäuser in Klingnau am Tag von der Strasse aus" }
+            { "bild": "assets/klingnau-zeitraffer/01-dezember-2024.webp", "titel": "Dezember 2024", "text": "Aushub der Baugrube.", "alt": "Baugrube in Klingnau im Dezember 2024: aufgewühlte Erde, ein Bagger und die gesicherte Böschung" },
+            { "bild": "assets/klingnau-zeitraffer/02-april-2025.webp", "titel": "April 2025", "text": "Die Wände im Untergeschoss stehen.", "alt": "Betonwände des Untergeschosses in der Baugrube, oben schauen die Armierungseisen heraus" },
+            { "bild": "assets/klingnau-zeitraffer/03-september-2025.webp", "titel": "September 2025", "text": "Der Rohbau steht, rundherum das Gerüst.", "alt": "Rohbau der Reihenhäuser mit Gerüst, davor ein Bagger" },
+            { "bild": "assets/klingnau-zeitraffer/04-dezember-2025.webp", "titel": "Dezember 2025", "text": "Die Fassade ist fertig, jetzt folgt die Umgebung.", "alt": "Reihenhäuser mit fertiger Fassade in Weiss und Beige, davor ein Bagger bei den Arbeiten für die Umgebung" },
+            { "bild": "assets/klingnau-zeitraffer/05-maerz-2026.webp", "titel": "März 2026", "text": "Fertig. Gärten und Sichtschutz sind angelegt.", "alt": "Fertige Reihenhäuser in Klingnau mit dunklen Sichtschutzwänden und frisch angelegten Gärten" }
           ]
         },
         {

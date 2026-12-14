@@ -64,10 +64,10 @@ Seit 13.12.2026 zeigen beide Seiten nur noch eigene Fotos. KI wird nur noch gebr
   - `startbild-duschanlage-*`: Duschanlage, nur gerade gerichtet.
   - `assets/referenzen/`: Würenlingen (fertig 2024) und Klingnau (fertig 2026).
   - `assets/wuerenlingen-bau/`: Bauablauf Würenlingen in sieben Schritten (Seite Immobilien, im Admin «Bauschritte»). Fremde Schriftzüge und Logos (z.B. des Gerüstbauers), Flaschen und ein Sack sind klassisch wegretuschiert, je höchstens 1 % der Bildfläche.
+  - `assets/klingnau-zeitraffer/` und der Film `assets/filme/klingnau-zeitraffer`: Zeitraffer Klingnau von Dezember 2024 bis März 2026, aus den Bildern der Baustellenkamera (Hinweis «Zeitraffer»). Ein Lieferwagen mit Firmenschrift am rechten Bildrand ist klassisch wegretuschiert (0,03 % der Bildfläche). Der frühere KI-Film Klingnau ist gelöscht.
 - Eigene Fotos mit KI bearbeitet (Hinweis «Visualisierung»):
   - Würenlingen: Hecke statt Kunststoff-Sichtschutz in `assets/wuerenlingen/` und `assets/referenzen/wuerenlingen-*`.
   - Abendbilder mit Licht und der Film `assets/filme/wuerenlingen`: Kamerafahrt und Abend aus den eigenen Fotos.
-  - Klingnau: Bilder in `assets/klingnau/` und der Film `assets/filme/klingnau`: Kamerafahrt der Häuserzeile entlang, Tag und Abend.
   - Startfilm Immobilien `assets/clips/immobilien-start-pc.mp4` und `-handy.mp4`: das eigene Foto von Würenlingen, nur die Wolken bewegen sich.
   - Startfilm Haustechnik `assets/clips/haustechnik-start-pc.mp4` und `-handy.mp4`: langsame Fahrt in den Duschraum, aus dem eigenen Foto. Läuft einmal und bleibt am Schluss stehen.
   - Filme in den Leistungskarten `assets/clips/leistung-*.mp4` (Heizung, Lüftung, Sanitär, Bad, Planung): langsame Fahrt auf das eigene Foto, in Schleife.
