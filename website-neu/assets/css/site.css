@@ -171,6 +171,17 @@ h3 { font-size: clamp(19px, 1.45vw, 22px); letter-spacing: -.01em; line-height: 
   .hero__badge { left: 0; }
 }
 @media (max-width: 520px) { .hero__points { grid-template-columns: 1fr; } }
+/* Handy, Startbereich mit zwei Bildern: die Bilder zuerst und flacher, damit im ersten Bildschirm Bild und Titel stehen */
+@media (max-width: 760px) {
+  .hero--bilder { padding-top: 12px; }
+  .hero--bilder .hero__grid { gap: 22px; }
+  .hero--bilder .hero__media { order: -1; aspect-ratio: 5 / 4; max-width: none; margin: 0; }
+  .hero--bilder .hero__img1 { inset: 0 18% 10% 0; border-radius: 22px; }
+  .hero--bilder .hero__img2 { width: 38%; border-width: 6px; border-radius: 18px; }
+  .hero--bilder .hero__badge { left: 10px; bottom: 14px; padding: 10px 14px 10px 12px; font-size: 13px; }
+  .hero--bilder h1 { font-size: clamp(32px, 9.4vw, 44px); margin-bottom: 16px; }
+  .hero--bilder .lead { margin-bottom: 24px; }
+}
 
 /* Startbereich mit Wassertropfen: rechts ein Foto bis an den Rand, links der Text auf Weiss */
 .hero--tropfen { display: flex; align-items: center; min-height: calc(100vh - var(--header-h)); padding: clamp(36px, 5vw, 80px) 0; }
@@ -366,6 +377,16 @@ h3 { font-size: clamp(19px, 1.45vw, 22px); letter-spacing: -.01em; line-height: 
   .hero--foto::after { background: linear-gradient(180deg, rgba(10, 20, 28, .34) 0%, rgba(10, 20, 28, .56) 36%, rgba(10, 20, 28, .76) 100%); }
   .hero--foto .lead { color: #fff; text-shadow: 0 1px 14px rgba(0, 0, 0, .35); }
 }
+/* Handy hochkant: oben bleibt das Foto hell und frei, der Text steht unten auf dem dunklen Teil. Titel kleiner, ohne
+   Lauftext, damit beide Knöpfe auch auf kleinen Handys im ersten Bildschirm stehen. Unten Platz für den Hinweis. */
+@media (max-width: 760px) and (orientation: portrait) {
+  .hero--foto::after { background: linear-gradient(180deg, rgba(10, 20, 28, .12) 0%, rgba(10, 20, 28, 0) 20%, rgba(10, 20, 28, .6) 42%, rgba(10, 20, 28, .82) 66%, rgba(10, 20, 28, .88) 100%); }
+  .hero--foto h1 { font-size: clamp(30px, 9vw, 40px); }
+  .hero--foto .lead { display: none; }
+  .hero--foto .hero__foto-text { padding-bottom: 52px; }
+}
+/* Grosser Titel auf dem Startbild: zwei ausgewogene Zeilen */
+.seite-ganz .hero--seite .bau__auftakt > h1, .bau--auftakt[data-scroll] .bau__auftakt > h1, .hero--foto .hero__foto-text > h1 { max-width: 12.5em; }
 .bau__auftakt { width: 100%; max-width: var(--container); margin: 0 auto; padding: 8px var(--gutter) 36px; }
 .bau__auftakt h1 { margin: 0 0 20px; font-size: clamp(38px, 4.9vw, 76px); text-wrap: balance; }
 .bau__auftakt .lead { max-width: 46ch; margin: 0 0 28px; }
@@ -1125,4 +1146,22 @@ a[href^="tel:"] small { white-space: normal; }
   .rein { opacity: 1 !important; transform: none !important; }
   .rein img, .rein-foto img, .hero--zoom .hero__start img { transform: none !important; animation: none !important; }
   .hero__film, .card__film { display: none !important; }
+}
+
+/* ---------- Handy quer ----------
+   Wenig Höhe: Titel im Startbereich klein und ohne Lauftext, damit die Knöpfe im ersten Bildschirm stehen.
+   Am Ende der Datei, damit diese Regeln die Regeln für schmale Bildschirme übersteuern. */
+@media (orientation: landscape) and (max-height: 500px) {
+  .hero--foto .hero__foto-text { padding-top: 16px; padding-bottom: 50px; }   /* unten Platz für den Hinweis */
+  .hero--foto .kicker { margin-bottom: 10px; }
+  .hero--foto h1 { font-size: 30px; margin-bottom: 16px; }
+  .hero--foto .lead { display: none; }
+  .seite-ganz .hero--seite .bau__auftakt h1, .bau--auftakt[data-scroll] .bau__auftakt h1 { font-size: 30px; margin-bottom: 14px; }
+  .seite-ganz .hero--seite .bau__auftakt .lead, .bau--auftakt[data-scroll] .bau__auftakt .lead { display: none; }
+  /* zwei Bilder: Text links, Bilder rechts daneben */
+  .hero--bilder { padding-top: 16px; }
+  .hero--bilder .hero__grid { grid-template-columns: minmax(0, 1.15fr) minmax(0, .85fr); gap: 24px; align-items: start; }
+  .hero--bilder .hero__media { order: 0; aspect-ratio: 5 / 4; max-width: none; margin: 0; }
+  .hero--bilder h1 { font-size: 30px; margin-bottom: 14px; }
+  .hero--bilder .lead { display: none; }
 }

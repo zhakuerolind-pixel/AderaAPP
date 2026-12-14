@@ -429,7 +429,7 @@
       media = '<div class="hero__scene" data-still="' + key + '"><canvas aria-hidden="true"></canvas></div>';
     }
     var pts = lines(h.punkte);
-    return '<section class="hero' + (tr ? ' hero--tropfen' : '') + '"><div class="wrap hero__grid"><div class="hero__text">' +
+    return '<section class="hero' + (tr ? ' hero--tropfen' : (h.bild1 ? ' hero--bilder' : '')) + '"><div class="wrap hero__grid"><div class="hero__text">' +
       '<div class="rise">' + kicker(h.kicker) + '</div>' +
       (tr ? '<h1 class="geist">' + geistTitel(h.titel) + '</h1>' : '<h1 class="rise rise-1">' + esc(h.titel) + '</h1>') +
       '<p class="lead rise rise-2">' + esc(h.text) + '</p>' +
