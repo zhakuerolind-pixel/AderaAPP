@@ -881,7 +881,7 @@
         live.bilderfolge = m;
         changed();
         if (S.sec === k + '-ablauf') show(S.sec, true);
-        toast(S.mode === 'lokal' ? 'Bildfolge erstellt. Ohne Server bleibt sie nur, bis diese Seite neu geladen wird.' : 'Bildfolge mit ' + m.count + ' Bildern erstellt. Zum Veröffentlichen speichern.');
+        toast(S.mode === 'lokal' ? 'Bildfolge erstellt. Ohne Server bleibt sie nur, bis diese Seite neu geladen wird.' : 'Bildfolge mit ' + m.count + ' Bildern erstellt. ' + (BACKEND ? 'Jetzt speichern.' : 'Zum Veröffentlichen speichern.'));
       }, function (e) {
         job.running = false; job.cancel = false; job.text = e.cancelled ? 'Abgebrochen.' : (e.message || 'Das ging nicht.'); job.err = !e.cancelled; paint(job);
       });
