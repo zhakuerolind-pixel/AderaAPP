@@ -72,6 +72,8 @@
     });
     /* Referenzen Immobilien (neu): aus content.js übernehmen, solange der Bereich noch nie gespeichert wurde */
     if (c.immobilien && c.immobilien.projekte === undefined && def && def.immobilien && def.immobilien.projekte) c.immobilien.projekte = JSON.parse(JSON.stringify(def.immobilien.projekte));
+    /* Bauablauf in Fotos Immobilien (neu): ebenso */
+    if (c.immobilien && c.immobilien.bauablauf === undefined && def && def.immobilien && def.immobilien.bauablauf) c.immobilien.bauablauf = JSON.parse(JSON.stringify(def.immobilien.bauablauf));
     return c;
   }
   /* Mehrere Abläufe pro Seite (story.kapitel). Ältere Inhalte haben nur die Liste «phasen»:
@@ -756,6 +758,43 @@
       '</div></section>';
   }
 
+  /* ---------- Bauablauf in Fotos (Immobilien) ---------- */
+  /* Nummerierte Schritte mit Foto (4:3), Titel, Datum (nur wenn bekannt) und einem Satz. Am PC ein Raster,
+     auf dem Handy eine Reihe zum Wischen. Das Foto öffnet die Grossansicht. Eine kleine Fassung (klein, gleicher
+     Name mit Zusatz, z.B. «-600») gilt nur, solange im Admin dasselbe Bild gewählt ist. */
+  var MONATE = ['januar', 'februar', 'märz', 'april', 'mai', 'juni', 'juli', 'august', 'september', 'oktober', 'november', 'dezember'];
+  /* «2024», «Februar 2024» oder «7.2.2024» für <time datetime>, sonst leer */
+  function datumMaschine(t) {
+    var s = String(t || '').trim().toLowerCase(), m;
+    if (/^\d{4}$/.test(s)) return s;
+    if ((m = /^(\S+)\s+(\d{4})$/.exec(s)) && MONATE.indexOf(m[1]) >= 0) return m[2] + '-' + pad(MONATE.indexOf(m[1]) + 1);
+    if ((m = /^(\d{1,2})\.\s*(\d{1,2})\.\s*(\d{4})$/.exec(s)) && +m[2] >= 1 && +m[2] <= 12 && +m[1] >= 1 && +m[1] <= 31) return m[3] + '-' + pad(+m[2]) + '-' + pad(+m[1]);
+    return '';
+  }
+  function kleinFassung(x) {
+    var b = String(x.bild || ''), k = String(x.klein || '');
+    return k && k.indexOf(b.replace(/\.[a-z0-9]+$/i, '') + '-') === 0 ? k : '';
+  }
+  function bauschrittListe(co) { var B = co.bauablauf || {}; return B.aktiv ? list(B.liste).filter(function (x) { return x.bild; }) : []; }
+  function bauschritte(co) {
+    var B = co.bauablauf || {}, items = bauschrittListe(co), t = String(B.titel || '').trim();
+    if (!items.length) return '';
+    return '<section class="sec bauschritte" id="bauablauf" ' + (t ? 'aria-labelledby="bauablauf-titel"' : 'aria-label="' + esc(String(B.kicker || '').trim() || 'Bauablauf') + '"') + '><div class="wrap">' +
+      '<div class="sec-head"><div>' + kicker(B.kicker) + (t ? '<h2 id="bauablauf-titel">' + esc(t) + '</h2>' : '') + '</div>' + (B.text ? '<p class="lead">' + esc(B.text) + '</p>' : '') + '</div>' +
+      '<ol class="bauschritte__liste" role="list">' + items.map(function (x, i) {
+        var note = String(x.hinweis || '').trim(), d = String(x.datum || '').trim(), dm = datumMaschine(d), k = kleinFassung(x);
+        var img = '<img src="' + esc(x.bild) + '"' + (k ? ' srcset="' + esc(k) + ' 600w, ' + esc(x.bild) + ' 1200w" sizes="(max-width: 699px) 80vw, (max-width: 1099px) 31vw, 300px"' : '') +
+          ' alt="' + esc(x.alt || '') + '" loading="lazy" decoding="async">';
+        /* Reihenfolge für Screenreader: Titel, Datum, Text, Foto. Zu sehen ist das Foto oben (site.css). */
+        return '<li class="bauschritt"><span class="bauschritt__nr" aria-hidden="true">' + pad(i + 1) + '</span>' +
+          '<h3 class="bauschritt__titel"><span class="sr">Schritt ' + (i + 1) + ': </span>' + esc(x.titel) + '</h3>' +
+          (d ? (dm ? '<time class="bauschritt__datum" datetime="' + dm + '">' + esc(d) + '</time>' : '<span class="bauschritt__datum">' + esc(d) + '</span>') : '') +
+          (x.text ? '<p class="bauschritt__text">' + esc(x.text) + '</p>' : '') +
+          '<figure class="bauschritt__bild"><button type="button" class="bauschritt__zoom" data-bs="' + i + '">' + img + '<span class="sr"> Foto vergrössern</span></button>' +
+          (note ? '<span class="bauschritt__tag">' + esc(note) + '</span>' : '') + '</figure></li>';
+      }).join('') + '</ol></div></section>';
+  }
+
   /* ---------- Objekte (Immobilien) ---------- */
   /* Ohne ausgeschriebene Objekte kein leerer Kasten, ausser es ist im Admin so gewünscht */
   function hatObjekte(co) {
@@ -893,9 +932,9 @@
      ====================================================================== */
   function companyPage(key) {
     var co = C[key];
-    /* Immobilien: Referenzen gleich nach den Zahlen, Haustechnik: Projektfotos nach dem Band */
+    /* Immobilien: Referenzen gleich nach den Zahlen, danach der Bauablauf in Fotos. Haustechnik: Projektfotos nach dem Band */
     return header(key, co) + '<main id="inhalt">' + hero(key, co) + ticker(co) + story(key, co) + (key === 'immobilien' ? objekt3d(co) : '') + zahlen(co) +
-      (key === 'immobilien' ? projects(co) : '') + services(co) + band(co) +
+      (key === 'immobilien' ? projects(co) + bauschritte(co) : '') + services(co) + band(co) +
       (key === 'haustechnik' ? projects(co) : objects(co)) + values(co) + team(co) + jobs(co) + contact(key, co) + '</main>' + footer(key, co);
   }
 
@@ -2354,6 +2393,16 @@
     layout();
   }
 
+  /* Bauablauf in Fotos: Klick aufs Foto öffnet die Grossansicht, mit Pfeilen durch alle Schritte */
+  function initBauschritte() {
+    var sec = D.getElementById('bauablauf');
+    if (!sec || !sec.classList.contains('bauschritte') || !C[PAGE]) return;
+    var items = bauschrittListe(C[PAGE]).map(function (x) {
+      return { bild: x.bild, titel: [String(x.titel || '').trim(), String(x.datum || '').trim()].filter(Boolean).join(' · '), hinweis: String(x.hinweis || '').trim(), alt: x.alt || '' };
+    });
+    on(sec, 'click', function (e) { var b = e.target.closest('[data-bs]'); if (b) lightbox(items, +b.getAttribute('data-bs'), b); });
+  }
+
   var LB = null;
   function lightbox(items, i, from) {
     if (!LB) {
@@ -2730,7 +2779,7 @@
      Klassen von hier: ohne JavaScript, ohne IntersectionObserver, bei «Bewegung reduzieren» und in der Vorschau im
      Admin ist alles sofort sichtbar. Nach dem Einblenden fallen die Klassen wieder weg. */
   var REIN = '.sec-head, .story__intro, .kap__liste > li, .zahlen .wrap > .kicker, .zahlen__titel, .zahl, .zahlen__hinweis, .cards > .card, .band__box, ' +
-    '.objs > .obj, .empty, .values-title, .value, .team > *, .jobs > .job, .contact__info, .form, .split > .door, .twin > .twin__card';
+    '.bauschritte__liste > li, .objs > .obj, .empty, .values-title, .value, .team > *, .jobs > .job, .contact__info, .form, .split > .door, .twin > .twin__card';
   var REIN_FOTO = '.hs__item';
   function initRein() {
     if (REDUCED || PREVIEW || !('IntersectionObserver' in W) || !(PAGE === 'haustechnik' || PAGE === 'immobilien' || PAGE === 'start')) return;
@@ -2851,6 +2900,7 @@
     initStills();
     initZahlen();
     initGallery();
+    initBauschritte();
     initForms();
     initParallax();
     initTitel();
