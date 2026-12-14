@@ -47,7 +47,7 @@ Zwei Firmen, nie vermischen:
 - Livegang: Ausgeschaltete KI-Dateien kommen nicht auf den Server (Liste `NICHT_LIVE` in `werkzeuge/live/veroeffentlichen.sh`). Wird ein Ablauf im Admin wieder eingeschaltet, seinen Ordner dort aus der Liste nehmen.
 - Erledigt 14.12.2026: `content/content.js` kommt auf dem Server aus `api/inhalte.php`. Es legt `standard.js` unter die gespeicherten Inhalte, damit neue Bereiche nach einem Update nicht fehlen (gespeichert gilt immer, Listen werden nie gemischt).
 - Erledigt 14.12.2026: Programm zum Selber-Ändern («Adera Website bearbeiten», siehe oben).
-- Haustechnik: Die Karten «Lüftung» und «Planung» zeigen fast das gleiche Motiv (blaue Rohre auf der Bewehrung). Für «Planung» ein anderes eigenes Foto suchen.
+- Erledigt 14.12.2026: Die Karte «Planung» zeigt statt eines Fotos vier gezeichnete Planblätter im Stil der eigenen Pläne (Grundriss UG, Sanitärschema mit LU, Heizung, Lüftung), mit Planliste und Grossansicht. Code: `planBlaetter()` und `initPlanBlaetter()` in `site.js`. Die echten Pläne von Kunden (Ausführungspläne, Sanitärschemas) kommen nie ins Repository und nie auf die Website.
 - Fragen an den Inhaber: Innenfoto 06 Würenlingen (wer hat es gemacht, dürfen wir es zeigen), stimmt «Störungsdienst rund um die Uhr», was zählen 178 und 550+, schriftliches Einverständnis für die Kundenbäder.
 - Echte Fotos: Die Originale kommen in den OneDrive-Ordner «Website Fotos». Dann sichten, Logos, Personen und Flaschen entfernen und den Ablauf «So arbeiten wir» bauen, aber erst nach OK.
 - Livegang bei hosttech (siehe `UEBERGABE.md`).

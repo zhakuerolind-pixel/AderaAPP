@@ -85,6 +85,8 @@ window.ADERA_CONTENT = {
       "tropfen": { "bild": "assets/img/armatur-spuele.webp", "alt": "Armatur und Spüle aus Chromstahl", "x": 49.3, "y": 38.7, "boden": 80, "groesse": 1.55 },
       "bild1": "assets/img/bad-marmor-schwarz-v2-900.jpg",
       "bild2": "assets/img/heizraum-v3-900.jpg",
+      "bild3": "assets/img/kueche-armatur-schwarz-v2-900.jpg",
+      "bild4": "assets/img/wanne-marmor-v2-900.jpg",
       "punkte": "Mitglied bei suissetec\nLehrbetrieb\nFamilienbetrieb, gegründet\u00a02022",
       "hinweis": "",
       "alt": {
@@ -198,7 +200,7 @@ window.ADERA_CONTENT = {
         { "icon": "lueftung", "titel": "Lüftung", "text": "Wir installieren Komfortlüftungen in Wohnungen und Einfamilienhäusern und planen Lüftungsanlagen für Gewerbebauten. Bestehende Anlagen warten wir ebenfalls.", "thema": "Lüftung", "bild": "assets/img/karte-lueftung-gitter-900.jpg", "alt": "Weisses Lüftungsgitter an einer hellen Wand", "hinweis": "" },
         { "icon": "sanitaer", "titel": "Sanitär", "text": "Wir verlegen im Neubau Trinkwasser- und Abwasserleitungen und montieren WC, Lavabo und Dusche. Alte Leitungen ersetzen wir auch in bewohnten Häusern.", "thema": "Sanitär", "bild": "assets/img/karte-sanitaer-wc-900.jpg", "alt": "Schwarzes Dusch-WC vor einer Wand in Travertinoptik, darüber eine schwarze Betätigungsplatte", "hinweis": "" },
         { "icon": "bad", "titel": "Badumbau", "text": "Wir übernehmen die Sanitärarbeiten beim Umbau Ihres Bads. Auf Wunsch koordinieren wir den ganzen Umbau mit Plattenleger, Elektriker und Maler.", "thema": "Badumbau", "bild": "assets/img/karte-badumbau-eiche-900.jpg", "alt": "Helles Bad mit bodenebener Dusche, Wand-WC und Waschtisch aus hellem Holz", "hinweis": "" },
-        { "icon": "planung", "titel": "Planung", "text": "Wir planen Heizung, Lüftung und Sanitär für Neu- und Umbauten. Die Arbeiten können wir danach selbst ausführen.", "thema": "Planung", "bild": "assets/img/karte-planung-decke-oben-900.jpg", "alt": "Geschossdecke vor dem Betonieren, von oben: Lüftungsrohre mit Verteiler und weitere Leitungen auf der Bewehrung", "hinweis": "" },
+        { "icon": "planung", "titel": "Planung", "text": "Wir planen Heizung, Lüftung und Sanitär für Neu- und Umbauten: Ausführungspläne, Schemas und das Sanitärschema für die Bewilligung. Die Arbeiten können wir danach selbst ausführen.", "thema": "Planung", "bild": "", "alt": "", "hinweis": "" },
         { "icon": "service", "titel": "Service und Wartung", "text": "Wir warten Heizungen und Lüftungsanlagen und beheben Störungen. Zudem reparieren wir Armaturen und Spülkästen.", "thema": "Störung oder Reparatur", "bild": "assets/img/karte-service-technikraum-900.jpg", "alt": "Technikraum mit Speicher, Ausdehnungsgefäss, gedämmten Leitungen und Wärmeerzeuger", "hinweis": "" }
       ]
     },
@@ -213,18 +215,15 @@ window.ADERA_CONTENT = {
     "projekte": {
       "aktiv": true,
       "kicker": "Projekte",
-      "titel": "Bäder, Küchen und Lüftung.",
+      "titel": "Bäder und Küchen.",
       "text": "Alle Fotos stammen aus unseren eigenen Projekten.",
       "liste": [
         { "bild": "assets/img/waschtisch-blau-led-v2-900.jpg", "titel": "Waschtisch mit Lichtband" },
         { "bild": "assets/img/dusche-armatur-bronze-v2-900.jpg", "titel": "Duscharmatur in Bronze" },
-        { "bild": "assets/img/bad-beton-v2-900.jpg", "titel": "Bad in Betonoptik" },
         { "bild": "assets/img/kueche-spuele-v2-900.jpg", "titel": "Spüle aus Chromstahl" },
-        { "bild": "assets/img/decke-lueftungsrohre-buendel-oben-900.jpg", "titel": "Lüftungsrohre in der Decke, Neubau" },
         { "bild": "assets/img/doppellavabo-rundspiegel-v2-900.jpg", "titel": "Doppelwaschtisch mit Lichtspiegeln" },
         { "bild": "assets/img/kueche-armatur-schwarz-v2-900.jpg", "titel": "Küchenarmaturen in Schwarz" },
         { "bild": "assets/img/wanne-marmor-v2-900.jpg", "titel": "Wanne vor Platten in Marmoroptik" },
-        { "bild": "assets/img/gaeste-wc-holz-v2-900.jpg", "titel": "Gäste-WC" },
         { "bild": "assets/img/bad-rundspiegel-dusche-v3-900.jpg", "titel": "Bad mit Glasdusche" }
       ]
     },
@@ -473,20 +472,31 @@ window.ADERA_CONTENT = {
       "kicker": "Referenzen",
       "titel": "Unsere Projekte.",
       "text": "Mehrfamilienhaus in Würenlingen, fertig 2024 und verkauft. Reihenhäuser in Klingnau, fertig 2026 und verkauft. Projekt mit 8 Wohnungen in Othmarsingen, bewilligt und verkauft.",
+      "format": "quer",
+      "gruppen": [
+        { "name": "Würenlingen", "fakten": "Mehrfamilienhaus · Bauzeit 12 Monate ab Bodenplatte · fertig 2024 · verkauft" },
+        { "name": "Klingnau", "fakten": "Reihenhäuser · fertig 2026 · verkauft" }
+      ],
       "liste": [
-        { "bild": "assets/referenzen/wuerenlingen-ecke-hecke.webp", "gross": "assets/referenzen/wuerenlingen-ecke-hecke-gross.webp", "titel": "Würenlingen · Mehrfamilienhaus · fertig 2024 · verkauft", "alt": "Mehrfamilienhaus in Würenlingen von der Strassenecke aus: weisser Verputz, dunkle Fensterrahmen und ein grauer Treppenhausturm mit Glasfront. Die Hecke vorne ist mit KI ergänzt.", "hinweis": "Visualisierung auf Basis eigener Fotos" },
-        { "bild": "assets/referenzen/wuerenlingen-gartenseite-balkone.webp", "titel": "Würenlingen · Mehrfamilienhaus · fertig 2024 · verkauft", "alt": "Gartenseite des Mehrfamilienhauses in Würenlingen mit Balkonen, dunklen Stabgeländern und grossen Fenstern.", "hinweis": "Foto" },
-        { "bild": "assets/referenzen/wuerenlingen-attikageschoss.webp", "titel": "Würenlingen · Mehrfamilienhaus · fertig 2024 · verkauft", "alt": "Fassadenecke des Mehrfamilienhauses in Würenlingen mit Attikageschoss, weissem Verputz und dunklen Fensterrahmen.", "hinweis": "Foto" },
-        { "bild": "assets/referenzen/klingnau-reihenhaeuser-garten.webp", "gross": "assets/referenzen/klingnau-reihenhaeuser-garten-gross.webp", "titel": "Klingnau · Reihenhäuser · fertig 2026 · verkauft", "alt": "Zwei Reihenhäuser in Klingnau, weiss und beige verputzt, mit Flachdach, zurückversetztem Attikageschoss und dunklen Fensterrahmen. Davor der neu angelegte Garten mit jungen Sträuchern und eine Mauer aus Natursteinblöcken.", "hinweis": "Foto" },
-        { "bild": "assets/referenzen/klingnau-reihenhaeuser-zeile.webp", "gross": "assets/referenzen/klingnau-reihenhaeuser-zeile-gross.webp", "titel": "Klingnau · Reihenhäuser · fertig 2026 · verkauft", "alt": "Häuserzeile in Klingnau mit abwechselnd weissen und beigen Fassaden, Flachdächern, grossen Fenstern im Erdgeschoss und Sichtschutzwänden zwischen den Sitzplätzen. Davor eine Mauer aus Natursteinblöcken.", "hinweis": "Foto" },
-        { "bild": "assets/referenzen/klingnau-gartenseite-sichtschutz.webp", "gross": "assets/referenzen/klingnau-gartenseite-sichtschutz-gross.webp", "titel": "Klingnau · Reihenhäuser · fertig 2026 · verkauft", "alt": "Gartenseite der Reihenhäuser in Klingnau mit weissen und beigen Fassaden, dunklen Fensterrahmen, grossen Fensterfronten im Erdgeschoss und dunklen Sichtschutzwänden zwischen den Sitzplätzen.", "hinweis": "Foto" }
+        { "bild": "assets/img/wuerenlingen-strasse-900.jpg", "titel": "Würenlingen · Strassenseite", "alt": "Mehrfamilienhaus in Würenlingen von oben: weisser Verputz, dunkle Fensterrahmen und ein Treppenhaus mit hoher Glasfront. Links die Strasse, entlang dem Trottoir eine Hecke. Die Hecke ist mit KI ergänzt.", "hinweis": "Visualisierung auf Basis eigener Fotos" },
+        { "bild": "assets/img/wuerenlingen-gartenseite-900.jpg", "titel": "Würenlingen · Gartenseite", "alt": "Gartenseite des Mehrfamilienhauses in Würenlingen mit zwei Balkonen, dunklen Stabgeländern und grossen Fenstern. Vorne Rasen, rechts junge Thujen vor einer Hecke. Die Hecke ist mit KI ergänzt.", "hinweis": "Visualisierung auf Basis eigener Fotos" },
+        { "bild": "assets/img/wuerenlingen-glasfront-900.jpg", "titel": "Würenlingen · Treppenhaus", "alt": "Seitenfassade mit dem verglasten Treppenhaus über alle Geschosse, links der Garten mit frischer Erde.", "hinweis": "Foto" },
+        { "bild": "assets/img/wuerenlingen-kueche-900.jpg", "titel": "Würenlingen · Küche", "alt": "Küche mit dunkelgrauen Fronten, Hochschränken in Eiche, Kochinsel mit Natursteinabdeckung und Eichenparkett.", "hinweis": "Foto" },
+        { "bild": "assets/img/wuerenlingen-wohnen-900.jpg", "titel": "Würenlingen · Wohnen und Essen", "alt": "Heller Wohn- und Essraum mit grossen Platten am Boden und raumhohen Fenstern zum Garten. Vorne rechts die Abdeckung der Küche.", "hinweis": "Foto" },
+        { "bild": "assets/img/wuerenlingen-bad-900.jpg", "titel": "Würenlingen · Bad", "alt": "Bad mit grossen grauen Platten, bodenebener Dusche und Waschtisch aus Eiche mit grüner Natursteinplatte und Aufsatzbecken, darüber ein beleuchteter Spiegelschrank.", "hinweis": "Foto" },
+        { "bild": "assets/img/klingnau-gartenseite-900.jpg", "titel": "Klingnau · Gartenseite", "alt": "Gartenseite der Reihenhäuser in Klingnau mit hellen Fassaden, grossen Fenstern, Sitzplätzen aus Platten und dunklen Sichtschutzwänden. Vorne frische Erde für den Garten.", "hinweis": "Foto" },
+        { "bild": "assets/img/klingnau-dachterrasse-900.jpg", "titel": "Klingnau · Dachterrasse", "alt": "Dachterrasse mit grossen Platten und Geländer, Blick über das Dorf mit dem Kirchturm auf die Hügel.", "hinweis": "Foto" },
+        { "bild": "assets/img/klingnau-kueche-900.jpg", "titel": "Klingnau · Küche", "alt": "Weisse Küche mit Kochinsel, schwarzer Abdeckung und Eichenparkett, dahinter Fenster und Fenstertüren.", "hinweis": "Foto" },
+        { "bild": "assets/img/klingnau-treppe-900.jpg", "titel": "Klingnau · Treppe", "alt": "Treppe mit Stufen aus Eiche und einem Geländer aus dunklen Stäben, daneben der Gang mit Eichenparkett.", "hinweis": "Foto" },
+        { "bild": "assets/img/klingnau-bad-900.jpg", "titel": "Klingnau · Bad", "alt": "Helles Bad mit grossen beigen Platten, Dusche mit Glaswand, Wand-WC, Badewanne und Waschtisch, rechts ein Fenster.", "hinweis": "Foto" },
+        { "bild": "assets/img/klingnau-zimmer-900.jpg", "titel": "Klingnau · Zimmer", "alt": "Leeres Zimmer mit Eichenparkett und weissen Wänden, im Fenster der Kirchturm.", "hinweis": "Foto" }
       ]
     },
     "bauablauf": {
       "aktiv": true,
       "kicker": "Bauablauf Würenlingen",
       "titel": "So ist das Haus in Würenlingen entstanden.",
-      "text": "Vom Aushub bis zum fertigen Mehrfamilienhaus.",
+      "text": "Vom Aushub bis zum fertigen Mehrfamilienhaus. Ab der Bodenplatte war das Haus in 12 Monaten fertig.",
       "liste": [
         { "bild": "assets/wuerenlingen-bau/01-aushub.webp", "klein": "assets/wuerenlingen-bau/01-aushub-600.webp", "titel": "Aushub", "datum": "", "text": "Die Baugrube wird ausgehoben.", "alt": "Ausgehobene Baugrube an einem sonnigen Tag. Oben links ein gelber Raupenbagger, vorne liegen Holzpfähle und eine Baggerschaufel, hinter dem Bauzaun Nachbarhäuser.", "hinweis": "Foto" },
         { "bild": "assets/wuerenlingen-bau/02-fundamente.webp", "klein": "assets/wuerenlingen-bau/02-fundamente-600.webp", "titel": "Fundamente", "datum": "", "text": "Die Fundamente sind betoniert, die Armierung liegt bereit.", "alt": "Baugrube mit betonierten Fundamenten, darauf Bündel von Armierungseisen und gelbe Schalungsbretter, dazu Messgeräte auf Stativen. Die Böschung links ist mit Folie abgedeckt, oben hinter dem Bauzaun ein Nachbarhaus.", "hinweis": "Foto" },

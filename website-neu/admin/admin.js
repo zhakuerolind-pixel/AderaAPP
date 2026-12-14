@@ -17,8 +17,8 @@
   var MAIL = { haustechnik: 'info@aderapartner.ch', immobilien: 'info@aderaimmobilien.ch' };
   /* mitgelieferte Fotos (assets/img/<name>-600|900|1200.jpg) */
   var FOTOS = ['karte-heizung-waermepumpen', 'karte-lueftung-gitter', 'karte-sanitaer-wc', 'karte-badumbau-eiche',
-    'karte-planung-decke-oben', 'karte-service-technikraum', 'bad-beton-v2', 'bad-marmor-schwarz-v2', 'bad-rundspiegel-dusche-v3',
-    'decke-lueftungsrohre-buendel-oben', 'doppellavabo-rundspiegel-v2', 'dusche-armatur-bronze-v2', 'gaeste-wc-holz-v2', 'heizraum-v3',
+    'karte-service-technikraum', 'bad-marmor-schwarz-v2', 'bad-rundspiegel-dusche-v3',
+    'doppellavabo-rundspiegel-v2', 'dusche-armatur-bronze-v2', 'heizraum-v3',
     'kueche-armatur-schwarz-v2', 'kueche-spuele-v2', 'wanne-ecke-hell-v2', 'wanne-marmor-v2', 'waschtisch-blau-led-v2', 'baustelle-banner'];
   var ICONS = [['heizung', 'Heizung'], ['lueftung', 'Lüftung'], ['sanitaer', 'Sanitär'], ['bad', 'Bad'], ['planung', 'Planung'],
     ['service', 'Service'], ['grundstueck', 'Grundstück'], ['verkauf', 'Verkauf'], ['vermietung', 'Vermietung'],
@@ -731,10 +731,11 @@
   function buildHero(k) {
     var co = S.c[k], x = obj(co, 'hero');
     var kids = [txt(x, 'kicker', 'Kleine Zeile über dem Titel'), area(x, 'titel', 'Titel', { rows: 2 }), area(x, 'text', 'Text'),
-      txt(x, 'button', 'Button', { hint: 'Führt zum Kontaktformular.' }), linesF(x, 'punkte', 'Punkte mit Haken', 'Ein Punkt pro Zeile, am besten drei bis vier.')];
-    var pics = grp('Bilder', (k === 'haustechnik' ? 'Zwei eigene Fotos, das zweite liegt leicht versetzt darüber. ' : '') +
+      txt(x, 'button', 'Button', { hint: 'Führt zum Kontaktformular.' }), linesF(x, 'punkte', 'Punkte', 'Ein Punkt pro Zeile, am besten drei. Sie stehen unten nebeneinander.')];
+    var pics = grp('Bilder', 'Bis zu vier eigene Fotos. Sie stehen rechts über die ganze Höhe und wechseln sich langsam ab. ' +
       'Ohne Bilder zeigt die Seite die Zeichnung aus dem Bauablauf' + (k === 'immobilien' ? ' (das fertige Haus).' : '.'),
-      [media(x, 'bild1', 'Grosses Bild', 'image', { none: 'Kein Bild, es wird die Zeichnung gezeigt' }), media(x, 'bild2', 'Kleines Bild', 'image', { none: 'Kein zweites Bild' }),
+      [media(x, 'bild1', 'Bild 1', 'image', { none: 'Kein Bild, es wird die Zeichnung gezeigt' }), media(x, 'bild2', 'Bild 2', 'image', { none: 'Kein zweites Bild' }),
+        media(x, 'bild3', 'Bild 3', 'image', { none: 'Kein drittes Bild' }), media(x, 'bild4', 'Bild 4', 'image', { none: 'Kein viertes Bild' }),
         txt(x, 'hinweis', 'Hinweis im Bild', { ph: 'z.B. Visualisierung', hint: 'Bei Renderings oder KI-Bildern «Visualisierung» eintragen. Bei eigenen Fotos leer lassen.' })]);
     var abl = (co.story && Array.isArray(co.story.kapitel) ? co.story.kapitel : []).map(function (kp, i) { var n = String(kp.name || kp.titel || 'Ablauf ' + (i + 1)); return [n, n]; });
     var start = grp('Start mit dem Bauablauf', 'Statt der Startbilder füllt der Bauablauf den ganzen Bildschirm, Titel und Buttons stehen darauf. Beim Scrollen baut sich alles Schritt für Schritt auf. Die Bilder unten werden dann nicht gezeigt.', [
@@ -1106,6 +1107,17 @@
   function buildReferenzen(k) {
     var P = obj(S.c[k], 'projekte');
     return [aktiv(P), grp('Text', null, [txt(P, 'kicker', 'Kleine Zeile'), area(P, 'titel', 'Titel', { rows: 2 }), area(P, 'text', 'Text')]),
+      grp('Darstellung', null, [pick(P, 'format', 'Format der Fotos', [['', 'Hochformat (3:4)'], ['quer', 'Querformat (3:2)']], { redo: true })]),
+      listEd(P, 'gruppen', 'Projekte', {
+        item: 'Projekt', open: false, num: true,
+        hint: 'Vor dem ersten Foto eines Projekts steht eine Karte mit Nummer, Ort und Eckdaten. Ein Foto gehört zum Projekt, wenn sein Titel mit dem Namen beginnt, z.B. «Würenlingen · Küche».',
+        title: function (it) { return val(it.name).trim(); },
+        make: function () { return { name: '', fakten: '' }; },
+        fields: function (it) {
+          return [txt(it, 'name', 'Name', { ph: 'z.B. Würenlingen' }),
+            txt(it, 'fakten', 'Eckdaten', { ph: 'z.B. Mehrfamilienhaus · fertig 2024 · verkauft', hint: 'Mit « · » getrennt, jede Angabe steht auf einer eigenen Zeile.' })];
+        }
+      }),
       listEd(P, 'liste', 'Bilder', {
         item: 'Bild', open: false, thumb: function (it) { return it.bild; },
         hint: 'Nur eigene Bauten. Keine Gesichter, keine Autokennzeichen, keine fremden Logos. Ortsnamen erst nach Freigabe.',

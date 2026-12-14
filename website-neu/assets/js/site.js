@@ -265,8 +265,6 @@
   }
   function startOf(hash) { return (LIVE.home ? './' : 'index.html') + (hash || ''); }
 
-  /* Technik: gezeichnete Breite des grossen Startbilds (gemessen). Gleicher Wert steht im Preload von haustechnik.html (imagesizes). */
-  var HERO1_SIZES = '(max-width: 600px) 76vw, (max-width: 900px) 460px, (max-width: 1280px) 36vw, 460px';
   /* Technik: Masse der bekannten Logos, damit beim Laden nichts springt */
   var LOGO_MASS = { 'assets/img/logo-adera-partner.svg': ' width="285" height="62"', 'assets/img/logo-adera-immobilien.svg': ' width="285" height="61"' };
   function brandLink(co, href, label) {
@@ -405,13 +403,55 @@
       '<span class="flug__weiter" aria-hidden="true"><i></i>' + esc(h.scrollText || 'Scrollen') + '</span>' +
       '</div></section>';
   }
+  /* Haustechnik: Start über die ganze Höhe. Links Titel und Buttons, rechts bis zum Rand die eigenen Fotos
+     (hero.bild1 bis bild4), die sich langsam abwechseln (initSchau). Unten im Bild Nummer, Bildtitel und Knöpfe. */
+  var SCHAU_SIZES = '(max-width: 900px) 100vw, 56vw';
+  function heroBilder(h) { return ['bild1', 'bild2', 'bild3', 'bild4'].map(function (k) { return String(h[k] || '').trim(); }).filter(Boolean); }
+  /* kurzer Bildtitel: Titel aus den Projekten, sonst der erste Teil der Bildbeschreibung */
+  function bildTitel(co, src) {
+    var hit = list(co.projekte && co.projekte.liste).filter(function (p) { return p.bild === src; })[0];
+    if (hit && hit.titel) return String(hit.titel);
+    return String(altFor(co, src) || '').split(/,\s|\.\s/)[0];
+  }
+  /* Titel in Wörter zerlegt: sie steigen beim Laden nacheinander aus einer Maske (site.css «Gestaltung») */
+  function worte(t) {
+    return String(t || '').split(/\s+/).filter(Boolean).map(function (w, i) {
+      return '<span class="wo"><span style="--i:' + i + '">' + esc(w) + '</span></span>';
+    }).join(' ');
+  }
+  function heroSchau(co) {
+    var h = co.hero || {}, f = co.firma, B = heroBilder(h), n = B.length, hw = String(h.hinweis || '').trim(), pts = lines(h.punkte);
+    var bilder = B.map(function (src, i) {
+      return '<figure class="schau__bild' + (i ? '' : ' is-an') + '" data-titel="' + esc(bildTitel(co, src)) + '">' +
+        pic(src, altFor(co, src), SCHAU_SIZES, !i, true) + '</figure>';
+    }).join('');
+    var knoepfe = n > 1 ? '<button type="button" class="schau__knopf schau__weiter" aria-label="Nächstes Bild">' + icon('right') + '</button>' +
+      (REDUCED ? '' : '<button type="button" class="schau__knopf schau__pause" aria-pressed="false" aria-label="Bildwechsel anhalten"><i aria-hidden="true"></i></button>') : '';
+    return '<section class="hero hero--schau" id="start">' +
+      '<div class="schau__text">' +
+        '<div class="rise">' + kicker(h.kicker) + '</div>' +
+        '<h1 class="schau__h1">' + worte(h.titel) + '</h1>' +
+        '<div class="schau__unten rise rise-2">' + (h.text ? '<p class="lead">' + esc(h.text) + '</p>' : '') + heroBtns(h, f) + '</div>' +
+        (pts.length ? '<ul class="schau__fakten rise rise-3">' + pts.map(function (p) { return '<li>' + esc(p) + '</li>'; }).join('') + '</ul>' : '') +
+      '</div>' +
+      '<div class="schau" data-schau>' + bilder +
+        (hw ? '<span class="hero__tag">' + esc(hw) + '</span>' : '') +
+        (f.hinweis ? '<p class="schau__badge"><span class="pulse" aria-hidden="true"></span>' + esc(f.hinweis) + '</p>' : '') +
+        '<div class="schau__leiste">' +
+          (n > 1 ? '<span class="schau__zahl" aria-hidden="true"><b>01</b>/' + pad(n) + '</span>' : '') +
+          '<span class="schau__titel">' + esc(bildTitel(co, B[0])) + '</span>' + knoepfe +
+          (n > 1 && !REDUCED ? '<span class="schau__lauf" aria-hidden="true"><i></i></span>' : '') +
+        '</div>' +
+      '</div></section>';
+  }
   function hero(key, co) {
     var hk = heroKapitel(co);
     if (hk) return heroBuehne(co, hk);
     var fl = flugOf(co);
     if (fl) return flug(co, fl);
     if (String((co.hero || {}).startbild || '').trim()) return heroFoto(co);
-    var h = co.hero || {}, f = co.firma, alt1 = altFor(co, h.bild1), alt2 = altFor(co, h.bild2);
+    if (!tropfenOf(co.hero) && heroBilder(co.hero || {}).length) return heroSchau(co);
+    var h = co.hero || {}, f = co.firma;
     var tr = tropfenOf(h);
     var media;
     if (tr) {
@@ -420,19 +460,11 @@
         '<canvas aria-hidden="true"></canvas>' +
         (f.hinweis ? '<div class="hero__badge"><span class="pulse" aria-hidden="true"></span>' + esc(f.hinweis) + '</div>' : '') +
         '</div>';
-    } else if (h.bild1) {
-      /* Hinweis wie «Visualisierung» auf jedem Bild, damit niemand ein Rendering für ein echtes Foto hält */
-      var hw = String(h.hinweis || '').trim(), hTag = hw ? '<span class="hero__tag">' + esc(hw) + '</span>' : '';
-      media = '<div class="hero__media">' +
-        '<div class="hero__img1" data-par="-0.05">' + pic(h.bild1, alt1, HERO1_SIZES, true, true) + hTag + '</div>' +
-        (h.bild2 ? '<div class="hero__img2" data-par="0.04">' + pic(h.bild2, alt2, '(max-width: 900px) 44vw, 22vw', true) + hTag + '</div>' : '') +
-        (f.hinweis ? '<div class="hero__badge"><span class="pulse" aria-hidden="true"></span>' + esc(f.hinweis) + '</div>' : '') +
-        '</div>';
     } else {
       media = '<div class="hero__scene" data-still="' + key + '"><canvas aria-hidden="true"></canvas></div>';
     }
     var pts = lines(h.punkte);
-    return '<section class="hero' + (tr ? ' hero--tropfen' : (h.bild1 ? ' hero--bilder' : '')) + '"><div class="wrap hero__grid"><div class="hero__text">' +
+    return '<section class="hero' + (tr ? ' hero--tropfen' : '') + '"><div class="wrap hero__grid"><div class="hero__text">' +
       '<div class="rise">' + kicker(h.kicker) + '</div>' +
       (tr ? '<h1 class="geist">' + geistTitel(h.titel) + '</h1>' : '<h1 class="rise rise-1">' + esc(h.titel) + '</h1>') +
       '<p class="lead rise rise-2">' + esc(h.text) + '</p>' +
@@ -692,9 +724,453 @@
   }
 
   /* ---------- Angebot ---------- */
+  /* Mit Fotos (Haustechnik): links ein grosses Bild, das beim Scrollen mit der Leistung wechselt (initLeist), rechts die
+     nummerierte Liste. Am Handy steht das Foto bei jeder Leistung. Ohne Foto stehen dort vier Planblätter im Stil der
+     eigenen Pläne (planBlaetter, initPlanBlaetter).
+     Ohne Fotos (Immobilien): Legende wie auf einem Plan, Felder mit Nummer. Mit Film in einer Karte: die Karten wie bisher. */
+  var LEIST_SIZES = '(max-width: 900px) 92vw, (max-width: 1400px) 46vw, 640px';
+  /* Vier Planblätter für die Karte «Planung» (Haustechnik): Grundriss, Sanitär, Heizung, Lüftung.
+     Gezeichnet wie die Pläne von Adera Partner: Plankopf mit Logo, Legende «Bezeichnung Medium» mit den eigenen Farben,
+     Symbole nach SIA 410, Strangschema mit Belastungswerten (LU). Beispiele ohne Massstab, ohne Kunden, ohne fremde Marken.
+     Blatt 640 × 480, Zeichenfläche bis y 368, darunter Legende und Plankopf. */
+  /* Vier Planblätter für die Karte «Planung» (Haustechnik): Grundriss, Sanitär, Heizung, Lüftung.
+     Gezeichnet wie die Pläne von Adera Partner: Plankopf mit Logo, Legende «Bezeichnung Medium» mit den eigenen Farben,
+     Symbole nach SIA 410, Strangschema mit Belastungswerten (LU). Beispiele ohne Massstab, ohne Kunden, ohne fremde Marken.
+     Blatt 640 × 480, Zeichenfläche bis y 368, darunter Legende und Plankopf. */
+  function planBlaetter() {
+    var r1 = function (v) { return Math.round(v * 100) / 100; };
+    var st = function (t) { return ' style="--d:' + r1(t) + 's"'; };
+    /* gezeichnete Leitung (zeichnet sich ab --d), Linie mit Strich (blendet ein), Form (blendet ein) */
+    function L(cls, d, t) { return '<path class="z ' + cls + '" d="' + d + '" pathLength="1"' + st(t) + '/>'; }
+    function S(cls, d, t) { return '<path class="s ' + cls + '" d="' + d + '"' + st(t) + '/>'; }
+    function F(cls, d, t) { return '<path class="f ' + cls + '" d="' + d + '"' + st(t) + '/>'; }
+    function K(cls, x, y, r, t) { return '<circle class="f ' + cls + '" cx="' + r1(x) + '" cy="' + r1(y) + '" r="' + r + '"' + st(t) + '/>'; }
+    function T(x, y, s, cls, t, anker) {
+      return '<text class="f pz-t' + (cls ? ' ' + cls : '') + '" x="' + r1(x) + '" y="' + r1(y) + '"' + (anker ? ' text-anchor="' + anker + '"' : '') + st(t) + '>' + s + '</text>';
+    }
+    /* Leitung nach Medium: ausgezogene Medien zeichnen sich ab, gestrichelte blenden ein */
+    var STRICH = { pwcn: 1, pwh: 1, pwhc: 1, hrl: 1, msr: 1 };
+    function Ltg(m, d, t) { var k = m.split(' '), cls = 'm-' + k[0] + (k[1] ? ' ' + k.slice(1).join(' ') : ''); return STRICH[k[0]] ? S(cls, d, t) : L(cls, d, t); }
+    /* waagrechte Leitung ab dem aktuellen Punkt mit Brücken über senkrechte Leitungen (ohne Anfangspunkt) */
+    function bruecken(xa, xb, kreuz) {
+      var r = 3.4, dir = xb > xa ? 1 : -1, d = '';
+      (kreuz || []).slice().sort(function (a, b) { return dir * (a - b); }).forEach(function (x) {
+        d += 'H' + (x - dir * r) + 'a' + r + ' ' + r + ' 0 0 ' + (dir > 0 ? 1 : 0) + ' ' + (2 * dir * r) + ' 0';
+      });
+      return d + 'H' + xb;
+    }
+    /* Schraffur 45° in einem Rechteck */
+    function schraffur(x0, y0, x1, y1, s) {
+      var d = '', w = x1 - x0, h = y1 - y0;
+      for (var u = s; u < w + h; u += s) {
+        var xa = Math.max(0, u - h), xb = Math.min(w, u);
+        d += 'M' + r1(x0 + xa) + ' ' + r1(y0 + u - xa) + 'L' + r1(x0 + xb) + ' ' + r1(y0 + u - xb);
+      }
+      return d;
+    }
+    /* Positionsnummer: Kreis mit Zahl, wie in den Plänen */
+    function N(x, y, n, t) { return '<g class="f pz-nr"' + st(t) + '><circle cx="' + x + '" cy="' + y + '" r="5.2"/><text x="' + x + '" y="' + r1(y + 2.3) + '" text-anchor="middle">' + n + '</text></g>'; }
+    /* Beschriftung im Kasten (x, y oben links), Hinweislinie */
+    function schild(x, y, w, zeilen, t, kopf) {
+      var h = zeilen.length * 8.2 + 3.4, s = F('pz-schild', 'M' + x + ' ' + y + 'h' + w + 'v' + r1(h) + 'h' + (-w) + 'z', t);
+      zeilen.forEach(function (z, i) { s += T(x + 3, y + 8.3 + i * 8.2, z, i === 0 && kopf ? 'pz-s pz-s-kopf' : 'pz-s', t); });
+      return s;
+    }
+    function leit(d, t) { return F('pz-leit', d, t); }
+    /* Bezeichnung des Mediums als Fahne wie in der Legende */
+    function flagge(x, y, code, t) {
+      var w = code.length > 3 ? 23 : 17;
+      return F('pz-flagge', 'M' + x + ' ' + r1(y - 4.6) + 'h' + w + 'l4.6 4.6l-4.6 4.6h' + (-w) + 'z', t) + T(x + 2.2, y + 2, code, 'pz-code-k', t);
+    }
+    /* Belastungswert an der Steigleitung: Kasten in der Farbe des Mediums */
+    function lu(x, y, text, med, t, w) { w = w || 52; return F('pz-lu-k pz-lu-' + med, 'M' + x + ' ' + y + 'h' + w + 'v10h' + (-w) + 'z', t) + T(x + w / 2, y + 7.2, text, 'pz-lu-t pz-lu-' + med, t, 'middle'); }
+
+    /* ---------- Symbole nach SIA 410 ---------- */
+    /* zwei Dreiecke Spitze an Spitze; o = 'h' auf waagrechter, 'v' auf senkrechter Leitung */
+    function fliege(x, y, o) {
+      var a = 5, b = 4.2;
+      return o === 'v' ? 'M' + r1(x - b) + ' ' + (y - a) + 'H' + r1(x + b) + 'L' + r1(x - b) + ' ' + (y + a) + 'H' + r1(x + b) + 'Z'
+        : 'M' + (x - a) + ' ' + r1(y - b) + 'V' + r1(y + b) + 'L' + (x + a) + ' ' + r1(y - b) + 'V' + r1(y + b) + 'Z';
+    }
+    function absperr(x, y, o, t) { return F('pz-sym', fliege(x, y, o), t) + K('pz-voll', x, y, 1.7, t); }
+    function kugelhahn(x, y, o, t) { return F('pz-sym', fliege(x, y, o), t) + K('pz-sym', x, y, 1.9, t); }
+    /* Rückschlagventil: Absperrorgan mit Pfeil in Fliessrichtung (k = 1 nach rechts/unten, -1 nach links/oben) */
+    function rueckschlag(x, y, o, k, t) {
+      var p = o === 'v' ? 'M' + (x + 7.5) + ' ' + (y - 5) + 'V' + (y + 5) + 'M' + (x + 7.5) + ' ' + (y + 5 * k) + 'l-1.6 ' + (-2.6 * k) + 'M' + (x + 7.5) + ' ' + (y + 5 * k) + 'l1.6 ' + (-2.6 * k)
+        : 'M' + (x - 5) + ' ' + (y - 7.5) + 'H' + (x + 5) + 'M' + (x + 5 * k) + ' ' + (y - 7.5) + 'l' + (-2.6 * k) + ' -1.6M' + (x + 5 * k) + ' ' + (y - 7.5) + 'l' + (-2.6 * k) + ' 1.6';
+      return F('pz-sym', fliege(x, y, o), t) + F('pz-linie', p, t);
+    }
+    /* Dreiweg-Absperrorgan; port = dritter Anschluss 'u' oder 'd'; antrieb: Motor oben */
+    function dreiweg(x, y, port, antrieb, t) {
+      var k = port === 'u' ? -1 : 1;
+      var d = 'M' + (x - 5) + ' ' + r1(y - 4.2) + 'V' + r1(y + 4.2) + 'L' + x + ' ' + y + 'Z M' + (x + 5) + ' ' + r1(y - 4.2) + 'V' + r1(y + 4.2) + 'L' + x + ' ' + y + 'Z M' +
+        r1(x - 4.2) + ' ' + (y + 5 * k) + 'H' + r1(x + 4.2) + 'L' + x + ' ' + y + 'Z';
+      var s = F('pz-sym', d, t);
+      if (antrieb) s += F('pz-linie', 'M' + x + ' ' + (y - 4) + 'V' + (y - 9), t) + F('pz-sym', 'M' + (x - 4.5) + ' ' + (y - 18) + 'h9v9h-9z', t) + T(x, y - 11.2, 'M', 'pz-mini', t, 'middle');
+      return s;
+    }
+    /* Pumpe: Kreis, Dreieck mit der Grundlinie auf dem Durchmesser, Spitze in Fliessrichtung */
+    function pumpe(x, y, dir, t) {
+      var r = 6.5, d = {
+        r: 'M' + x + ' ' + (y - r) + 'L' + (x + r) + ' ' + y + 'L' + x + ' ' + (y + r) + 'Z', l: 'M' + x + ' ' + (y - r) + 'L' + (x - r) + ' ' + y + 'L' + x + ' ' + (y + r) + 'Z',
+        u: 'M' + (x - r) + ' ' + y + 'L' + x + ' ' + (y - r) + 'L' + (x + r) + ' ' + y + 'Z', d: 'M' + (x - r) + ' ' + y + 'L' + x + ' ' + (y + r) + 'L' + (x + r) + ' ' + y + 'Z'
+      }[dir];
+      return K('pz-sym', x, y, r, t) + F('pz-linie', d, t);
+    }
+    /* Kasten auf der Leitung: Wasserzähler (eine Diagonale), Druckreduzierventil (Kreuz), Filter (Trennstrich) */
+    function kasten(x, y, o, art, t) {
+      var w = o === 'v' ? 8 : 13, h = o === 'v' ? 13 : 8, x0 = x - w / 2, y0 = y - h / 2;
+      var z = art === 'wz' ? 'M' + x0 + ' ' + y0 + 'L' + (x0 + w) + ' ' + (y0 + h)
+        : art === 'drv' ? 'M' + x0 + ' ' + y0 + 'L' + (x0 + w) + ' ' + (y0 + h) + 'M' + (x0 + w) + ' ' + y0 + 'L' + x0 + ' ' + (y0 + h)
+        : (o === 'v' ? 'M' + x0 + ' ' + y + 'h' + w : 'M' + x + ' ' + y0 + 'v' + h);
+      return F('pz-sym', 'M' + x0 + ' ' + y0 + 'h' + w + 'v' + h + 'h' + (-w) + 'z', t) + F('pz-linie', z, t);
+    }
+    /* Sicherheitsventil mit Federbelastung, als Eckventil: Zulauf von unten, Abblasen nach links */
+    function siv(x, y, t) {
+      return F('pz-sym', 'M' + (x - 4) + ' ' + (y + 7) + 'H' + (x + 4) + 'L' + x + ' ' + y + 'Z M' + (x - 7) + ' ' + (y - 4) + 'V' + (y + 4) + 'L' + x + ' ' + y + 'Z', t) +
+        K('pz-voll', x, y, 1.6, t) + F('pz-linie', 'M' + x + ' ' + y + 'V' + (y - 4) + 'l2.6 -1.2l-5.2 -1.8l5.2 -1.8l-5.2 -1.8l2.6 -1.2 M' + (x - 7) + ' ' + y + 'H' + (x - 12) + 'V' + (y + 6), t);
+    }
+    /* Sicherheitsventil durchgehend auf senkrechter Leitung, Feder seitlich */
+    function sivV(x, y, t) {
+      return F('pz-sym', fliege(x, y, 'v'), t) + K('pz-voll', x, y, 1.6, t) +
+        F('pz-linie', 'M' + x + ' ' + y + 'H' + (x - 4.5) + 'l-1.2 2.6l-1.8 -5.2l-1.8 5.2l-1.8 -5.2l-1.2 2.6', t);
+    }
+    /* Ausdehnungsgefäss: Kreis mit Membran, von unten angeschlossen */
+    function mag(x, yRohr, t) {
+      var cy = yRohr - 28;
+      return Ltg('hrl', 'M' + x + ' ' + yRohr + 'V' + (cy + 11), t) + K('pz-sym', x, cy, 11, t) +
+        F('pz-linie', 'M' + (x - 11) + ' ' + cy + 'H' + (x + 11) + 'M' + (x - 4.5) + ' ' + cy + 'a4.5 4.5 0 0 1 9 0', t);
+    }
+    /* Messfühler Temperatur: Punkt am Ende eines Stiels */
+    function fuehler(x, y, dx, dy, t) { return F('pz-linie', 'M' + x + ' ' + y + 'l' + dx + ' ' + dy, t) + K('pz-voll', x + dx, y + dy, 1.8, t); }
+    /* Schwingungsdämpfer: Welle anstelle eines Rohrstücks */
+    function welle(x, y, cls, t) { return L(cls, 'M' + x + ' ' + y + 'q2 -3.2 4 0t4 0t4 0', t); }
+    /* Wand im Schnitt, schraffiert */
+    function wand(x, y0, y1, t) { return F('pz-wand', 'M' + x + ' ' + y0 + 'V' + y1 + 'M' + (x + 10) + ' ' + y0 + 'V' + y1, t) + F('pz-schraff', schraffur(x, y0, x + 10, y1, 6), t); }
+    /* Steigleitung im Grundriss: Kreis mit Kreuz in der Farbe des Mediums */
+    function steig(m, x, y, t) { return K('pz-steig m-' + m, x, y, 3.4, t) + F('m-' + m + ' pz-kreuz', 'M' + (x - 3.4) + ' ' + y + 'H' + (x + 3.4) + 'M' + x + ' ' + (y - 3.4) + 'V' + (y + 3.4), t); }
+    /* Entnahmestelle: kleiner Kreis, untere Hälfte in der Farbe der Leitung */
+    function zapf(x, y, med, t) { return K('pz-sym pz-zapf', x, y, 2.2, t) + F('pz-' + med + '-f', 'M' + (x - 2.2) + ' ' + y + 'a2.2 2.2 0 0 0 4.4 0Z', t); }
+    /* Auslaufventil (Schlauchventil): Kreis, Handrad oben, Auslauf schräg nach unten */
+    function auslauf(x, y, t) {
+      return K('pz-sym', x, y, 4.2, t) + K('pz-sym', x, y - 7.4, 1.5, t) + F('pz-linie', 'M' + x + ' ' + (y - 4.2) + 'V' + (y - 5.9) + 'M' + (x + 2.4) + ' ' + (y + 3.4) + 'l4 4m0 0l-2.6 .1m2.6 -.1l-.1 -2.6', t);
+    }
+    /* Luft: Ventilator, Filter, Schalldämpfer, Wetterschutzgitter, Pfeil */
+    function luefter(x, y, dir, t) {
+      var k = dir === 'l' ? -1 : 1;
+      return K('pz-sym', x, y, 13, t) + F('pz-linie', 'M' + (x - k * 10) + ' ' + (y - 8) + 'L' + (x + k * 11.5) + ' ' + (y - 3) + 'M' + (x - k * 10) + ' ' + (y + 8) + 'L' + (x + k * 11.5) + ' ' + (y + 3), t);
+    }
+    function filter(x, y, dir, t) {
+      var k = dir === 'l' ? -1 : 1;
+      return F('pz-sym', 'M' + (x - 9) + ' ' + (y - 17) + 'h18v34h-18z', t) + F('pz-linie', 'M' + (x - k * 5) + ' ' + (y - 13) + 'L' + (x + k * 5) + ' ' + y + 'L' + (x - k * 5) + ' ' + (y + 13), t);
+    }
+    function daempfer(x, y, t) {
+      return F('pz-sym', 'M' + x + ' ' + (y - 10) + 'h32v20h-32z', t) +
+        F('pz-linie', 'M' + (x + 8) + ' ' + (y - 10) + 'v8M' + (x + 24) + ' ' + (y - 10) + 'v8M' + (x + 16) + ' ' + (y + 10) + 'v-8', t);
+    }
+    function gitter(x, y, t) {
+      return F('pz-sym', 'M' + x + ' ' + (y - 16) + 'h12v32h-12z', t) + F('pz-linie', 'M' + (x + 2) + ' ' + (y - 5) + 'l8 -8M' + (x + 2) + ' ' + (y + 5) + 'l8 -8M' + (x + 2) + ' ' + (y + 15) + 'l8 -8', t);
+    }
+    function pfeil(x, y, dir, m, t) {
+      var k = dir === 'l' ? -1 : 1, b = x - k * 40;
+      return F('pz-pfeil m-' + m + '-p', 'M' + b + ' ' + (y - 6) + 'H' + (x - k * 14) + 'V' + (y - 12) + 'L' + x + ' ' + y + 'L' + (x - k * 14) + ' ' + (y + 12) + 'V' + (y + 6) + 'H' + b + 'Z', t);
+    }
+    /* Luftkanal wie in der Legende: zwei Linien in der Farbe der Luftart, Mittellinie gestrichelt */
+    function kanal(m, d, t) { return L('m-' + m + ' pz-kanal-a', d, t) + L('pz-kanal-i', d, t) + S('pz-mitte', d, t + 0.4); }
+
+    /* ---------- Legende «Bezeichnung Medium» und Positionen ---------- */
+    var MED = {
+      pwcn: ['PWC', 'Kaltwasser Netzdruck'], pwc: ['PWC', 'Kaltwasser'], pwh: ['PWH', 'Warmwasser'], pwhc: ['PWH-C', 'Zirkulation'],
+      was: ['WAS', 'Schmutzabwasser'], hvl: ['HVL', 'Heizung Vorlauf'], hrl: ['HRL', 'Heizung Rücklauf'], msr: ['MSR', 'Regelung'],
+      aul: ['AUL', 'Aussenluft'], zul: ['ZUL', 'Zuluft'], abl: ['ABL', 'Abluft'], fol: ['FOL', 'Fortluft']
+    };
+    var LUFT = { aul: 1, zul: 1, abl: 1, fol: 1 };
+    function legende(medien, pos) {
+      var s = T(18, 378.8, 'HAUSTECHNIK LEGENDE', 'pz-l-titel', 0.05) + F('pz-kopf', 'M12 383H404', 0.05), i = 0;
+      function platz() { var sp = Math.floor(i / 5), z = i % 5; i++; return [18 + sp * 128, 396 + z * 14.2]; }
+      medien.forEach(function (m) {
+        var p = platz(), x = p[0], y = p[1], c = MED[m], lx = x + 29, d = 'M' + lx + ' ' + r1(y - 2.4) + 'h17';
+        s += flagge(x, y - 2.4, c[0], 0.1);
+        s += LUFT[m] ? F('m-' + m, 'M' + lx + ' ' + r1(y - 5.4) + 'h17M' + lx + ' ' + r1(y + 0.6) + 'h17', 0.1) + F('pz-mitte', d, 0.1)
+          : '<path class="f m-' + m + ' pz-muster" d="' + d + '"' + st(0.1) + '/>';
+        s += F('pz-linie', 'M' + (lx + 18.6) + ' ' + r1(y + 1.2) + 'l2 -7.2', 0.1) + T(lx + 25, y, c[1], 'pz-l-text', 0.1);
+      });
+      pos.forEach(function (txt, k) { var p = platz(); s += N(p[0] + 5, r1(p[1] - 2.4), k + 1, 0.1) + T(p[0] + 14, p[1], txt, 'pz-l-text', 0.1); });
+      return s;
+    }
+    /* ---------- Plankopf wie auf den Plänen: Band, Logo, Felder, Bezeichnung ---------- */
+    var LOGO = typeof MARK === 'string' ? MARK.replace(/^<svg[^>]*>/, '').replace(/<\/svg>$/, '') : '';
+    function kopf(o) {
+      var s = F('pz-cyan', 'M404 368H628V374H404Z', 0) +
+        F('pz-kopf', 'M404 368V468M404 412H628M532 374V412M532 386.7H628M532 399.3H628M404 430H628M404 449H628', 0);
+      if (LOGO) s += '<svg class="f pz-logo" x="412" y="379" width="100" height="19.56" viewBox="0 0 346.22 67.73"' + st(0) + '>' + LOGO + '</svg>';
+      s += T(512, 404.4, 'PARTNER GmbH', 'pz-k-partner', 0, 'end') + T(412, 409.8, 'Sanitär • Lüftung • Heizung • Planung', 'pz-k-claim', 0);
+      s += T(537, 383, 'Plan-Nr. ' + o.nr, 'pz-k-feld', 0) + T(537, 395.6, 'Mst. o. M.', 'pz-k-feld', 0) + T(537, 408.2, 'Rev. A', 'pz-k-feld', 0);
+      s += T(410, 425.4, o.name, 'pz-k-name', 0) + T(410, 443, o.projekt, 'pz-k-projekt', 0) + T(410, 462, o.status, 'pz-k-status', 0);
+      return s;
+    }
+
+    /* ================= A-01: Ausführungsplan Untergeschoss (Grundriss) ================= */
+    function grundriss() {
+      var s = '';
+      /* Beton: Aussenwände und Lichtschächte, schraffiert. Mauerwerk innen grau. */
+      s += F('pz-beton', 'M24 20H612V312H24Z M36 32V300H600V32Z', 0.05);
+      [[24, 20, 612, 32], [24, 300, 612, 312], [24, 32, 36, 300], [600, 32, 612, 300], [258, 312, 264, 350], [380, 312, 386, 350], [318, 312, 326, 344], [264, 344, 380, 350]]
+        .forEach(function (r) { s += F('pz-schraff', schraffur(r[0], r[1], r[2], r[3], 4), 0.05); });
+      s += F('pz-beton', 'M258 312V350H386V312 M264 312V344H318V312 M326 312V344H380V312', 0.05);
+      s += F('pz-mauer', 'M396 32H402V92H396Z M396 128H402V300H396Z M402 150H424V156H402Z M460 150H600V156H460Z', 0.05);
+      /* Türen und Treppe */
+      s += F('pz-linie', 'M402 92H438 M424 156V192', 0.1) + F('pz-linie-d', 'M438 92A36 36 0 0 1 402 128 M424 192A36 36 0 0 0 460 156', 0.1);
+      var tr = 'M470 36V84H596'; for (var i = 1; i <= 12; i++) tr += 'M' + r1(470 + i * 10.5) + ' 36V84';
+      s += F('pz-linie-d', tr + 'M476 60H590M590 60l-5 -2.6M590 60l-5 2.6', 0.1) + K('pz-linie-d', 474, 60, 1.8, 0.1);
+      s += T(118, 292, 'TECHNIK', 'pz-raum', 0.1) + T(424, 292, 'WASCHRAUM', 'pz-raum', 0.1) + T(486, 128, 'TREPPENHAUS', 'pz-raum', 0.1);
+      /* Lichtschächte: Aussenluft hinein, Fortluft hinaus, getrennt gegen Kurzschluss */
+      s += F('pz-pfeil m-aul-p', 'M286 342V328H281L291 316L301 328H296V342Z', 0.4) + F('pz-pfeil m-fol-p', 'M348 316V330H343L353 342L363 330H358V316Z', 0.4);
+      s += flagge(226, 330, 'AUL', 0.45) + flagge(392, 330, 'FOL', 0.45);
+      /* Wärmepumpe innen aufgestellt, Luftkanäle durch die Wand, Wartungsbereich, Kondensat zum Bodenablauf */
+      s += kanal('aul', 'M309 300V322', 0.35) + kanal('fol', 'M335 300V322', 0.35);
+      s += F('pz-geraet pz-weiss', 'M298 264H346V300H298Z', 0.3) + T(322, 285.6, 'WP', 'pz-gross', 0.35, 'middle');
+      s += F('pz-wartung', 'M298 264V232H346V264', 0.3) + T(350, 250, '80 cm Wartung', 'pz-mini', 0.35);
+      s += Ltg('was pz-duenn', 'M298 270H284V241', 0.6) + F('pz-sym', 'M281 235h6v6h-6z', 0.6) + K('pz-linie', 284, 238, 1.5, 0.6);
+      /* Speicher Heizung und Wassererwärmer (Draufsicht, Dämmung gestrichelt) */
+      s += K('pz-geraet pz-weiss', 322, 168, 16, 0.3) + K('pz-iso', 322, 168, 20, 0.3) + T(322, 171.2, 'SP', 'pz-gross', 0.35, 'middle');
+      s += K('pz-geraet pz-weiss', 250, 168, 18, 0.3) + K('pz-iso', 250, 168, 22, 0.3) + T(250, 171.2, 'WE', 'pz-gross', 0.35, 'middle');
+      /* Heizung: Wärmepumpe zum Speicher, Heizgruppe zur Steigzone */
+      s += Ltg('hvl', 'M316 264V188', 0.5) + Ltg('hrl', 'M328 264V188', 0.5);
+      s += Ltg('hvl', 'M316 148V80H206V50.6', 0.7) + Ltg('hrl', 'M328 148V72H218V50.6', 0.7);
+      s += absperr(296, 80, 'h', 1.1) + absperr(304, 72, 'h', 1.1) + dreiweg(276, 80, 'u', false, 1.1) + pumpe(256, 80, 'l', 1.15) + fuehler(236, 80, 0, 6, 1.2);
+      /* Steigzonen an der Wand */
+      s += F('pz-linie', 'M92 32V58H136V32 M196 32V58H228V32', 0.15);
+      s += steig('pwc', 102, 47, 0.2) + steig('pwhc', 114, 47, 0.2) + steig('pwh', 126, 47, 0.2) + steig('hvl', 206, 47, 0.2) + steig('hrl', 218, 47, 0.2);
+      /* Trinkwasser: Hauszuleitung, Verteilbatterie an der Wand, Kaltwasser, Wassererwärmer, Warmwasser, Zirkulation */
+      s += Ltg('pwcn', 'M56 366V224', 0.2) + Ltg('pwc', 'M56 224V196', 0.5) + L('m-pwc pz-batterie', 'M56 216V196', 0.55);
+      s += absperr(56, 290, 'v', 0.3) + rueckschlag(56, 278, 'v', -1, 0.3) + kasten(56, 262, 'v', 'wz', 0.35) + kasten(56, 240, 'v', 'filter', 0.4) + kasten(56, 224, 'v', 'drv', 0.45);
+      s += Ltg('pwcn', 'M56 251H80.6', 0.45) + steig('pwcn', 84, 251, 0.5) + T(90, 253.4, 'zum Aussenventil EG', 'pz-mini', 0.5);
+      s += Ltg('pwc', 'M56 200H102V50.6', 0.6) + Ltg('pwc', 'M56 214H250V190', 0.6) + Ltg('pwc', 'M250 214H404', 0.75) + rueckschlag(250, 202, 'v', -1, 0.7);
+      s += Ltg('pwh', 'M250 146V96H126V50.6', 0.8) + Ltg('pwhc', 'M114 50.6V168H228', 0.85);
+      s += absperr(140, 168, 'h', 1.1) + pumpe(170, 168, 'r', 1.1) + rueckschlag(196, 168, 'h', 1, 1.1);
+      /* Waschraum: Verteiler mit Zähler, Waschmaschine und Tumbler, Bodenablauf, Fallleitung */
+      s += F('pz-geraet pz-weiss', 'M404 200h8v28h-8z', 0.8) + Ltg('pwc pz-duenn', 'M412 214H532V274', 0.9);
+      s += F('pz-wm', 'M520 274h24v24h-24z M552 274h24v24h-24z', 0.8) + T(532, 288.4, 'WM', 'pz-mini', 0.85, 'middle') + T(564, 288.4, 'TU', 'pz-mini', 0.85, 'middle');
+      s += F('pz-sym', 'M497 255h6v6h-6z', 0.85) + K('pz-linie', 500, 258, 1.5, 0.85) + K('pz-fl', 590, 168, 4, 0.85) + T(583, 170.4, 'FL', 'pz-mini', 0.9, 'end');
+      /* Beschriftung */
+      s += schild(236, 38, 84, ['Steigzone Heizung', 'VL 28Ø · RL 28Ø'], 1.3, true) + leit('M236 47H228', 1.3);
+      s += schild(130, 104, 80, ['Steigzone Sanitär', 'KW 28Ø · WW 28Ø', 'Zirk 20Ø'], 1.3, true) + leit('M150 104L134 58', 1.3);
+      s += schild(140, 184, 82, ['Wassererwärmer 500 l'], 1.35) + leit('M222 189L232.5 181', 1.35);
+      s += schild(348, 156, 44, ['Speicher', '300 l'], 1.35) + leit('M348 166H342', 1.35);
+      s += schild(256, 89, 44, ['Heizgruppe'], 1.35) + leit('M276 89V84.4', 1.35);
+      s += schild(206, 272, 84, ['Wärmepumpe Luft/Wasser', 'innen aufgestellt'], 1.4) + leit('M290 281H298', 1.4);
+      s += schild(66, 226, 122, ['Verteilbatterie mit Wasserzähler'], 1.4) + leit('M66 231H61', 1.4);
+      s += schild(418, 230, 96, ['Pex-Verteiler mit Zähler'], 1.45) + leit('M418 235L412 227', 1.45);
+      s += schild(64, 330, 78, ['Hauszuleitung · 47 LU'], 1.45) + leit('M64 335H56', 1.45);
+      /* Masskette */
+      s += F('pz-mass-l', 'M20 362H616M21 365l6 -6M255 365l6 -6M383 365l6 -6M609 365l6 -6', 1.5);
+      s += T(141, 359.4, '585', 'pz-mass', 1.5, 'middle') + T(322, 359.4, '320', 'pz-mass', 1.5, 'middle') + T(499, 359.4, '565', 'pz-mass', 1.5, 'middle');
+      return s;
+    }
+
+    /* ================= S-01: Sanitärschema (Strangschema mit Belastungswerten) ================= */
+    function sanitaer() {
+      var s = '';
+      var B = [['2. Obergeschoss', '+ 5.80', 16, 90], ['1. Obergeschoss', '+ 2.90', 96, 170], ['Erdgeschoss', '± 0.00', 176, 250], ['Untergeschoss', '− 2.80', 256, 360]];
+      s += F('pz-decke', 'M30 90h580v6h-580z M30 170h580v6h-580z M30 250h580v6h-580z', 0.05) + F('pz-linie', 'M30 16H610V360H30Z', 0.05);
+      B.forEach(function (b, i) {
+        var m = (b[2] + b[3]) / 2, h = b[3] - b[2] - 6;
+        s += F('pz-gbox', 'M16 ' + (b[2] + 3) + 'h11v' + h + 'h-11z M613 ' + (b[2] + 3) + 'h11v' + h + 'h-11z', 0.05);
+        s += '<text class="f pz-t pz-geschoss" transform="translate(23.7 ' + m + ') rotate(-90)" text-anchor="middle"' + st(0.1) + '>' + b[0] + '</text>' +
+          '<text class="f pz-t pz-geschoss" transform="translate(616.3 ' + m + ') rotate(90)" text-anchor="middle"' + st(0.1) + '>' + b[0] + '</text>';
+        s += T(i === 3 ? 44 : 34, b[3] - 3, b[1], 'pz-kote', 0.1);
+        if (i < 3) s += T(604, b[2] + 10, 'Wohnung ' + (3 - i), 'pz-wohnung', 0.1, 'end');
+      });
+      /* Steigzone: Kaltwasser, Warmwasser, Zirkulation (aus dem Untergeschoss bis ins 2. OG) */
+      s += Ltg('pwc', 'M206 344V280' + bruecken(206, 440, [322]) + 'V78H264', 0.7);
+      s += Ltg('pwh', 'M322 288V274' + bruecken(322, 450, [440]) + 'V66H460', 0.85);
+      s += Ltg('pwhc', 'M460 66V334H344', 1.0);
+      /* Wohnungen: Anschluss ab Steigzone mit Absperrung und Zähler, Verteiler, Apparate */
+      [90, 170, 250].forEach(function (F0, i) {
+        var t = 0.9 + i * 0.2, oben = i === 0, yk = F0 - 12, yw = F0 - 20;
+        if (!oben) s += Ltg('pwc', 'M440 ' + yk + 'H264', t);
+        s += Ltg('pwh', oben ? 'M450 ' + yw + 'H264' : 'M450 ' + yw + bruecken(450, 264, [440]), t + 0.05);
+        s += absperr(426, yk, 'h', t + 0.4) + kasten(406, yk, 'h', 'wz', t + 0.4) + absperr(414, yw, 'h', t + 0.4) + kasten(392, yw, 'h', 'wz', t + 0.4);
+        /* Wohnungsverteiler */
+        s += L('m-pwc pz-verteiler', 'M242 ' + yk + 'H264', t + 0.3) + F('m-pwh pz-verteiler-s', 'M242 ' + yw + 'H264', t + 0.3);
+        s += F('pz-pwc-l', 'M246 ' + yk + 'v3.5M253 ' + yk + 'v3.5M260 ' + yk + 'v3.5', t + 0.35) + F('pz-pwh-l', 'M246 ' + yw + 'v3.5M253 ' + yw + 'v3.5M260 ' + yw + 'v3.5', t + 0.35);
+        s += T(253, F0 - 26, '9+5', 'pz-blau-t', t + 0.4, 'middle');
+        /* Waschturm: Tumbler über Waschmaschine, Anschluss mit Absperrventil und Schlauch */
+        s += F('pz-sani', 'M62 ' + (F0 - 52) + 'h26v25h-26z M62 ' + (F0 - 26) + 'h26v25h-26z', t + 0.2) + K('pz-sani', 75, F0 - 39.5, 7.5, t + 0.2) +
+          F('pz-sani', 'M69.7 ' + (F0 - 44.8) + 'l10.6 10.6M80.3 ' + (F0 - 44.8) + 'l-10.6 10.6', t + 0.2) + K('pz-sani', 75, F0 - 13.5, 8, t + 0.2);
+        s += Ltg('pwc pz-duenn', 'M96 ' + F0 + 'V' + (F0 - 34), t + 0.3) + absperr(96, F0 - 27, 'v', t + 0.5) + F('pz-linie', 'M96 ' + (F0 - 20) + 'l-2 2l3 2l-3 2l3 2l-3 2l-3 1H88', t + 0.5);
+        /* Küche: Abdeckung, Geschirrspüler, Spültisch mit Mischer */
+        s += F('pz-moebel', 'M106 ' + (F0 - 25) + 'H190V' + F0 + 'H106Z', t + 0.2) + F('pz-sani', 'M110 ' + (F0 - 23) + 'h24v22h-24zM110 ' + (F0 - 19) + 'h24', t + 0.25);
+        s += F('pz-sani', 'M150 ' + (F0 - 25) + 'v5h28v-5M164 ' + (F0 - 25) + 'V' + (F0 - 33) + 'h7', t + 0.25) + T(122, F0 - 7.5, '1 LU', 'pz-lu', t + 0.5, 'middle');
+        s += Ltg('pwc pz-duenn', 'M160 ' + F0 + 'V' + (F0 - 17), t + 0.35) + Ltg('pwh pz-duenn', 'M168 ' + F0 + 'V' + (F0 - 17), t + 0.35) + Ltg('was pz-duenn', 'M174 ' + (F0 - 20) + 'V' + F0, t + 0.35);
+        s += zapf(160, F0 - 17, 'pwc', t + 0.6) + zapf(168, F0 - 17, 'pwh', t + 0.6);
+        s += F('pz-trennlinie', 'M198 ' + (F0 - 74) + 'V' + F0 + 'M372 ' + (F0 - 74) + 'V' + F0, t);
+        /* Bad: Lavabo, WC mit Vorwandelement, Dusche */
+        s += F('pz-sani', 'M206 ' + (F0 - 38) + 'h26v3.5q0 5.5 -7 5.5h-12q-7 0 -7 -5.5z', t + 0.3);
+        s += Ltg('pwc pz-duenn', 'M215 ' + F0 + 'V' + (F0 - 27), t + 0.4) + Ltg('pwh pz-duenn', 'M223 ' + F0 + 'V' + (F0 - 27), t + 0.4) + Ltg('was pz-duenn', 'M219 ' + (F0 - 29) + 'V' + F0, t + 0.4);
+        s += zapf(215, F0 - 24, 'pwc', t + 0.6) + zapf(223, F0 - 24, 'pwh', t + 0.6);
+        s += F('pz-vwe', 'M274 ' + (F0 - 58) + 'h24v56h-24z', t + 0.3) + F('pz-moebel', 'M278 ' + (F0 - 52) + 'h16v14h-16z M282 ' + (F0 - 47) + 'h8v4h-8z', t + 0.3);
+        s += F('pz-sani', 'M277 ' + (F0 - 17) + 'h18v6q0 5 -9 5q-9 0 -9 -5z', t + 0.35) + F('pz-was-f', 'M282.5 ' + (F0 - 1.5) + 'h7v3h-7z', t + 0.35);
+        s += Ltg('pwc pz-duenn', 'M302 ' + F0 + 'V' + (F0 - 44) + 'H294', t + 0.45);
+        s += F('pz-sani', 'M314 ' + (F0 - 3) + 'H358M314 ' + (F0 - 6) + 'v3M358 ' + (F0 - 6) + 'v3M330 ' + (F0 - 33) + 'h12v6h-12zM342 ' + (F0 - 30) + 'H350V' + (F0 - 58) + 'M344 ' + (F0 - 61) + 'h12l-2.5 3.5h-7z', t + 0.35);
+        s += Ltg('pwc pz-duenn', 'M333 ' + F0 + 'V' + (F0 - 27), t + 0.45) + Ltg('pwh pz-duenn', 'M339 ' + F0 + 'V' + (F0 - 27), t + 0.45);
+        if (oben) {
+          s += T(96, F0 - 40, '2 LU', 'pz-lu', 1.6, 'middle') + T(168, F0 - 38, '2 LU / 0.8 DU', 'pz-lu', 1.6, 'middle') + T(219, F0 - 44, '1 LU / 0.5 DU', 'pz-lu', 1.6, 'middle') +
+            T(286, F0 - 63, '1 LU / 2.5 DU', 'pz-lu', 1.6, 'middle') + T(336, F0 - 66, '2 LU / 0.8 DU', 'pz-lu', 1.6, 'middle');
+        }
+      });
+      /* Belastungswerte an der Steigzone (Summe der Wohnungen darüber) */
+      s += lu(470, 100, '9 LU / 22Ø', 'pwc', 1.7) + leit('M470 105H440', 1.7) + lu(470, 112, '5 LU / 22Ø', 'pwh', 1.7) + leit('M470 117H450', 1.7);
+      s += lu(470, 180, '18 LU / 28Ø', 'pwc', 1.75) + leit('M470 185H440', 1.75) + lu(470, 192, '10 LU / 28Ø', 'pwh', 1.75) + leit('M470 197H450', 1.75);
+      s += lu(470, 260, '15 LU / 28Ø', 'pwh', 1.8) + leit('M470 265H450', 1.8) + lu(470, 272, '27 LU / 28Ø', 'pwc', 1.8) + leit('M470 277H440', 1.8);
+      /* Untergeschoss: Hauseinführung durch die Wand, Hauptabsperrung, Rückflussverhinderer, Wasserzähler, Filter, Druckreduzierventil */
+      s += F('pz-wand-l', 'M32 262V356M40 262V356', 0.15) + F('pz-schraff', schraffur(32, 262, 40, 356, 5), 0.15);
+      s += Ltg('pwcn', 'M30 344H142', 0.2) + Ltg('pwc', 'M142 344H156', 0.45) + L('m-pwc pz-batterie', 'M156 344H240', 0.5);
+      s += absperr(54, 344, 'h', 0.3) + rueckschlag(70, 344, 'h', 1, 0.3) + kasten(90, 344, 'h', 'wz', 0.35) + kasten(124, 344, 'h', 'filter', 0.4) + kasten(142, 344, 'h', 'drv', 0.45);
+      s += lu(76, 322, '47 LU', 'pwc', 1.85, 28) + leit('M90 332V340', 1.85);
+      /* Gartenleitung (Netzdruck) zum Aussenventil im EG */
+      s += Ltg('pwcn', 'M108 344V356' + bruecken(108, 592, [280]) + 'V234.4', 0.6);
+      s += F('pz-wand-l', 'M600 204V248M606 204V248', 0.6) + F('pz-schraff', schraffur(600, 204, 606, 248, 5), 0.6) + auslauf(592, 230, 0.9);
+      s += schild(528, 206, 58, ['Aussenventil', 'frostsicher · 5 LU'], 1.6) + leit('M586 216L589 224', 1.6);
+      /* Verteilbatterie: Abgänge mit Absperrventil */
+      s += Ltg('pwc', 'M182 344V330', 0.55) + absperr(182, 336, 'v', 0.6) + F('pz-linie', 'M178 330H186', 0.6);
+      s += absperr(206, 334, 'v', 0.6);
+      s += Ltg('pwc', 'M230 344V326H300', 0.6) + absperr(230, 336, 'v', 0.65) + rueckschlag(264, 326, 'h', 1, 0.7);
+      s += Ltg('pwc', 'M280 326V331', 0.7) + sivV(280, 336, 0.75) + F('pz-linie', 'M276 345L280 349L284 345', 0.75) + Ltg('was pz-duenn', 'M280 341V345M280 349V360', 0.8);
+      /* Wassererwärmer mit Register (Heizung) */
+      s += F('pz-geraet pz-weiss', 'M300 352V298a22 10 0 0 1 44 0V352Z', 0.5) + T(318, 348, 'WE', 'pz-gross', 0.6, 'middle');
+      s += F('pz-linie', 'M344 300H332l-9 4l9 4l-9 4l9 4H344', 0.6);
+      s += Ltg('hvl', 'M344 300H362', 0.8) + Ltg('hrl', 'M344 316H362', 0.8) + T(366, 310.6, 'Siehe Schema Heizung', 'pz-klein', 0.85);
+      s += schild(350, 340, 76, ['Wassererwärmer 500 l'], 1.6) + leit('M350 345H344', 1.6);
+      /* Zirkulation zurück zum Wassererwärmer */
+      s += kugelhahn(450, 334, 'h', 1.3) + pumpe(430, 334, 'l', 1.3) + rueckschlag(410, 334, 'h', -1, 1.35) + absperr(390, 334, 'h', 1.35);
+      /* Positionsnummern der Verteilbatterie */
+      s += N(48, 324, 1, 1.9) + leit('M48 329.2V344', 1.9) + N(560, 346, 2, 1.9) + leit('M560 351.2V356', 1.9) + N(182, 318, 3, 1.9) + leit('M182 323.2V330', 1.9) +
+        N(214, 300, 4, 1.95) + leit('M208.8 300H206', 1.95) + N(244, 314, 5, 1.95) + leit('M244 319.2V326', 1.95) + N(310, 264, 6, 2) + leit('M313.6 267.8L322 277', 2) +
+        N(474, 322, 7, 2) + leit('M468.8 322H460', 2);
+      return s;
+    }
+
+    /* ================= H-01: Heizungsschema (Prinzip) ================= */
+    function heizung() {
+      var s = '';
+      /* Wärmepumpe aussen auf Sockel */
+      s += F('pz-geraet', 'M30 176h60v110h-60z M30 212h60 M30 248h60', 0.15) + F('pz-geraet', 'M37 184H83V204H37L45 194Z', 0.2);
+      s += K('pz-geraet', 60, 230, 11, 0.22) + F('pz-geraet', 'M53.5 238.5L57 221.5M66.5 238.5L63 221.5', 0.22);
+      s += K('pz-geraet', 60, 267, 12.5, 0.24) + F('pz-geraet', 'M60 254.5L70.8 273.25H49.2Z', 0.24);
+      s += F('pz-sockel', 'M24 286h72v8h-72z', 0.15);
+      var h = ''; for (var x = 28; x <= 96; x += 6) h += 'M' + x + ' 286l-4 8';
+      s += F('pz-schraff', h, 0.15) + T(60, 308, 'L/W-WP', 'pz-klein', 0.3, 'middle') + wand(118, 58, 392, 0.1);
+      /* Aussenfühler an der Fassade */
+      s += K('pz-sym', 106, 96, 4.2, 0.4) + F('pz-linie', 'M101 101L112 90M112 90l-3.6 .6M112 90l-.6 3.6M110.2 96H118', 0.4);
+      /* Wärmepumpenkreis */
+      s += Ltg('hvl', 'M90 190H96', 0.35) + welle(96, 190, 'm-hvl', 0.4) + Ltg('hvl', 'M108 190H280', 0.45);
+      s += Ltg('hrl', 'M305 372H160V202H108', 0.9) + welle(96, 202, 'm-hrl-voll', 0.95) + Ltg('hrl', 'M96 202H90', 0.95);
+      s += Ltg('hvl', 'M150 190V177', 0.6) + siv(150, 170, 0.75);
+      s += absperr(196, 190, 'h', 0.8) + absperr(160, 246, 'v', 1.1) + pumpe(160, 290, 'u', 1.15);
+      /* Speicher */
+      s += F('pz-geraet pz-weiss', 'M280 100h50v216h-50z', 0.5) + T(305, 212, 'SP', 'pz-gross', 0.6, 'middle');
+      s += Ltg('hrl', 'M305 316V372', 1.0) + fuehler(330, 140, 8, 0, 0.7) + fuehler(330, 280, 8, 0, 0.7);
+      /* Heizgruppe mit Mischventil, Pumpe, Fühler; Fussbodenheizung; Rücklauf */
+      s += Ltg('hvl', 'M305 100V72H548V130', 0.7);
+      s += absperr(344, 72, 'h', 1.0) + dreiweg(384, 72, 'd', true, 1.1) + pumpe(424, 72, 'r', 1.15) + fuehler(462, 72, 0, 8, 1.2) + absperr(548, 112, 'v', 1.25);
+      s += Ltg('hrl', 'M384 77V372 M548 236V372H305', 1.3) + absperr(548, 270, 'v', 1.4) + mag(232, 372, 1.35);
+      var m = 'M528 222'; for (var k = 0; k < 5; k++) m += 'V146h4V222h4'; m += 'V146h4V222';
+      s += F('pz-geraet pz-weiss', 'M520 130h56v106h-56z', 0.95) + L('pz-fbh', m, 1.2);
+      /* Regler mit Regelleitungen */
+      s += F('pz-geraet pz-weiss', 'M440 326H510V350H440L446 338Z', 1.4) + T(479, 341, 'Regler', 'pz-klein', 1.5, 'middle');
+      s += Ltg('msr', 'M462 83.8V326 M388.5 59.5H500V326', 1.55);
+      s += N(60, 164, 1, 1.6) + N(96, 82, 2, 1.65) + N(102, 176, 3, 1.7) + N(166, 160, 4, 1.75) + N(176, 300, 5, 1.8) + N(344, 112, 6, 1.85) +
+        N(252, 334, 7, 1.9) + N(368, 60, 8, 1.95) + N(424, 92, 9, 2) + N(476, 98, 10, 2.05) + N(590, 140, 11, 2.1) + N(524, 338, 12, 2.15);
+      return s;
+    }
+
+    /* ================= L-01: Lüftungsschema (Prinzip) ================= */
+    function lueftung() {
+      var s = wand(118, 58, 392, 0.1);
+      s += pfeil(76, 150, 'r', 'aul', 0.3) + flagge(30, 126, 'AUL', 0.3) + gitter(86, 150, 0.25);
+      s += pfeil(34, 300, 'l', 'fol', 1.4) + flagge(30, 276, 'FOL', 1.4) + gitter(86, 300, 0.25);
+      s += F('pz-geraet pz-kasten', 'M160 104h290v242h-290z', 0.15) + T(305, 96, 'KOMFORTLÜFTUNGSGERÄT', 'pz-art', 0.2, 'middle');
+      s += kanal('aul', 'M98 150H286', 0.35) + kanal('abl', 'M516 150H324', 0.45) + kanal('fol', 'M286 300H98', 0.9) + kanal('zul', 'M324 300H516', 0.95);
+      s += F('pz-sym', 'M286 126h38v198h-38z', 0.5) + F('pz-linie', 'M286 126L324 324M324 126L286 324M291 126L324 298', 0.5);
+      s += filter(187, 150, 'r', 0.6) + filter(409, 150, 'l', 0.65) + luefter(230, 300, 'l', 1.0) + luefter(380, 300, 'r', 1.05);
+      s += daempfer(462, 150, 0.7) + daempfer(462, 300, 1.1);
+      s += Ltg('was pz-duenn', 'M305 324V362a5.5 5.5 0 0 0 11 0V356H332V384', 1.2) + F('pz-was-f', 'M328.5 381h7l-3.5 5z', 1.3);
+      s += F('pz-geraet pz-raum-b', 'M516 104h108v242h-108z', 0.15) + T(570, 96, 'WOHNUNG', 'pz-art', 0.2, 'middle');
+      s += F('pz-trennlinie', 'M516 225H624', 0.3) + T(570, 200, 'Bad · WC · Küche', 'pz-klein', 0.4, 'middle') + T(570, 256, 'Wohnen · Schlafen', 'pz-klein', 0.4, 'middle');
+      s += F('pz-sym', 'M516 142h16v16h-16z M532 142L524 150L532 158', 0.8) + F('pz-sym', 'M516 292h16v16h-16z M532 294.5L540 300L532 305.5', 1.15);
+      s += pfeil(542, 150, 'l', 'abl', 0.75) + flagge(552, 126, 'ABL', 0.8);
+      s += pfeil(592, 300, 'r', 'zul', 1.25) + flagge(552, 328, 'ZUL', 1.3);
+      s += F('pz-uesl', 'M612 286V172', 1.45) + F('pz-voll', 'M612 164l-4 9h8z', 1.45);
+      s += N(92, 120, 1, 1.6) + N(187, 118, 2, 1.65) + N(305, 114, 3, 1.7) + N(380, 326, 4, 1.75) + N(230, 326, 5, 1.8) + N(409, 118, 6, 1.85) +
+        N(478, 124, 7, 1.9) + N(524, 322, 8, 1.95) + N(524, 176, 9, 2) + N(596, 225, 10, 2.05) + N(348, 372, 11, 2.1);
+      return s;
+    }
+
+    function blatt(nr, label, inhalt, aktiv) {
+      return '<svg class="pz' + (aktiv ? ' is-sicht' : '') + '" data-b="' + nr + '" viewBox="0 0 640 480" role="img" aria-label="' + label + '">' +
+        '<rect class="pz-papier" x="6" y="6" width="628" height="468" rx="3"/><path class="pz-rahmen" d="M12 12H628V468H12Z M12 368H628"/>' + inhalt + '</svg>';
+    }
+    var BL = [
+      ['Grundriss', 'A-01', 'Ausführungsplan Untergeschoss', 'Ausführungsplan Untergeschoss: Technikraum mit Wärmepumpe, Speicher, Wassererwärmer, Verteilbatterie und Steigzonen, dazu Waschraum und Treppenhaus',
+        grundriss() + legende(['pwcn', 'pwc', 'pwh', 'pwhc', 'hvl', 'hrl', 'aul', 'fol', 'was'], []) +
+        kopf({ nr: 'A-01', name: 'Untergeschoss', projekt: 'Mehrfamilienhaus · Beispiel', status: 'Ausführungsplan' })],
+      ['Sanitär', 'S-01', 'Sanitärschema für die Bewilligung', 'Sanitärschema: Hauszuleitung mit Wasserzähler, Filter und Druckreduzierventil, Verteilbatterie, Wassererwärmer, Steigzone mit Belastungswerten, drei Wohnungen mit Küche, Bad und Waschturm',
+        sanitaer() + legende(['pwcn', 'pwc', 'pwh', 'pwhc', 'was', 'hvl', 'hrl'],
+          ['Hausanschlussleitung', 'Gartenleitung', 'Anschluss Enthärtungsanlage', 'Kaltwasserzuleitung', 'Wassererwärmerzuleitung', 'Warmwasserzuleitung', 'Zirkulation']) +
+        kopf({ nr: 'S-01', name: 'Sanitärschema', projekt: 'Mehrfamilienhaus · Beispiel', status: 'Eingabe Wasserversorgung' })],
+      ['Heizung', 'H-01', 'Heizungsschema Wärmepumpe', 'Heizungsschema: Luft/Wasser-Wärmepumpe aussen, Speicher, Heizgruppe mit Mischventil und Pumpe, Fussbodenheizung, Ausdehnungsgefäss und Regler',
+        '<g transform="translate(0 -34)">' + heizung() + '</g>' + legende(['hvl', 'hrl', 'msr'],
+          ['Wärmepumpe Luft/Wasser', 'Aussenfühler', 'Schwingungsdämpfer', 'Sicherheitsventil', 'Ladepumpe', 'Speicher', 'Ausdehnungsgefäss',
+            'Mischventil mit Antrieb', 'Heizkreispumpe', 'Vorlauffühler', 'Fussbodenheizung', 'Regler']) +
+        kopf({ nr: 'H-01', name: 'Heizungsschema', projekt: 'Einfamilienhaus · Beispiel', status: 'Prinzipschema' })],
+      ['Lüftung', 'L-01', 'Lüftungsschema Komfortlüftung', 'Lüftungsschema: Komfortlüftungsgerät mit Filtern, Wärmerückgewinnung und zwei Ventilatoren, Zuluft in Wohnen und Schlafen, Abluft aus Bad, WC und Küche',
+        '<g transform="translate(0 -34)">' + lueftung() + '</g>' + legende(['aul', 'zul', 'abl', 'fol'],
+          ['Wetterschutzgitter', 'Filter Aussenluft ISO ePM1', 'Wärmerückgewinnung', 'Ventilator Zuluft', 'Ventilator Fortluft', 'Filter Abluft ISO ePM10',
+            'Schalldämpfer', 'Zuluftventil', 'Abluftventil', 'Überströmung', 'Kondensatablauf']) +
+        kopf({ nr: 'L-01', name: 'Lüftungsschema', projekt: 'Wohnung · Beispiel', status: 'Prinzipschema' })]
+    ];
+    /* Reiter: am Handy und in der Grossansicht nur der Name, am PC als Planliste mit Nummer und Bezeichnung */
+    return '<div class="leist__plan pzb" data-k="0"><div class="pzb__kopf"><span class="pzb__titel">Planliste</span>' +
+      '<div class="pzb__tabs" role="group" aria-label="Plan wählen">' +
+      BL.map(function (b, i) {
+        return '<button type="button" class="pzb__tab" data-b="' + i + '" aria-pressed="' + (i ? 'false' : 'true') + '"><span class="pzb__tab-nr">' + b[1] +
+          '</span><span class="pzb__tab-name">' + b[0] + '</span><span class="pzb__tab-info">' + b[2] + '</span></button>';
+      }).join('') +
+      '</div><button type="button" class="pzb__gross"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>' +
+      '<span class="pzb__gross-t">Vergrössern</span></button></div>' +
+      '<div class="pzb__blatt">' + BL.map(function (b, i) { return blatt(i, b[3], b[4], i === 0); }).join('') + '</div></div>';
+  }
+  function leistMedia(x, i, sizes, cls) {
+    var note = String(x.hinweis || '').trim();
+    var inhalt = x.bild ? pic(x.bild, x.alt || '', sizes) : planBlaetter();
+    return '<figure class="' + cls + (x.bild ? '' : ' ' + cls + '--plan') + '" data-i="' + i + '">' + inhalt +
+      (note ? '<span class="hero__tag">' + esc(note) + '</span>' : '') + '</figure>';
+  }
   function services(co) {
     var L = co.leistungen || {};
     var items = list(L.liste);
+    var mitBild = items.filter(function (x) { return x.bild; }).length;
+    var film = items.some(function (x) { return String(x.film || '').trim(); });
+    if (items.length > 1 && mitBild * 2 >= items.length && !film) {
+      return '<section class="sec leist" id="angebot"><div class="wrap">' + head(L) + '<div class="leist__grid">' +
+        '<div class="leist__media">' + items.map(function (x, i) { return leistMedia(x, i, LEIST_SIZES, 'leist__bild' + (i ? '' : ' is-an')); }).join('') +
+        '<span class="leist__zahl" aria-hidden="true"><b>01</b>/' + pad(items.length) + '</span></div>' +
+        '<ol class="leist__liste">' + items.map(function (x, i) {
+          return '<li class="leist__item' + (i ? '' : ' is-an') + '" data-i="' + i + '">' + leistMedia(x, i, '92vw', 'leist__bild-m') +
+            '<span class="leist__nr" aria-hidden="true">' + pad(i + 1) + '</span><div class="leist__text"><h3>' + esc(x.titel) + '</h3>' +
+            (x.text ? '<p>' + esc(x.text) + '</p>' : '') +
+            (x.thema ? '<a class="arrow-link" href="#formular" data-thema="' + esc(x.thema) + '">Anfrage stellen' + icon('arrow') + '</a>' : '') + '</div></li>';
+        }).join('') + '</ol></div></div></section>';
+    }
+    if (!mitBild) {
+      return '<section class="sec legende-sec" id="angebot"><div class="wrap">' + head(L) + '<ol class="legende">' + items.map(function (x, i) {
+        return '<li class="legende__feld"><span class="legende__nr" aria-hidden="true">' + pad(i + 1) + '</span>' +
+          '<span class="legende__icon" aria-hidden="true">' + icon(x.icon) + '</span><h3>' + esc(x.titel) + '</h3>' + (x.text ? '<p>' + esc(x.text) + '</p>' : '') +
+          (x.thema ? '<a class="arrow-link" href="#formular" data-thema="' + esc(x.thema) + '">Anfrage stellen' + icon('arrow') + '</a>' : '') + '</li>';
+      }).join('') + '</ol></div></section>';
+    }
     return '<section class="sec" id="angebot"><div class="wrap">' + head(L) +
       '<div class="cards">' + items.map(function (x) {
         /* Mit Bild: Foto oben in der Karte, das Symbol sitzt am unteren Bildrand. Hinweis (z.B. «Visualisierung») unten rechts im Bild.
@@ -736,10 +1212,30 @@
     if (teile.length < 2) return esc(t);
     return teile.map(function (x, i) { return '<span class="fakt">' + esc(x) + (i < teile.length - 1 ? ' ·' : '') + '</span>'; }).join(' ');
   }
+  /* Projektkarte vor dem ersten Foto eines Projekts (Immobilien, im Admin «Projekte»): Nummer, Ort und Eckdaten
+     wie in einem Plankopf. Ein Foto gehört zum Projekt, wenn sein Titel mit dem Namen beginnt («Würenlingen · …»).
+     Die Karte ist kein Knopf und hat kein data-lb, die Nummern der Grossansicht bleiben gleich. */
+  function projektKarten(P) {
+    var offen = list(P.gruppen).filter(function (g) { return String(g.name || '').trim(); }), nr = 0;
+    return function (x) {
+      var t = String(x.titel || '').trim();
+      for (var k = 0; k < offen.length; k++) {
+        var n = String(offen[k].name).trim();
+        if (t !== n && t.indexOf(n + ' ') !== 0) continue;
+        var g = offen.splice(k, 1)[0], teile = String(g.fakten || '').split(/\s+·\s+/).filter(function (s) { return s.trim(); });
+        nr++;
+        return '<div class="hs__kapitel" role="group" aria-label="' + esc(n) + '"><span class="hs__nr" aria-hidden="true">' + (nr < 10 ? '0' : '') + nr + '</span>' +
+          '<h3>' + esc(n) + '</h3>' + (teile.length ? '<ul class="hs__fakten">' + teile.map(function (s) { return '<li>' + esc(s.trim()) + '</li>'; }).join('') + '</ul>' : '') + '</div>';
+      }
+      return '';
+    };
+  }
   function projects(co) {
     var P = co.projekte || {}, items = list(P.liste).filter(function (x) { return x.bild; });
     if (!P.aktiv || !items.length) return '';
-    return '<section class="hs" id="projekte"><div class="hs__sticky">' +
+    var quer = P.format === 'quer', karte = projektKarten(P);
+    var sizes = quer ? '(max-width: 700px) 88vw, (max-width: 1500px) 60vw, 960px' : '(max-width: 700px) 78vw, 30vw';
+    return '<section class="hs' + (quer ? ' hs--quer' : '') + '" id="projekte"><div class="hs__sticky">' +
       '<div class="wrap"><div class="sec-head"><div>' + kicker(P.kicker) + '<h2>' + esc(P.titel) + '</h2></div>' +
       '<div>' + (P.text ? '<p class="lead">' + esc(P.text) + '</p>' : '') +
       '<div class="hs__nav"><button type="button" data-hs="-1" aria-label="Zurück">' + icon('left') + '</button><button type="button" data-hs="1" aria-label="Weiter">' + icon('right') + '</button></div></div></div></div>' +
@@ -747,7 +1243,7 @@
         var note = String(x.hinweis || '').trim();
         /* Alt-Text nur, wenn er mehr sagt als der Titel darunter (sonst wird alles doppelt vorgelesen) */
         var alt = x.alt && x.alt !== x.titel ? x.alt : '';
-        return '<button type="button" class="hs__item" data-lb="' + i + '">' + pic(x.bild, alt, '(max-width: 700px) 78vw, 30vw') +
+        return karte(x) + '<button type="button" class="hs__item" data-lb="' + i + '">' + pic(x.bild, alt, sizes) +
           (note ? '<span class="hero__tag">' + esc(note) + '</span>' : '') +
           '<span class="hs__cap">' + fakten(x.titel) + '</span></button>';
       }).join('') + '</div>' +
@@ -902,6 +1398,8 @@
   /* ---------- Fuss ---------- */
   function addr(f) { return '<address>' + esc(f.name) + '<br>' + esc(f.strasse) + '<br>' + esc(f.plz + ' ' + f.ort) + '</address>'; }
   function legalLinks() { return '<nav aria-label="Rechtliches"><a href="impressum.html">Impressum</a><a href="datenschutz.html">Datenschutz</a></nav>'; }
+  /* ganz unten das ADERA-Zeichen aus dem Logo über die ganze Breite, sehr hell (nur Schmuck) */
+  function ftrMarke() { return '<div class="ftr__marke" aria-hidden="true">' + MARK.replace('class="brand__mark"', 'class="ftr__mark" focusable="false"') + '</div>'; }
   function footer(key, co) {
     var year = new Date().getFullYear();
     if (!co) {
@@ -913,7 +1411,7 @@
       /* Startseite: der Adresstext steht schon im Kontakt darüber */
       return '<footer class="ftr" id="fuss"><div class="wrap"><div class="ftr__grid ftr__grid--start"><div>' + brandLink(null, startOf(), 'Adera, zur Startseite') +
         (PAGE !== 'start' && C.start.adresseText ? '<p>' + esc(C.start.adresseText) + '</p>' : '') + '</div>' + box('haustechnik', H) + box('immobilien', I) + '</div>' +
-        '<div class="ftr__bottom"><span>© ' + year + ' ' + esc(H.firma.name) + ' und ' + esc(I.firma.name) + '</span>' + legalLinks() + '</div></div></footer>';
+        '<div class="ftr__bottom"><span>© ' + year + ' ' + esc(H.firma.name) + ' und ' + esc(I.firma.name) + '</span>' + legalLinks() + '</div></div>' + ftrMarke() + '</footer>';
     }
     var f = co.firma;
     /* Spalten: Firma mit Adresse | ihr Kontakt | Seite (site.css «Fuss»). Kein Verweis auf die andere Firma: die zwei Firmen bleiben getrennt. */
@@ -921,7 +1419,7 @@
       '<div>' + brandLink(co, pageOf(key), f.name) + addr(f) + '</div>' +
       '<div><h2 class="ftr__titel">Kontakt</h2><ul class="ftr__links"><li><a href="' + telHref(f.telefon) + '">' + esc(f.telefon) + '</a>' + (f.hinweis ? '<small>' + esc(f.hinweis) + '</small>' : '') + '</li><li><a href="' + esc(mailHref(f.email)) + '">' + esc(f.email) + '</a></li></ul></div>' +
       '<div><h2 class="ftr__titel">Inhalt</h2><ul class="ftr__links">' + navItems(key, co).map(function (x) { return '<li><a href="' + x.href + '">' + esc(x.t) + '</a></li>'; }).join('') + '</ul></div>' +
-      '</div><div class="ftr__bottom"><span>© ' + year + ' ' + esc(f.name) + '</span>' + legalLinks() + '</div></div></footer>';
+      '</div><div class="ftr__bottom"><span>© ' + year + ' ' + esc(f.name) + '</span>' + legalLinks() + '</div></div>' + ftrMarke() + '</footer>';
   }
 
   /* ======================================================================
@@ -2337,9 +2835,9 @@
         if (dist < 48) { p = false; sec.classList.remove('is-pinned'); }
       }
       if (!p) { sec.style.height = ''; ROOT.style.removeProperty('--hs-frei'); upd(); return; }
-      /* Scroll-Strecke wächst mit der Zahl der Fotos: die Fotos laufen doppelt so schnell wie die Seite,
-         höchstens drei Bildschirmhöhen (bei sehr vielen Fotos laufen sie dann etwas schneller) */
-      sec.style.height = Math.round(W.innerHeight + Math.min(dist / 2, W.innerHeight * 3)) + 'px';
+      /* Scroll-Strecke wächst mit der Zahl der Fotos: die Fotos laufen knapp doppelt so schnell wie die Seite,
+         höchstens fünf Bildschirmhöhen (bei sehr vielen Fotos laufen sie dann etwas schneller) */
+      sec.style.height = Math.round(W.innerHeight + Math.min(dist / 1.8, W.innerHeight * 5)) + 'px';
       /* frei über dem Titel (der Inhalt steht in der Mitte); site.css zieht das vom Abstand zu den Nachbarn ab */
       var frei = sticky.firstElementChild ? sticky.firstElementChild.getBoundingClientRect().top - sticky.getBoundingClientRect().top : 0;
       ROOT.style.setProperty('--hs-frei', Math.max(0, Math.round(frei)) + 'px');
@@ -2787,7 +3285,7 @@
      Klassen von hier: ohne JavaScript, ohne IntersectionObserver, bei «Bewegung reduzieren» und in der Vorschau im
      Admin ist alles sofort sichtbar. Nach dem Einblenden fallen die Klassen wieder weg. */
   var REIN = '.sec-head, .story__intro, .kap__liste > li, .zahlen .wrap > .kicker, .zahlen__titel, .zahl, .zahlen__hinweis, .cards > .card, .band__box, ' +
-    '.bauschritte__liste > li, .objs > .obj, .empty, .values-title, .value, .team > *, .jobs > .job, .contact__info, .form, .split > .door, .twin > .twin__card';
+    '.bauschritte__liste > li, .objs > .obj, .empty, .values-title, .value, .team > *, .jobs > .job, .contact__info, .form, .split > .door, .twin > .twin__card, .legende > li';
   var REIN_FOTO = '.hs__item';
   function initRein() {
     if (REDUCED || PREVIEW || !('IntersectionObserver' in W) || !(PAGE === 'haustechnik' || PAGE === 'immobilien' || PAGE === 'start')) return;
@@ -2822,6 +3320,315 @@
       var el = e.target && e.target.closest && e.target.closest('.rein, .rein-foto');
       if (el) { io.unobserve(el); fertig(el); }
     });
+    offs.push(function () { io.disconnect(); });
+  }
+
+  /* ---------- Startbereich Haustechnik (hero--schau) ----------
+     Auftritt: das erste Foto wischt auf, die Wörter steigen aus der Zeile (Klasse is-bereit). Danach wechseln die Fotos
+     alle 6.5 s (neues Foto wischt über das alte). Steht still, solange der Bereich nicht zu sehen oder das Fenster im
+     Hintergrund ist, und mit dem Pause-Knopf. Ohne Bewegung und in der Vorschau: kein Auftritt, kein Wechsel von selbst. */
+  function initSchau() {
+    var s = D.querySelector('[data-schau]'), hero = s && s.closest('.hero--schau');
+    if (!s || !hero) return;
+    if (PREVIEW || REDUCED) hero.classList.add('ohne-auftritt');
+    requestAnimationFrame(function () { requestAnimationFrame(function () { hero.classList.add('is-bereit'); }); });
+    var figs = [].slice.call(s.querySelectorAll('.schau__bild')), n = figs.length;
+    if (n < 2) return;
+    var zahl = s.querySelector('.schau__zahl b'), titel = s.querySelector('.schau__titel');
+    var weiter = s.querySelector('.schau__weiter'), pause = s.querySelector('.schau__pause'), lauf = s.querySelector('.schau__lauf');
+    var i = 0, timer = 0, sichtbar = true, angehalten = false, DAUER = 6500;
+    function laeuft() { return !REDUCED && !PREVIEW && !angehalten && sichtbar && !D.hidden; }
+    function neuStart() {
+      clearTimeout(timer);
+      if (lauf) { lauf.classList.remove('is-lauf'); void lauf.offsetWidth; }
+      s.classList.toggle('is-steht', !laeuft());
+      if (!laeuft()) return;
+      if (lauf) lauf.classList.add('is-lauf');
+      timer = setTimeout(function () { zeige(i + 1); }, DAUER);
+    }
+    function zeige(k) {
+      var vorher = figs[i];
+      i = (k + n) % n;
+      figs.forEach(function (f, j) {
+        f.classList.toggle('is-weg', f === vorher && j !== i);
+        f.classList.toggle('is-an', j === i);
+      });
+      if (zahl) zahl.textContent = pad(i + 1);
+      if (titel) titel.textContent = figs[i].getAttribute('data-titel') || '';
+      neuStart();
+    }
+    if (weiter) on(weiter, 'click', function () { zeige(i + 1); });
+    if (pause) on(pause, 'click', function () {
+      angehalten = !angehalten;
+      pause.setAttribute('aria-pressed', String(angehalten));
+      pause.setAttribute('aria-label', angehalten ? 'Bildwechsel fortsetzen' : 'Bildwechsel anhalten');
+      neuStart();
+    });
+    if ('IntersectionObserver' in W) {
+      var io = new IntersectionObserver(function (en) { sichtbar = en[en.length - 1].isIntersecting; neuStart(); }, { threshold: 0.15 });
+      io.observe(s);
+      offs.push(function () { io.disconnect(); });
+    }
+    on(D, 'visibilitychange', neuStart);
+    offs.push(function () { clearTimeout(timer); });
+    neuStart();
+  }
+
+  /* ---------- Angebot mit Fotos (leist) ----------
+     Das grosse Bild links zeigt die Leistung, die gerade in der Mitte des Fensters steht. Mit der Maus und mit der
+     Tastatur wechselt es auch beim Darüberfahren. Am Handy steht das Foto bei jeder Leistung (nur CSS). */
+  function initLeist() {
+    var sec = D.querySelector('.leist');
+    if (!sec) return;
+    var items = [].slice.call(sec.querySelectorAll('.leist__item')), figs = [].slice.call(sec.querySelectorAll('.leist__bild'));
+    var zahl = sec.querySelector('.leist__zahl b'), cur = 0;
+    function setze(k) {
+      if (k === cur || isNaN(k)) return;
+      cur = k;
+      items.forEach(function (x, j) { x.classList.toggle('is-an', j === k); });
+      figs.forEach(function (f, j) { f.classList.toggle('is-an', j === k); });
+      if (zahl) zahl.textContent = pad(k + 1);
+    }
+    if ('IntersectionObserver' in W) {
+      var io = new IntersectionObserver(function (en) {
+        en.forEach(function (e) { if (e.isIntersecting) setze(+e.target.getAttribute('data-i')); });
+      }, { rootMargin: '-46% 0px -46% 0px' });
+      items.forEach(function (x) { io.observe(x); });
+      offs.push(function () { io.disconnect(); });
+    }
+    var fein = W.matchMedia && W.matchMedia('(hover: hover) and (pointer: fine)').matches;
+    items.forEach(function (x) {
+      var k = +x.getAttribute('data-i');
+      if (fein) on(x, 'mouseenter', function () { setze(k); });
+      on(x, 'focusin', function () { setze(k); });
+    });
+  }
+
+  /* ---------- Planblätter (Karte «Planung», Haustechnik) ----------
+     Vier Blätter mit Reitern. Solange die Karte aktiv und zu sehen ist, kommt alle 9 Sekunden das nächste Blatt, bis
+     jemand einen Reiter wählt oder den Plan vergrössert. Klick auf das Blatt oder auf «Vergrössern»: der Plan über der
+     ganzen Seite, Esc schliesst. Am Handy ist der grosse Plan breiter als der Bildschirm und lässt sich verschieben. */
+  function planZeige(box, k) {
+    box.setAttribute('data-k', k);
+    [].forEach.call(box.querySelectorAll('.pz'), function (s) { s.classList.toggle('is-sicht', +s.getAttribute('data-b') === k); });
+    [].forEach.call(box.querySelectorAll('.pzb__tab'), function (t) { t.setAttribute('aria-pressed', String(+t.getAttribute('data-b') === k)); });
+  }
+  function initPlanBlaetter() {
+    var boxen = [].slice.call(D.querySelectorAll('.pzb'));
+    if (!boxen.length) return;
+    var zu = null;
+    function gross(box) {
+      if (zu) return;
+      var k = +box.getAttribute('data-k') || 0, app = D.getElementById('app');
+      var v = D.createElement('div');
+      v.className = 'pzv';
+      v.setAttribute('role', 'dialog');
+      v.setAttribute('aria-modal', 'true');
+      v.setAttribute('aria-label', 'Pläne gross ansehen');
+      v.innerHTML = '<div class="pzv__kopf">' + box.querySelector('.pzb__tabs').outerHTML +
+        '<button type="button" class="pzv__zu" aria-label="Schliessen">' + icon('close') + '</button></div>' +
+        '<div class="pzv__blatt"><div class="pzv__flaeche">' + [].map.call(box.querySelectorAll('.pz'), function (s) { return s.outerHTML; }).join('') + '</div></div>' +
+        '<p class="pzv__hinweis">Den Plan zum Ansehen verschieben.</p>';
+      BODY.appendChild(v);
+      planZeige(v, k);
+      box._fest = true;
+      function taste(e) { if (e.key === 'Escape') zu(); }
+      v.addEventListener('click', function (e) {
+        var t = e.target.closest('.pzb__tab');
+        if (t) planZeige(v, +t.getAttribute('data-b'));
+        else if (e.target.closest('.pzv__zu')) zu();
+      });
+      D.addEventListener('keydown', taste);
+      BODY.style.overflow = 'hidden';
+      if (app) app.inert = true;
+      void v.offsetWidth;   /* erst zeichnen, dann öffnen: so baut sich der Plan auf */
+      v.classList.add('is-offen');
+      var bl = v.querySelector('.pzv__blatt');
+      bl.scrollLeft = (bl.scrollWidth - bl.clientWidth) / 2;
+      v.querySelector('.pzv__zu').focus();
+      zu = function (sofort) {
+        D.removeEventListener('keydown', taste);
+        planZeige(box, +v.getAttribute('data-k') || 0);
+        v.classList.remove('is-offen');
+        BODY.style.overflow = '';
+        if (app) app.inert = false;
+        zu = null;
+        if (sofort || REDUCED) v.remove(); else setTimeout(function () { v.remove(); }, 300);
+        if (!sofort) box.querySelector('.pzb__gross').focus({ preventScroll: true });
+      };
+    }
+    boxen.forEach(function (box) {
+      on(box, 'click', function (e) {
+        var t = e.target.closest('.pzb__tab');
+        if (t) { planZeige(box, +t.getAttribute('data-b')); box._fest = true; }
+        else if (e.target.closest('.pzb__gross') || e.target.closest('.pzb__blatt')) gross(box);
+      });
+    });
+    offs.push(function () { if (zu) zu(true); });
+    if (REDUCED) return;
+    /* Wechsel nur, wenn die Karte aktiv und zu sehen ist, die Maus nicht darauf liegt und niemand gewählt hat */
+    var uhr = setInterval(function () {
+      var jetzt = Date.now();
+      boxen.forEach(function (box) {
+        var los = !box._fest && !zu && !D.hidden && box.offsetParent && box.closest('.is-an') && !box.matches(':hover') && !box.contains(D.activeElement);
+        if (!los) { if (box._seit) { box._seit = 0; box.classList.remove('is-lauf'); } return; }
+        if (!box._seit) { box._seit = jetzt; box.classList.add('is-lauf'); return; }
+        if (jetzt - box._seit >= 9000) { planZeige(box, ((+box.getAttribute('data-k') || 0) + 1) % 4); box._seit = jetzt; }
+      });
+    }, 250);
+    offs.push(function () { clearInterval(uhr); });
+  }
+
+  /* ---------- Abschnitte nummerieren (beide Firmen) ----------
+     Der erste Kicker jedes Abschnitts bekommt eine Nummer (01, 02 ...), wie eine Position im Plan. Kicker mit
+     Leuchtpunkt (Störungsdienst) bleiben ohne Nummer. Gibt die Abschnitte mit ihrem Bezugspunkt zurück (Kicker oder Titel). */
+  function abschnitte(main) {
+    var out = [], nr = 0;
+    [].forEach.call(main.children, function (sec) {
+      if (sec.id === 'start' || sec.classList.contains('hero') || sec.classList.contains('ticker')) return;
+      var k = sec.querySelector('.kicker') || sec.querySelector('h2');
+      if (!k) return;
+      if (k.classList.contains('kicker') && !k.querySelector('.pulse')) k.setAttribute('data-nr', pad(++nr));
+      out.push({ sec: sec, el: k });
+    });
+    return out;
+  }
+
+  /* ---------- Strangschema (Haustechnik) ----------
+     Zwei feine Leitungen, kalt (blau) und warm (rot), laufen links neben dem Inhalt durch die ganze Seite. Beim Scrollen
+     füllen sie sich, und jeder Abschnitt wird mit einem Abzweig angeschlossen: warm gerade, kalt mit Bogen über die
+     warme Leitung (wie im Schema). Nur Schmuck: aria-hidden, ohne Mauszeiger. Ohne Bewegung ist alles gefüllt. */
+  var SVGNS = 'http://www.w3.org/2000/svg';
+  function svgEl(n, a) { var e = D.createElementNS(SVGNS, n); for (var k in a) if (Object.prototype.hasOwnProperty.call(a, k)) e.setAttribute(k, a[k]); return e; }
+  function docOben(el) { return el.getBoundingClientRect().top + W.scrollY; }
+  function docLinks(el) { return el.getBoundingClientRect().left + W.scrollX; }
+  /* Lage im Dokument, auch wenn der Bezugspunkt gerade in einem klebenden Teil (Projekte) steht */
+  function ruheOben(el, sec) {
+    var st = el.closest('.hs__sticky');
+    if (!st) return docOben(el);
+    return docOben(sec) + (el.getBoundingClientRect().top - st.getBoundingClientRect().top);
+  }
+  function initStrang() {
+    if (PAGE !== 'haustechnik' || PREVIEW) return;
+    var main = D.getElementById('inhalt');
+    if (!main) return;
+    var A = abschnitte(main), startK = main.querySelector('#start .kicker');
+    if (!A.length) return;
+    var svg = svgEl('svg', { 'class': 'strang', 'aria-hidden': 'true', focusable: 'false' });
+    BODY.appendChild(svg);
+    offs.push(function () { if (svg.parentNode) svg.parentNode.removeChild(svg); });
+    var rect = null, punkte = [], front = 0, ziel = 0, H = 0, oben = 0, raf = 0, warte = 0;
+    function bauen() {
+      warte = 0;
+      while (svg.firstChild) svg.removeChild(svg.firstChild);
+      punkte = [];
+      var vw = D.documentElement.clientWidth;
+      oben = docOben(main); H = main.offsetHeight;
+      svg.style.top = oben + 'px'; svg.style.height = H + 'px';
+      svg.setAttribute('viewBox', '0 0 ' + vw + ' ' + H);
+      svg.setAttribute('width', vw); svg.setAttribute('height', H);
+      var anker = A.filter(function (a) { return !a.sec.classList.contains('is-pinned') && a.el.offsetParent !== null; });
+      if (!anker.length) return;
+      var rand = Math.round(docLinks(anker[0].el)), klein = rand < 76;
+      var x1 = klein ? Math.max(4, Math.round(rand * 0.22)) : rand - 58, x2 = x1 + (klein ? 5 : 11);
+      var nx = rand - (klein ? 6 : 15), r = klein ? 2.5 : 5;
+      var y0 = startK ? docOben(startK) + startK.offsetHeight / 2 - oben : 24;
+      var ys = anker.map(function (a) { return Math.round(ruheOben(a.el, a.sec) + a.el.offsetHeight / 2 - oben); });
+      var yEnde = ys[ys.length - 1];
+      if (!(yEnde > y0)) return;
+      svg.setAttribute('class', 'strang' + (klein ? ' strang--klein' : ''));
+      var defs = svgEl('defs', {}), cp = svgEl('clipPath', { id: 'strang-voll' });
+      rect = svgEl('rect', { x: 0, y: 0, width: vw, height: 0 });
+      cp.appendChild(rect); defs.appendChild(cp); svg.appendChild(defs);
+      var basis = svgEl('g', { 'class': 'strang__basis' }), voll = svgEl('g', { 'class': 'strang__voll', 'clip-path': 'url(#strang-voll)' });
+      [[x1, 'kalt'], [x2, 'warm']].forEach(function (p) {
+        basis.appendChild(svgEl('path', { d: 'M' + p[0] + ' ' + y0 + 'V' + yEnde }));
+        voll.appendChild(svgEl('path', { 'class': 'strang--' + p[1], d: 'M' + p[0] + ' ' + y0 + 'V' + yEnde }));
+        /* Fluss: warm nach unten, kalt nach oben */
+        if (!REDUCED) voll.appendChild(svgEl('path', { 'class': 'strang__fluss', d: p[1] === 'warm' ? 'M' + p[0] + ' ' + y0 + 'V' + yEnde : 'M' + p[0] + ' ' + yEnde + 'V' + y0 }));
+      });
+      svg.appendChild(basis); svg.appendChild(voll);
+      /* Anfang: zwei Punkte auf der Höhe des Titels oben */
+      [[x1, 'kalt'], [x2, 'warm']].forEach(function (p) { svg.appendChild(svgEl('circle', { 'class': 'strang__anfang strang--' + p[1], cx: p[0], cy: y0, r: klein ? 1.8 : 2.6 })); });
+      ys.forEach(function (y, k) {
+        var warm = k % 2 === 0, xs = warm ? x2 : x1, art = warm ? 'warm' : 'kalt';
+        var d = warm ? 'M' + x2 + ' ' + y + 'H' + nx : 'M' + x1 + ' ' + y + 'H' + (x2 - r) + 'a' + r + ' ' + r + ' 0 0 1 ' + (2 * r) + ' 0H' + nx;
+        var g = svgEl('g', { 'class': 'strang__ast strang--' + art });
+        g.appendChild(svgEl('path', { 'class': 'strang__leitung', d: d, pathLength: 1 }));
+        if (!klein) {
+          var xv = Math.round((x2 + 3 + nx) / 2);
+          g.appendChild(svgEl('circle', { 'class': 'strang__t', cx: xs, cy: y, r: 2.6 }));
+          g.appendChild(svgEl('path', { 'class': 'strang__ventil', d: 'M' + (xv - 5) + ' ' + (y - 3.5) + 'L' + (xv + 5) + ' ' + (y + 3.5) + 'V' + (y - 3.5) + 'L' + (xv - 5) + ' ' + (y + 3.5) + 'Z' }));
+        }
+        g.appendChild(svgEl('circle', { 'class': 'strang__knoten', cx: nx, cy: y, r: klein ? 2.2 : 3.6 }));
+        svg.appendChild(g);
+        punkte.push({ y: y, g: g, sec: anker[k].sec, an: false });
+      });
+      front = REDUCED ? H : Math.min(front, H);
+      zielSetzen();
+      zeichnen(true);
+    }
+    function zielSetzen() { ziel = REDUCED ? H : Math.max(0, Math.min(H, W.scrollY + (W.innerHeight || 800) * 0.62 - oben)); }
+    function zeichnen(sofort) {
+      raf = 0;
+      if (!rect) return;
+      front = sofort ? ziel : front + (ziel - front) * 0.14;
+      if (Math.abs(ziel - front) < 0.5) front = ziel;
+      rect.setAttribute('height', Math.max(0, front).toFixed(1));
+      punkte.forEach(function (p) {
+        var an = front >= p.y;
+        if (an === p.an) return;
+        p.an = an;
+        p.g.classList.toggle('is-an', an);
+        p.sec.classList.toggle('is-angeschlossen', an);
+      });
+      if (front !== ziel) raf = requestAnimationFrame(function () { zeichnen(false); });
+    }
+    function scroll() { zielSetzen(); if (!raf) raf = requestAnimationFrame(function () { zeichnen(false); }); }
+    function spaeter() { clearTimeout(warte); warte = setTimeout(bauen, 160); }
+    on(W, 'scroll', scroll, { passive: true });
+    on(W, 'resize', spaeter);
+    on(W, 'load', spaeter);
+    if (D.fonts && D.fonts.ready) D.fonts.ready.then(function () { if (svg.parentNode) spaeter(); });
+    if ('ResizeObserver' in W) {
+      var ro = new ResizeObserver(spaeter);
+      ro.observe(main);
+      offs.push(function () { ro.disconnect(); });
+    }
+    offs.push(function () {
+      clearTimeout(warte); if (raf) cancelAnimationFrame(raf);
+      punkte.forEach(function (p) { p.sec.classList.remove('is-angeschlossen'); });
+    });
+    bauen();
+  }
+
+  /* ---------- Bauplan (Immobilien) ----------
+     Abschnitte nummeriert wie Planpositionen. In den weissen Abschnitten liegen feine Achsen (A bis D) wie auf einem
+     Plan, sie zeichnen sich beim ersten Anschauen von oben nach unten. Ohne Bewegung und in der Vorschau stehen sie da. */
+  function initPlan() {
+    if (PAGE !== 'immobilien') return;
+    var main = D.getElementById('inhalt');
+    if (!main) return;
+    abschnitte(main);
+    var achsen = [];
+    [].forEach.call(main.children, function (s) {
+      if (!s.classList.contains('sec') || s.classList.contains('sec--soft') || s.classList.contains('band')) return;
+      var w = [].filter.call(s.children, function (c) { return c.classList.contains('wrap'); })[0];
+      if (!w) return;
+      var a = D.createElement('div');
+      a.className = 'plan-achsen';
+      a.setAttribute('aria-hidden', 'true');
+      a.innerHTML = '<i><b>A</b></i><i><b>B</b></i><i><b>C</b></i><i><b>D</b></i>';
+      w.classList.add('mit-achsen');
+      w.insertBefore(a, w.firstChild);
+      achsen.push(a);
+    });
+    offs.push(function () { achsen.forEach(function (a) { if (a.parentNode) { a.parentNode.classList.remove('mit-achsen'); a.parentNode.removeChild(a); } }); });
+    if (REDUCED || PREVIEW || !('IntersectionObserver' in W)) { achsen.forEach(function (a) { a.classList.add('is-an'); }); return; }
+    var io = new IntersectionObserver(function (en) {
+      en.forEach(function (e) { if (e.isIntersecting) { e.target.classList.add('is-an'); io.unobserve(e.target); } });
+    }, { rootMargin: '0px 0px -12% 0px' });
+    achsen.forEach(function (a) { io.observe(a); });
     offs.push(function () { io.disconnect(); });
   }
 
@@ -2912,6 +3719,11 @@
     initForms();
     initParallax();
     initTitel();
+    initSchau();
+    initLeist();
+    initPlanBlaetter();
+    initPlan();
+    initStrang();
     /* zuletzt: misst die fertige Seite (Fenster im Bauablauf, Höhe der Projekte, Schriftgrössen) */
     initRein();
     initStartfilm();
