@@ -47,6 +47,13 @@ git read-tree "HEAD:$QUELLE"
 BLOB=$(git rev-parse "HEAD:$QUELLE/content/content.js")
 git update-index --force-remove content/content.js
 git update-index --add --cacheinfo "100644,$BLOB,content/standard.js"
+# Ausgeschaltete KI-Dateien nicht auf den Server (Entscheid 13.12.2026: reine KI-Bilder, KI-Abläufe und
+# KI-Filme bleiben aus). Sie bleiben im Repository. Wird so ein Ablauf im Admin wieder eingeschaltet,
+# den Ordner hier aus der Liste nehmen, sonst fehlen die Bilder online.
+NICHT_LIVE=(assets/flug assets/filme/neubau assets/filme/rohinstallation assets/filme/bad
+  assets/adera-bauablauf assets/adera-haustechnik assets/rohinstallation
+  'assets/img/leistung-*' 'assets/img/neubau-fertig*' 'assets/img/neubau-rohbau*')
+git ls-files -z -- "${NICHT_LIVE[@]}" | xargs -0 -r git update-index --force-remove
 BAUM=$(git write-tree)
 unset GIT_INDEX_FILE
 
