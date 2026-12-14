@@ -2765,21 +2765,36 @@
 
   /* Adressen und Firmendaten für Suchmaschinen */
   function jsonld(key, co) {
-    var old = D.getElementById('ld-json');
-    if (old) old.parentNode.removeChild(old);
+    /* Grundlage ist der feste Block im Kopf der Firmenseite (für Dienste ohne JavaScript, mit Bild und Gründungsjahr).
+       Was aus content.js kommt, wird hier überschrieben, damit Änderungen im Admin gelten. Nie Angaben der anderen Firma. */
+    var old = D.getElementById('ld-json'), basis = {};
+    if (old) {
+      try { basis = JSON.parse(old.textContent) || {}; } catch (e) { basis = {}; }
+      old.parentNode.removeChild(old);
+    }
     if (!co) return;
     var f = co.firma, i = co.impressum || {}, E = C.einstellungen || {};
     var dom = key === 'haustechnik' ? E.domainHaustechnik : E.domainImmobilien;
-    var data = {
-      '@context': 'https://schema.org',
-      '@type': key === 'haustechnik' ? ['HVACBusiness', 'Plumber'] : 'RealEstateAgent',
-      name: f.name, telephone: telIntl(f.telefon), email: f.email,
-      address: { '@type': 'PostalAddress', streetAddress: f.strasse, postalCode: f.plz, addressLocality: f.ort, addressRegion: 'AG', addressCountry: 'CH' },
-      areaServed: key === 'haustechnik' ? 'Limmattal' : 'Kanton Aargau'
-    };
-    if (dom) data.url = 'https://www.' + dom + '/';
+    var typ = key === 'haustechnik' ? ['HVACBusiness', 'Plumber'] : 'RealEstateAgent';
+    /* der feste Block gilt nur, wenn er zu dieser Firma gehört */
+    if (JSON.stringify(basis['@type']) !== JSON.stringify(typ) || basis.name !== f.name) basis = {};
+    var data = basis;
+    data['@context'] = 'https://schema.org';
+    data['@type'] = typ;
+    data.name = f.name; data.telephone = telIntl(f.telefon); data.email = f.email;
+    data.address = { '@type': 'PostalAddress', streetAddress: f.strasse, postalCode: f.plz, addressLocality: f.ort, addressRegion: 'AG', addressCountry: 'CH' };
+    data.areaServed = key === 'haustechnik' ? 'Limmattal' : 'Kanton Aargau';
+    if (dom) {
+      var web = 'https://www.' + dom + '/', logo = String((co.design && co.design.logo) || '').trim();
+      data.url = web; data['@id'] = web + '#firma';
+      if (logo && /^assets\//.test(logo)) data.logo = web + logo;
+    }
+    var leistungen = list(co.leistungen && co.leistungen.liste).map(function (x) { return String(x.titel || '').trim(); }).filter(Boolean);
+    if (leistungen.length) data.knowsAbout = leistungen; else delete data.knowsAbout;
+    /* suissetec nur bei Haustechnik und nur, solange die Logos gezeigt werden */
+    if (key === 'haustechnik' && co.logos) data.memberOf = { '@type': 'Organization', name: 'suissetec' }; else delete data.memberOf;
     /* nur eine echte MWST-Nummer, die UID allein ist keine */
-    if (i.mwst) data.vatID = i.mwst;
+    if (i.mwst) data.vatID = i.mwst; else delete data.vatID;
     var s = D.createElement('script');
     s.type = 'application/ld+json';
     s.id = 'ld-json';

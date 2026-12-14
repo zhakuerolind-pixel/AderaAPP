@@ -12,6 +12,7 @@
 <meta property="og:title" content="Adera Partner – Heizung, Lüftung, Sanitär in Spreitenbach">
 <meta property="og:description" content="Wärmepumpen, Heizung, Lüftung, Sanitär, Badumbau, Planung und Service aus Spreitenbach im Aargau. Mitglied bei suissetec, Störungsdienst rund um die Uhr.">
 <meta property="og:locale" content="de_CH">
+<meta property="og:site_name" content="Adera Partner GmbH">
 <meta property="og:url" content="https://www.aderapartner.ch/">
 <meta property="og:image" content="https://www.aderapartner.ch/assets/img/og-haustechnik.jpg">
 <meta property="og:image:width" content="1200">
@@ -20,7 +21,50 @@
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="assets/img/favicon.png">
 <link rel="apple-touch-icon" href="assets/img/favicon.png">
+<!-- Startbild vorladen (hero.startbild und hero.startbildHandy). Wird im Admin ein anderes Startbild gewählt, diese zwei Zeilen anpassen. -->
+<link rel="preload" as="image" href="assets/img/startbild-duschanlage-pc.webp" media="(orientation: landscape)" fetchpriority="high">
+<link rel="preload" as="image" href="assets/img/startbild-duschanlage-handy.webp" media="(orientation: portrait)" fetchpriority="high">
 <link rel="stylesheet" href="assets/css/site.css">
+<!-- Strukturierte Daten nur dieser Firma. site.js übernimmt Name, Adresse, Telefon, E-Mail, Leistungen und MWST aus content.js. -->
+<script type="application/ld+json" id="ld-json">
+{
+  "@context": "https://schema.org",
+  "@type": [
+    "HVACBusiness",
+    "Plumber"
+  ],
+  "@id": "https://www.aderapartner.ch/#firma",
+  "name": "Adera Partner GmbH",
+  "url": "https://www.aderapartner.ch/",
+  "logo": "https://www.aderapartner.ch/assets/img/logo-adera-partner.svg",
+  "image": "https://www.aderapartner.ch/assets/img/og-haustechnik.jpg",
+  "telephone": "+41 56 402 10 00",
+  "email": "info@aderapartner.ch",
+  "address": {
+    "@type": "PostalAddress",
+    "streetAddress": "Industriestrasse 107",
+    "postalCode": "8957",
+    "addressLocality": "Spreitenbach",
+    "addressRegion": "AG",
+    "addressCountry": "CH"
+  },
+  "areaServed": "Limmattal",
+  "foundingDate": "2022",
+  "memberOf": {
+    "@type": "Organization",
+    "name": "suissetec"
+  },
+  "vatID": "CHE-190.687.776 MWST",
+  "knowsAbout": [
+    "Heizung & Wärmepumpen",
+    "Lüftung",
+    "Sanitär",
+    "Badumbau",
+    "Planung",
+    "Service & Wartung"
+  ]
+}
+</script>
 </head>
 <body data-page="haustechnik">
 <div id="app"><noscript><div class="wrap" style="padding:40px 20px"><p><b>Adera Partner GmbH</b>, Industriestrasse 107, 8957 Spreitenbach. Heizung, Lüftung, Sanitär, Planung und Service. Telefon 056 402 10 00 (Störungsdienst rund um die Uhr), info@aderapartner.ch.</p></div></noscript></div>
