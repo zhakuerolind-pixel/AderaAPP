@@ -534,14 +534,21 @@
     }).join('') + '</div>' : '';
     /* Film zwischen den Bildern (Ordner mit film.json, werkzeuge/ki-medien.js filmteile) */
     var film = String(s.film || '').trim().replace(/\/+$/, '');
-    return '<div class="bau' + (auftakt ? ' bau--auftakt' : '') + (seite ? ' bau--seite' : '') + '" data-adera-bauablauf role="group" aria-label="' + esc((name ? 'Ablauf ' + name : 'Bauablauf') + ' in ' + n + ' Bildern') + '" style="--n:' + n + '"' +
+    return '<div class="bau' + (auftakt ? ' bau--auftakt' : '') + (seite ? ' bau--seite' : '') + '" data-adera-bauablauf role="group" aria-label="' + esc((name ? 'Ablauf ' + name : String(s.name || '').trim() || 'Bauablauf') + ' in ' + n + ' Bildern') + '" style="--n:' + n + '"' +
       (film ? ' data-film="' + esc(film) + '"' : '') + '>' +
       '<div class="bau__buehne">' + wahl + '<div class="bau__kamera">' +
       items.map(function (p, i) {
-        /* mit eigenem Startbild hat dieses den Vorrang */
-        var laden = (auftakt || seite) && i < 2 ? (i || startbild ? 'eager' : 'eager" fetchpriority="high') : 'lazy';
-        return '<figure class="bau__bild" data-art="' + (i ? artOf(p, i, n) : 'start') + '">' +
-          '<img src="' + esc(p.bild) + '"' + grossFassung(p) + ' alt="' + esc(p.alt || p.titel || '') + '" loading="' + laden + '" decoding="async">' +
+        /* Im Startbereich nur das erste Bild sofort (mit eigenem Startbild hat dieses den Vorrang), ohne Startbild die
+           ersten zwei. Alle anderen lädt initPhasen erst nach der Seite und wenn der Ablauf in die Nähe kommt (data-src):
+           in der festen Bühne gelten sonst alle Bilder als sichtbar und laden sofort mit. */
+        var spaeter = !((auftakt || seite) && (startbild ? i === 0 : i < 2));
+        var laden = spaeter ? 'lazy' : (startbild ? 'eager" fetchpriority="low' : (i ? 'eager' : 'eager" fetchpriority="high'));
+        var gf = grossFassung(p);
+        /* Bild, das im Ablauf wiederkommt (z.B. «Verkauft» = Bild 1): im Raster ohne Bewegung nur einmal (site.css) */
+        var wieder = items.slice(0, i).some(function (q) { return String(q.bild || '') === String(p.bild || ''); });
+        return '<figure class="bau__bild" data-art="' + (i ? artOf(p, i, n) : 'start') + '"' + (wieder ? ' data-wieder' : '') + '>' +
+          '<img ' + (spaeter ? 'data-' : '') + 'src="' + esc(p.bild) + '"' + (spaeter ? gf.replace(' srcset=', ' data-srcset=') : gf) +
+          ' alt="' + esc(p.alt || p.titel || '') + '" loading="' + laden + '" decoding="async">' +
           (notes[i] ? '<span class="bau__tag">' + esc(notes[i]) + '</span>' : '') +
           '<figcaption><b>' + pad(i + 1) + '</b> ' + esc(p.titel || '') + (p.text ? '<span>' + esc(p.text) + '</span>' : '') + '</figcaption></figure>';
       }).join('') +
@@ -553,12 +560,13 @@
       '<div class="bau__info">' +
       '<div class="bau__nr" aria-hidden="true"><span class="bau__ziffern">' + items.map(function (p, i) { return '<b class="bau__ziffer">' + zeichen(pad(i + 1)) + '</b>'; }).join('') + '</span><span class="bau__von">/ ' + pad(n) + '</span></div>' +
       '<div class="bau__phasen">' + items.map(function (p, i) {
-        return '<article class="bau__phase" aria-hidden="true"><h3 aria-label="' + esc(p.titel || '') + '"><span aria-hidden="true">' + zeichen(p.titel) + '</span></h3>' +
+        var hn = auftakt || seite ? 'h2' : 'h3';
+        return '<article class="bau__phase" aria-hidden="true"><' + hn + ' aria-label="' + esc(p.titel || '') + '"><span aria-hidden="true">' + zeichen(p.titel) + '</span></' + hn + '>' +
           (p.text ? '<p>' + esc(p.text) + '</p>' : '') +
           (i === n - 1 && n > 1 && cta ? '<a class="btn" href="#formular"' + thema + '>' + esc(cta) + icon('arrow') + '</a>' : '') + '</article>';
       }).join('') + '</div>' +
       '<div class="bau__leiste">' + items.map(function (p, i) {
-        return '<button type="button" data-bau-ziel="' + i + '" aria-label="Phase ' + (i + 1) + ': ' + esc(p.titel || '') + '"><i><span></span></i><em>' + esc(p.titel || '') + '</em></button>';
+        return '<button type="button" data-bau-ziel="' + i + '" aria-label="Bild ' + (i + 1) + ': ' + esc(p.titel || '') + '"><i><span></span></i><em>' + esc(p.titel || '') + '</em></button>';
       }).join('') + '</div>' +
       '</div></div></div>';
   }
@@ -1393,7 +1401,7 @@
      Jede neue Phase kommt Teil für Teil dazu, wie bei einem Zeitraffer.
      Ganze Seite (bau--seite): Die Bühne steht fest hinter allen Abschnitten. Zwischen den Abschnitten sind Fenster
      offen, in jedem Fenster kommt ein Schritt dazu. Solange ein Abschnitt den Bau verdeckt, steht der Bau still. */
-  var FENSTER = 90;   /* Höhe eines Fensters pro Schritt, in Prozent der Bildschirmhöhe */
+  var FENSTER = 100;   /* Höhe eines Fensters pro Schritt, in Prozent der Bildschirmhöhe (so hoch wie die Bühne: die Karte wird nicht abgeschnitten) */
   function initPhasen() {
     var mq = W.matchMedia ? W.matchMedia('(prefers-reduced-motion: no-preference)') : null;
     var SVH = W.CSS && CSS.supports && CSS.supports('height', '1svh') ? 'svh' : 'vh';
@@ -1409,6 +1417,7 @@
       var hinweisEl = bereich.querySelector('.bau__hinweis[data-hinweise]'), hinweise = null;
       if (hinweisEl) { try { hinweise = JSON.parse(hinweisEl.getAttribute('data-hinweise')); } catch (e) { hinweise = null; } }
       var auftakt = bereich.classList.contains('bau--auftakt'), seite = bereich.classList.contains('bau--seite');
+      var infoKarte = bereich.querySelector('.bau__info'), hinweisBau = bereich.querySelector('.bau__hinweis');
       /* WebGL erst, wenn der Ablauf in die Nähe kommt; bei mehreren Abläufen pro Seite spart das Speicher */
       var glc = bereich.querySelector('.bau__gl'), einbau = null, glVersucht = false, weit = true, kartenGL = {}, glKey = '', masse = '';
       function glBereit() {
@@ -1476,6 +1485,8 @@
       var filmPfad = bereich.getAttribute('data-film') || '', filmCv = bereich.querySelector('.bau__film'), film = null;
       if (/^(?:[a-z][a-z0-9+.-]*:|\/\/)/i.test(filmPfad)) filmPfad = '';
       function sparen() { var c = W.navigator && navigator.connection; return !!(c && c.saveData); }
+      /* Film vorhanden (oder noch am Laden): dann kein WebGL, siehe zeichnen() */
+      function filmKommt() { return !!(filmPfad && filmCv && W.fetch && !sparen() && !(film && film.aus)); }
       var filmWartet = false;
       function filmStart() {
         if (film || !filmPfad || !filmCv || !W.fetch || sparen()) return;
@@ -1485,12 +1496,14 @@
           return;
         }
         film = { m: null, bild: {}, warte: [], laeuft: 0, plan: '', reihen: {} };
+        var f0 = film;
+        function ohneFilm() { f0.aus = true; einplanen(); }   /* kein Film: wieder mit WebGL (filmKommt) */
         fetch(filmPfad + '/film.json', { cache: 'no-cache' }).then(function (r) { return r.ok ? r.json() : null; }).then(function (m) {
           var bz = m && (Array.isArray(m.bilder) ? m.bilder : [m.bilder]);
-          if (!m || !(m.teile > 0) || !m.d || !bz.length || !bz.every(function (x) { return x > 1; }) || (bz.length > 1 && bz.length < m.teile)) return;
+          if (!m || !(m.teile > 0) || !m.d || !bz.length || !bz.every(function (x) { return x > 1; }) || (bz.length > 1 && bz.length < m.teile)) return ohneFilm();
           film.m = m;
           einplanen();
-        }).catch(function () { /* ohne Film */ });
+        }).catch(ohneFilm);
       }
       /* Ladereihenfolge in einem Teil: Anfang, Ende, Mitte, dann immer feiner */
       function filmReihe(B) {
@@ -1514,7 +1527,11 @@
           (function (b) {
             var im = new Image();
             im.decoding = 'async';
-            im.onload = function () { film.laeuft--; b.laedt = false; if (!b.weg) { b.im = im; b.ok = true; einplanen(); } filmPumpe(); };
+            /* erst nach dem Dekodieren verwenden, sonst dekodiert drawImage im Hauptthread (Ruckeln beim Scrollen) */
+            im.onload = function () {
+              function da() { film.laeuft--; b.laedt = false; if (!b.weg) { b.im = im; b.ok = true; einplanen(); } filmPumpe(); }
+              if (im.decode) im.decode().then(da, da); else da();
+            };
             im.onerror = function () { film.laeuft--; b.laedt = false; b.fehler = true; filmPumpe(); };
             im.src = filmUrl(b);
           })(b);
@@ -1672,6 +1689,17 @@
           buehne.style.visibility = nah ? '' : 'hidden';
           bereich.classList.toggle('ist-los', y > tab.los0 + vh * 0.3);
           if (!nah) return;
+          /* Karte ausblenden, sobald ein Abschnitt über sie fährt (sonst halb abgeschnitten) */
+          if (infoKarte) { var ik = infoKarte.getBoundingClientRect(); bereich.classList.toggle('info-zu', tab.zu(y + ik.top, y + ik.bottom, false) > 1); }
+          /* Hinweis an den oberen Rand des offenen Fensters, sonst liegt er unter dem Abschnitt darüber */
+          if (hinweisBau) {
+            var kopf = D.querySelector('.hdr'), ob = kopf ? Math.max(0, kopf.getBoundingClientRect().bottom) : 0, hy = null;
+            fenster.forEach(function (el) {
+              var fr = el.getBoundingClientRect(), a = Math.max(fr.top - (parseFloat(W.getComputedStyle(el).marginTop) || 0), ob), b = Math.min(fr.top, vh);
+              if (hy === null && b - a > 60) hy = a + 12;
+            });
+            hinweisBau.style.top = hy === null ? '' : Math.round(hy) + 'px';
+          }
           anteil = tab.anteil(y);
         } else {
           var r = bereich.getBoundingClientRect(), strecke = r.height - buehne.offsetHeight;
@@ -1695,7 +1723,9 @@
         filmStart();
         var f = filmZeichnen(phase), g = false;
         bereich.toggleAttribute('data-film-an', f);
-        if (!f) {
+        /* Mit Film kein WebGL: in der Ruhe stehen die scharfen Bilder selbst, fehlt ein Filmbild, deckt die Maske auf.
+           Spart die Einbau-Karte (getImageData, 100–400 ms pro Bildpaar) und das Hochladen der Bilder in die Grafikkarte. */
+        if (!f && !filmKommt()) {
           /* Ebene vor dem Zeichnen einblenden, sonst misst sie 0 px und zeigt beim Sprung in den Ablauf nur eine Farbfläche */
           var glOk = glBereit();
           if (glOk && !bereich.hasAttribute('data-gl')) bereich.setAttribute('data-gl', '');
@@ -1749,6 +1779,31 @@
       on(W, 'pageshow', einplanen);
       if (mq && mq.addEventListener) on(mq, 'change', modus);
       imgs.forEach(function (im) { if (im && !im.complete) on(im, 'load', einplanen); });
+      /* Bilder mit data-src (phasen): erst nach der Seite laden, und wenn der Ablauf in die Nähe kommt */
+      var spaet = imgs.filter(function (im) { return im && im.hasAttribute('data-src'); });
+      if (spaet.length) {
+        var nachladen = function () {
+          var los = function () {
+            spaet.forEach(function (im) {
+              if (!im.hasAttribute('data-src')) return;
+              on(im, 'load', einplanen);
+              if (im.hasAttribute('data-srcset')) im.setAttribute('srcset', im.getAttribute('data-srcset'));
+              im.src = im.getAttribute('data-src');
+              im.removeAttribute('data-src'); im.removeAttribute('data-srcset');
+            });
+          };
+          if (!('IntersectionObserver' in W)) { los(); return; }
+          var io2 = new IntersectionObserver(function (en) {
+            if (!en.some(function (e) { return e.isIntersecting; })) return;
+            io2.disconnect();
+            los();
+          }, { rootMargin: '150% 0px' });
+          io2.observe(seite ? buehne : bereich);
+          offs.push(function () { io2.disconnect(); });
+        };
+        if (D.readyState === 'complete') nachladen(); else on(W, 'load', nachladen);
+        on(W, 'beforeprint', function () { spaet.forEach(function (im) { if (im.hasAttribute('data-src')) { im.src = im.getAttribute('data-src'); im.removeAttribute('data-src'); } }); });
+      }
       if (seite) {
         /* Abschnitte werden höher oder tiefer (Bilder, Schrift geladen): neu messen */
         var haupt = D.getElementById('inhalt');
@@ -2467,7 +2522,7 @@
   function filmeErlaubt() {
     if (REDUCED || (RUHIG && RUHIG.matches)) return false;
     var nc = navigator.connection;
-    if (nc && nc.saveData) return false;
+    if (nc && (nc.saveData || /2g|3g/.test(nc.effectiveType || ''))) return false;   /* Datensparen, langsame Verbindung */
     var v = D.createElement('video');
     return !!(v.canPlayType && v.canPlayType('video/mp4'));
   }
@@ -2514,20 +2569,22 @@
      Hochformat: der Film fürs Handy (fehlt er, der fürs Querformat). Dreht man das Gerät, wird nur neu geladen,
      wenn es ein anderer Film ist. Ohne Schleife bleibt am Schluss das letzte Bild stehen. Ohne Autoplay, bei
      «Bewegung reduzieren» und beim Datensparen bleibt das Bild mit seinem eigenen Hinweis.
-     Bauablauf über die ganze Seite: Der Film läuft nur ganz oben. Beim Scrollen blendet er in 0,3 s aus (darunter
-     steht das Startbild = erstes Bild vom Ablauf), oben wieder ein und läuft weiter.
+     Bauablauf über die ganze Seite: wie beim Startbereich mit Foto; der Film läuft, solange der Startbereich zu sehen ist.
+     Der Film startet erst nach dem Laden der Seite (das Startbild kommt zuerst).
      Startbild ohne Film (Startbereich mit Foto): langsamer Zoom über 20 s (hero--zoom), nicht in der Vorschau im Admin
      (dort wird bei jeder Änderung neu aufgebaut, das Bild spränge jedes Mal zurück). */
   function initStartfilm() {
     [].forEach.call(D.querySelectorAll('.hero__start'), function (fig) {
-      var held = fig.closest('.hero'), foto = !!held && held.classList.contains('hero--foto'), seite = !!held && held.classList.contains('hero--seite');
+      var held = fig.closest('.hero'), foto = !!held && held.classList.contains('hero--foto');
       var quer = fig.getAttribute('data-film') || '', hoch = fig.getAttribute('data-film-handy') || quer;
       function zoom(z) { if (foto && !PREVIEW) held.classList.toggle('hero--zoom', z); }
       if (!(quer || hoch) || !filmeErlaubt()) { zoom(true); return; }
       var img = fig.querySelector('img'), sb = fig.querySelector('source'), tag = fig.querySelector('.hero__start-hinweis');
       var bild = img ? img.getAttribute('src') : '', bildHoch = sb ? sb.getAttribute('srcset') : '';
       var mqHoch = W.matchMedia ? W.matchMedia('(orientation: portrait)') : null;
-      var v = null, sichtbar = !('IntersectionObserver' in W), oben = W.scrollY <= 2, aus = false, tPause = 0;
+      var v = null, sichtbar = !('IntersectionObserver' in W), aus = false, tPause = 0;
+      /* erst nach dem Laden der Seite: sonst teilt sich der Film die Leitung mit dem Startbild (Handy: Bild viel später) */
+      var geladen = D.readyState === 'complete';
       function istHoch() { return !!(mqHoch && mqHoch.matches); }
       function quelle() { return istHoch() ? hoch : quer; }
       function poster() { return istHoch() && bildHoch ? bildHoch : bild; }
@@ -2538,7 +2595,8 @@
         tag.hidden = !t;
       }
       function zeigen(an) { if (v) { v.classList.toggle('is-an', an); hinweis(an); } }
-      function soll() { return sichtbar && (!seite || oben); }
+      /* läuft, solange der Startbereich zu sehen ist (auch beim Wegscrollen; kein Zurückspringen aufs Standbild) */
+      function soll() { return geladen && sichtbar; }
       function aufgeben() { aus = true; clearTimeout(tPause); filmWeg(v); v = null; hinweis(false); zoom(true); }
       function laden() {
         var src = quelle();
@@ -2560,9 +2618,7 @@
           else if (v.paused) abspielen(v, aufgeben);
           else if (v.readyState > 2 && v.currentTime > 0) zeigen(true); /* läuft noch (gleich wieder nach oben gescrollt) */
         } else if (v) {
-          if (!seite) { v.pause(); return; }                            /* Startbereich weg: anhalten, Bild bleibt */
-          zeigen(false);
-          tPause = setTimeout(function () { if (v && !soll()) v.pause(); }, 320);
+          v.pause();                                                    /* Startbereich weg: anhalten, Bild bleibt */
         }
       }
       if (!sichtbar) {
@@ -2570,14 +2626,7 @@
         io.observe(fig);
         offs.push(function () { io.disconnect(); });
       }
-      if (seite) {
-        var tick = false;
-        on(W, 'scroll', function () {
-          if (tick) return;
-          tick = true;
-          requestAnimationFrame(function () { tick = false; var o = W.scrollY <= 2; if (o !== oben) { oben = o; pruefen(); } });
-        }, { passive: true });
-      }
+      if (!geladen) on(W, 'load', function () { geladen = true; pruefen(); });
       if (mqHoch && mqHoch.addEventListener) on(mqHoch, 'change', function () {
         if (aus) return;
         if (!v) return pruefen();
@@ -2597,24 +2646,32 @@
   }
 
   /* Filme in den Karten (leistungen.liste[i].film, nur mit Bild): laden erst, wenn die Karte zur Hälfte zu sehen ist,
-     laufen dann ohne Ton in Schleife und halten an, wenn sie weniger als zur Hälfte zu sehen ist. Das Kartenbild ist
+     laufen dann einmal ohne Ton (Karten nebeneinander versetzt) und halten an, wenn sie weniger als zur Hälfte zu sehen ist. Das Kartenbild ist
      Vorschau und bleibt, bis der Film läuft. Im Bild steht filmHinweis, solange der Film läuft, sonst der Hinweis vom Bild.
      Kommt die Karte gerade herein (initRein), startet der Film erst danach, damit Bild und Film gleich gross sind. */
+  var kartenTakt = 0;
   function kartenFilm(fig, fertig) {
     var img = fig.querySelector('img'), tag = fig.querySelector('.card__tag');
     var text = tag ? tag.textContent : '', textFilm = fig.getAttribute('data-text-film') || 'Visualisierung';
-    var v = filmEl('card__film', fig.getAttribute('data-film'), img ? img.currentSrc || img.getAttribute('src') : '', true, 'none');
+    /* einmal abspielen; der Film endet auf seinem ersten Bild, danach steht wieder das Foto mit seinem Hinweis */
+    var v = filmEl('card__film', fig.getAttribute('data-film'), img ? img.currentSrc || img.getAttribute('src') : '', false, 'none');
     var tot = false, warte = 0;
     function hinweis(film) { if (tag) { var t = film ? textFilm : text; tag.textContent = t; tag.hidden = !t; } }
     function weg() { if (tot) return; tot = true; clearTimeout(warte); filmWeg(v); hinweis(false); fertig(); }
     on(v, 'playing', function () { nachBild(v, function () { if (!tot && !v.paused) { v.classList.add('is-an'); hinweis(true); } }); });
+    on(v, 'ended', function () { v.classList.remove('is-an'); hinweis(false); warte = setTimeout(weg, 700); });
     on(v, 'error', weg);
     fig.insertBefore(v, tag);
     function an() {
       clearTimeout(warte);
       if (tot) return;
       if (fig.closest('.rein')) { warte = setTimeout(an, 250); return; }
-      if (v.paused) abspielen(v, weg);
+      if (!v.paused) return;
+      /* Karten nebeneinander nicht im Gleichtakt: frühestens 1,5 s nach dem vorigen Film */
+      var jetzt = Date.now();
+      if (jetzt < kartenTakt) { warte = setTimeout(an, kartenTakt - jetzt); return; }
+      kartenTakt = jetzt + 1500;
+      abspielen(v, weg);
     }
     return { an: an, aus: function () { clearTimeout(warte); if (!tot) v.pause(); }, weg: weg };
   }
@@ -2672,6 +2729,11 @@
       });
     } catch (err) { io.disconnect(); els.forEach(fertig); return; }
     ruhigAn(function () { io.disconnect(); els.forEach(fertig); });
+    /* Tastatur: was den Fokus bekommt, ist sofort ganz zu sehen (nicht noch durchsichtig) */
+    on(D, 'focusin', function (e) {
+      var el = e.target && e.target.closest && e.target.closest('.rein, .rein-foto');
+      if (el) { io.unobserve(el); fertig(el); }
+    });
     offs.push(function () { io.disconnect(); });
   }
 
