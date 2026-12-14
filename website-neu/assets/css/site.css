@@ -153,8 +153,8 @@ h3 { font-size: clamp(19px, 1.45vw, 22px); letter-spacing: -.01em; line-height: 
 .hero__img2 { width: 46%; aspect-ratio: 3 / 4; right: 0; bottom: 0; border-radius: 24px; border: 8px solid #fff; box-shadow: var(--shadow); }
 .hero__img1 img, .hero__img2 img { width: 100%; height: 115%; object-fit: cover; will-change: transform; }
 .hero__badge { position: absolute; left: -14px; bottom: 20%; display: flex; align-items: center; gap: 12px; padding: 14px 20px 14px 16px; background: #fff; border-radius: 16px; box-shadow: var(--shadow); font-size: 14px; font-weight: 700; color: var(--ink); line-height: 1.3; max-width: 300px; }
-.hero__tag { position: absolute; z-index: 2; left: 12px; top: 12px; padding: 4px 9px; border-radius: 999px; background: rgba(255, 255, 255, .78); color: rgba(47, 48, 46, .88); font: 600 11px/1.2 var(--font); letter-spacing: .03em; pointer-events: none; }
-.hero__img2 .hero__tag { left: 10px; top: 10px; padding: 5px 10px; font-size: 11px; }
+.hero__tag { position: absolute; z-index: 2; right: 12px; top: 12px; padding: 5px 10px; border-radius: 999px; background: rgba(255, 255, 255, .92); color: var(--ink); font: 600 12px/1.2 var(--font); letter-spacing: .02em; box-shadow: 0 1px 6px rgba(10, 20, 28, .14); pointer-events: none; }
+.hero__img2 .hero__tag { right: 10px; top: 10px; }
 .pulse { position: relative; width: 12px; height: 12px; flex: none; border-radius: 50%; background: #2fbf71; }
 .pulse::after { content: ""; position: absolute; inset: 0; border-radius: 50%; background: #2fbf71; animation: pulse 1.8s ease-out infinite; }
 @keyframes pulse { from { transform: scale(1); opacity: .6; } to { transform: scale(3); opacity: 0; } }
@@ -287,8 +287,8 @@ h3 { font-size: clamp(19px, 1.45vw, 22px); letter-spacing: -.01em; line-height: 
 .bau__bild figcaption { padding: 14px 4px 6px; color: var(--ink); font-weight: 700; font-size: 19px; line-height: 1.3; }
 .bau__bild figcaption b { color: var(--brand-ink); margin-right: 6px; }
 .bau__bild figcaption span { display: block; margin-top: 6px; color: var(--muted); font-weight: 400; font-size: 16px; line-height: 1.5; }
-.bau__tag, .bau__hinweis { position: absolute; z-index: 3; padding: 4px 9px; border-radius: 999px; background: rgba(255, 255, 255, .78); color: rgba(47, 48, 46, .88); font: 600 11px/1.2 var(--font); letter-spacing: .03em; pointer-events: none; }
-.bau__tag { left: 12px; top: 12px; }
+.bau__tag, .bau__hinweis { position: absolute; z-index: 3; padding: 5px 10px; border-radius: 999px; background: rgba(255, 255, 255, .92); color: var(--ink); font: 600 12px/1.2 var(--font); letter-spacing: .02em; box-shadow: 0 1px 6px rgba(10, 20, 28, .14); pointer-events: none; }
+.bau__tag { right: 12px; top: 12px; }
 .bau__hinweis, .bau__info { display: none; }
 .bau__hinweis[hidden] { display: none !important; }
 @media (max-width: 40rem) { .bau__kamera { grid-template-columns: 1fr; } }
@@ -301,6 +301,8 @@ h3 { font-size: clamp(19px, 1.45vw, 22px); letter-spacing: -.01em; line-height: 
 .bau[data-scroll] .bau__bild img { width: 100%; height: 100%; aspect-ratio: auto; border-radius: 0; }
 .bau[data-scroll] .bau__bild figcaption, .bau[data-scroll] .bau__tag { display: none; }
 .bau[data-scroll] .bau__hinweis { display: block; right: var(--rand); bottom: 28px; }
+/* Hinweis wie überall oben rechts (unter dem Kopf), nicht neben der Ablauf-Karte */
+@media (min-width: 820px) { .bau[data-scroll]:not(.bau--seite):not(.bau--auftakt) .bau__hinweis { top: calc(var(--header-h) + 14px); bottom: auto; } }
 /* Mit WebGL zeichnet eine Fläche die Bauphasen: neue Teile erscheinen dort, wo sie eingebaut werden (site.js, Einbau) */
 .bau__gl, .bau__film { display: none; }
 @media screen {
@@ -346,10 +348,10 @@ h3 { font-size: clamp(19px, 1.45vw, 22px); letter-spacing: -.01em; line-height: 
 .hero--foto { display: flex; align-items: flex-end; min-height: calc(100vh - var(--header-h)); min-height: calc(100svh - var(--header-h)); padding: 0; background: #3a3b39; color: #fff; }
 .hero--foto::after { content: ""; position: absolute; z-index: 1; inset: 0; pointer-events: none;
   background: linear-gradient(90deg, rgba(10, 20, 28, .58), rgba(10, 20, 28, .26) 46%, rgba(10, 20, 28, 0) 70%), linear-gradient(0deg, rgba(10, 20, 28, .5), rgba(10, 20, 28, 0) 52%); }
-.hero--foto .hero__start { position: absolute; z-index: 0; inset: 0; display: block; margin: 0; overflow: hidden; }
+.hero--foto .hero__start { position: absolute; z-index: auto; inset: 0; display: block; margin: 0; overflow: hidden; }
 .hero--foto .hero__start picture { display: block; width: 100%; height: 100%; }
 .hero--foto .hero__start img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: 50% 55%; }
-.hero--foto .hero__start-hinweis { position: absolute; z-index: 3; top: 14px; right: var(--rand); padding: 4px 9px; border-radius: 999px; background: rgba(255, 255, 255, .78); color: rgba(47, 48, 46, .88); font: 600 11px/1.2 var(--font); letter-spacing: .03em; pointer-events: none; }
+.hero--foto .hero__start-hinweis { position: absolute; z-index: 3; bottom: 14px; right: var(--rand); padding: 5px 10px; border-radius: 999px; background: rgba(255, 255, 255, .92); color: var(--ink); font: 600 12px/1.2 var(--font); letter-spacing: .02em; box-shadow: 0 1px 6px rgba(10, 20, 28, .14); pointer-events: none; }
 .hero--foto .hero__foto-text { position: relative; z-index: 2; padding-top: 48px; padding-bottom: clamp(44px, 10vh, 120px); }
 .hero--foto .hero__foto-text > * { max-width: 780px; }
 .hero--foto .kicker { color: #fff; }
@@ -433,7 +435,7 @@ h3 { font-size: clamp(19px, 1.45vw, 22px); letter-spacing: -.01em; line-height: 
 .flug__ende { opacity: 0; transform: translateY(24px); visibility: hidden; transition: opacity .6s ease, transform .8s var(--ease), visibility 0s .6s; }
 .flug__ende.is-on { opacity: 1; transform: none; visibility: visible; transition: opacity .6s ease, transform .8s var(--ease), visibility 0s; }
 .flug__satz { max-width: 16ch; margin: 0 0 24px; color: #fff; font-size: clamp(40px, 5.6vw, 96px); font-weight: 700; line-height: 1; letter-spacing: -.03em; text-shadow: 0 2px 30px rgba(0, 0, 0, .22); }
-.flug__tag { position: absolute; z-index: 4; right: var(--rand); bottom: 28px; padding: 4px 9px; border-radius: 999px; background: rgba(255, 255, 255, .78); color: rgba(47, 48, 46, .88); font: 600 11px/1.2 var(--font); letter-spacing: .03em; pointer-events: none; }
+.flug__tag { position: absolute; z-index: 4; right: var(--rand); bottom: 28px; padding: 5px 10px; border-radius: 999px; background: rgba(255, 255, 255, .92); color: var(--ink); font: 600 12px/1.2 var(--font); letter-spacing: .02em; box-shadow: 0 1px 6px rgba(10, 20, 28, .14); pointer-events: none; }
 .flug[data-scroll] .flug__tag { bottom: calc(28px + 100lvh - 100svh); }
 .flug__weiter { position: absolute; z-index: 3; left: 50%; bottom: 22px; display: inline-flex; flex-direction: column; align-items: center; gap: 8px; transform: translateX(-50%); color: rgba(255, 255, 255, .9); font: 700 12px/1 var(--font); letter-spacing: .14em; text-transform: uppercase; pointer-events: none; transition: opacity .4s ease; }
 .flug[data-scroll] .flug__weiter { bottom: calc(22px + 100lvh - 100svh); }
@@ -501,7 +503,8 @@ h3 { font-size: clamp(19px, 1.45vw, 22px); letter-spacing: -.01em; line-height: 
   .seite-ganz .hero__start { position: absolute; z-index: 1; inset: 0; display: block; margin: 0; overflow: hidden; background: #3a3b39; }
   .seite-ganz .hero__start picture { display: block; width: 100%; height: 100%; }
   .seite-ganz .hero__start img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: 50% 55%; }
-  .seite-ganz .hero__start-hinweis { position: absolute; z-index: 3; top: calc(var(--header-h) + 14px); right: var(--rand); padding: 4px 9px; border-radius: 999px; background: rgba(255, 255, 255, .78); color: rgba(47, 48, 46, .88); font: 600 11px/1.2 var(--font); letter-spacing: .03em; pointer-events: none; }
+  /* Hinweis unten rechts: oben läge er nach wenigen Pixeln Scrollen unter dem Kopf, das Bild bliebe ohne Hinweis */
+  .seite-ganz .hero__start-hinweis { position: absolute; z-index: 3; bottom: 14px; right: var(--rand); padding: 5px 10px; border-radius: 999px; background: rgba(255, 255, 255, .92); color: var(--ink); font: 600 12px/1.2 var(--font); letter-spacing: .02em; box-shadow: 0 1px 6px rgba(10, 20, 28, .14); pointer-events: none; }
   /* Was beim Scrollen kleben bleibt (andere Abläufe, Projekte), nicht ganz deckend: Chrome deckt sonst am Ende
      der Strecke einen Teil vom Bau dahinter falsch zu (schwarze Fläche im Fenster darunter). */
   .seite-ganz .bau[data-scroll]:not(.bau--seite) .bau__buehne, .seite-ganz .story__stage, .seite-ganz .hs.is-pinned .hs__sticky { opacity: .999; }
@@ -571,7 +574,7 @@ h3 { font-size: clamp(19px, 1.45vw, 22px); letter-spacing: -.01em; line-height: 
   .seite-ganz .bau--seite[data-scroll] .bau__phase h3 { font-size: 24px; margin-bottom: 6px; }
   .seite-ganz .bau--seite[data-scroll] .bau__phase p { font-size: 15px; line-height: 1.45; }
   .seite-ganz .bau--seite[data-scroll] .bau__leiste { margin-top: 12px; }
-  .seite-ganz .hero--seite .bau__auftakt { padding: calc(var(--header-h) + 16px) var(--gutter) 28px;
+  .seite-ganz .hero--seite .bau__auftakt { padding: calc(var(--header-h) + 16px) var(--gutter) 52px;   /* unten Platz für den Hinweis */
     background: linear-gradient(0deg, rgba(10, 20, 28, .66), rgba(10, 20, 28, .2) 55%, rgba(10, 20, 28, 0) 80%); }
   .seite-ganz .hero--seite .bau__auftakt h1 { font-size: clamp(32px, 9vw, 44px); margin-bottom: 14px; }
   .seite-ganz .hero--seite .bau__auftakt .kicker { margin-bottom: 10px; font-size: 14px; }
@@ -635,7 +638,7 @@ h3 { font-size: clamp(19px, 1.45vw, 22px); letter-spacing: -.01em; line-height: 
 .card__bild img { display: block; width: 100%; height: 100%; object-fit: cover; transition: transform .8s var(--ease); }
 .card--bild:hover .card__bild img { transform: scale(1.03); }
 .card--bild .card__icon { display: none; }
-.card__tag { position: absolute; right: 10px; bottom: 10px; padding: 4px 9px; border-radius: 999px; background: rgba(255, 255, 255, .82); color: rgba(47, 48, 46, .9); font: 600 11px/1.2 var(--font); letter-spacing: .03em; pointer-events: none; }
+.card__tag { position: absolute; z-index: 2; right: 12px; top: 12px; padding: 5px 10px; border-radius: 999px; background: rgba(255, 255, 255, .92); color: var(--ink); font: 600 12px/1.2 var(--font); letter-spacing: .02em; box-shadow: 0 1px 6px rgba(10, 20, 28, .14); pointer-events: none; }
 
 /* ---------- Band ---------- */
 .band__box { position: relative; display: grid; grid-template-columns: minmax(0, 1.2fr) auto; gap: 28px 64px; align-items: center; padding: clamp(32px, 4.5vw, 64px); border-radius: var(--radius-l); background: var(--brand-tint); }
