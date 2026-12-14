@@ -204,9 +204,9 @@ b, strong { font-weight: 600; }
 @media (hover: hover) and (pointer: fine) { .leist__item { cursor: default; } }
 
 /* Planblätter (Karte «Planung»): gezeichnet wie die Pläne von Adera Partner.
-   Farben nach der eigenen Legende «Bezeichnung Medium», Symbole nach SIA 410, Schrift Arial wie im CAD. */
-.pzb, .pzv { --pz-ink: #1c2226; --pz-rot: #e2001a; --pz-blau: #1f3fe0; --pz-gruen: #00873a; --pz-hgruen: #2db53c; --pz-gelb: #eeaa00;
-  --pz-orange: #f39100; --pz-braun: #96461f; --pz-grau: #8a949a; --pz-cyan: var(--brand, #009ee3); }
+   Farben nach der eigenen «HAUSTECHNIK LEGENDE», Kennzeichnung und Symbole nach SIA 410, Schrift Arial wie im CAD. */
+.pzb, .pzv { --pz-ink: #1a1d1f; --pz-rot: #e2001a; --pz-blau: #1d3fdc; --pz-gruen: #00933a; --pz-hgruen: #2fbf3b; --pz-gelb: #f0b400;
+  --pz-orange: #f08a00; --pz-braun: #8f4420; --pz-cyan: #12b3ec; --pz-arch: #8d969b; --pz-netz: #c9ced1; --pz-oliv: #808015; --pz-teal: #0f8b8d; --pz-magenta: #d81bd8; }
 .pzb { position: absolute; inset: 0; display: flex; flex-direction: column; justify-content: center; gap: 12px; padding: 3.2% 4%;
   background-color: #f7f9fa; background-image: linear-gradient(#e8edf0 1px, transparent 1px), linear-gradient(90deg, #e8edf0 1px, transparent 1px);
   background-size: 24px 24px; background-position: -1px -1px; }
@@ -218,7 +218,7 @@ b, strong { font-weight: 600; }
 .pzb__gross, .pzv__zu { flex: none; display: grid; place-items: center; width: 38px; height: 38px; padding: 0; border: 1px solid var(--line); border-radius: 50%; background: #fff; color: var(--ink); cursor: pointer; transition: border-color .2s; }
 .pzb__gross:hover, .pzv__zu:hover { border-color: var(--ink); }
 .pzb__gross .i, .pzv__zu .i { width: 18px; height: 18px; }
-.pzb__blatt { position: relative; width: 100%; aspect-ratio: 4 / 3; max-height: calc(100% - 50px); margin: 0 auto; cursor: zoom-in; }
+.pzb__blatt { position: relative; width: 100%; aspect-ratio: 840 / 594; max-height: calc(100% - 50px); margin: 0 auto; cursor: zoom-in; }
 .pzb__titel, .pzb__tab-nr, .pzb__tab-info { display: none; }
 .pzb__gross-t { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 .pzb, .pzv { container-type: inline-size; }
@@ -250,118 +250,128 @@ b, strong { font-weight: 600; }
 @keyframes pzLauf { to { transform: none; } }
 .leist__media .pzb__blatt { max-height: calc(100% - 202px); }
 
-/* Grundregeln: Linien ohne Füllung, runde Enden */
-.pz path, .pz circle, .pz rect { fill: none; stroke-linecap: round; stroke-linejoin: round; }
-.pz .pz-papier { fill: #fff; stroke: #d3dade; stroke-width: 1; }
-.pz .pz-rahmen { stroke: var(--pz-ink); stroke-width: .9; }
-.pz .pz-kopf { stroke: var(--pz-ink); stroke-width: .6; }
-.pz .pz-cyan { fill: var(--pz-cyan); stroke: none; }
-.pz .pz-logo path, .pz .pz-logo polygon { fill: var(--pz-ink); stroke: none; }
-.pz .pz-logo .m-icon { fill: var(--pz-cyan); }
+/* Grundregeln: Linien ohne Füllung, Arial */
+.pz { font-family: Arial, "Helvetica Neue", Helvetica, "Liberation Sans", sans-serif; font-size: 6px; }
+.pz text { fill: var(--pz-ink); }
+.pz .tr { fill: var(--pz-rot); } .pz .tb { fill: var(--pz-blau); } .pz .tg { fill: var(--pz-gruen); } .pz .to { fill: var(--pz-orange); }
+.pz .tz { fill: var(--pz-arch); } .pz .tc { fill: var(--pz-cyan); }
+.pz path, .pz circle { fill: none; stroke-linecap: round; stroke-linejoin: round; }
+.pz .papier { fill: #fff; stroke: #d3dade; stroke-width: .8; }
+.pz .rahmen { stroke: var(--pz-ink); stroke-width: .55; }
+.pz .tab { stroke: var(--pz-ink); stroke-width: .3; }
+.pz .cyan { fill: var(--pz-cyan); stroke: none; }
+.pz .logo path, .pz .logo polygon { fill: var(--pz-ink); stroke: none; }
+.pz .logo .m-icon { fill: var(--pz-cyan); }
 
-/* Schrift auf dem Plan: Arial wie im CAD */
-.pz-t { fill: var(--pz-ink); font: 400 7px/1 Arial, "Helvetica Neue", Helvetica, sans-serif; letter-spacing: 0; }
-.pz-l-titel { font-size: 6.6px; font-weight: 700; letter-spacing: .06em; }
-.pz-l-text { font-size: 6.4px; }
-.pz-code-k { font-size: 5.4px; font-weight: 700; }
-.pz-k-partner { fill: var(--pz-cyan); font-size: 6.4px; font-weight: 700; letter-spacing: .08em; }
-.pz-k-claim { font-size: 5.6px; fill: #4b5359; }
-.pz-k-feld { font-size: 6.2px; }
-.pz-k-name { fill: var(--pz-rot); font-size: 11px; font-weight: 700; }
-.pz-k-projekt { fill: var(--pz-blau); font-size: 7.6px; }
-.pz-k-status { fill: var(--pz-gruen); font-size: 9px; font-weight: 700; }
-.pz-s { font-size: 6.2px; }
-.pz-s-kopf { font-weight: 700; }
-.pz-gross { font-size: 9px; font-weight: 700; }
-.pz-klein { font-size: 6.6px; }
-.pz-mini { font-size: 5.6px; }
-.pz-lu { font-size: 5.6px; fill: var(--pz-blau); }
-.pz-art { font-size: 7px; font-weight: 700; letter-spacing: .14em; }
-.pz-geschoss { font-size: 6.4px; font-weight: 700; letter-spacing: .04em; }
-.pz-kote { font-size: 6.4px; }
-.pz-wohnung { font-size: 6.6px; font-weight: 700; fill: var(--pz-blau); }
-.pz-raum { font-size: 7.4px; font-weight: 700; letter-spacing: .16em; fill: var(--pz-grau); }
-.pz-mass { font-size: 6.4px; fill: var(--pz-blau); }
-.pz-blau-t { font-size: 6.4px; font-weight: 700; fill: var(--pz-blau); }
-.pz-lu-t { font-size: 6px; font-weight: 700; }
-.pz-lu-t.pz-lu-pwc { fill: var(--pz-gruen); }
-.pz-lu-t.pz-lu-pwh { fill: var(--pz-rot); }
+/* Schilder und Hinweislinien */
+.pz .sch { fill: #fff; stroke: var(--pz-ink); stroke-width: .3; }
+.pz .sch-r { stroke: var(--pz-rot); } .pz .sch-b { stroke: var(--pz-blau); } .pz .sch-g { stroke: var(--pz-gruen); } .pz .sch-o { stroke: var(--pz-orange); }
+.pz .leit { stroke: var(--pz-ink); stroke-width: .25; }
 
-/* Aufbau: Leitungen zeichnen sich, Formen und gestrichelte Leitungen blenden ein */
-.pz .z { stroke-width: 1.6; stroke-dasharray: 1; stroke-dashoffset: 1; transition: stroke-dashoffset 1.1s var(--ease-aus) var(--d, 0s); }
-.pz .s { stroke-width: 1.6; }
+/* Architektur grau wie im Hintergrund der Ausführungspläne */
+.pz .w-beton { fill: #fff; stroke: var(--pz-arch); stroke-width: .4; }
+.pz .w-netz { stroke: var(--pz-netz); stroke-width: .25; }
+.pz .w-mauer { fill: #e9ecee; stroke: var(--pz-arch); stroke-width: .35; }
+.pz .w-linie { stroke: #a7aeb2; stroke-width: .3; }
+.pz .wd { fill: #8a3a1c; stroke: none; }
+.pz .wd2 { fill: #7f2418; stroke: var(--pz-ink); stroke-width: .3; }
+.pz .pfeil-u { fill: #fff; stroke: var(--pz-ink); stroke-width: .45; }
+.pz .rot-l { stroke: var(--pz-rot); stroke-width: .35; }
+.pz .mass { stroke: var(--pz-ink); stroke-width: .25; }
+.pz .mass-b { stroke: var(--pz-blau); stroke-width: .25; }
+.pz .det { stroke: var(--pz-rot); stroke-width: .5; }
+
+/* Geräte und Symbole */
+.pz .sy { fill: #fff; stroke: var(--pz-ink); stroke-width: .35; }
+.pz .sy-v { fill: var(--pz-ink); stroke: none; }
+.pz .sy-l { stroke: var(--pz-ink); stroke-width: .35; }
+.pz .sy-f { fill: var(--pz-ink); stroke: none; }
+.pz .geraet { fill: #fff; stroke: var(--pz-ink); stroke-width: .6; }
+.pz .iso { stroke: var(--pz-ink); stroke-width: .35; stroke-dasharray: 3 .9 .6 .9; stroke-linecap: butt; }
+.pz .sockel { fill: #fff; stroke: var(--pz-ink); stroke-width: .5; }
+.pz .vb { stroke: var(--pz-ink); stroke-width: .3; stroke-dasharray: 1.6 .9; }
+.pz .sz { fill: #fff; stroke: var(--pz-ink); stroke-width: .3; }
+.pz .fall { fill: #fff; stroke: var(--pz-rot); stroke-width: .5; }
+.pz .verteiler { fill: #fff7bf; stroke: var(--pz-ink); stroke-width: .3; }
+.pz .wm { fill: #fff3a6; stroke: #c7b45a; stroke-width: .3; }
+.pz .ab { fill: #fff; stroke: var(--pz-rot); stroke-width: .35; }
+.pz .ba { fill: #fff; stroke: var(--pz-ink); stroke-width: .3; }
+.pz .elt-k { fill: #fff; stroke: var(--pz-orange); stroke-width: .4; stroke-dasharray: 1.4 .8; }
+.pz .fan { fill: #fff6d1; stroke: #d99a00; stroke-width: .4; }
+.pz .aul { fill: #fff; stroke: var(--pz-hgruen); stroke-width: .5; }
+.pz .st { fill: #fff; stroke-width: .45; stroke-dasharray: none; }
+.pz .stk { stroke-width: .35; stroke-dasharray: none; }
+.pz .knoten { stroke: none; }
+.pz .knoten.m-pwc { fill: var(--pz-gruen); } .pz .knoten.m-pwh { fill: var(--pz-rot); } .pz .knoten.m-pwhc { fill: var(--pz-orange); }
+.pz .knoten.m-hvl { fill: var(--pz-rot); } .pz .knoten.m-hrl { fill: var(--pz-blau); }
+
+/* Legenden */
+.pz .fl { fill: #fff; stroke: var(--pz-ink); stroke-width: .3; }
+.pz .lm { stroke-width: .5; }
+.pz .lm.m-was, .pz .lm.m-war { stroke-width: 1; }
+.pz .lm.m-elt { stroke: var(--pz-oliv); stroke-dasharray: none; }
+.pz .m-elt-z { stroke: #9a9a12; stroke-width: .3; }
+.pz .mitte { stroke: var(--pz-ink); stroke-width: .25; stroke-dasharray: 1.2 .8; stroke-linecap: butt; }
+.pz .kz { stroke-width: .4; }
+.pz .kzb { fill: #fff; stroke-width: .4; }
+
+/* Sanitärschema: Geschossbänder, Wohnungen, Apparate */
+.pz .band { stroke: var(--pz-ink); stroke-width: .35; }
+.pz .gbox { fill: #eceeef; stroke: var(--pz-ink); stroke-width: .35; }
+.pz .trenn { stroke: var(--pz-ink); stroke-width: .6; stroke-dasharray: 5 1.4 .8 1.4; stroke-linecap: butt; }
+.pz .trenn-d { stroke: var(--pz-ink); stroke-width: .35; stroke-dasharray: 4 1.2 .7 1.2; stroke-linecap: butt; }
+.pz .vwe { fill: #fff; stroke: #9ea6ab; stroke-width: .35; }
+.pz .vwe-l { stroke: #9ea6ab; stroke-width: .3; }
+.pz .sani { fill: #fff; stroke: var(--pz-blau); stroke-width: .45; }
+.pz .grau { fill: #eceeef; stroke: #9ea6ab; stroke-width: .3; }
+.pz .moebel { fill: #fafafa; stroke: #b5bcc0; stroke-width: .3; }
+.pz .kw-rot { fill: #fff; stroke: var(--pz-rot); stroke-width: .45; }
+.pz .kw-rot-l { stroke: var(--pz-rot); stroke-width: .4; }
+.pz .ab-f { fill: #b0652e; stroke: var(--pz-braun); stroke-width: .25; }
+.pz .ab-l { stroke: #b07a55; stroke-width: .5; }
+.pz .dot-r { fill: var(--pz-rot); stroke: none; } .pz .dot-g { fill: var(--pz-gruen); stroke: none; }
+.pz .rot-kamm { stroke: var(--pz-rot); stroke-width: 1; stroke-linecap: butt; } .pz .gruen-kamm { stroke: var(--pz-gruen); stroke-width: 1; stroke-linecap: butt; }
+.pz .rot-ab { stroke: var(--pz-rot); stroke-width: .35; } .pz .gruen-ab { stroke: var(--pz-gruen); stroke-width: .35; }
+.pz .we { fill: #fff; stroke: var(--pz-rot); stroke-width: .6; }
+.pz .we-iso { stroke: var(--pz-ink); stroke-width: .3; stroke-dasharray: 1.6 .9; }
+.pz .reg { stroke: var(--pz-rot); stroke-width: .45; }
+
+/* Aufbau: ausgezogene Leitungen zeichnen sich, gestrichelte und alles andere blendet ein */
+.pz .z { stroke-dasharray: 1; stroke-dashoffset: 1; transition: stroke-dashoffset 1.1s var(--ease-aus, ease-out) var(--d, 0s); }
 .pz .s, .pz .f { opacity: 0; transition: opacity .45s ease var(--d, 0s); }
 .leist__bild.is-an .pz.is-sicht .z, .leist__item.is-an .pz.is-sicht .z, .pzv.is-offen .pz.is-sicht .z { stroke-dashoffset: 0; }
 .leist__bild.is-an .pz.is-sicht .s, .leist__bild.is-an .pz.is-sicht .f, .leist__item.is-an .pz.is-sicht .s, .leist__item.is-an .pz.is-sicht .f,
 .pzv.is-offen .pz.is-sicht .s, .pzv.is-offen .pz.is-sicht .f { opacity: 1; }
 
 /* Medien nach der eigenen Legende (nach .z, damit der Strich der Medien gilt) */
-.pz .m-pwc { stroke: var(--pz-gruen); }
-.pz .m-pwcn { stroke: var(--pz-gruen); stroke-dasharray: 7 4; stroke-linecap: butt; }
-.pz .m-pwh { stroke: var(--pz-rot); stroke-dasharray: 10 2.4 1.6 2.4; stroke-linecap: butt; }
-.pz .m-pwhc { stroke: var(--pz-orange); stroke-dasharray: 10 2.4 1.6 2.4; stroke-linecap: butt; }
-.pz .m-hvl { stroke: var(--pz-rot); }
-.pz .m-hrl { stroke: var(--pz-blau); stroke-dasharray: 6 3.5; stroke-linecap: butt; }
-.pz .m-hrl-voll { stroke: var(--pz-blau); }
-.pz .m-was { stroke: var(--pz-braun); stroke-width: 2.2; }
-.pz .m-msr { stroke: var(--pz-grau); stroke-width: .9; stroke-dasharray: 8 2.5 1.6 2.5; stroke-linecap: butt; }
-.pz .m-aul { stroke: var(--pz-hgruen); }
-.pz .m-zul { stroke: var(--pz-rot); }
-.pz .m-abl { stroke: var(--pz-gelb); }
-.pz .m-fol { stroke: var(--pz-blau); }
-.pz .pz-muster { stroke-width: 1.6; }
-.pz .m-aul.f, .pz .m-zul.f, .pz .m-abl.f, .pz .m-fol.f { stroke-width: 1.1; }
-
-/* Luftkanal: zwei Linien in der Farbe der Luftart, Mittellinie gestrichelt */
-.pz .pz-kanal-a { stroke-width: 7; stroke-linecap: butt; }
-.pz .pz-kanal-i { stroke: #fff; stroke-width: 5; stroke-linecap: butt; }
-.pz .pz-mitte { stroke: var(--pz-ink); stroke-width: .5; stroke-dasharray: 3 2; stroke-linecap: butt; }
-
-/* Symbole, Linien, Bauteile */
-.pz .pz-sym { fill: #fff; stroke: var(--pz-ink); stroke-width: .8; }
-.pz .pz-voll { fill: var(--pz-ink); stroke: none; }
-.pz .pz-linie { stroke: var(--pz-ink); stroke-width: .8; }
-.pz .pz-linie-d { stroke: var(--pz-ink); stroke-width: .5; }
-.pz .pz-leit { stroke: var(--pz-ink); stroke-width: .45; }
-.pz .pz-schild { fill: #fff; stroke: var(--pz-ink); stroke-width: .5; }
-.pz .pz-flagge { fill: #fff; stroke: var(--pz-ink); stroke-width: .6; }
-.pz .pz-geraet { stroke: var(--pz-ink); stroke-width: 1; }
-.pz .pz-weiss { fill: #fff; }
-.pz .pz-iso { stroke: var(--pz-ink); stroke-width: .5; stroke-dasharray: 2 1.6; }
-.pz .pz-wand, .pz .pz-sockel { stroke: #8f9aa1; stroke-width: .8; }
-.pz .pz-wand-l { stroke: var(--pz-ink); stroke-width: .7; }
-.pz .pz-schraff { stroke: #a7b1b7; stroke-width: .45; }
-.pz .pz-beton { stroke: var(--pz-ink); stroke-width: .9; fill-rule: evenodd; }
-.pz .pz-mauer { fill: #e3e8eb; stroke: var(--pz-ink); stroke-width: .6; }
-.pz .pz-decke { fill: #dde3e6; stroke: none; }
-.pz .pz-gbox { fill: #eef1f3; stroke: #b9c3c8; stroke-width: .5; }
-.pz .pz-trennlinie { stroke: var(--pz-ink); stroke-width: .5; stroke-dasharray: 9 2.5 1.6 2.5; stroke-linecap: butt; }
-.pz .pz-sani { fill: #fff; stroke: var(--pz-blau); stroke-width: .9; }
-.pz .pz-moebel { fill: #f6f8f9; stroke: #9aa5ab; stroke-width: .6; }
-.pz .pz-vwe { fill: #eef1f3; stroke: #9aa5ab; stroke-width: .6; }
-.pz .pz-wm { fill: #fff9e0; stroke: var(--pz-ink); stroke-width: .6; }
-.pz .pz-wartung { stroke: var(--pz-rot); stroke-width: .6; stroke-dasharray: 3 2; }
-.pz .pz-pfeil { fill: #fff; stroke-width: 1; }
-.pz .m-aul-p { stroke: var(--pz-hgruen); } .pz .m-zul-p { stroke: var(--pz-rot); } .pz .m-abl-p { stroke: var(--pz-gelb); } .pz .m-fol-p { stroke: var(--pz-blau); }
-.pz .pz-steig { fill: #fff; stroke-width: 1; stroke-dasharray: none; }
-.pz .pz-kreuz { stroke-width: .8; stroke-dasharray: none; }
-.pz .pz-zapf { stroke-width: .6; }
-.pz .pz-pwc-f { fill: var(--pz-gruen); stroke: none; } .pz .pz-pwh-f { fill: var(--pz-rot); stroke: none; } .pz .pz-was-f { fill: var(--pz-braun); stroke: none; }
-.pz .pz-pwc-l { stroke: var(--pz-gruen); stroke-width: 1; } .pz .pz-pwh-l { stroke: var(--pz-rot); stroke-width: 1; }
-.pz .pz-verteiler { stroke-width: 2.6; stroke-linecap: butt; }
-.pz .pz-verteiler-s { stroke-width: 2.6; stroke-dasharray: none; stroke-linecap: butt; }
-.pz .pz-lu-k { fill: #fff; stroke-width: .7; }
-.pz .pz-lu-k.pz-lu-pwc { stroke: var(--pz-gruen); } .pz .pz-lu-k.pz-lu-pwh { stroke: var(--pz-rot); }
-.pz .pz-fbh { stroke: var(--pz-rot); stroke-width: 1; }
-.pz .pz-uesl { stroke: var(--pz-ink); stroke-width: .8; stroke-dasharray: 3 3; }
-.pz .pz-kasten { fill: #f4f7f9; }
-.pz .pz-raum-b { fill: #fff; }
-.pz .pz-fl { fill: #fff; stroke: var(--pz-braun); stroke-width: 1.2; }
-.pz .pz-mass-l { stroke: var(--pz-blau); stroke-width: .5; }
-.pz .pz-duenn { stroke-width: 1; }
-.pz .pz-batterie { stroke-width: 4; stroke-linecap: butt; }
-.pz-nr circle { fill: #fff; stroke: var(--pz-ink); stroke-width: .7; }
-.pz-nr text { fill: var(--pz-ink); font: 700 6.4px/1 Arial, "Helvetica Neue", Helvetica, sans-serif; }
+.pz .m-pwc { stroke: var(--pz-gruen); stroke-width: .8; }
+.pz .m-pwcn { stroke: var(--pz-gruen); stroke-width: .8; stroke-dasharray: 3.2 1.6; stroke-linecap: butt; }
+.pz .m-pwh { stroke: var(--pz-rot); stroke-width: .8; stroke-dasharray: 4 1 .8 1; stroke-linecap: butt; }
+.pz .m-pwhc { stroke: var(--pz-orange); stroke-width: .8; stroke-dasharray: 4 1 .8 1; stroke-linecap: butt; }
+.pz .m-hvl { stroke: var(--pz-rot); stroke-width: .8; }
+.pz .m-hrl { stroke: var(--pz-blau); stroke-width: .8; stroke-dasharray: 3 1.4; stroke-linecap: butt; }
+.pz .m-was { stroke: var(--pz-braun); stroke-width: 1.2; }
+.pz .m-war { stroke: var(--pz-blau); stroke-width: 1.2; }
+.pz .m-npw { stroke: var(--pz-teal); stroke-width: .8; }
+.pz .m-ger { stroke: var(--pz-gelb); stroke-width: .8; stroke-dasharray: 4 1 .7 1 .7 1; stroke-linecap: butt; }
+.pz .m-elt { stroke: var(--pz-orange); stroke-width: .6; stroke-dasharray: 2.4 1.2; stroke-linecap: butt; }
+.pz .m-zul { stroke: var(--pz-rot); } .pz .m-abl { stroke: var(--pz-gelb); } .pz .m-aul { stroke: var(--pz-hgruen); }
+.pz .m-fol { stroke: var(--pz-blau); } .pz .m-uml { stroke: var(--pz-magenta); }
+.pz .d { stroke-width: .5; }
+.pz .kanal { fill: #edf8ea; stroke: var(--pz-hgruen); stroke-width: .4; }
+/* Heizungsschema: Gruppen, gefüllte Symbole, Kompensatoren, Fussbodenheizung, Hinweis */
+.pz .grp { stroke: #b07a2a; stroke-width: .4; stroke-dasharray: 2.4 1.4; stroke-linecap: butt; }
+.pz .sy-fv { fill: var(--pz-ink); stroke: var(--pz-ink); stroke-width: .35; }
+.pz .f-blau { fill: var(--pz-blau); stroke: none; } .pz .f-rot { fill: var(--pz-rot); stroke: none; }
+.pz .f-gruen { fill: var(--pz-gruen); stroke: none; } .pz .f-orange { fill: var(--pz-orange); stroke: none; }
+.pz .flex-r { stroke: var(--pz-rot); stroke-width: .6; } .pz .flex-b { stroke: var(--pz-blau); stroke-width: .6; }
+.pz .kanal-b { fill: #e9effd; stroke: var(--pz-blau); stroke-width: .4; }
+.pz .fbh { fill: #fff5f3; stroke: #9ea6ab; stroke-width: .3; }
+.pz .hinw { fill: #fff; stroke: var(--pz-rot); stroke-width: .5; }
+.pz .bal-r { fill: #fff; stroke: var(--pz-rot); stroke-width: .6; }
+.pz .bal-b { fill: #fff; stroke: var(--pz-blau); stroke-width: .6; }
+.pz .f-gelb { fill: var(--pz-gelb); stroke: none; } .pz .f-hgruen { fill: var(--pz-hgruen); stroke: none; } .pz .f-braun { fill: var(--pz-braun); stroke: none; }
+.pz .wand-l { stroke: var(--pz-ink); stroke-width: .6; }
 
 /* Gross ansehen: Plan über der ganzen Seite */
 .pzv { position: fixed; inset: 0; z-index: 1000; display: flex; flex-direction: column; gap: 12px;
@@ -370,14 +380,21 @@ b, strong { font-weight: 600; }
   visibility: hidden; opacity: 0; transition: opacity .25s, visibility 0s .25s; }
 .pzv.is-offen { visibility: visible; opacity: 1; transition: opacity .25s; }
 .pzv .pzv__zu { width: 44px; height: 44px; }
-.pzv__blatt { position: relative; flex: 1; min-height: 0; }
-.pzv__flaeche { position: relative; width: 100%; height: 100%; }
-.pzv__hinweis { display: none; margin: 0; font: 500 12px/1.4 var(--mono); letter-spacing: .04em; color: var(--muted); text-align: center; }
-/* kleiner Bildschirm: der Plan bleibt lesbar gross und lässt sich verschieben */
+.pzv__blatt { position: relative; flex: 1; min-height: 0; overflow: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; user-select: none; -webkit-user-select: none; }
+.pzv.is-zoom .pzv__blatt { cursor: grab; }
+.pzv__blatt.is-zieh { cursor: grabbing !important; }
+/* Lupe: --pz-z vergrössert die Fläche, der Plan bleibt im Seitenverhältnis A1 */
+.pzv__flaeche { position: relative; width: calc(100% * var(--pz-z, 1)); height: calc(100% * var(--pz-z, 1)); }
+.pzv__fuss { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.pzv__hinweis { margin: 0; font: 500 12px/1.4 var(--mono); letter-spacing: .04em; color: var(--muted); }
+.pzv__lupe { flex: none; display: flex; gap: 8px; }
+.pzv__z { display: grid; place-items: center; width: 44px; height: 44px; padding: 0; border: 1px solid var(--line); border-radius: 50%; background: #fff; color: var(--ink); cursor: pointer; transition: border-color .2s, opacity .2s; }
+.pzv__z:hover { border-color: var(--ink); }
+.pzv__z:disabled { opacity: .35; cursor: default; border-color: var(--line); }
+.pzv__z .i { width: 18px; height: 18px; }
+/* kleiner Bildschirm: der Plan ist schon zu Beginn lesbar gross und lässt sich verschieben */
 @media (max-width: 760px), (pointer: coarse) and (max-height: 600px) {
-  .pzv__blatt { overflow: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; }
-  .pzv__flaeche { width: 920px; height: 690px; }
-  .pzv__hinweis { display: block; }
+  .pzv__flaeche { width: calc(1180px * var(--pz-z, 1)); height: calc(834px * var(--pz-z, 1)); }
 }
 
 @media (prefers-reduced-motion: reduce) {
