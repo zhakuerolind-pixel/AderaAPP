@@ -67,14 +67,10 @@ window.ADERA_CONTENT = {
       "buehne": false,
       "ablauf": "Rohinstallation",
       "ganzeSeite": true,
-      "startbild": "assets/img/startbild-duschanlage-pc.webp",
-      "startbildHandy": "assets/img/startbild-duschanlage-handy.webp",
-      "startbildAlt": "Duschraum mit Duschpaneelen aus Chromstahl, Wände und Boden mit weissen Platten, an der Decke ein Lüftungsrohr",
-      "startbildHinweis": "Foto",
-      "startfilm": "assets/clips/haustechnik-start-pc.mp4",
-      "startfilmHandy": "assets/clips/haustechnik-start-handy.mp4",
-      "startfilmHinweis": "Visualisierung auf Basis eigener Fotos",
-      "startfilmSchleife": false,
+      "startbild": "",
+      "startbildHandy": "",
+      "startbildAlt": "",
+      "startbildHinweis": "",
       "flug": {
         "aktiv": false,
         "pfad": "assets/flug/bad",
@@ -89,7 +85,12 @@ window.ADERA_CONTENT = {
       "tropfen": { "bild": "assets/img/armatur-spuele.webp", "alt": "Armatur und Spüle aus Chromstahl", "x": 49.3, "y": 38.7, "boden": 80, "groesse": 1.55 },
       "bild1": "assets/img/bad-marmor-schwarz-v2-900.jpg",
       "bild2": "assets/img/heizraum-v3-900.jpg",
-      "punkte": "Mitglied bei suissetec\nLehrbetrieb\nFamilienbetrieb, gegründet 2022\nStörungsdienst rund um die Uhr"
+      "punkte": "Mitglied bei suissetec\nLehrbetrieb\nFamilienbetrieb, gegründet 2022",
+      "hinweis": "",
+      "alt": {
+        "assets/img/bad-marmor-schwarz-v2-900.jpg": "Bad mit dunklen Wandplatten in Marmoroptik, Waschtisch mit langem Becken, schwarzem Wand-WC und Glasdusche",
+        "assets/img/heizraum-v3-900.jpg": "Heizungsraum mit zwei Speichern, blauem Ausdehnungsgefäss und gedämmten Leitungen"
+      }
     },
     "laufband": "",
     "story": {
@@ -212,14 +213,13 @@ window.ADERA_CONTENT = {
     "projekte": {
       "aktiv": true,
       "kicker": "Projekte",
-      "titel": "Bäder, Küchen und Technikräume.",
+      "titel": "Bäder, Küchen und Lüftung.",
       "text": "Alle Fotos stammen aus unseren eigenen Projekten.",
       "liste": [
-        { "bild": "assets/img/bad-marmor-schwarz-v2-900.jpg", "titel": "Bad in dunkler Marmoroptik" },
-        { "bild": "assets/img/heizraum-v3-900.jpg", "titel": "Heizungsraum" },
         { "bild": "assets/img/waschtisch-blau-led-v2-900.jpg", "titel": "Waschtisch mit Lichtband" },
         { "bild": "assets/img/dusche-armatur-bronze-v2-900.jpg", "titel": "Duscharmatur in Bronze" },
         { "bild": "assets/img/bad-beton-v2-900.jpg", "titel": "Bad in Betonoptik" },
+        { "bild": "assets/img/kueche-spuele-v2-900.jpg", "titel": "Spüle aus Chromstahl" },
         { "bild": "assets/img/decke-lueftungsrohre-buendel-oben-900.jpg", "titel": "Lüftungsrohre in der Decke, Neubau" },
         { "bild": "assets/img/doppellavabo-rundspiegel-v2-900.jpg", "titel": "Doppelwaschtisch mit Lichtspiegeln" },
         { "bild": "assets/img/kueche-armatur-schwarz-v2-900.jpg", "titel": "Küchenarmaturen in Schwarz" },
