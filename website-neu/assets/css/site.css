@@ -948,8 +948,12 @@ h3 { font-size: clamp(19px, 1.45vw, 22px); letter-spacing: -.01em; line-height: 
   .split { gap: 24px; }
   .door--foto { min-height: clamp(380px, calc(100vh - 474px), 600px); min-height: clamp(380px, calc(100svh - 474px), 600px); background: #2b3136; color: #fff; }
   .door--foto .door__scene--foto { position: absolute; inset: 0; margin: 0; border-radius: 0; min-height: 0; }
+  /* Verlauf von unten links, wo der Text steht: Firma und Titel bleiben auch auf weissen Fassaden lesbar
+     (Kontrast mindestens 4,5:1), oben rechts bleibt das Foto hell */
   .door--foto .door__scene--foto::after { content: ""; position: absolute; inset: 0; pointer-events: none;
-    background: linear-gradient(0deg, rgba(10, 20, 28, .82) 0%, rgba(10, 20, 28, .56) 40%, rgba(10, 20, 28, 0) 70%); }
+    background: radial-gradient(170% 140% at 0% 100%, rgba(10, 20, 28, .78) 0%, rgba(10, 20, 28, .62) 50%, rgba(10, 20, 28, 0) 92%),
+      linear-gradient(0deg, rgba(10, 20, 28, .6) 0%, rgba(10, 20, 28, .3) 45%, rgba(10, 20, 28, 0) 70%); }
+  .door--foto .door__body .kicker, .door--foto .door__body h2 { text-shadow: 0 1px 14px rgba(10, 20, 28, .4); }
   .door--foto .door__body { margin-top: auto; padding: 0 clamp(24px, 3vw, 40px) clamp(24px, 2.6vw, 36px); }
   .door--foto .door__body .kicker { color: #fff; }
   .door--foto .door__body .kicker::before { background: #fff; }
