@@ -523,7 +523,10 @@
   }
   function phasen(co, s, story, nav, auftakt, seite, startbild) {
     story = story || s;
-    var items = phasenOf(s), n = items.length, note = String(s.hinweis || story.hinweis || '').trim(), cta = co.hero && co.hero.button;
+    /* Film zwischen den Bildern (Ordner mit film.json: aus werkzeuge/ki-medien.js filmteile oder Bilder einer Zeitraffer-Kamera) */
+    var film = String(s.film || '').trim().replace(/\/+$/, '');
+    /* Hinweis vom Ablauf, freier Text für Bilder und Film (z.B. «Zeitraffer»); mit Film und ohne Hinweis: «Visualisierung» */
+    var items = phasenOf(s), n = items.length, note = String(s.hinweis || story.hinweis || '').trim() || (film ? 'Visualisierung' : ''), cta = co.hero && co.hero.button;
     /* Hinweis pro Bild (z.B. das letzte Bild ist ein echtes Foto), sonst der Hinweis vom Ablauf */
     var notes = items.map(function (p) { return String(p.hinweis || '').trim() || note; });
     var notesVerschieden = notes.some(function (t) { return t !== notes[0]; });
@@ -532,8 +535,6 @@
     var wahl = nav && nav.K.length > 1 ? '<div class="bau__kap" role="navigation" aria-label="Abläufe">' + nav.K.map(function (k, j) {
       return '<a href="#' + kapitelId(j) + '"' + (j === nav.i ? ' class="is-on" aria-current="true"' : '') + '>' + esc(kapitelName(k, j)) + '</a>';
     }).join('') + '</div>' : '';
-    /* Film zwischen den Bildern (Ordner mit film.json, werkzeuge/ki-medien.js filmteile) */
-    var film = String(s.film || '').trim().replace(/\/+$/, '');
     return '<div class="bau' + (auftakt ? ' bau--auftakt' : '') + (seite ? ' bau--seite' : '') + '" data-adera-bauablauf role="group" aria-label="' + esc((name ? 'Ablauf ' + name : String(s.name || '').trim() || 'Bauablauf') + ' in ' + n + ' Bildern') + '" style="--n:' + n + '"' +
       (film ? ' data-film="' + esc(film) + '"' : '') + '>' +
       '<div class="bau__buehne">' + wahl + '<div class="bau__kamera">' +
