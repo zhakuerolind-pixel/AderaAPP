@@ -1034,7 +1034,7 @@
       });
       var y3 = y2 + 3 * zh + 1.5 * g, y4 = y3 + 7 * g;
       d += 'M' + x + ' ' + R(y3) + 'H' + R(x + w) + 'M' + x + ' ' + R(y4) + 'H' + R(x + w) + 'M' + R(x + w * 0.36) + ' ' + R(y3) + 'V' + R(y + h) + 'M' + R(x + w * 0.72) + ' ' + R(y3) + 'V' + R(y + h);
-      s += T(x + 2 * g, y4 - 2.2 * g, 'Abkürzung', gt * 0.9) + T(x + 16 * g, y4 - 2.2 * g, 'Werkstoffbezeichnung', gt * 0.9) +
+      s += T(x + 2 * g, y4 - 2.2 * g, 'Abkürzung', gt * 0.9) + T(x + 19 * g, y4 - 2.2 * g, 'Werkstoffbezeichnung', gt * 0.9) +
         T(x + w * 0.36 + 2 * g, y4 - 2.2 * g, 'Dämmungen', gt * 0.9) + T(x + w * 0.36 + 31 * g, y4 - 2.2 * g, 'Dämmstärke', gt * 0.9) +
         T(x + w * 0.72 + 2 * g, y4 - 2.2 * g, 'Abkürzung', gt * 0.9) + T(x + w * 0.72 + 18 * g, y4 - 2.2 * g, 'Bezeichnung', gt * 0.9);
       var WS = [['PE', 'Polyethylen PN10', 'PIR-Schalen (KW)', 'bis ø42 (30mm)', 'DU', 'Schmutzwasserwert'],
@@ -1044,11 +1044,13 @@
       var zh2 = (y + h - y4) / 4;
       WS.forEach(function (e, i) {
         var yy = y4 + (i + 0.66) * zh2;
-        s += T(x + 2 * g, yy, e[0], gt) + T(x + 16 * g, yy, e[1], gt, { k: 0.92 });
+        s += T(x + 2 * g, yy, e[0], gt) + T(x + 19 * g, yy, e[1], gt, { k: 0.92 });
         if (e[2]) s += T(x + w * 0.36 + 2 * g, yy, e[2], gt, { k: 0.92 }) + T(x + w * 0.36 + 31 * g, yy, e[3], gt, { k: 0.92 });
         s += T(x + w * 0.72 + 2 * g, yy, e[4], gt) + T(x + w * 0.72 + 18 * g, yy, e[5], gt, { k: 0.92 });
         if (i) d += 'M' + x + ' ' + R(y4 + i * zh2) + 'H' + R(x + w);
       });
+      /* Tabelle unten abschliessen (Trennlinie zur Symbol-Legende) */
+      d += 'M' + x + ' ' + R(y + h) + 'H' + R(x + w);
       return P('tab', d) + s;
     }
 
@@ -1694,14 +1696,14 @@
       var rg = 'M600 300H606';
       for (var q = 0; q < 12; q++) rg += q % 2 ? 'l-12 4' : 'l12 4';
       we += P('reg', rg + 'H600') + fuehlerT(678, 292, 660) + fuehlerT(678, 336, 660) + bez(683, 291, '-B4', 'Fühler WW oben') + bez(683, 335, '-B5', 'Fühler WW unten');
-      we += P('sy-l', 'M640 360H670') + P('sy', rp(670, 356, 7, 8)) + P('sy-l', 'M674.2 357.4l-2 3h2.4l-2 3') + T(681, 356.6, '*', 5, { c: 'tr', b: 1 }) + bez(686, 359.6, '-E1', 'Heizeinsatz 6 kW');
+      we += P('sy-l', 'M640 360H670') + P('sy', rp(670, 356, 7, 8)) + P('sy-l', 'M674.2 357.4l-2 3h2.4l-2 3') + bez(686, 359.6, '-E1', 'Heizeinsatz 6 kW') + T(694.6, 359.6, '*', 4.6, { c: 'tr', b: 1 });
       we += boden(596, 674, 384) + T(635, 393, 'Wassererwärmer', 4.2, { a: 'm' }) + T(635, 398.6, '800 Liter, Register WP', 3.4, { a: 'm' });
       s += G(0.7, we);
       s += L('pwh', weg([[650, 258.6], [650, 250], [720, 250], [720, 238]]), 1.5) + L('pwhc', weg([[760, 238], [760, 274], [673.4, 274]]), 1.55) + L('pwc', weg([[800, 374], [673.4, 374]]), 1.5);
       s += G(1.6, P('f-rot', 'M720 234l-2.4 4h4.8z') + T(720, 230.4, 'WW', 4, { a: 'm', b: 1, c: 'tr' }) + P('f-orange', 'M760 242l-2.4 -4h4.8z') + T(760, 233, 'ZK', 4, { a: 'm', b: 1, c: 'to' }) +
         absperr(744, 274, 'h', 2.4) + rv(730, 274, 'h', -1, 'f-orange', 2.4) + pumpeV(712, 274, 'l', 3.8) + T(712, 266.4, '-Q3', 4.4, { a: 'm' }) +
         P('f-gruen', 'M800 374l4 -2.4v4.8z') + T(807, 375.6, 'KW', 4, { b: 1, c: 'tg' }) + absperr(756, 374, 'h', 2.4) + kasten(742, 374, 'h', 'rfv', 2.4) +
-        L('pwc d', 'M720 374V366.8', 1.6) + siv(720, 364, 2.8) + P('sy-l', 'M722.8 364H727V369M724.6 369L727 372L729.4 369') + C('knoten m-pwc', 720, 374, 0.7) + T(714, 362, 'SV 6 bar', 2.8, { a: 'e' }));
+        L('pwc d', 'M720 374V366.8', 1.6) + siv(720, 364, 2.8) + P('sy-l', 'M722.8 364H727V369M724.6 369L727 372L729.4 369') + C('knoten m-pwc', 720, 374, 0.7) + T(720, 355.4, 'SV 6 bar', 2.8, { a: 'm' }));
       /* Hinweis zum Heizeinsatz (rot) */
       s += G(1.8, T(336, 364, '* Heizeinsatz -E1:', 4.6, { b: 1, c: 'tr' }) + T(340, 370.6, '- Nachheizung Warmwasser auf 60 °C', 4, { c: 'tr' }) +
         T(340, 376.6, '- Freigabe und Zeitprogramm über die Regelung der WP', 4, { c: 'tr' }));
