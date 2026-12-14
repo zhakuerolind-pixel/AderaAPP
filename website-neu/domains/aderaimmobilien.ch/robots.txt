@@ -1,0 +1,7 @@
+# robots.txt für www.aderaimmobilien.ch (Adera Immobilien AG)
+# Der Server liefert diese Datei als /robots.txt aus (.htaccess, Regel 4).
+User-agent: *
+Disallow: /admin/
+Disallow: /api/
+
+Sitemap: https://www.aderaimmobilien.ch/sitemap.xml

@@ -264,9 +264,13 @@
   }
   function startOf(hash) { return (LIVE.home ? './' : 'index.html') + (hash || ''); }
 
+  /* Technik: gezeichnete Breite des grossen Startbilds (gemessen). Gleicher Wert steht im Preload von haustechnik.html (imagesizes). */
+  var HERO1_SIZES = '(max-width: 600px) 76vw, (max-width: 900px) 460px, (max-width: 1280px) 36vw, 460px';
+  /* Technik: Masse der bekannten Logos, damit beim Laden nichts springt */
+  var LOGO_MASS = { 'assets/img/logo-adera-partner.svg': ' width="285" height="62"', 'assets/img/logo-adera-immobilien.svg': ' width="285" height="61"' };
   function brandLink(co, href, label) {
     var d = co ? co.design || {} : {};
-    var logo = d.logo ? '<img class="brand__logo" src="' + esc(d.logo) + '" alt="">' : MARK;
+    var logo = d.logo ? '<img class="brand__logo" src="' + esc(d.logo) + '"' + (LOGO_MASS[d.logo] || '') + ' alt="">' : MARK;
     var sub = co && d.logoUnterzeile ? '<span class="brand__sub">' + esc(d.logoUnterzeile) + '</span>' : '';
     return '<a class="brand" href="' + href + '" aria-label="' + esc(label) + '">' + logo + sub + '</a>';
   }
@@ -421,7 +425,7 @@
       /* Hinweis wie «Visualisierung» auf jedem Bild, damit niemand ein Rendering für ein echtes Foto hält */
       var hw = String(h.hinweis || '').trim(), hTag = hw ? '<span class="hero__tag">' + esc(hw) + '</span>' : '';
       media = '<div class="hero__media">' +
-        '<div class="hero__img1" data-par="-0.05">' + pic(h.bild1, alt1, '(max-width: 900px) 92vw, 45vw', true, true) + hTag + '</div>' +
+        '<div class="hero__img1" data-par="-0.05">' + pic(h.bild1, alt1, HERO1_SIZES, true, true) + hTag + '</div>' +
         (h.bild2 ? '<div class="hero__img2" data-par="0.04">' + pic(h.bild2, alt2, '(max-width: 900px) 44vw, 22vw', true) + hTag + '</div>' : '') +
         (f.hinweis ? '<div class="hero__badge"><span class="pulse" aria-hidden="true"></span>' + esc(f.hinweis) + '</div>' : '') +
         '</div>';

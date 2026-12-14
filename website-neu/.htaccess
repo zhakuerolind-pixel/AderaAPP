@@ -1,34 +1,98 @@
 # =============================================================================
-# Adera Website – Einstellungen für Apache (bei den meisten Schweizer Hostern)
+# Adera Website – Einstellungen für Apache (hosttech, Plesk)
+#
+# Zwei Firmen, zwei Domains, eine Website:
+#   www.aderapartner.ch    -> Adera Partner GmbH (Haustechnik), Startseite haustechnik.html
+#   www.aderaimmobilien.ch -> Adera Immobilien AG (Immobilien), Startseite immobilien.html
+#
 # Bei Fehler 500 erlaubt der Hoster eine Anweisung nicht: die betroffene Zeile
-# mit # auskommentieren und den Hoster fragen.
+# mit # auskommentieren und den Hoster fragen (Fehlerprotokoll in Plesk unter «Logs»).
+# In Plesk unter «Apache & nginx» die Option «Statische Dateien direkt durch nginx
+# bereitstellen» ausgeschaltet lassen. Sonst gelten die Regeln hier für Bilder, CSS, JS,
+# robots.txt und sitemap.xml nicht.
+# Geprüft mit Apache 2.4.58 (mod_rewrite, mod_headers, mod_deflate, mod_brotli, PHP).
 # =============================================================================
 
 Options -Indexes
 DirectoryIndex index.html
+# Fehlerseite: auf den zwei Domains die Seite der Firma (domains/…/404.html), sonst neutral
 ErrorDocument 404 /404.html
 
-# -----------------------------------------------------------------------------
-# Zwei Firmen, zwei Domains, eine Website
-#   www.aderapartner.ch    -> Startseite ist die Haustechnik (haustechnik.html)
-#   www.aderaimmobilien.ch -> Startseite ist die Immobilien-Seite (immobilien.html)
-# Die Seite der anderen Firma wird nie unter der falschen Domain gezeigt, sondern
-# auf deren Domain umgeleitet. Ausnahme: die Vorschau im Admin (?vorschau=1).
-# HTTP -> HTTPS und ohne www -> mit www stellt man in Plesk ein (siehe README).
-# -----------------------------------------------------------------------------
 <IfModule mod_rewrite.c>
   RewriteEngine On
 
-  # Inhalte aus dem Admin: Fehlt content/content.js (frisch aufgeschaltet, noch
-  # nie gespeichert), werden die mitgelieferten Standardinhalte geladen.
+  # ---------------------------------------------------------------------------
+  # 1. Immer HTTPS und immer mit www (nur die zwei Domains)
+  #    Braucht ein gültiges Zertifikat (Let's Encrypt in Plesk) für beide Domains,
+  #    mit und ohne www. Ist die Weiterleitung auch in Plesk eingestellt, schadet das
+  #    nicht. Bei «zu viele Weiterleitungen» diese zwei Regeln auskommentieren.
+  #    /.well-known/ bleibt frei (Let's Encrypt). REDIRECT_STATUS leer: nur bei der
+  #    Anfrage selbst, nicht beim internen Aufruf der Fehlerseite.
+  # ---------------------------------------------------------------------------
+  RewriteCond %{ENV:REDIRECT_STATUS} ^$
+  RewriteCond %{REQUEST_URI} !^/\.well-known/
+  RewriteCond %{HTTPS} !=on
+  RewriteCond %{HTTP:X-Forwarded-Proto} !=https
+  RewriteCond %{HTTP_HOST} ^(?:www\.)?(aderapartner\.ch|aderaimmobilien\.ch)\.?(?::\d+)?$ [NC]
+  RewriteRule ^ https://www.%1%{REQUEST_URI} [R=301,L]
+
+  RewriteCond %{ENV:REDIRECT_STATUS} ^$
+  RewriteCond %{REQUEST_URI} !^/\.well-known/
+  RewriteCond %{HTTP_HOST} ^(aderapartner\.ch|aderaimmobilien\.ch)\.?(?::\d+)?$ [NC]
+  RewriteRule ^ https://www.%1%{REQUEST_URI} [R=301,L]
+
+  # ---------------------------------------------------------------------------
+  # 2. Nicht ausliefern (zusätzlich zu den .htaccess in den Ordnern, falls diese
+  #    beim Hochladen fehlen): Dateien und Ordner mit Punkt, Laufzeitdaten des
+  #    Admins, Sicherungen, die Inhaltsdatei für den Admin, PHP-Bibliotheken.
+  # ---------------------------------------------------------------------------
+  RewriteRule (^|/)\.(?!well-known/) - [R=404,L]
+  RewriteRule ^(api/daten|content/backups)(/|$) - [R=404,L]
+  RewriteRule ^content/content\.json$ - [R=404,L]
+  RewriteRule ^api/(lib|config)\.php$ - [R=404,L]
+
+  # ---------------------------------------------------------------------------
+  # 3. Inhalte aus dem Admin: Fehlt content/content.js (frisch aufgeschaltet, noch
+  #    nie gespeichert), werden die mitgelieferten Standardinhalte geladen.
+  # ---------------------------------------------------------------------------
   RewriteCond %{REQUEST_FILENAME} !-f
   RewriteRule ^content/content\.js$ content/standard.js [L]
 
-  # Startseite je Domain
+  # ---------------------------------------------------------------------------
+  # 4. robots.txt, sitemap.xml und Fehlerseite je Domain
+  #    Die Dateien liegen in domains/<domain>/. Direkt aufgerufen gibt es sie nicht.
+  #    Auf anderen Adressen (z.B. Vorschau-Adresse von Plesk) gelten robots.txt und
+  #    404.html im Hauptordner, eine sitemap.xml gibt es dort nicht.
+  # ---------------------------------------------------------------------------
   RewriteCond %{HTTP_HOST} (^|\.)aderapartner\.ch\.?$ [NC]
-  RewriteRule ^(index\.html)?$ haustechnik.html [L]
+  RewriteRule ^(robots\.txt|sitemap\.xml|404\.html)$ domains/aderapartner.ch/$1 [L]
   RewriteCond %{HTTP_HOST} (^|\.)aderaimmobilien\.ch\.?$ [NC]
-  RewriteRule ^(index\.html)?$ immobilien.html [L]
+  RewriteRule ^(robots\.txt|sitemap\.xml|404\.html)$ domains/aderaimmobilien.ch/$1 [L]
+  RewriteCond %{ENV:REDIRECT_STATUS} ^$
+  RewriteRule ^domains/ - [R=404,L]
+
+  # ---------------------------------------------------------------------------
+  # 5. Startseite je Domain
+  #    Die Seite der anderen Firma wird nie unter der falschen Domain gezeigt, sondern
+  #    auf deren Domain umgeleitet. Ausnahme: die Vorschau im Admin (?vorschau=1).
+  # ---------------------------------------------------------------------------
+  # /index.html direkt aufgerufen -> / (eine Adresse pro Seite)
+  RewriteCond %{QUERY_STRING} !(^|&)vorschau=1(&|$)
+  RewriteCond %{HTTP_HOST} (^|\.)(aderapartner|aderaimmobilien)\.ch\.?$ [NC]
+  RewriteCond %{THE_REQUEST} \s/index\.html[\s?]
+  RewriteRule ^index\.html$ / [R=301,L]
+
+  # / zeigt die Seite der Firma, index.html nur in der Vorschau im Admin
+  RewriteCond %{HTTP_HOST} (^|\.)aderapartner\.ch\.?$ [NC]
+  RewriteRule ^$ haustechnik.html [L]
+  RewriteCond %{HTTP_HOST} (^|\.)aderaimmobilien\.ch\.?$ [NC]
+  RewriteRule ^$ immobilien.html [L]
+  RewriteCond %{QUERY_STRING} !(^|&)vorschau=1(&|$)
+  RewriteCond %{HTTP_HOST} (^|\.)aderapartner\.ch\.?$ [NC]
+  RewriteRule ^index\.html$ haustechnik.html [L]
+  RewriteCond %{QUERY_STRING} !(^|&)vorschau=1(&|$)
+  RewriteCond %{HTTP_HOST} (^|\.)aderaimmobilien\.ch\.?$ [NC]
+  RewriteRule ^index\.html$ immobilien.html [L]
 
   # Seite der anderen Firma -> deren Domain
   RewriteCond %{QUERY_STRING} !(^|&)vorschau=1(&|$)
@@ -48,7 +112,9 @@ ErrorDocument 404 /404.html
   RewriteCond %{THE_REQUEST} \s/immobilien\.html[\s?]
   RewriteRule ^immobilien\.html$ / [R=301,L]
 
-  # Alte Adressen der früheren WordPress-Seite (aderapartner.ch bis 2026)
+  # ---------------------------------------------------------------------------
+  # 6. Alte Adressen der früheren WordPress-Seite (aderapartner.ch bis 2026)
+  # ---------------------------------------------------------------------------
   RewriteRule ^(haustechnik|unternehmen|services(/(haustechnik|heizung|lueftung|sanitaer))?)/?$ / [R=301,L]
   RewriteRule ^kontakt/?$ /#kontakt [R=301,NE,L]
   # WordPress gibt es hier nicht mehr: dauerhaft weg (410)
@@ -56,17 +122,8 @@ ErrorDocument 404 /404.html
   RewriteRule ^(wp-login\.php|xmlrpc\.php|wp-sitemap[^/]*\.xml)$ - [G,L]
 </IfModule>
 
-# Auf HTTPS umleiten. Besser in Plesk einstellen («Permanente, für SEO geeignete
-# 301-Weiterleitung von HTTP zu HTTPS»). Sonst hier einschalten (# entfernen),
-# aber erst, wenn das SSL-Zertifikat für beide Domains aktiv ist.
-# <IfModule mod_rewrite.c>
-#   RewriteEngine On
-#   RewriteCond %{HTTPS} !=on
-#   RewriteRule ^ https://%{HTTP_HOST}%{REQUEST_URI} [L,R=301]
-# </IfModule>
-
-# Notizen fürs Team nicht ausliefern
-<FilesMatch "^(README\.md|\.gitignore)$">
+# Notizen fürs Team, Werkzeugdateien und Dateien mit Punkt am Anfang nicht ausliefern
+<FilesMatch "(^\.|\.(md|bak|log|sh|py|sql|ini|orig|swp)$|~$)">
   <IfModule mod_authz_core.c>
     Require all denied
   </IfModule>
@@ -74,26 +131,84 @@ ErrorDocument 404 /404.html
 
 <IfModule mod_mime.c>
   AddType image/avif .avif
+  AddType image/webp .webp
   AddType image/svg+xml .svg
-  AddCharset utf-8 .html .css .js .json .txt
+  AddType image/x-icon .ico
+  AddType video/mp4 .mp4
+  AddType text/javascript .js
+  AddType application/manifest+json .webmanifest
+  AddCharset utf-8 .html .css .js .json .txt .xml .svg .webmanifest
 </IfModule>
 
+# -----------------------------------------------------------------------------
+# Komprimierung: Brotli, wenn der Server es kann und der Browser es will, sonst gzip.
+# Bilder und Filme sind schon komprimiert.
+# -----------------------------------------------------------------------------
+<IfModule mod_filter.c>
+  <IfModule mod_brotli.c>
+    AddOutputFilterByType BROTLI_COMPRESS text/html text/css text/plain text/xml text/javascript application/javascript application/json application/xml application/manifest+json image/svg+xml
+  </IfModule>
+  <IfModule mod_deflate.c>
+    AddOutputFilterByType DEFLATE text/html text/css text/plain text/xml text/javascript application/javascript application/json application/xml application/manifest+json image/svg+xml
+  </IfModule>
+</IfModule>
+# Ohne ETag: Mit Komprimierung ändert Apache das ETag, und der Browser bekäme bei
+# jeder Nachfrage die ganze Datei. Nachgefragt wird über das Änderungsdatum.
+FileETag None
+
 <IfModule mod_headers.c>
+  Header unset ETag
+
+  # ---------------------------------------------------------------------------
+  # Zwischenspeichern im Browser
+  # ---------------------------------------------------------------------------
+  # Bilder, Filme, Symbole und Schriften: 30 Tage. Ein geändertes Bild bekommt einen
+  # neuen Dateinamen (z.B. -v3), sonst sehen Besucher bis zu 30 Tage das alte.
+  <FilesMatch "\.(avif|webp|jpe?g|png|gif|svg|ico|mp4|webm|woff2?)$">
+    Header set Cache-Control "public, max-age=2592000"
+  </FilesMatch>
+  # Seiten, CSS, JS, Inhalte aus dem Admin, robots.txt, sitemap.xml, Manifest: bei jedem
+  # Aufruf kurz nachfragen (unverändert: Antwort 304 ohne Inhalt). So ist jede Änderung sofort da.
+  <FilesMatch "\.(html|css|js|json|xml|txt|webmanifest)$">
+    Header set Cache-Control "no-cache"
+  </FilesMatch>
+  # CSS und JS mit Versionsparameter (?v=…, setzt werkzeuge/live/veroeffentlichen.sh):
+  # ein Jahr. Ändert sich die Datei, ändert sich auch der Parameter. Nie für content/.
+  <If "%{QUERY_STRING} =~ /(^|&)v=[0-9a-f]{6,40}(&|$)/ && %{REQUEST_URI} =~ m#\.(css|js)$# && %{REQUEST_URI} !~ m#^/content/#">
+    Header set Cache-Control "public, max-age=31536000, immutable"
+  </If>
+
+  # ---------------------------------------------------------------------------
+  # Impressum und Datenschutz gibt es auf beiden Domains: Jede Domain nennt ihre
+  # eigene Adresse als die richtige (rel=canonical), damit Google sie nicht vermischt.
+  # ---------------------------------------------------------------------------
+  <Files "impressum.html">
+    Header set Link "<https://www.aderapartner.ch/impressum.html>; rel=\"canonical\"" "expr=%{HTTP_HOST} =~ /(^|\.)aderapartner\.ch\.?$/i"
+    Header set Link "<https://www.aderaimmobilien.ch/impressum.html>; rel=\"canonical\"" "expr=%{HTTP_HOST} =~ /(^|\.)aderaimmobilien\.ch\.?$/i"
+  </Files>
+  <Files "datenschutz.html">
+    Header set Link "<https://www.aderapartner.ch/datenschutz.html>; rel=\"canonical\"" "expr=%{HTTP_HOST} =~ /(^|\.)aderapartner\.ch\.?$/i"
+    Header set Link "<https://www.aderaimmobilien.ch/datenschutz.html>; rel=\"canonical\"" "expr=%{HTTP_HOST} =~ /(^|\.)aderaimmobilien\.ch\.?$/i"
+  </Files>
+
+  # ---------------------------------------------------------------------------
+  # Sicherheit
+  # ---------------------------------------------------------------------------
+  # PHP (api/) setzt nosniff selbst: zuerst entfernen, damit der Header nur einmal kommt
+  Header unset X-Content-Type-Options
   Header always set X-Content-Type-Options "nosniff"
   Header always set Referrer-Policy "strict-origin-when-cross-origin"
   Header always set X-Frame-Options "SAMEORIGIN"
-  Header always set Content-Security-Policy "frame-ancestors 'self'"
-  Header always set Permissions-Policy "camera=(), microphone=(), geolocation=()"
-
-  # Bilder und Videos lange im Browser behalten, Programmcode eine Stunde
-  <FilesMatch "\.(avif|jpe?g|png|webp|svg|ico|mp4)$">
-    Header set Cache-Control "public, max-age=2592000"
-  </FilesMatch>
-  <FilesMatch "\.(css|js)$">
-    Header set Cache-Control "public, max-age=3600"
-  </FilesMatch>
-  # Seiten und Inhalte aus dem Admin: immer den neusten Stand laden
-  <FilesMatch "(\.html|^content\.js|^standard\.js|^content\.json)$">
-    Header set Cache-Control "no-cache"
-  </FilesMatch>
+  Header always set Permissions-Policy "camera=(), microphone=(), geolocation=(), payment=(), usb=()"
+  # Nur über HTTPS: über http meldet der Browser sonst einen Fehler in der Konsole
+  Header always set Cross-Origin-Opener-Policy "same-origin" "expr=%{HTTPS} == 'on'"
+  # Nur Inhalte von der eigenen Website. Inline-Styles braucht die Seite (Farben aus dem
+  # Admin), blob: braucht der Admin für Vorschaubilder und Filme, data: das 3D-Modell.
+  # Kommt etwas Neues von aussen dazu (z.B. eine Karte), hier ergänzen.
+  Header always set Content-Security-Policy "default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'self'"
+  Header unset X-Powered-By
+  Header always unset X-Powered-By
+  # HSTS: erst einschalten (# entfernen), wenn HTTPS auf beiden Domains einige Wochen
+  # ohne Fehler läuft. Danach verlangen Browser ein Jahr lang HTTPS.
+  # Header always set Strict-Transport-Security "max-age=31536000" "expr=%{HTTPS} == 'on'"
 </IfModule>
