@@ -537,6 +537,11 @@ h3 { font-size: clamp(19px, 1.45vw, 22px); letter-spacing: -.01em; line-height: 
   .seite-ganz .hero__start img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: 50% 55%; }
   /* Hinweis unten rechts: oben läge er nach wenigen Pixeln Scrollen unter dem Kopf, das Bild bliebe ohne Hinweis */
   .seite-ganz .hero__start-hinweis { position: absolute; z-index: 3; bottom: 14px; right: var(--rand); padding: 5px 10px; border-radius: 999px; background: rgba(255, 255, 255, .92); color: var(--ink); font: 600 12px/1.2 var(--font); letter-spacing: .02em; box-shadow: 0 1px 6px rgba(10, 20, 28, .14); pointer-events: none; }
+  /* Mit Startbild liegt der dunkle Verlauf im Bild unter dem Hinweis. Über dem ganzen Startbereich machte er den
+     Hinweis unten rechts grau (schlecht lesbar). Gleicher Verlauf, gleiche Fläche. */
+  .seite-ganz .hero--seite.hero--startbild .bau__auftakt { background: none; }
+  .seite-ganz .hero--startbild .hero__start::after { content: ""; position: absolute; z-index: 2; inset: 0; pointer-events: none;
+    background: linear-gradient(90deg, rgba(10, 20, 28, .58), rgba(10, 20, 28, .26) 46%, rgba(10, 20, 28, 0) 70%), linear-gradient(0deg, rgba(10, 20, 28, .5), rgba(10, 20, 28, 0) 52%); }
   /* Was beim Scrollen kleben bleibt (andere Abläufe, Projekte), nicht ganz deckend: Chrome deckt sonst am Ende
      der Strecke einen Teil vom Bau dahinter falsch zu (schwarze Fläche im Fenster darunter). */
   .seite-ganz .bau[data-scroll]:not(.bau--seite) .bau__buehne, .seite-ganz .story__stage, .seite-ganz .hs.is-pinned .hs__sticky { opacity: .999; }
@@ -613,6 +618,7 @@ h3 { font-size: clamp(19px, 1.45vw, 22px); letter-spacing: -.01em; line-height: 
   .seite-ganz .bau--seite[data-scroll] .bau__leiste { margin-top: 4px; }
   .seite-ganz .hero--seite .bau__auftakt { padding: calc(var(--header-h) + 16px) var(--gutter) 52px;   /* unten Platz für den Hinweis */
     background: linear-gradient(0deg, rgba(10, 20, 28, .66), rgba(10, 20, 28, .2) 55%, rgba(10, 20, 28, 0) 80%); }
+  .seite-ganz .hero--startbild .hero__start::after { background: linear-gradient(0deg, rgba(10, 20, 28, .66), rgba(10, 20, 28, .2) 55%, rgba(10, 20, 28, 0) 80%); }
   .seite-ganz .hero--seite .bau__auftakt h1 { font-size: clamp(32px, 9vw, 44px); margin-bottom: 14px; }
   .seite-ganz .hero--seite .bau__auftakt .kicker { margin-bottom: 10px; font-size: 14px; }
   .seite-ganz .hero--seite .bau__auftakt .lead { display: none; }
