@@ -861,20 +861,21 @@
     if (!co) {
       var H = C.haustechnik, I = C.immobilien;
       var box = function (k, c) {
-        return '<div><h4>' + esc(c.firma.name) + '</h4>' + addr(c.firma) + '<ul class="ftr__links"><li><a href="' + telHref(c.firma.telefon) + '">' + esc(c.firma.telefon) + '</a></li>' +
+        return '<div><h2 class="ftr__titel">' + esc((C.start[k] || {}).titel || c.firma.name) + '</h2>' + addr(c.firma) + '<ul class="ftr__links"><li><a href="' + telHref(c.firma.telefon) + '">' + esc(c.firma.telefon) + '</a></li>' +
           '<li><a href="' + esc(mailHref(c.firma.email)) + '">' + esc(c.firma.email) + '</a></li><li><a href="' + pageOf(k) + '">Zur Website</a></li></ul></div>';
       };
+      /* Startseite: der Adresstext steht schon im Kontakt darüber */
       return '<footer class="ftr" id="fuss"><div class="wrap"><div class="ftr__grid ftr__grid--start"><div>' + brandLink(null, startOf(), 'Adera, zur Startseite') +
-        '<p>' + esc(C.start.adresseText) + '</p></div>' + box('haustechnik', H) + box('immobilien', I) + '</div>' +
+        (PAGE !== 'start' && C.start.adresseText ? '<p>' + esc(C.start.adresseText) + '</p>' : '') + '</div>' + box('haustechnik', H) + box('immobilien', I) + '</div>' +
         '<div class="ftr__bottom"><span>© ' + year + ' ' + esc(H.firma.name) + ' und ' + esc(I.firma.name) + '</span>' + legalLinks() + '</div></div></footer>';
     }
     var f = co.firma, o = C[other(key)];
     /* Spalten: Firma mit Adresse | ihr Kontakt | Seite | Schwesterfirma (site.css «Fuss») */
     return '<footer class="ftr" id="fuss"><div class="wrap"><div class="ftr__grid">' +
       '<div>' + brandLink(co, pageOf(key), f.name) + addr(f) + '</div>' +
-      '<div><h4>Kontakt</h4><ul class="ftr__links"><li><a href="' + telHref(f.telefon) + '">' + esc(f.telefon) + '</a>' + (f.hinweis ? '<small>' + esc(f.hinweis) + '</small>' : '') + '</li><li><a href="' + esc(mailHref(f.email)) + '">' + esc(f.email) + '</a></li></ul></div>' +
-      '<div><h4>Inhalt</h4><ul class="ftr__links">' + navItems(key, co).map(function (x) { return '<li><a href="' + x.href + '">' + esc(x.t) + '</a></li>'; }).join('') + '</ul></div>' +
-      '<div><h4>Auch an dieser Adresse</h4><a class="ftr__sister" href="' + pageOf(other(key)) + '"><small>Schwesterfirma</small><b>' + esc(o.firma.name) + '</b><span>' + esc(C.start[other(key)] ? C.start[other(key)].titel : '') + '</span></a></div>' +
+      '<div><h2 class="ftr__titel">Kontakt</h2><ul class="ftr__links"><li><a href="' + telHref(f.telefon) + '">' + esc(f.telefon) + '</a>' + (f.hinweis ? '<small>' + esc(f.hinweis) + '</small>' : '') + '</li><li><a href="' + esc(mailHref(f.email)) + '">' + esc(f.email) + '</a></li></ul></div>' +
+      '<div><h2 class="ftr__titel">Inhalt</h2><ul class="ftr__links">' + navItems(key, co).map(function (x) { return '<li><a href="' + x.href + '">' + esc(x.t) + '</a></li>'; }).join('') + '</ul></div>' +
+      '<div><h2 class="ftr__titel">Auch an dieser Adresse</h2><a class="ftr__sister" href="' + pageOf(other(key)) + '"><small>Schwesterfirma</small><b>' + esc(o.firma.name) + '</b><span>' + esc(C.start[other(key)] ? C.start[other(key)].titel : '') + '</span></a></div>' +
       '</div><div class="ftr__bottom"><span>© ' + year + ' ' + esc(f.name) + '</span>' + legalLinks() + '</div></div></footer>';
   }
 
@@ -961,6 +962,18 @@
     var hdr = D.querySelector('.hdr');
     if (!hdr) return;
     var last = W.scrollY, ticking = false;
+    /* Menü: den Abschnitt markieren, der die Linie bei 35 % der Fensterhöhe kreuzt */
+    var spy = [].slice.call(hdr.querySelectorAll('.nav a[href^="#"]')).map(function (a) {
+      return { a: a, s: D.getElementById(a.getAttribute('href').slice(1)) };
+    }).filter(function (x) { return x.s; });
+    function spyUpd() {
+      var linie = W.innerHeight * 0.35, cur = null;
+      spy.forEach(function (x) { var r = x.s.getBoundingClientRect(); if (r.top <= linie && r.bottom > linie) cur = x; });
+      spy.forEach(function (x) {
+        x.a.classList.toggle('is-current', x === cur);
+        if (x === cur) x.a.setAttribute('aria-current', 'true'); else x.a.removeAttribute('aria-current');
+      });
+    }
     function upd() {
       ticking = false;
       var y = W.scrollY;
@@ -970,21 +983,28 @@
         else if (y < last - 4 || y <= 360) hdr.classList.remove('is-hidden');
       }
       last = y;
+      if (spy.length) spyUpd();
     }
     on(W, 'scroll', function () { if (!ticking) { ticking = true; requestAnimationFrame(upd); } }, { passive: true });
     upd();
     var b = hdr.querySelector('.burger'), m = D.getElementById('mnav');
     if (!b || !m) return;
+    /* offenes Handy-Menü: Inhalt und Fuss dahinter sind für Tab und Screenreader gesperrt */
+    var dahinter = [D.getElementById('inhalt'), D.getElementById('fuss')].filter(Boolean);
     function setNav(o) {
       b.setAttribute('aria-expanded', String(o));
       m.classList.toggle('is-open', o);
       BODY.classList.toggle('nav-open', o);
       BODY.style.overflow = o ? 'hidden' : '';
+      dahinter.forEach(function (el) { el.inert = o; });
       if (o) hdr.classList.remove('is-hidden');
     }
     on(b, 'click', function () { setNav(b.getAttribute('aria-expanded') !== 'true'); });
     on(m, 'click', function (e) { if (e.target.closest('a')) setNav(false); });
     on(D, 'keydown', function (e) { if (e.key === 'Escape' && BODY.classList.contains('nav-open')) { setNav(false); b.focus(); } });
+    /* Fenster breiter als das Handy-Menü (site.css, 1080 px): Menü schliessen, sonst bleibt der Inhalt gesperrt */
+    var breit = W.matchMedia ? W.matchMedia('(min-width: 1081px)') : null;
+    if (breit && breit.addEventListener) on(breit, 'change', function () { if (breit.matches && BODY.classList.contains('nav-open')) setNav(false); });
   }
 
   /* Bild über ganze Fläche (Bildfolge, Video) */

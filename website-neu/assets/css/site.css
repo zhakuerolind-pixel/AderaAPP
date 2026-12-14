@@ -84,7 +84,7 @@ h3 { font-size: clamp(19px, 1.45vw, 22px); letter-spacing: -.01em; line-height: 
 .btn--white { background: #fff; color: var(--ink); border-color: #fff; }
 .btn--sm { min-height: 44px; padding: 0 18px; font-size: 15px; }
 .btns { display: flex; flex-wrap: wrap; gap: 12px; }
-.arrow-link { display: inline-flex; align-items: center; gap: 8px; min-height: 32px; font-weight: 700; color: var(--brand-ink); }
+.arrow-link { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; font-weight: 700; color: var(--brand-ink); }
 .arrow-link .i { transition: transform .2s var(--ease); width: 18px; height: 18px; }
 .arrow-link:hover { text-decoration: underline; }
 .arrow-link:hover .i { transform: translateX(3px); }
@@ -108,7 +108,7 @@ h3 { font-size: clamp(19px, 1.45vw, 22px); letter-spacing: -.01em; line-height: 
 .nav a:hover::after, .nav a.is-current::after { transform: none; }
 .nav a.is-current { color: var(--brand-ink); }
 /* Telefon als Knopf rechts, immer sichtbar (wie die Hotline bei Hälg) */
-.hdr__call { display: inline-flex; align-items: center; gap: 9px; min-height: 44px; margin-left: 8px; padding: 0 18px 0 15px; border-radius: 999px; background: var(--brand-ink); color: #fff; font-weight: 700; font-size: 15px; transition: background-color .2s; }
+.hdr__call { display: inline-flex; align-items: center; gap: 9px; min-height: 44px; margin-left: 8px; padding: 0 18px 0 15px; border-radius: 999px; background: var(--brand-ink); color: #fff; font-weight: 700; font-size: 15px; transition: background-color .2s; flex: none; }
 .hdr__call:hover { text-decoration: none; background-color: #005b7c; background-color: color-mix(in srgb, var(--brand-ink) 80%, #000); }
 .hdr__call .i { width: 18px; height: 18px; stroke-width: 2; }
 .hdr__call:focus-visible { outline-offset: 2px; }
@@ -126,7 +126,7 @@ h3 { font-size: clamp(19px, 1.45vw, 22px); letter-spacing: -.01em; line-height: 
 .mnav a:not(.btn):hover { color: var(--brand-ink); text-decoration: none; }
 .mnav .btn { margin-top: 28px; width: 100%; }
 .mnav__other { margin-top: 24px; font-size: 15px; color: var(--muted); }
-.mnav .mnav__other a { display: inline; min-height: 0; padding: 0; border: 0; font-size: inherit; color: var(--brand-ink); }
+.mnav .mnav__other a { display: inline-block; min-height: 0; padding: 12px 0; border: 0; font-size: inherit; color: var(--brand-ink); }
 /* Schmal: Telefon nur als Symbol, rechts neben dem Menü */
 @media (max-width: 1080px) {
   .nav { display: none; } .burger { display: block; }
@@ -136,6 +136,8 @@ h3 { font-size: clamp(19px, 1.45vw, 22px); letter-spacing: -.01em; line-height: 
 }
 /* Handy: Firmenname klein unter dem Logo, damit man die beiden Firmen auseinanderhält (gleiches Logo, gleiche Farbe) */
 @media (max-width: 560px) { .hdr .brand { flex-direction: column; align-items: flex-start; gap: 4px; } .hdr .brand__sub { border-left: 0; padding-left: 0; font-size: 9px; letter-spacing: .24em; line-height: 1; } .brand__mark { height: 27px; } .brand__logo { height: 36px; } }
+/* iPhone SE: Anruf-Knopf und Menü bleiben 44 × 44 */
+@media (max-width: 374px) { .hdr__in { gap: 12px; } .brand__logo { height: 32px; } }
 
 /* ---------- Hero ---------- */
 .hero { position: relative; padding: clamp(40px, 6vw, 90px) 0 clamp(56px, 7vw, 110px); overflow: hidden; }
@@ -659,6 +661,8 @@ h3 { font-size: clamp(19px, 1.45vw, 22px); letter-spacing: -.01em; line-height: 
 /* ---------- Leistungen ---------- */
 /* Karten wie bei den grossen Schweizer Firmen: Foto, Titel, Text, Link. Gleiche Abstände in allen Karten, ruhiger Hover. */
 .cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr)); gap: 24px; }
+/* mehrere Spalten: alle Reihen gleich hoch */
+@media (min-width: 700px) { .cards { grid-auto-rows: 1fr; } }
 .card { position: relative; display: flex; flex-direction: column; padding: 28px 28px 24px; border: 1px solid var(--line); border-radius: var(--radius); background: #fff; transition: box-shadow .3s var(--ease), border-color .3s; }
 .card:hover { border-color: var(--line-2); box-shadow: var(--shadow-s); }
 .card__icon { display: grid; place-items: center; width: 52px; height: 52px; margin-bottom: 22px; border-radius: 12px; background: var(--brand-tint); color: var(--brand-ink); transition: background-color .3s, color .3s; }
@@ -666,7 +670,7 @@ h3 { font-size: clamp(19px, 1.45vw, 22px); letter-spacing: -.01em; line-height: 
 .card:hover .card__icon { background: var(--brand-ink); color: #fff; }
 .card h3 { margin-bottom: 10px; }
 .card p { color: var(--muted); font-size: 16px; line-height: 1.6; margin-bottom: 20px; }
-.card .arrow-link { margin-top: auto; font-size: 15px; }
+.card .arrow-link { margin-top: auto; align-self: flex-start; font-size: 15px; }
 /* Karte mit Bild: Foto randlos oben (3:2), darunter gleich der Titel. Das Symbol braucht es neben dem Foto nicht. */
 .card--bild { padding-top: 0; overflow: hidden; }
 .card__bild { position: relative; margin: 0 -28px 24px; aspect-ratio: 3 / 2; overflow: hidden; background: var(--line); }
@@ -677,7 +681,7 @@ h3 { font-size: clamp(19px, 1.45vw, 22px); letter-spacing: -.01em; line-height: 
 
 /* ---------- Band ---------- */
 .band__box { position: relative; display: grid; grid-template-columns: minmax(0, 1.2fr) auto; gap: 28px 64px; align-items: center; padding: clamp(32px, 4.5vw, 64px); border-radius: var(--radius-l); background: var(--brand-tint); }
-.band__box h2 { max-width: 22ch; font-size: clamp(28px, 3vw, 42px); margin-bottom: 14px; }
+.band__box h2 { max-width: 20em; font-size: clamp(28px, 3vw, 42px); margin-bottom: 14px; }
 .band__box p { margin: 0; color: var(--muted); max-width: 52ch; }
 .band__box .kicker .pulse { margin-right: 2px; }
 .band__box .kicker:has(.pulse)::before { display: none; }
@@ -868,10 +872,10 @@ h3 { font-size: clamp(19px, 1.45vw, 22px); letter-spacing: -.01em; line-height: 
 
 /* ---------- Fuss ---------- */
 /* Jede Firma mit ihrem eigenen Kontakt. Firmenseiten: Adresse | Kontakt | Seite | Schwesterfirma. Startseite: Adera | Partner | Immobilien. */
-.ftr { background: var(--soft); border-top: 1px solid var(--line); padding: clamp(48px, 6vw, 80px) 0 28px; font-size: 15px; line-height: 1.6; }
+.ftr { background: #e8edf0; border-top: 1px solid #d9e0e4; padding: clamp(48px, 6vw, 80px) 0 28px; font-size: 15px; line-height: 1.6; }
 .ftr__grid { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr) minmax(0, .8fr) minmax(0, 1.1fr); gap: 36px 40px; padding-bottom: 40px; border-bottom: 1px solid var(--line-2); }
 .ftr__grid--start { grid-template-columns: minmax(0, 1.3fr) repeat(2, minmax(0, 1fr)); }
-.ftr h4 { font-size: 13px; line-height: 1.4; letter-spacing: .12em; text-transform: uppercase; color: var(--muted); margin: 0 0 12px; }
+.ftr .ftr__titel { font-size: 13px; line-height: 1.4; letter-spacing: .12em; text-transform: uppercase; color: var(--muted); margin: 0 0 12px; }
 .ftr p { max-width: 42ch; margin: 0; color: var(--text); }
 .ftr address { font-style: normal; color: var(--text); line-height: 1.7; }
 .ftr a { color: var(--ink); }
@@ -882,7 +886,7 @@ h3 { font-size: clamp(19px, 1.45vw, 22px); letter-spacing: -.01em; line-height: 
 .ftr .brand { margin-bottom: 20px; }
 .ftr__logos { display: flex; gap: 20px; align-items: center; margin-top: 22px; }
 .ftr__logos img { height: 46px; width: auto; }
-.ftr__sister { display: flex; flex-direction: column; gap: 2px; padding: 16px 18px; border: 1px solid var(--line); border-radius: var(--radius); background: #fff; transition: border-color .2s; }
+.ftr__sister { display: flex; flex-direction: column; gap: 2px; padding: 16px 18px; border: 1px solid #d9e0e4; border-radius: var(--radius); background: #fff; transition: border-color .2s; }
 .ftr__sister:hover { text-decoration: none; border-color: var(--line-3); }
 .ftr__sister small { color: var(--muted); font-size: 13px; }
 .ftr__sister b { color: var(--ink); }
@@ -892,7 +896,9 @@ h3 { font-size: clamp(19px, 1.45vw, 22px); letter-spacing: -.01em; line-height: 
 .ftr__bottom a { display: inline-flex; align-items: center; min-height: 32px; color: var(--muted); }
 .ftr__bottom a:hover { color: var(--ink); }
 @media (max-width: 1000px) { .ftr__grid, .ftr__grid--start { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-@media (max-width: 600px) { .ftr__grid, .ftr__grid--start { grid-template-columns: minmax(0, 1fr); gap: 28px; } .ftr__links a { min-height: 40px; } }
+@media (max-width: 600px) { .ftr__grid, .ftr__grid--start { grid-template-columns: minmax(0, 1fr); gap: 28px; } }
+/* Tippflächen mindestens 44 px */
+@media (max-width: 600px), (pointer: coarse) { .ftr__links a, .ftr__bottom a { min-height: 44px; } }
 
 /* ---------- Startseite: Zwei Firmen ---------- */
 .intro { padding: clamp(44px, 6vw, 96px) 0 clamp(32px, 4vw, 56px); }
