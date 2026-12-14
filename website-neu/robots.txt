@@ -1,5 +1,6 @@
-# robots.txt – liegt im Hauptverzeichnis und gilt für beide Domains
-# Admin und Schnittstelle haben keinen Inhalt für Suchmaschinen.
+# robots.txt für Adressen ausser den zwei Domains (z.B. die Vorschau-Adresse von Plesk).
+# Auf www.aderapartner.ch und www.aderaimmobilien.ch liefert der Server stattdessen
+# domains/<domain>/robots.txt aus, mit der passenden sitemap.xml (.htaccess, Regel 4).
 User-agent: *
 Disallow: /admin/
 Disallow: /api/

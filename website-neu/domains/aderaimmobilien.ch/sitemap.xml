@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- sitemap.xml für www.aderaimmobilien.ch (Adera Immobilien AG), nur Seiten dieser Firma.
+     Der Server liefert diese Datei als /sitemap.xml aus (.htaccess, Regel 4).
+     In der Google Search Console bei dieser Domain eintragen: https://www.aderaimmobilien.ch/sitemap.xml -->
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+  <url><loc>https://www.aderaimmobilien.ch/</loc></url>
+  <url><loc>https://www.aderaimmobilien.ch/impressum.html</loc></url>
+  <url><loc>https://www.aderaimmobilien.ch/datenschutz.html</loc></url>
+</urlset>

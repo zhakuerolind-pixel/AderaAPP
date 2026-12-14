@@ -1,0 +1,7 @@
+# robots.txt für www.aderapartner.ch (Adera Partner GmbH)
+# Der Server liefert diese Datei als /robots.txt aus (.htaccess, Regel 4).
+User-agent: *
+Disallow: /admin/
+Disallow: /api/
+
+Sitemap: https://www.aderapartner.ch/sitemap.xml
