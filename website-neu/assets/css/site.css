@@ -550,6 +550,8 @@ h3 { font-size: clamp(19px, 1.45vw, 22px); letter-spacing: -.01em; line-height: 
 :root:not(.seite-ganz) .hero--startbild { display: flex; flex-direction: column; }
 :root:not(.seite-ganz) .hero--startbild .hero__start { order: 2; position: relative; display: block; width: 100%; max-width: var(--container); margin: 0 auto; padding: 0 var(--gutter); }
 :root:not(.seite-ganz) .hero--startbild .hero__start img { display: block; width: 100%; height: auto; aspect-ratio: 3 / 2; object-fit: cover; object-position: 50% 55%; border-radius: var(--radius); }
+/* Immobilien (i9): Handy zeigt hier das hohe Handy-Bild, mit 55 % wären Dach und Turm weg und viel Strasse zu sehen */
+:root:not(.seite-ganz) [data-page="immobilien"] .hero--startbild .hero__start img { object-position: 50% 20%; }
 :root:not(.seite-ganz) .hero--startbild .hero__start-hinweis { position: absolute; z-index: 3; top: 12px; right: calc(var(--gutter) + 12px); padding: 5px 10px; border-radius: 999px; background: rgba(255, 255, 255, .92); color: var(--ink); font: 600 12px/1.2 var(--font); letter-spacing: .02em; box-shadow: 0 1px 6px rgba(10, 20, 28, .14); pointer-events: none; }
 :root:not(.seite-ganz) .hero--startbild .bau--seite { display: none; }
 
