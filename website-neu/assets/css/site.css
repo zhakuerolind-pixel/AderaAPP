@@ -84,7 +84,7 @@ h3 { font-size: clamp(19px, 1.45vw, 22px); letter-spacing: -.01em; line-height: 
 .btn--white { background: #fff; color: var(--ink); border-color: #fff; }
 .btn--sm { min-height: 44px; padding: 0 18px; font-size: 15px; }
 .btns { display: flex; flex-wrap: wrap; gap: 12px; }
-.arrow-link { display: inline-flex; align-items: center; gap: 8px; min-height: 32px; font-weight: 700; color: var(--brand-ink); }
+.arrow-link { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; font-weight: 700; color: var(--brand-ink); }
 .arrow-link .i { transition: transform .2s var(--ease); width: 18px; height: 18px; }
 .arrow-link:hover { text-decoration: underline; }
 .arrow-link:hover .i { transform: translateX(3px); }
@@ -108,7 +108,7 @@ h3 { font-size: clamp(19px, 1.45vw, 22px); letter-spacing: -.01em; line-height: 
 .nav a:hover::after, .nav a.is-current::after { transform: none; }
 .nav a.is-current { color: var(--brand-ink); }
 /* Telefon als Knopf rechts, immer sichtbar (wie die Hotline bei Hälg) */
-.hdr__call { display: inline-flex; align-items: center; gap: 9px; min-height: 44px; margin-left: 8px; padding: 0 18px 0 15px; border-radius: 999px; background: var(--brand-ink); color: #fff; font-weight: 700; font-size: 15px; transition: background-color .2s; }
+.hdr__call { display: inline-flex; align-items: center; gap: 9px; min-height: 44px; margin-left: 8px; padding: 0 18px 0 15px; border-radius: 999px; background: var(--brand-ink); color: #fff; font-weight: 700; font-size: 15px; transition: background-color .2s; flex: none; }
 .hdr__call:hover { text-decoration: none; background-color: #005b7c; background-color: color-mix(in srgb, var(--brand-ink) 80%, #000); }
 .hdr__call .i { width: 18px; height: 18px; stroke-width: 2; }
 .hdr__call:focus-visible { outline-offset: 2px; }
@@ -126,7 +126,7 @@ h3 { font-size: clamp(19px, 1.45vw, 22px); letter-spacing: -.01em; line-height: 
 .mnav a:not(.btn):hover { color: var(--brand-ink); text-decoration: none; }
 .mnav .btn { margin-top: 28px; width: 100%; }
 .mnav__other { margin-top: 24px; font-size: 15px; color: var(--muted); }
-.mnav .mnav__other a { display: inline; min-height: 0; padding: 0; border: 0; font-size: inherit; color: var(--brand-ink); }
+.mnav .mnav__other a { display: inline-block; min-height: 0; padding: 12px 0; border: 0; font-size: inherit; color: var(--brand-ink); }
 /* Schmal: Telefon nur als Symbol, rechts neben dem Menü */
 @media (max-width: 1080px) {
   .nav { display: none; } .burger { display: block; }
@@ -136,6 +136,8 @@ h3 { font-size: clamp(19px, 1.45vw, 22px); letter-spacing: -.01em; line-height: 
 }
 /* Handy: Firmenname klein unter dem Logo, damit man die beiden Firmen auseinanderhält (gleiches Logo, gleiche Farbe) */
 @media (max-width: 560px) { .hdr .brand { flex-direction: column; align-items: flex-start; gap: 4px; } .hdr .brand__sub { border-left: 0; padding-left: 0; font-size: 9px; letter-spacing: .24em; line-height: 1; } .brand__mark { height: 27px; } .brand__logo { height: 36px; } }
+/* iPhone SE: Anruf-Knopf und Menü bleiben 44 × 44 */
+@media (max-width: 374px) { .hdr__in { gap: 12px; } .brand__logo { height: 32px; } }
 
 /* ---------- Hero ---------- */
 .hero { position: relative; padding: clamp(40px, 6vw, 90px) 0 clamp(56px, 7vw, 110px); overflow: hidden; }
@@ -153,11 +155,12 @@ h3 { font-size: clamp(19px, 1.45vw, 22px); letter-spacing: -.01em; line-height: 
 .hero__img2 { width: 46%; aspect-ratio: 3 / 4; right: 0; bottom: 0; border-radius: 24px; border: 8px solid #fff; box-shadow: var(--shadow); }
 .hero__img1 img, .hero__img2 img { width: 100%; height: 115%; object-fit: cover; will-change: transform; }
 .hero__badge { position: absolute; left: -14px; bottom: 20%; display: flex; align-items: center; gap: 12px; padding: 14px 20px 14px 16px; background: #fff; border-radius: 16px; box-shadow: var(--shadow); font-size: 14px; font-weight: 700; color: var(--ink); line-height: 1.3; max-width: 300px; }
-.hero__tag { position: absolute; z-index: 2; left: 12px; top: 12px; padding: 4px 9px; border-radius: 999px; background: rgba(255, 255, 255, .78); color: rgba(47, 48, 46, .88); font: 600 11px/1.2 var(--font); letter-spacing: .03em; pointer-events: none; }
-.hero__img2 .hero__tag { left: 10px; top: 10px; padding: 5px 10px; font-size: 11px; }
+.hero__tag { position: absolute; z-index: 2; right: 12px; top: 12px; padding: 5px 10px; border-radius: 999px; background: rgba(255, 255, 255, .92); color: var(--ink); font: 600 12px/1.2 var(--font); letter-spacing: .02em; box-shadow: 0 1px 6px rgba(10, 20, 28, .14); pointer-events: none; }
+.hero__img2 .hero__tag { right: 10px; top: 10px; }
 .pulse { position: relative; width: 12px; height: 12px; flex: none; border-radius: 50%; background: #2fbf71; }
 .pulse::after { content: ""; position: absolute; inset: 0; border-radius: 50%; background: #2fbf71; animation: pulse 1.8s ease-out infinite; }
 @keyframes pulse { from { transform: scale(1); opacity: .6; } to { transform: scale(3); opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .pulse::after, .iso-label__dot::after { animation: none; } }
 .hero__scene { position: relative; border-radius: 28px; overflow: hidden; background: linear-gradient(180deg, #e7f0f6 0%, #f6f3ee 100%); aspect-ratio: 1 / .92; }
 .hero__scene canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
 .hero__scroll { display: inline-flex; align-items: center; gap: 10px; margin-top: 30px; font-size: 14px; font-weight: 700; color: var(--muted); }
@@ -171,6 +174,17 @@ h3 { font-size: clamp(19px, 1.45vw, 22px); letter-spacing: -.01em; line-height: 
   .hero__badge { left: 0; }
 }
 @media (max-width: 520px) { .hero__points { grid-template-columns: 1fr; } }
+/* Handy, Startbereich mit zwei Bildern: die Bilder zuerst und flacher, damit im ersten Bildschirm Bild und Titel stehen */
+@media (max-width: 760px) {
+  .hero--bilder { padding-top: 12px; }
+  .hero--bilder .hero__grid { gap: 22px; }
+  .hero--bilder .hero__media { order: -1; aspect-ratio: 5 / 4; max-width: none; margin: 0; }
+  .hero--bilder .hero__img1 { inset: 0 18% 10% 0; border-radius: 22px; }
+  .hero--bilder .hero__img2 { width: 38%; border-width: 6px; border-radius: 18px; }
+  .hero--bilder .hero__badge { left: 10px; bottom: 14px; padding: 10px 14px 10px 12px; font-size: 13px; }
+  .hero--bilder h1 { font-size: clamp(32px, 9.4vw, 44px); margin-bottom: 16px; }
+  .hero--bilder .lead { margin-bottom: 24px; }
+}
 
 /* Startbereich mit Wassertropfen: rechts ein Foto bis an den Rand, links der Text auf Weiss */
 .hero--tropfen { display: flex; align-items: center; min-height: calc(100vh - var(--header-h)); padding: clamp(36px, 5vw, 80px) 0; }
@@ -287,10 +301,12 @@ h3 { font-size: clamp(19px, 1.45vw, 22px); letter-spacing: -.01em; line-height: 
 .bau__bild figcaption { padding: 14px 4px 6px; color: var(--ink); font-weight: 700; font-size: 19px; line-height: 1.3; }
 .bau__bild figcaption b { color: var(--brand-ink); margin-right: 6px; }
 .bau__bild figcaption span { display: block; margin-top: 6px; color: var(--muted); font-weight: 400; font-size: 16px; line-height: 1.5; }
-.bau__tag, .bau__hinweis { position: absolute; z-index: 3; padding: 4px 9px; border-radius: 999px; background: rgba(255, 255, 255, .78); color: rgba(47, 48, 46, .88); font: 600 11px/1.2 var(--font); letter-spacing: .03em; pointer-events: none; }
-.bau__tag { left: 12px; top: 12px; }
+.bau__tag, .bau__hinweis { position: absolute; z-index: 3; padding: 5px 10px; border-radius: 999px; background: rgba(255, 255, 255, .92); color: var(--ink); font: 600 12px/1.2 var(--font); letter-spacing: .02em; box-shadow: 0 1px 6px rgba(10, 20, 28, .14); pointer-events: none; }
+.bau__tag { right: 12px; top: 12px; }
 .bau__hinweis, .bau__info { display: none; }
 .bau__hinweis[hidden] { display: none !important; }
+/* Bild, das im Ablauf wiederkommt (site.js phasen, data-wieder): im Raster ohne Bewegung nur einmal */
+.bau:not([data-scroll]) .bau__bild[data-wieder] { display: none; }
 @media (max-width: 40rem) { .bau__kamera { grid-template-columns: 1fr; } }
 
 .bau[data-scroll] { height: calc(100vh + (var(--n, 4) - 1) * 80vh + 30vh); }
@@ -301,6 +317,8 @@ h3 { font-size: clamp(19px, 1.45vw, 22px); letter-spacing: -.01em; line-height: 
 .bau[data-scroll] .bau__bild img { width: 100%; height: 100%; aspect-ratio: auto; border-radius: 0; }
 .bau[data-scroll] .bau__bild figcaption, .bau[data-scroll] .bau__tag { display: none; }
 .bau[data-scroll] .bau__hinweis { display: block; right: var(--rand); bottom: 28px; }
+/* Hinweis wie überall oben rechts (unter dem Kopf), nicht neben der Ablauf-Karte */
+@media (min-width: 820px) { .bau[data-scroll]:not(.bau--seite):not(.bau--auftakt) .bau__hinweis { top: calc(var(--header-h) + 14px); bottom: auto; } }
 /* Mit WebGL zeichnet eine Fläche die Bauphasen: neue Teile erscheinen dort, wo sie eingebaut werden (site.js, Einbau) */
 .bau__gl, .bau__film { display: none; }
 @media screen {
@@ -320,7 +338,7 @@ h3 { font-size: clamp(19px, 1.45vw, 22px); letter-spacing: -.01em; line-height: 
 .bau__phase { grid-area: 1 / 1; visibility: hidden; }
 .bau__phase.is-on, .bau__phase.is-weg { visibility: visible; }
 .bau__phase.is-weg { pointer-events: none; }
-.bau__phase h3 { margin: 0 0 10px; padding-bottom: .08em; overflow: hidden; font-size: clamp(30px, 3vw, 46px); letter-spacing: -.025em; line-height: 1.05; }
+.bau__phase :is(h2, h3) { margin: 0 0 10px; padding-bottom: .08em; overflow: hidden; font-size: clamp(30px, 3vw, 46px); letter-spacing: -.025em; line-height: 1.05; }
 .bau__w { display: inline-block; white-space: nowrap; }
 .bau__z { display: inline-block; opacity: 0; transform: translateY(var(--rein, 105%)); }
 [data-richtung="zurueck"] .bau__z { --rein: -105%; --raus: 105%; }
@@ -328,13 +346,16 @@ h3 { font-size: clamp(19px, 1.45vw, 22px); letter-spacing: -.01em; line-height: 
 .is-weg .bau__z { opacity: 0; transform: translateY(var(--raus, -105%)); transition: transform .45s var(--ease) calc(var(--i) * 10ms), opacity .3s linear calc(var(--i) * 10ms); }
 .bau__phase p { margin: 0; color: var(--text); font-size: 17px; line-height: 1.55; opacity: 0; transform: translateY(10px); }
 .bau__phase .btn { margin-top: 16px; opacity: 0; transform: translateY(10px); }
+.bau__phase:not(.is-on) .btn { display: none; }
 .bau__phase.is-on p, .bau__phase.is-on .btn { opacity: 1; transform: none; transition: opacity .5s .18s, transform .7s var(--ease) .18s; }
 .bau__phase.is-weg p, .bau__phase.is-weg .btn { transition: opacity .2s, transform .3s; }
-.bau__leiste { display: flex; gap: 8px; margin-top: 22px; }
-.bau__leiste button { flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; gap: 9px; padding: 6px 0 0; border: 0; background: none; cursor: pointer; text-align: left; font: 700 12px/1.2 var(--font); color: var(--muted); }
+.bau__leiste { display: flex; gap: 8px; margin-top: 14px; }
+.bau__leiste button { flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; justify-content: center; gap: 9px; min-height: 24px; padding: 10px 0; border: 0; background: none; cursor: pointer; text-align: left; font: 700 12px/1.2 var(--font); color: var(--muted); }
 .bau__leiste i { position: relative; display: block; height: 4px; border-radius: 4px; background: rgba(47, 48, 46, .14); overflow: hidden; }
 .bau__leiste i span { position: absolute; inset: 0; border-radius: 4px; background: var(--brand); transform-origin: 0 50%; transform: scaleX(var(--bau-fill, 0)); }
-.bau__leiste em { font-style: normal; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+/* nur die Balken: die Namen passten nicht («Würenli…», «Das letzte …»); der Titel des Schritts steht gross darüber,
+   die Knöpfe haben ihn als aria-label */
+.bau__leiste em { display: none; }
 .bau__leiste button.is-on, .bau__leiste button:hover { color: var(--ink); }
 
 /* Eröffnung (hero.buehne): Die Seite beginnt mit dem Ablauf im Vollbild. Titel und Buttons liegen auf dem
@@ -346,10 +367,10 @@ h3 { font-size: clamp(19px, 1.45vw, 22px); letter-spacing: -.01em; line-height: 
 .hero--foto { display: flex; align-items: flex-end; min-height: calc(100vh - var(--header-h)); min-height: calc(100svh - var(--header-h)); padding: 0; background: #3a3b39; color: #fff; }
 .hero--foto::after { content: ""; position: absolute; z-index: 1; inset: 0; pointer-events: none;
   background: linear-gradient(90deg, rgba(10, 20, 28, .58), rgba(10, 20, 28, .26) 46%, rgba(10, 20, 28, 0) 70%), linear-gradient(0deg, rgba(10, 20, 28, .5), rgba(10, 20, 28, 0) 52%); }
-.hero--foto .hero__start { position: absolute; z-index: 0; inset: 0; display: block; margin: 0; overflow: hidden; }
+.hero--foto .hero__start { position: absolute; z-index: auto; inset: 0; display: block; margin: 0; overflow: hidden; }
 .hero--foto .hero__start picture { display: block; width: 100%; height: 100%; }
 .hero--foto .hero__start img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: 50% 55%; }
-.hero--foto .hero__start-hinweis { position: absolute; z-index: 3; top: 14px; right: var(--rand); padding: 4px 9px; border-radius: 999px; background: rgba(255, 255, 255, .78); color: rgba(47, 48, 46, .88); font: 600 11px/1.2 var(--font); letter-spacing: .03em; pointer-events: none; }
+.hero--foto .hero__start-hinweis { position: absolute; z-index: 3; bottom: 14px; right: var(--rand); padding: 5px 10px; border-radius: 999px; background: rgba(255, 255, 255, .92); color: var(--ink); font: 600 12px/1.2 var(--font); letter-spacing: .02em; box-shadow: 0 1px 6px rgba(10, 20, 28, .14); pointer-events: none; }
 .hero--foto .hero__foto-text { position: relative; z-index: 2; padding-top: 48px; padding-bottom: clamp(44px, 10vh, 120px); }
 .hero--foto .hero__foto-text > * { max-width: 780px; }
 .hero--foto .kicker { color: #fff; }
@@ -364,6 +385,16 @@ h3 { font-size: clamp(19px, 1.45vw, 22px); letter-spacing: -.01em; line-height: 
   .hero--foto::after { background: linear-gradient(180deg, rgba(10, 20, 28, .34) 0%, rgba(10, 20, 28, .56) 36%, rgba(10, 20, 28, .76) 100%); }
   .hero--foto .lead { color: #fff; text-shadow: 0 1px 14px rgba(0, 0, 0, .35); }
 }
+/* Handy hochkant: oben bleibt das Foto hell und frei, der Text steht unten auf dem dunklen Teil. Titel kleiner, ohne
+   Lauftext, damit beide Knöpfe auch auf kleinen Handys im ersten Bildschirm stehen. Unten Platz für den Hinweis. */
+@media (max-width: 760px) and (orientation: portrait) {
+  .hero--foto::after { background: linear-gradient(180deg, rgba(10, 20, 28, .12) 0%, rgba(10, 20, 28, 0) 20%, rgba(10, 20, 28, .6) 42%, rgba(10, 20, 28, .82) 66%, rgba(10, 20, 28, .88) 100%); }
+  .hero--foto h1 { font-size: clamp(30px, 9vw, 40px); }
+  .hero--foto .lead { display: none; }
+  .hero--foto .hero__foto-text { padding-bottom: 52px; }
+}
+/* Grosser Titel auf dem Startbild: zwei ausgewogene Zeilen */
+.seite-ganz .hero--seite .bau__auftakt > h1, .bau--auftakt[data-scroll] .bau__auftakt > h1, .hero--foto .hero__foto-text > h1 { max-width: 12.5em; }
 .bau__auftakt { width: 100%; max-width: var(--container); margin: 0 auto; padding: 8px var(--gutter) 36px; }
 .bau__auftakt h1 { margin: 0 0 20px; font-size: clamp(38px, 4.9vw, 76px); text-wrap: balance; }
 .bau__auftakt .lead { max-width: 46ch; margin: 0 0 28px; }
@@ -390,8 +421,9 @@ h3 { font-size: clamp(19px, 1.45vw, 22px); letter-spacing: -.01em; line-height: 
 @keyframes weiter { 0% { opacity: 0; transform: translateY(-3px); } 30% { opacity: 1; } 80%, 100% { opacity: 0; transform: translateY(10px); } }
 .bau--auftakt[data-scroll].ist-los .bau__auftakt { opacity: 0; transform: translateY(-28px); }
 .bau--auftakt[data-scroll].ist-los .bau__auftakt > * { pointer-events: none; }
-.bau--auftakt[data-scroll] .bau__info { transition: opacity .55s ease, transform .7s var(--ease); }
-.bau--auftakt[data-scroll]:not(.ist-los) .bau__info { opacity: 0; transform: translateY(24px); pointer-events: none; }
+/* versteckte Karte auch für die Tastatur weg (visibility): beim Einblenden sofort, beim Ausblenden nach dem Übergang */
+.bau--auftakt[data-scroll] .bau__info { transition: opacity .55s ease, transform .7s var(--ease), visibility 0s; }
+.bau--auftakt[data-scroll]:not(.ist-los) .bau__info { opacity: 0; transform: translateY(24px); pointer-events: none; visibility: hidden; transition: opacity .55s ease, transform .7s var(--ease), visibility 0s linear .55s; }
 .bau--auftakt[data-scroll] .bau__hinweis { z-index: 7; top: calc(var(--header-h) + 14px); bottom: auto; }
 @media (prefers-reduced-motion: reduce) { .bau__weiter i::after, .flug__weiter i::after { animation: none; } }
 
@@ -433,7 +465,7 @@ h3 { font-size: clamp(19px, 1.45vw, 22px); letter-spacing: -.01em; line-height: 
 .flug__ende { opacity: 0; transform: translateY(24px); visibility: hidden; transition: opacity .6s ease, transform .8s var(--ease), visibility 0s .6s; }
 .flug__ende.is-on { opacity: 1; transform: none; visibility: visible; transition: opacity .6s ease, transform .8s var(--ease), visibility 0s; }
 .flug__satz { max-width: 16ch; margin: 0 0 24px; color: #fff; font-size: clamp(40px, 5.6vw, 96px); font-weight: 700; line-height: 1; letter-spacing: -.03em; text-shadow: 0 2px 30px rgba(0, 0, 0, .22); }
-.flug__tag { position: absolute; z-index: 4; right: var(--rand); bottom: 28px; padding: 4px 9px; border-radius: 999px; background: rgba(255, 255, 255, .78); color: rgba(47, 48, 46, .88); font: 600 11px/1.2 var(--font); letter-spacing: .03em; pointer-events: none; }
+.flug__tag { position: absolute; z-index: 4; right: var(--rand); bottom: 28px; padding: 5px 10px; border-radius: 999px; background: rgba(255, 255, 255, .92); color: var(--ink); font: 600 12px/1.2 var(--font); letter-spacing: .02em; box-shadow: 0 1px 6px rgba(10, 20, 28, .14); pointer-events: none; }
 .flug[data-scroll] .flug__tag { bottom: calc(28px + 100lvh - 100svh); }
 .flug__weiter { position: absolute; z-index: 3; left: 50%; bottom: 22px; display: inline-flex; flex-direction: column; align-items: center; gap: 8px; transform: translateX(-50%); color: rgba(255, 255, 255, .9); font: 700 12px/1 var(--font); letter-spacing: .14em; text-transform: uppercase; pointer-events: none; transition: opacity .4s ease; }
 .flug[data-scroll] .flug__weiter { bottom: calc(22px + 100lvh - 100svh); }
@@ -493,19 +525,28 @@ h3 { font-size: clamp(19px, 1.45vw, 22px); letter-spacing: -.01em; line-height: 
     margin: calc(-1 * var(--header-h)) 0 0; padding: calc(var(--header-h) + 24px) var(--rand) clamp(44px, 10vh, 120px); color: #fff; pointer-events: none;
     background: linear-gradient(90deg, rgba(10, 20, 28, .58), rgba(10, 20, 28, .26) 46%, rgba(10, 20, 28, 0) 70%), linear-gradient(0deg, rgba(10, 20, 28, .5), rgba(10, 20, 28, 0) 52%); }
   /* Info zum Schritt erst nach dem Startbereich; unten über der Handy-Leiste (100lvh - 100svh) */
-  .seite-ganz .bau--seite[data-scroll] .bau__info { bottom: 28px; bottom: calc(28px + 100lvh - 100svh); transition: opacity .55s ease, transform .7s var(--ease); }
-  .seite-ganz .bau--seite[data-scroll]:not(.ist-los) .bau__info { opacity: 0; transform: translateY(24px); pointer-events: none; }
+  .seite-ganz .bau--seite[data-scroll] .bau__info { bottom: 28px; bottom: calc(28px + 100lvh - 100svh); transition: opacity .55s ease, transform .7s var(--ease), visibility 0s; }
+  .seite-ganz .bau--seite[data-scroll]:not(.ist-los) .bau__info { opacity: 0; transform: translateY(24px); pointer-events: none; visibility: hidden; transition: opacity .55s ease, transform .7s var(--ease), visibility 0s linear .55s; }
+  /* Ein Abschnitt fährt über die Karte (site.js zeichnen, info-zu): ausblenden statt abschneiden, ohne Verschieben */
+  .seite-ganz .bau--seite[data-scroll].info-zu .bau__info { opacity: 0; visibility: hidden; pointer-events: none; transition: opacity .3s ease, visibility 0s linear .3s; }
   .seite-ganz .bau--seite[data-scroll] .bau__hinweis { z-index: 7; top: calc(var(--header-h) + 14px); bottom: auto; }
   /* Eigenes Startbild (hero.startbild): liegt im Startbereich über dem Bau und scrollt mit ihm weg */
   .seite-ganz .hero--startbild { position: relative; }
   .seite-ganz .hero__start { position: absolute; z-index: 1; inset: 0; display: block; margin: 0; overflow: hidden; background: #3a3b39; }
   .seite-ganz .hero__start picture { display: block; width: 100%; height: 100%; }
   .seite-ganz .hero__start img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: 50% 55%; }
-  .seite-ganz .hero__start-hinweis { position: absolute; z-index: 3; top: calc(var(--header-h) + 14px); right: var(--rand); padding: 4px 9px; border-radius: 999px; background: rgba(255, 255, 255, .78); color: rgba(47, 48, 46, .88); font: 600 11px/1.2 var(--font); letter-spacing: .03em; pointer-events: none; }
+  /* Hinweis unten rechts: oben läge er nach wenigen Pixeln Scrollen unter dem Kopf, das Bild bliebe ohne Hinweis */
+  .seite-ganz .hero__start-hinweis { position: absolute; z-index: 3; bottom: 14px; right: var(--rand); padding: 5px 10px; border-radius: 999px; background: rgba(255, 255, 255, .92); color: var(--ink); font: 600 12px/1.2 var(--font); letter-spacing: .02em; box-shadow: 0 1px 6px rgba(10, 20, 28, .14); pointer-events: none; }
   /* Was beim Scrollen kleben bleibt (andere Abläufe, Projekte), nicht ganz deckend: Chrome deckt sonst am Ende
      der Strecke einen Teil vom Bau dahinter falsch zu (schwarze Fläche im Fenster darunter). */
   .seite-ganz .bau[data-scroll]:not(.bau--seite) .bau__buehne, .seite-ganz .story__stage, .seite-ganz .hs.is-pinned .hs__sticky { opacity: .999; }
 }
+/* Ganze Seite ohne Bewegung (Bewegung reduziert): im Startbereich nur das Startbild mit seinem Hinweis, kein Raster */
+:root:not(.seite-ganz) .hero--startbild { display: flex; flex-direction: column; }
+:root:not(.seite-ganz) .hero--startbild .hero__start { order: 2; position: relative; display: block; width: 100%; max-width: var(--container); margin: 0 auto; padding: 0 var(--gutter); }
+:root:not(.seite-ganz) .hero--startbild .hero__start img { display: block; width: 100%; height: auto; aspect-ratio: 3 / 2; object-fit: cover; object-position: 50% 55%; border-radius: var(--radius); }
+:root:not(.seite-ganz) .hero--startbild .hero__start-hinweis { position: absolute; z-index: 3; top: 12px; right: calc(var(--gutter) + 12px); padding: 5px 10px; border-radius: 999px; background: rgba(255, 255, 255, .92); color: var(--ink); font: 600 12px/1.2 var(--font); letter-spacing: .02em; box-shadow: 0 1px 6px rgba(10, 20, 28, .14); pointer-events: none; }
+:root:not(.seite-ganz) .hero--startbild .bau--seite { display: none; }
 
 /* Mehrere Abläufe (story.kapitel): Übersicht oben, Zwischentitel, Auswahl in der Bühne */
 .kap { margin-bottom: clamp(8px, 2vw, 24px); }
@@ -544,12 +585,11 @@ h3 { font-size: clamp(19px, 1.45vw, 22px); letter-spacing: -.01em; line-height: 
   .bau[data-scroll] .bau__hinweis { position: relative; grid-area: 1 / 1; align-self: end; justify-self: end; right: auto; bottom: auto; margin: 0 12px 12px 0; }
   .bau[data-scroll] .bau__info { position: relative; grid-area: 2 / 1; left: auto; bottom: auto; width: auto; padding: 18px var(--gutter) calc(16px + env(safe-area-inset-bottom, 0px)); border-radius: 0; background: #fff; box-shadow: none; -webkit-backdrop-filter: none; backdrop-filter: none; }
   .bau__ziffer { font-size: 50px; }
-  .bau__phase h3 { font-size: 30px; margin-bottom: 8px; }
+  .bau__phase :is(h2, h3) { font-size: 30px; margin-bottom: 8px; }
   .bau__phase p { font-size: 16px; line-height: 1.5; }
   .bau__phase .btn { margin-top: 14px; min-height: 46px; }
-  .bau__leiste { margin-top: 16px; }
-  .bau__leiste em { display: none; }
-  .bau__leiste button.is-on em { display: block; }
+  .bau__leiste { margin-top: 8px; }
+  .bau__leiste button { min-height: 44px; }   /* Tippen */
   .bau[data-scroll] .bau__kap { left: 12px; top: 12px; max-width: calc(100% - 24px); }
   .bau--auftakt[data-scroll] .bau__auftakt { grid-area: 1 / 1; position: relative; inset: auto; padding: calc(var(--header-h) + 16px) var(--gutter) 22px;
     background: linear-gradient(0deg, rgba(10, 20, 28, .66), rgba(10, 20, 28, .2) 55%, rgba(10, 20, 28, 0) 80%); }
@@ -559,7 +599,7 @@ h3 { font-size: clamp(19px, 1.45vw, 22px); letter-spacing: -.01em; line-height: 
   .bau--auftakt[data-scroll] .bau__auftakt .btns { gap: 10px; }
   .bau--auftakt[data-scroll] .bau__auftakt .btn { min-height: 46px; padding: 0 18px; font-size: 15px; }
   .bau--auftakt[data-scroll] .bau__weiter { display: none; }
-  .bau--auftakt[data-scroll]:not(.ist-los) .bau__info { opacity: 1; transform: none; pointer-events: auto; }
+  .bau--auftakt[data-scroll]:not(.ist-los) .bau__info { opacity: 1; transform: none; pointer-events: auto; visibility: visible; }
   .bau--auftakt[data-scroll] .bau__hinweis { top: auto; }
   /* Ganze Seite auf dem Handy: Bild über den ganzen Bildschirm, Info als Karte unten */
   .seite-ganz .bau--seite[data-scroll] .bau__buehne { display: block; background: #e9e5dd; }
@@ -568,10 +608,10 @@ h3 { font-size: clamp(19px, 1.45vw, 22px); letter-spacing: -.01em; line-height: 
   .seite-ganz .bau--seite[data-scroll] .bau__info { position: absolute; left: 10px; right: 10px; bottom: 10px; bottom: calc(10px + 100lvh - 100svh); width: auto; padding: 14px 16px 12px; border-radius: 18px;
     background: rgba(255, 255, 255, .94); box-shadow: 0 12px 34px rgba(10, 20, 28, .24); }
   .seite-ganz .bau--seite[data-scroll] .bau__ziffer { font-size: 38px; }
-  .seite-ganz .bau--seite[data-scroll] .bau__phase h3 { font-size: 24px; margin-bottom: 6px; }
+  .seite-ganz .bau--seite[data-scroll] .bau__phase :is(h2, h3) { font-size: 24px; margin-bottom: 6px; }
   .seite-ganz .bau--seite[data-scroll] .bau__phase p { font-size: 15px; line-height: 1.45; }
-  .seite-ganz .bau--seite[data-scroll] .bau__leiste { margin-top: 12px; }
-  .seite-ganz .hero--seite .bau__auftakt { padding: calc(var(--header-h) + 16px) var(--gutter) 28px;
+  .seite-ganz .bau--seite[data-scroll] .bau__leiste { margin-top: 4px; }
+  .seite-ganz .hero--seite .bau__auftakt { padding: calc(var(--header-h) + 16px) var(--gutter) 52px;   /* unten Platz für den Hinweis */
     background: linear-gradient(0deg, rgba(10, 20, 28, .66), rgba(10, 20, 28, .2) 55%, rgba(10, 20, 28, 0) 80%); }
   .seite-ganz .hero--seite .bau__auftakt h1 { font-size: clamp(32px, 9vw, 44px); margin-bottom: 14px; }
   .seite-ganz .hero--seite .bau__auftakt .kicker { margin-bottom: 10px; font-size: 14px; }
@@ -621,6 +661,8 @@ h3 { font-size: clamp(19px, 1.45vw, 22px); letter-spacing: -.01em; line-height: 
 /* ---------- Leistungen ---------- */
 /* Karten wie bei den grossen Schweizer Firmen: Foto, Titel, Text, Link. Gleiche Abstände in allen Karten, ruhiger Hover. */
 .cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr)); gap: 24px; }
+/* mehrere Spalten: alle Reihen gleich hoch */
+@media (min-width: 700px) { .cards { grid-auto-rows: 1fr; } }
 .card { position: relative; display: flex; flex-direction: column; padding: 28px 28px 24px; border: 1px solid var(--line); border-radius: var(--radius); background: #fff; transition: box-shadow .3s var(--ease), border-color .3s; }
 .card:hover { border-color: var(--line-2); box-shadow: var(--shadow-s); }
 .card__icon { display: grid; place-items: center; width: 52px; height: 52px; margin-bottom: 22px; border-radius: 12px; background: var(--brand-tint); color: var(--brand-ink); transition: background-color .3s, color .3s; }
@@ -628,18 +670,18 @@ h3 { font-size: clamp(19px, 1.45vw, 22px); letter-spacing: -.01em; line-height: 
 .card:hover .card__icon { background: var(--brand-ink); color: #fff; }
 .card h3 { margin-bottom: 10px; }
 .card p { color: var(--muted); font-size: 16px; line-height: 1.6; margin-bottom: 20px; }
-.card .arrow-link { margin-top: auto; font-size: 15px; }
+.card .arrow-link { margin-top: auto; align-self: flex-start; font-size: 15px; }
 /* Karte mit Bild: Foto randlos oben (3:2), darunter gleich der Titel. Das Symbol braucht es neben dem Foto nicht. */
 .card--bild { padding-top: 0; overflow: hidden; }
 .card__bild { position: relative; margin: 0 -28px 24px; aspect-ratio: 3 / 2; overflow: hidden; background: var(--line); }
 .card__bild img { display: block; width: 100%; height: 100%; object-fit: cover; transition: transform .8s var(--ease); }
 .card--bild:hover .card__bild img { transform: scale(1.03); }
 .card--bild .card__icon { display: none; }
-.card__tag { position: absolute; right: 10px; bottom: 10px; padding: 4px 9px; border-radius: 999px; background: rgba(255, 255, 255, .82); color: rgba(47, 48, 46, .9); font: 600 11px/1.2 var(--font); letter-spacing: .03em; pointer-events: none; }
+.card__tag { position: absolute; z-index: 2; right: 12px; top: 12px; padding: 5px 10px; border-radius: 999px; background: rgba(255, 255, 255, .92); color: var(--ink); font: 600 12px/1.2 var(--font); letter-spacing: .02em; box-shadow: 0 1px 6px rgba(10, 20, 28, .14); pointer-events: none; }
 
 /* ---------- Band ---------- */
 .band__box { position: relative; display: grid; grid-template-columns: minmax(0, 1.2fr) auto; gap: 28px 64px; align-items: center; padding: clamp(32px, 4.5vw, 64px); border-radius: var(--radius-l); background: var(--brand-tint); }
-.band__box h2 { max-width: 22ch; font-size: clamp(28px, 3vw, 42px); margin-bottom: 14px; }
+.band__box h2 { max-width: 20em; font-size: clamp(28px, 3vw, 42px); margin-bottom: 14px; }
 .band__box p { margin: 0; color: var(--muted); max-width: 52ch; }
 .band__box .kicker .pulse { margin-right: 2px; }
 .band__box .kicker:has(.pulse)::before { display: none; }
@@ -668,21 +710,39 @@ h3 { font-size: clamp(19px, 1.45vw, 22px); letter-spacing: -.01em; line-height: 
 .hs.is-pinned .hs__nav { display: none; }
 .hs.is-pinned .sec-head { margin-bottom: clamp(24px, 3.4vh, 44px); }
 .sec:not(.sec--soft) + .hs:not(.is-pinned):not([style*="margin-top"]) .hs__sticky { padding-top: 0; }   /* wie bei .sec: zwei weisse Abschnitte, ein Abstand */
+/* Davor und danach derselbe Abstand wie zwischen zwei weissen Abschnitten. Klebt die Galerie, steht ihr Inhalt in der
+   Bildschirmmitte; die freie Fläche darüber und darunter (--hs-frei, setzt site.js) wird vom Abstand abgezogen. */
+.hs:not(.is-pinned) + .sec:not(.sec--soft):not([style*="margin-top"]) { padding-top: 0; }
+.sec:not(.sec--soft):has(+ .hs.is-pinned:not([style*="margin-top"])) { padding-bottom: max(0px, calc(var(--section) - var(--hs-frei, 0px))); }
+.hs.is-pinned + .sec:not(.sec--soft):not([style*="margin-top"]) { padding-top: max(0px, calc(var(--section) - var(--hs-frei, 0px))); }
 .hs__bar { height: 2px; margin: 28px var(--rand) 0; background: var(--line); position: relative; overflow: hidden; border-radius: 2px; }
 .hs__bar span { position: absolute; inset: 0; background: var(--brand); transform-origin: 0 50%; transform: scaleX(0); }
+/* Faktenzeile («Ort · Art · fertig 2024»): Umbruch nur zwischen den Teilen */
+.fakt { display: inline-block; }
 
 /* Lightbox */
 .lb { position: fixed; inset: 0; z-index: 100; display: grid; place-items: center; padding: 64px 72px; background: rgba(250, 251, 252, .97); opacity: 0; visibility: hidden; transition: opacity .3s, visibility 0s .3s; }
 .lb.is-open { opacity: 1; visibility: visible; transition: opacity .3s; }
 .lb figure { margin: 0; display: flex; flex-direction: column; align-items: center; gap: 14px; max-height: 100%; }
 .lb img { max-width: min(92vw, 1100px); max-height: calc(100vh - 170px); border-radius: var(--radius-s); box-shadow: var(--shadow); object-fit: contain; }
-.lb figcaption { font-weight: 700; color: var(--ink); }
+.lb figcaption { max-width: min(92vw, 1100px); font-weight: 700; line-height: 1.4; color: var(--ink); text-align: center; }
+.lb__tag { display: inline-block; margin-left: 4px; padding: 3px 10px; border-radius: 999px; background: var(--soft); border: 1px solid var(--line-2); color: var(--ink); font-size: 12px; font-weight: 600; line-height: 1.3; letter-spacing: .02em; vertical-align: 1px; white-space: nowrap; }
 .lb button { position: absolute; width: 52px; height: 52px; display: grid; place-items: center; border-radius: 50%; border: 1px solid var(--line-3); background: #fff; color: var(--ink); cursor: pointer; }
 .lb button:hover { border-color: var(--ink); }
 .lb__close { top: 18px; right: 18px; }
 .lb__prev { left: 16px; top: 50%; margin-top: -26px; }
 .lb__next { right: 16px; top: 50%; margin-top: -26px; }
 @media (max-width: 700px) { .lb { padding: 70px 12px; } .lb__prev, .lb__next { top: auto; bottom: 14px; margin: 0; } .lb__prev { left: calc(50% - 62px); } .lb__next { right: calc(50% - 62px); } }
+/* Handy quer: Bild so gross wie möglich, Knöpfe an den Seiten */
+@media (orientation: landscape) and (max-height: 500px) {
+  .lb { padding: 8px 68px; }
+  .lb figure { gap: 6px; }
+  .lb img { max-width: calc(100vw - 136px); max-height: calc(100vh - 44px); }
+  .lb figcaption { font-size: 14px; }
+  .lb__close { top: 8px; right: 8px; }
+  .lb__prev, .lb__next { top: 50%; bottom: auto; margin-top: -26px; }
+  .lb__prev { left: 8px; } .lb__next { right: 8px; }
+}
 
 /* ---------- Werte ---------- */
 .values { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 32px clamp(24px, 3vw, 40px); }
@@ -739,6 +799,11 @@ h3 { font-size: clamp(19px, 1.45vw, 22px); letter-spacing: -.01em; line-height: 
 /* Ohne Personen: Text über die ganze Breite, Zeilen nicht zu lang */
 .team--ohne { grid-template-columns: minmax(0, 1fr); }
 .team--ohne .lead { max-width: 760px; }
+/* Mit Bild (team.bild, 3:2): am PC rechts neben dem Text, am Handy darunter. Mit Personen steht es unter den Personen. */
+.team--bild { align-items: center; }
+.team__bild { position: relative; margin: 0; aspect-ratio: 3 / 2; border-radius: var(--radius); overflow: hidden; background: var(--line); }
+.team__bild picture, .team__bild img { display: block; width: 100%; height: 100%; object-fit: cover; }
+@media (min-width: 861px) { .team__people + .team__bild { grid-column: 2; } }
 
 /* ---------- Jobs ---------- */
 .jobs { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 420px), 1fr)); gap: 24px; }
@@ -793,8 +858,13 @@ h3 { font-size: clamp(19px, 1.45vw, 22px); letter-spacing: -.01em; line-height: 
 /* Fokus deutlich: Rand und Ring in der dunklen Firmenfarbe */
 .field input:focus, .field select:focus, .field textarea:focus { outline: none; border-color: var(--brand-ink); box-shadow: 0 0 0 1px var(--brand-ink), 0 0 0 5px rgba(var(--brand-rgb), .22); }
 .field.is-error input, .field.is-error textarea, .field.is-error select { border-color: #c2410c; box-shadow: 0 0 0 1px #c2410c; }
-.check { display: flex; gap: 12px; align-items: flex-start; font-size: 15px; line-height: 1.5; color: var(--muted); }
+.check { display: flex; flex-wrap: wrap; gap: 12px; align-items: flex-start; font-size: 15px; line-height: 1.5; color: var(--muted); }
 .check input { width: 24px; height: 24px; margin: 0; accent-color: var(--brand-ink); flex: none; }   /* 24px: Mindestgrösse für Tippziele (WCAG 2.5.8) */
+.check > label { flex: 1 1 0; min-width: 0; }
+/* Fehlertext am Feld (site.js initForms): nicht nur rot, sondern in Worten */
+.field__fehler { margin: 6px 0 0; color: #c2410c; font-size: 15px; font-weight: 700; line-height: 1.35; }
+.check .field__fehler { flex-basis: 100%; margin: 0 0 0 36px; }
+.check.is-error input { outline: 2px solid #c2410c; outline-offset: 2px; }
 .hp { position: absolute !important; left: -9999px !important; width: 1px; height: 1px; overflow: hidden; }
 .form__foot { display: flex; flex-wrap: wrap; align-items: center; gap: 16px 24px; margin-top: 24px; }
 .form__foot .soft { color: var(--muted); font-size: 14px; }
@@ -807,10 +877,10 @@ h3 { font-size: clamp(19px, 1.45vw, 22px); letter-spacing: -.01em; line-height: 
 
 /* ---------- Fuss ---------- */
 /* Jede Firma mit ihrem eigenen Kontakt. Firmenseiten: Adresse | Kontakt | Seite | Schwesterfirma. Startseite: Adera | Partner | Immobilien. */
-.ftr { background: var(--soft); border-top: 1px solid var(--line); padding: clamp(48px, 6vw, 80px) 0 28px; font-size: 15px; line-height: 1.6; }
+.ftr { background: #e8edf0; border-top: 1px solid #d9e0e4; padding: clamp(48px, 6vw, 80px) 0 28px; font-size: 15px; line-height: 1.6; }
 .ftr__grid { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr) minmax(0, .8fr) minmax(0, 1.1fr); gap: 36px 40px; padding-bottom: 40px; border-bottom: 1px solid var(--line-2); }
 .ftr__grid--start { grid-template-columns: minmax(0, 1.3fr) repeat(2, minmax(0, 1fr)); }
-.ftr h4 { font-size: 13px; line-height: 1.4; letter-spacing: .12em; text-transform: uppercase; color: var(--muted); margin: 0 0 12px; }
+.ftr .ftr__titel { font-size: 13px; line-height: 1.4; letter-spacing: .12em; text-transform: uppercase; color: var(--muted); margin: 0 0 12px; }
 .ftr p { max-width: 42ch; margin: 0; color: var(--text); }
 .ftr address { font-style: normal; color: var(--text); line-height: 1.7; }
 .ftr a { color: var(--ink); }
@@ -821,7 +891,7 @@ h3 { font-size: clamp(19px, 1.45vw, 22px); letter-spacing: -.01em; line-height: 
 .ftr .brand { margin-bottom: 20px; }
 .ftr__logos { display: flex; gap: 20px; align-items: center; margin-top: 22px; }
 .ftr__logos img { height: 46px; width: auto; }
-.ftr__sister { display: flex; flex-direction: column; gap: 2px; padding: 16px 18px; border: 1px solid var(--line); border-radius: var(--radius); background: #fff; transition: border-color .2s; }
+.ftr__sister { display: flex; flex-direction: column; gap: 2px; padding: 16px 18px; border: 1px solid #d9e0e4; border-radius: var(--radius); background: #fff; transition: border-color .2s; }
 .ftr__sister:hover { text-decoration: none; border-color: var(--line-3); }
 .ftr__sister small { color: var(--muted); font-size: 13px; }
 .ftr__sister b { color: var(--ink); }
@@ -831,7 +901,9 @@ h3 { font-size: clamp(19px, 1.45vw, 22px); letter-spacing: -.01em; line-height: 
 .ftr__bottom a { display: inline-flex; align-items: center; min-height: 32px; color: var(--muted); }
 .ftr__bottom a:hover { color: var(--ink); }
 @media (max-width: 1000px) { .ftr__grid, .ftr__grid--start { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-@media (max-width: 600px) { .ftr__grid, .ftr__grid--start { grid-template-columns: minmax(0, 1fr); gap: 28px; } .ftr__links a { min-height: 40px; } }
+@media (max-width: 600px) { .ftr__grid, .ftr__grid--start { grid-template-columns: minmax(0, 1fr); gap: 28px; } }
+/* Tippflächen mindestens 44 px */
+@media (max-width: 600px), (pointer: coarse) { .ftr__links a, .ftr__bottom a { min-height: 44px; } }
 
 /* ---------- Startseite: Zwei Firmen ---------- */
 .intro { padding: clamp(44px, 6vw, 96px) 0 clamp(32px, 4vw, 56px); }
@@ -861,6 +933,28 @@ h3 { font-size: clamp(19px, 1.45vw, 22px); letter-spacing: -.01em; line-height: 
 .door:hover .door__go .i { transform: translateX(4px); }
 .door__hint { position: absolute; top: 20px; left: 22px; z-index: 2; padding: 7px 12px; border-radius: 999px; background: rgba(255, 255, 255, .85); font-size: 13px; font-weight: 700; color: var(--muted); }
 @media (max-width: 900px) { .split { flex-direction: column; } .door { flex: none; min-height: 0; } .door__scene { height: 62vw; min-height: 260px; flex: none; } }
+/* PC: Türen mit Foto als Bildkacheln. Foto über die ganze Kachel, Firma, Titel und Link unten weiss auf dem Foto
+   (wie der Startbereich der Firmenseiten). So hoch, dass beide Titel und Links im ersten Bildschirm stehen. */
+@media (min-width: 901px) {
+  .intro { padding: clamp(36px, 4.5vw, 72px) 0 clamp(28px, 2.8vw, 40px); }
+  .split { gap: 24px; }
+  .door--foto { min-height: clamp(380px, calc(100vh - 474px), 600px); min-height: clamp(380px, calc(100svh - 474px), 600px); background: #2b3136; color: #fff; }
+  .door--foto .door__scene--foto { position: absolute; inset: 0; margin: 0; border-radius: 0; min-height: 0; }
+  .door--foto .door__scene--foto::after { content: ""; position: absolute; inset: 0; pointer-events: none;
+    background: linear-gradient(0deg, rgba(10, 20, 28, .82) 0%, rgba(10, 20, 28, .56) 40%, rgba(10, 20, 28, 0) 70%); }
+  .door--foto .door__body { margin-top: auto; padding: 0 clamp(24px, 3vw, 40px) clamp(24px, 2.6vw, 36px); }
+  .door--foto .door__body .kicker { color: #fff; }
+  .door--foto .door__body .kicker::before { background: #fff; }
+  .door--foto .door__body h2 { color: #fff; margin-bottom: 8px; }
+  .door--foto .door__body p { color: rgba(255, 255, 255, .92); margin-bottom: 18px; }
+  .door--foto .door__go { color: #fff; }
+  .door--foto .door__go .i { background: #fff; color: var(--brand-ink); }
+  .door--foto:hover { box-shadow: var(--shadow); }
+}
+/* Immobilien: Ausschnitt nach oben, damit das Haus statt der Strasse zu sehen ist (auf dieses Foto abgestimmt) */
+.door[data-firma="immobilien"] .door__scene--foto img { object-position: 50% 12%; }
+/* Kleine Handys (320 px): die Firmenwahl beginnt schon im ersten Bildschirm */
+@media (max-width: 374px) { .intro { padding-top: 28px; } .intro h1 { font-size: 32px; } .intro .lead { display: none; } }
 .twin { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px; }
 .twin__card { display: flex; flex-direction: column; padding: clamp(24px, 3vw, 36px); border-radius: var(--radius); border: 1px solid var(--line); background: #fff; }
 .twin__card h3 { margin-bottom: 14px; }
@@ -1003,7 +1097,8 @@ h3 { font-size: clamp(19px, 1.45vw, 22px); letter-spacing: -.01em; line-height: 
 .rise { animation: rise .9s var(--ease) both; }
 .rise-1 { animation-delay: .08s; } .rise-2 { animation-delay: .16s; } .rise-3 { animation-delay: .24s; } .rise-4 { animation-delay: .32s; }
 @media (prefers-reduced-motion: reduce) { .rise { animation: none; } }
-[id] { scroll-margin-top: 12px; }
+/* Sprungziele nicht unter dem Kopf */
+[id] { scroll-margin-top: calc(var(--header-h) + 12px); }
 
 /* Vorschau im Admin: Hinweis, wenn Pflichtangaben fehlen */
 .preview-note { position: fixed; left: 12px; bottom: 12px; z-index: 300; max-width: 360px; padding: 12px 14px; border-radius: 12px; background: #fff3b0; color: #5c4400; font-size: 13px; box-shadow: var(--shadow-s); }
@@ -1045,6 +1140,32 @@ a[href^="tel:"] small { white-space: normal; }
 .hero__start .hero__film.is-an { opacity: 1; }
 /* Bauablauf über die ganze Seite: beim Scrollen schnell zurück aufs Bild */
 .hero--seite .hero__start .hero__film { transition-duration: .3s; }
+/* Immobilien (Würenlingen): Ausschnitt von Startbild und Startfilm, auf dieses Foto abgestimmt. Wird hero.startbild
+   ersetzt, den Ausschnitt neu prüfen. Bild und Film mit derselben Regel, damit sie deckungsgleich bleiben.
+   Quer: oben anlegen und 8 % vergrössern, das Haus steht ganz unter dem Kopf. Ab 19:10 ohne Zoom etwas tiefer, ab 21:9
+   noch tiefer (sonst fehlt die Hecke). Hochformat: weiter rechts, damit der Glasturm ganz zu sehen ist. */
+@media screen and (orientation: landscape) {
+  .seite-ganz [data-page="immobilien"] .hero__start img,
+  .seite-ganz [data-page="immobilien"] .hero__start .hero__film { object-position: 50% 0%; transform: scale(1.08); transform-origin: 50% 0%; }
+}
+@media screen and (orientation: landscape) and (min-aspect-ratio: 19/10) {
+  .seite-ganz [data-page="immobilien"] .hero__start img,
+  .seite-ganz [data-page="immobilien"] .hero__start .hero__film { object-position: 50% 10%; transform: none; }
+}
+@media screen and (orientation: landscape) and (min-aspect-ratio: 21/9) {
+  .seite-ganz [data-page="immobilien"] .hero__start img,
+  .seite-ganz [data-page="immobilien"] .hero__start .hero__film { object-position: 50% 20%; }
+}
+@media screen and (orientation: portrait) {
+  .seite-ganz [data-page="immobilien"] .hero__start img,
+  .seite-ganz [data-page="immobilien"] .hero__start .hero__film { object-position: 75% 0%; }
+}
+@media screen {
+  /* Kicker über Wolken und Hausecke: leichter Schatten */
+  .seite-ganz [data-page="immobilien"] .hero--seite .bau__auftakt .kicker { text-shadow: 0 1px 12px rgba(10, 20, 28, .6); }
+  /* Bühne dahinter (Würenlingen in den Fenstern): etwas höher, weniger Strasse. site.js liest diesen Wert (fokus). */
+  .seite-ganz [data-page="immobilien"] .bau--seite[data-scroll] .bau__bild img { object-position: 53% 30%; }
+}
 /* Startbild ohne Film: sehr langsamer Zoom, einmal */
 @keyframes aderaZoom { from { transform: none; } to { transform: scale(1.05); } }
 .hero--zoom .hero__start img { transform-origin: 50% 55%; animation: aderaZoom 20s cubic-bezier(.3, .1, .4, 1) both; }
@@ -1082,4 +1203,22 @@ a[href^="tel:"] small { white-space: normal; }
   .rein { opacity: 1 !important; transform: none !important; }
   .rein img, .rein-foto img, .hero--zoom .hero__start img { transform: none !important; animation: none !important; }
   .hero__film, .card__film { display: none !important; }
+}
+
+/* ---------- Handy quer ----------
+   Wenig Höhe: Titel im Startbereich klein und ohne Lauftext, damit die Knöpfe im ersten Bildschirm stehen.
+   Am Ende der Datei, damit diese Regeln die Regeln für schmale Bildschirme übersteuern. */
+@media (orientation: landscape) and (max-height: 500px) {
+  .hero--foto .hero__foto-text { padding-top: 16px; padding-bottom: 50px; }   /* unten Platz für den Hinweis */
+  .hero--foto .kicker { margin-bottom: 10px; }
+  .hero--foto h1 { font-size: 30px; margin-bottom: 16px; }
+  .hero--foto .lead { display: none; }
+  .seite-ganz .hero--seite .bau__auftakt h1, .bau--auftakt[data-scroll] .bau__auftakt h1 { font-size: 30px; margin-bottom: 14px; }
+  .seite-ganz .hero--seite .bau__auftakt .lead, .bau--auftakt[data-scroll] .bau__auftakt .lead { display: none; }
+  /* zwei Bilder: Text links, Bilder rechts daneben */
+  .hero--bilder { padding-top: 16px; }
+  .hero--bilder .hero__grid { grid-template-columns: minmax(0, 1.15fr) minmax(0, .85fr); gap: 24px; align-items: start; }
+  .hero--bilder .hero__media { order: 0; aspect-ratio: 5 / 4; max-width: none; margin: 0; }
+  .hero--bilder h1 { font-size: 30px; margin-bottom: 14px; }
+  .hero--bilder .lead { display: none; }
 }

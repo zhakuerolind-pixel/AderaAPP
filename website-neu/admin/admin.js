@@ -660,7 +660,7 @@
 
   /* ---------- Startseite ---------- */
   function kachel(x) {
-    return [txt(x, 'kicker', 'Kleine Zeile'), txt(x, 'titel', 'Titel'), area(x, 'text', 'Text'), txt(x, 'button', 'Button'),
+    return [txt(x, 'kicker', 'Kleine Zeile'), txt(x, 'titel', 'Titel', { hint: 'Erscheint auch im Fuss aller Seiten. Kurz halten, ein Wort.' }), area(x, 'text', 'Text'), txt(x, 'button', 'Button'),
       media(x, 'bild', 'Bild', 'image', { none: 'Kein Bild, es wird die Zeichnung gezeigt' }),
       txt(x, 'hinweis', 'Hinweis im Bild', { ph: 'z.B. Visualisierung', hint: 'Bei Renderings oder KI-Bildern «Visualisierung» eintragen. Bei eigenen Fotos leer lassen.' })];
   }
@@ -672,7 +672,7 @@
       grp('Oben', null, [txt(s, 'kicker', 'Kleine Zeile über dem Titel'), area(s, 'titel', 'Titel', { rows: 2 }), area(s, 'text', 'Text')]),
       grp('Kachel Haustechnik', 'Führt zur Seite der ' + NAME.haustechnik + '.', kachel(H)),
       grp('Kachel Immobilien', 'Führt zur Seite der ' + NAME.immobilien + '.', kachel(I)),
-      grp('Adresse unten', null, [txt(s, 'adresseTitel', 'Titel'), area(s, 'adresseText', 'Text')])
+      grp('Adresse unten', null, [txt(s, 'adresseTitel', 'Titel'), area(s, 'adresseText', 'Text', { hint: 'Der Text steht auch im Fuss von Impressum und Datenschutz.' })])
     ];
   }
 
@@ -778,7 +778,8 @@
     var phasen = s.medium === 'phasen';
     var anim = s.medium !== 'bilder' && s.medium !== 'video' && !phasen;
     if (anim) while (steps.length < 9) steps.push({ titel: '', text: '' });
-    var out = [aktiv(s), grp('Text', null, [txt(s, 'kicker', 'Kleine Zeile'), area(s, 'titel', 'Titel', { rows: 2 }), area(s, 'text', 'Text')])];
+    var out = [aktiv(s), grp('Text', null, [txt(s, 'kicker', 'Kleine Zeile'), area(s, 'titel', 'Titel', { rows: 2 }), area(s, 'text', 'Text'),
+      txt(s, 'menu', 'Name im Menü', { ph: 'Ablauf', hint: 'Menüpunkt und Link im Fuss zu diesem Abschnitt. Leer lassen: «Ablauf», oder der Name des Ablaufs, wenn unter dem Startbereich nur einer folgt.' })])];
     out.push(grp('Was beim Scrollen läuft', null, [
       pick(s, 'medium', 'Darstellung', [['animation', 'Gezeichnete Animation'], ['phasen', 'Bauphasen: Bilder, die ineinander überblenden'], ['bilder', 'Eigenes Video oder Fotos (Bildfolge)'], ['video', 'Video direkt (MP4)']], { redo: true }),
       phasen ? h('p', { class: 'fld__h', style: 'margin:-6px 0 14px', text: 'Die Bilder füllen beim Scrollen den ganzen Bildschirm. Jedes neue Bild wird über dem alten aufgedeckt, zum Beispiel von unten nach oben, als würde das Haus wachsen. Alle Bilder vom gleichen Standort aus und im gleichen Format (am besten 3:2, mindestens 1600 Pixel breit).' }) : null,
@@ -1129,6 +1130,10 @@
     var co = S.c[k], T = obj(co, 'team');
     return [aktiv(T), grp('Text', null, [txt(T, 'kicker', 'Kleine Zeile'), area(T, 'titel', 'Titel', { rows: 2 }), area(T, 'text', 'Text', { rows: 5 }),
       k === 'haustechnik' ? sw(co, 'logos', 'Logos suissetec und Lehrbetrieb zeigen') : null]),
+      grp('Bild', 'Freiwillig. Am PC steht es neben dem Text, am Handy darunter. Querformat 3:2.', [
+        media(T, 'bild', 'Bild', 'image', { none: 'Kein Bild' }),
+        txt(T, 'bildAlt', 'Bildbeschreibung', { ph: 'z.B. Wärmepumpen im Technikraum' }),
+        txt(T, 'bildHinweis', 'Hinweis im Bild', { ph: 'z.B. Foto', hint: 'Bei Bildern, die mit KI bearbeitet wurden, «Visualisierung» eintragen.' })]),
       listEd(T, 'personen', 'Personen', { item: 'Person', hint: 'Gezeigt wird nur der Name, ohne Foto. Leer lassen, wenn keine Personen gezeigt werden sollen.',
         title: function (it) { return it.name; }, make: function () { return { name: '', rolle: '' }; },
         fields: function (it) { return [txt(it, 'name', 'Name'), txt(it, 'rolle', 'Funktion')]; } })];

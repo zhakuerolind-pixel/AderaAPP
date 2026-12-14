@@ -280,12 +280,12 @@
       ];
     }
     var n = [{ href: '#angebot', t: 'Angebot' }];
-    if (co.story && co.story.aktiv && (!heroKapitel(co) || restKapitel(co).length)) n.push({ href: '#ablauf', t: 'Ablauf' });
+    if (co.story && co.story.aktiv && (!heroKapitel(co) || restKapitel(co).length)) n.push({ href: '#ablauf', t: String(co.story.menu || '').trim() || (heroKapitel(co) && restKapitel(co).length === 1 ? kapitelName(restKapitel(co)[0], 0) : 'Ablauf') });
     if (key === 'immobilien' && co.objekt3d && co.objekt3d.aktiv && list(co.objekt3d.wohnungen).length) n.push({ href: '#wohnungen', t: 'Wohnungen' });
     if (co.projekte && co.projekte.aktiv && list(co.projekte.liste).length) n.push({ href: '#projekte', t: key === 'immobilien' ? 'Referenzen' : 'Projekte' });
     if (key === 'immobilien' && hatObjekte(co)) n.push({ href: '#objekte', t: 'Objekte' });
     if (co.team && co.team.aktiv) n.push({ href: '#unternehmen', t: 'Unternehmen' });
-    if (co.jobs && co.jobs.aktiv) n.push({ href: '#jobs', t: 'Jobs' });
+    if (co.jobs && co.jobs.aktiv) n.push({ href: '#jobs', t: 'Stellen' });
     n.push({ href: '#kontakt', t: 'Kontakt' });
     return n;
   }
@@ -304,7 +304,7 @@
       '</div></header>' +
       '<nav class="mnav" id="mnav" aria-label="Navigation">' + items.map(function (x) { return '<a href="' + x.href + '">' + esc(x.t) + '</a>'; }).join('') +
       '<a class="btn" href="' + telHref(f.telefon) + '">' + icon('phone') + esc(f.telefon) + '</a>' +
-      (o ? '<p class="mnav__other">Auch an unserer Adresse: <a href="' + pageOf(other(key)) + '">' + esc(o.firma.name) + '</a></p>' : '') +
+      (o ? '<p class="mnav__other">Auch an dieser Adresse: <a href="' + pageOf(other(key)) + '">' + esc(o.firma.name) + '</a></p>' : '') +
       '</nav>';
   }
 
@@ -330,7 +330,7 @@
     return kapitelOf(co.story || {}).filter(function (k) { return k !== hk; });
   }
   function heroBtns(h, f) {
-    return '<div class="btns"><a class="btn" href="#kontakt">' + esc(h.button || 'Kontakt') + icon('arrow') + '</a>' +
+    return '<div class="btns"><a class="btn" href="#formular">' + esc(h.button || 'Kontakt') + icon('arrow') + '</a>' +
       '<a class="btn btn--ghost" href="' + telHref(f.telefon) + '">' + icon('phone') + esc(f.telefon) + '</a></div>';
   }
   function heroBuehne(co, k) {
@@ -429,11 +429,11 @@
       media = '<div class="hero__scene" data-still="' + key + '"><canvas aria-hidden="true"></canvas></div>';
     }
     var pts = lines(h.punkte);
-    return '<section class="hero' + (tr ? ' hero--tropfen' : '') + '"><div class="wrap hero__grid"><div class="hero__text">' +
+    return '<section class="hero' + (tr ? ' hero--tropfen' : (h.bild1 ? ' hero--bilder' : '')) + '"><div class="wrap hero__grid"><div class="hero__text">' +
       '<div class="rise">' + kicker(h.kicker) + '</div>' +
       (tr ? '<h1 class="geist">' + geistTitel(h.titel) + '</h1>' : '<h1 class="rise rise-1">' + esc(h.titel) + '</h1>') +
       '<p class="lead rise rise-2">' + esc(h.text) + '</p>' +
-      '<div class="btns rise rise-3"><a class="btn" href="#kontakt">' + esc(h.button || 'Kontakt') + icon('arrow') + '</a>' +
+      '<div class="btns rise rise-3"><a class="btn" href="#formular">' + esc(h.button || 'Kontakt') + icon('arrow') + '</a>' +
       '<a class="btn btn--ghost" href="' + telHref(f.telefon) + '">' + icon('phone') + esc(f.telefon) + '</a></div>' +
       (pts.length ? '<ul class="hero__points rise rise-4">' + pts.map(function (p) { return '<li>' + icon('check') + '<span>' + esc(p) + '</span></li>'; }).join('') + '</ul>' : '') +
       (co.story && co.story.aktiv ? '<a class="hero__scroll rise rise-4" href="#ablauf"><i aria-hidden="true"></i>' + esc(co.story.titel) + '</a>' : '') +
@@ -534,14 +534,21 @@
     }).join('') + '</div>' : '';
     /* Film zwischen den Bildern (Ordner mit film.json, werkzeuge/ki-medien.js filmteile) */
     var film = String(s.film || '').trim().replace(/\/+$/, '');
-    return '<div class="bau' + (auftakt ? ' bau--auftakt' : '') + (seite ? ' bau--seite' : '') + '" data-adera-bauablauf role="group" aria-label="' + esc((name ? 'Ablauf ' + name : 'Bauablauf') + ' in ' + n + ' Bildern') + '" style="--n:' + n + '"' +
+    return '<div class="bau' + (auftakt ? ' bau--auftakt' : '') + (seite ? ' bau--seite' : '') + '" data-adera-bauablauf role="group" aria-label="' + esc((name ? 'Ablauf ' + name : String(s.name || '').trim() || 'Bauablauf') + ' in ' + n + ' Bildern') + '" style="--n:' + n + '"' +
       (film ? ' data-film="' + esc(film) + '"' : '') + '>' +
       '<div class="bau__buehne">' + wahl + '<div class="bau__kamera">' +
       items.map(function (p, i) {
-        /* mit eigenem Startbild hat dieses den Vorrang */
-        var laden = (auftakt || seite) && i < 2 ? (i || startbild ? 'eager' : 'eager" fetchpriority="high') : 'lazy';
-        return '<figure class="bau__bild" data-art="' + (i ? artOf(p, i, n) : 'start') + '">' +
-          '<img src="' + esc(p.bild) + '"' + grossFassung(p) + ' alt="' + esc(p.alt || p.titel || '') + '" loading="' + laden + '" decoding="async">' +
+        /* Im Startbereich nur das erste Bild sofort (mit eigenem Startbild hat dieses den Vorrang), ohne Startbild die
+           ersten zwei. Alle anderen lädt initPhasen erst nach der Seite und wenn der Ablauf in die Nähe kommt (data-src):
+           in der festen Bühne gelten sonst alle Bilder als sichtbar und laden sofort mit. */
+        var spaeter = !((auftakt || seite) && (startbild ? i === 0 : i < 2));
+        var laden = spaeter ? 'lazy' : (startbild ? 'eager" fetchpriority="low' : (i ? 'eager' : 'eager" fetchpriority="high'));
+        var gf = grossFassung(p);
+        /* Bild, das im Ablauf wiederkommt (z.B. «Verkauft» = Bild 1): im Raster ohne Bewegung nur einmal (site.css) */
+        var wieder = items.slice(0, i).some(function (q) { return String(q.bild || '') === String(p.bild || ''); });
+        return '<figure class="bau__bild" data-art="' + (i ? artOf(p, i, n) : 'start') + '"' + (wieder ? ' data-wieder' : '') + '>' +
+          '<img ' + (spaeter ? 'data-' : '') + 'src="' + esc(p.bild) + '"' + (spaeter ? gf.replace(' srcset=', ' data-srcset=') : gf) +
+          ' alt="' + esc(p.alt || p.titel || '') + '" loading="' + laden + '" decoding="async">' +
           (notes[i] ? '<span class="bau__tag">' + esc(notes[i]) + '</span>' : '') +
           '<figcaption><b>' + pad(i + 1) + '</b> ' + esc(p.titel || '') + (p.text ? '<span>' + esc(p.text) + '</span>' : '') + '</figcaption></figure>';
       }).join('') +
@@ -553,12 +560,13 @@
       '<div class="bau__info">' +
       '<div class="bau__nr" aria-hidden="true"><span class="bau__ziffern">' + items.map(function (p, i) { return '<b class="bau__ziffer">' + zeichen(pad(i + 1)) + '</b>'; }).join('') + '</span><span class="bau__von">/ ' + pad(n) + '</span></div>' +
       '<div class="bau__phasen">' + items.map(function (p, i) {
-        return '<article class="bau__phase" aria-hidden="true"><h3 aria-label="' + esc(p.titel || '') + '"><span aria-hidden="true">' + zeichen(p.titel) + '</span></h3>' +
+        var hn = auftakt || seite ? 'h2' : 'h3';
+        return '<article class="bau__phase" aria-hidden="true"><' + hn + ' aria-label="' + esc(p.titel || '') + '"><span aria-hidden="true">' + zeichen(p.titel) + '</span></' + hn + '>' +
           (p.text ? '<p>' + esc(p.text) + '</p>' : '') +
-          (i === n - 1 && n > 1 && cta ? '<a class="btn" href="#kontakt"' + thema + '>' + esc(cta) + icon('arrow') + '</a>' : '') + '</article>';
+          (i === n - 1 && n > 1 && cta ? '<a class="btn" href="#formular"' + thema + '>' + esc(cta) + icon('arrow') + '</a>' : '') + '</article>';
       }).join('') + '</div>' +
       '<div class="bau__leiste">' + items.map(function (p, i) {
-        return '<button type="button" data-bau-ziel="' + i + '" aria-label="Phase ' + (i + 1) + ': ' + esc(p.titel || '') + '"><i><span></span></i><em>' + esc(p.titel || '') + '</em></button>';
+        return '<button type="button" data-bau-ziel="' + i + '" aria-label="Bild ' + (i + 1) + ': ' + esc(p.titel || '') + '"><i><span></span></i><em>' + esc(p.titel || '') + '</em></button>';
       }).join('') + '</div>' +
       '</div></div></div>';
   }
@@ -693,7 +701,7 @@
           pic(x.bild, x.alt || '', '(max-width: 700px) 92vw, 30vw') +
           (note || film ? '<span class="card__tag"' + (note ? '' : ' hidden') + '>' + esc(note) + '</span>' : '') + '</figure>' : '';
         return '<article class="card' + (bild ? ' card--bild' : '') + '">' + bild + '<div class="card__icon">' + icon(x.icon) + '</div><h3>' + esc(x.titel) + '</h3><p>' + esc(x.text) + '</p>' +
-          (x.thema ? '<a class="arrow-link" href="#kontakt" data-thema="' + esc(x.thema) + '">Anfrage stellen' + icon('arrow') + '</a>' : '') + '</article>';
+          (x.thema ? '<a class="arrow-link" href="#formular" data-thema="' + esc(x.thema) + '">Anfrage stellen' + icon('arrow') + '</a>' : '') + '</article>';
       }).join('') + '</div></div></section>';
   }
 
@@ -718,6 +726,12 @@
     var b = String(x.bild || ''), g = String(x.gross || '');
     return g && g.indexOf(b.replace(/\.[a-z0-9]+$/i, '') + '-') === 0 ? g : b;
   }
+  /* Bildtitel als Faktenzeile («Würenlingen · Mehrfamilienhaus · fertig 2024»): Umbruch nur zwischen den Teilen */
+  function fakten(t) {
+    var teile = String(t || '').split(/\s+·\s+/);
+    if (teile.length < 2) return esc(t);
+    return teile.map(function (x, i) { return '<span class="fakt">' + esc(x) + (i < teile.length - 1 ? ' ·' : '') + '</span>'; }).join(' ');
+  }
   function projects(co) {
     var P = co.projekte || {}, items = list(P.liste).filter(function (x) { return x.bild; });
     if (!P.aktiv || !items.length) return '';
@@ -725,11 +739,13 @@
       '<div class="wrap"><div class="sec-head"><div>' + kicker(P.kicker) + '<h2>' + esc(P.titel) + '</h2></div>' +
       '<div>' + (P.text ? '<p class="lead">' + esc(P.text) + '</p>' : '') +
       '<div class="hs__nav"><button type="button" data-hs="-1" aria-label="Zurück">' + icon('left') + '</button><button type="button" data-hs="1" aria-label="Weiter">' + icon('right') + '</button></div></div></div></div>' +
-      '<div class="hs__row" tabindex="0" aria-label="Projektfotos">' + items.map(function (x, i) {
+      '<div class="hs__row" tabindex="0" role="region" aria-label="' + esc(P.kicker || 'Projektfotos') + '">' + items.map(function (x, i) {
         var note = String(x.hinweis || '').trim();
-        return '<button type="button" class="hs__item" data-lb="' + i + '">' + pic(x.bild, x.alt || x.titel, '(max-width: 700px) 78vw, 30vw') +
+        /* Alt-Text nur, wenn er mehr sagt als der Titel darunter (sonst wird alles doppelt vorgelesen) */
+        var alt = x.alt && x.alt !== x.titel ? x.alt : '';
+        return '<button type="button" class="hs__item" data-lb="' + i + '">' + pic(x.bild, alt, '(max-width: 700px) 78vw, 30vw') +
           (note ? '<span class="hero__tag">' + esc(note) + '</span>' : '') +
-          '<span class="hs__cap">' + esc(x.titel) + '</span></button>';
+          '<span class="hs__cap">' + fakten(x.titel) + '</span></button>';
       }).join('') + '</div>' +
       '<div class="hs__bar" aria-hidden="true"><span></span></div>' +
       '</div></section>';
@@ -748,7 +764,7 @@
     var body;
     if (!items.length) {
       body = '<div class="empty"><div class="card__icon">' + icon('verkauf') + '</div><div><h3>' + esc(O.leerTitel) + '</h3><p>' + esc(O.leerText) + '</p></div>' +
-        '<a class="btn" href="#kontakt" data-thema="' + esc(themen(co)[0] || '') + '">Benachrichtigen lassen' + icon('arrow') + '</a></div>';
+        '<a class="btn" href="#formular" data-thema="' + esc(themen(co)[0] || '') + '">Benachrichtigen lassen' + icon('arrow') + '</a></div>';
     } else {
       body = '<div class="objs">' + items.map(function (x) {
         var facts = [['Zimmer', x.zimmer], ['Fläche', x.flaeche], ['Preis', x.preis], ['Bezug', x.bezug]].filter(function (p) { return p[1]; });
@@ -761,7 +777,7 @@
           '<div class="obj__body">' + (x.ort ? '<p class="obj__ort">' + esc(x.ort) + '</p>' : '') + '<h3>' + esc(x.titel) + '</h3>' +
           (facts.length ? '<div class="obj__facts">' + facts.map(function (p) { return '<span><b>' + p[0] + '</b>' + esc(p[1]) + '</span>'; }).join('') + '</div>' : '') +
           (x.text ? '<p>' + esc(x.text) + '</p>' : '') +
-          '<div class="btns"><a class="btn btn--sm" href="#kontakt" data-thema="' + esc('Objekt: ' + x.titel) + '">Anfragen</a>' +
+          '<div class="btns"><a class="btn btn--sm" href="#formular" data-thema="' + esc('Objekt: ' + x.titel) + '">Anfragen</a>' +
           (x.dokument ? '<a class="btn btn--sm btn--ghost" href="' + esc(x.dokument) + '" target="_blank" rel="noopener">' + icon('doc') + 'Dokumentation</a>' : '') +
           '</div></div></article>';
       }).join('') + '</div>';
@@ -784,11 +800,15 @@
     if (!T.aktiv) return '';
     var people = list(T.personen).filter(function (p) { return p.name; });
     var logos = co.logos ? '<div class="logos"><img src="assets/img/logo-suissetec.svg" alt="Mitglied bei suissetec" width="150" height="54"><img src="assets/img/vignette-lehrbetrieb.svg" alt="Lehrbetrieb" width="54" height="54"></div>' : '';
-    return '<section class="sec sec--soft" id="unternehmen"><div class="wrap team' + (people.length ? '' : ' team--ohne') + '"><div>' + kicker(T.kicker) + '<h2>' + esc(T.titel) + '</h2>' +
+    /* freiwilliges Bild (3:2): am PC neben dem Text, am Handy darunter (site.css «Unternehmen») */
+    var bild = String(T.bild || '').trim(), bh = String(T.bildHinweis || '').trim();
+    var fig = bild ? '<figure class="team__bild">' + pic(bild, String(T.bildAlt || '').trim() || altFor(co, bild), '(max-width: 860px) 92vw, (max-width: 1300px) 45vw, 600px') +
+      (bh ? '<span class="hero__tag">' + esc(bh) + '</span>' : '') + '</figure>' : '';
+    return '<section class="sec sec--soft" id="unternehmen"><div class="wrap team' + (people.length ? '' : bild ? ' team--bild' : ' team--ohne') + '"><div>' + kicker(T.kicker) + '<h2>' + esc(T.titel) + '</h2>' +
       (T.text ? '<p class="lead">' + esc(T.text) + '</p>' : '') + logos + '</div>' +
       (people.length ? '<div class="team__people">' + people.map(function (p) {
         return '<div class="person"><div><b>' + esc(p.name) + '</b>' + (String(p.rolle || '').trim() ? '<span>' + esc(p.rolle) + '</span>' : '') + '</div></div>';
-      }).join('') + '</div>' : '') +
+      }).join('') + '</div>' : '') + fig +
       '</div></section>';
   }
 
@@ -810,7 +830,7 @@
     return '<div class="contact__list">' +
       '<a href="' + telHref(f.telefon) + '">' + icon('phone') + '<span>' + esc(f.telefon) + (f.hinweis ? '<small>' + esc(f.hinweis) + '</small>' : '') + '</span></a>' +
       '<a href="' + esc(mailHref(f.email)) + '">' + icon('mail') + '<span>' + esc(f.email) + '</span></a>' +
-      '<a href="' + maps(f) + '" target="_blank" rel="noopener">' + icon('pin') + '<span>' + esc(f.strasse) + ', ' + esc(f.plz) + '&nbsp;' + esc(f.ort) + '<small>Route planen</small></span></a>' +
+      '<a href="' + maps(f) + '" target="_blank" rel="noopener">' + icon('pin') + '<span>' + esc(f.strasse) + ', ' + esc(f.plz) + '&nbsp;' + esc(f.ort) + '<small>Route planen<span class="sr"> (öffnet in neuem Fenster)</span></small></span></a>' +
       '</div>';
   }
   function contact(key, co) {
@@ -830,7 +850,7 @@
       '<div class="field"><label for="f-plz">PLZ</label><input id="f-plz" name="plz" inputmode="numeric" autocomplete="postal-code"></div>' +
       '<div class="field"><label for="f-ort">Ort</label><input id="f-ort" name="ort" autocomplete="address-level2"></div>' +
       '<div class="hp" aria-hidden="true"><label for="f-hp">Bitte leer lassen</label><input id="f-hp" name="hp_adera" tabindex="-1" autocomplete="off"></div>' +
-      '<div class="check form__full"><input id="f-dsg" type="checkbox" name="datenschutz" value="ja" required><label for="f-dsg">Ich habe die <a href="datenschutz.html#kontaktformular" target="_blank" rel="noopener">Datenschutzerklärung</a> gelesen.*</label></div>' +
+      '<div class="check form__full"><input id="f-dsg" type="checkbox" name="datenschutz" value="ja" required><label for="f-dsg">Ich habe die <a href="datenschutz.html#kontaktformular" target="_blank" rel="noopener">Datenschutzerklärung<span class="sr"> (öffnet in neuem Fenster)</span></a> gelesen.*</label></div>' +
       '</div>' +
       '<div class="form__foot"><button class="btn" type="submit">' + icon('arrow') + 'Anfrage senden</button><span class="soft">*Pflichtfelder</span></div>' +
       '<p class="form__msg" role="status" hidden></p>' +
@@ -845,20 +865,21 @@
     if (!co) {
       var H = C.haustechnik, I = C.immobilien;
       var box = function (k, c) {
-        return '<div><h4>' + esc(c.firma.name) + '</h4>' + addr(c.firma) + '<ul class="ftr__links"><li><a href="' + telHref(c.firma.telefon) + '">' + esc(c.firma.telefon) + '</a></li>' +
+        return '<div><h2 class="ftr__titel">' + esc((C.start[k] || {}).titel || c.firma.name) + '</h2>' + addr(c.firma) + '<ul class="ftr__links"><li><a href="' + telHref(c.firma.telefon) + '">' + esc(c.firma.telefon) + '</a></li>' +
           '<li><a href="' + esc(mailHref(c.firma.email)) + '">' + esc(c.firma.email) + '</a></li><li><a href="' + pageOf(k) + '">Zur Website</a></li></ul></div>';
       };
+      /* Startseite: der Adresstext steht schon im Kontakt darüber */
       return '<footer class="ftr" id="fuss"><div class="wrap"><div class="ftr__grid ftr__grid--start"><div>' + brandLink(null, startOf(), 'Adera, zur Startseite') +
-        '<p>' + esc(C.start.adresseText) + '</p></div>' + box('haustechnik', H) + box('immobilien', I) + '</div>' +
+        (PAGE !== 'start' && C.start.adresseText ? '<p>' + esc(C.start.adresseText) + '</p>' : '') + '</div>' + box('haustechnik', H) + box('immobilien', I) + '</div>' +
         '<div class="ftr__bottom"><span>© ' + year + ' ' + esc(H.firma.name) + ' und ' + esc(I.firma.name) + '</span>' + legalLinks() + '</div></div></footer>';
     }
     var f = co.firma, o = C[other(key)];
     /* Spalten: Firma mit Adresse | ihr Kontakt | Seite | Schwesterfirma (site.css «Fuss») */
     return '<footer class="ftr" id="fuss"><div class="wrap"><div class="ftr__grid">' +
       '<div>' + brandLink(co, pageOf(key), f.name) + addr(f) + '</div>' +
-      '<div><h4>Kontakt</h4><ul class="ftr__links"><li><a href="' + telHref(f.telefon) + '">' + esc(f.telefon) + '</a>' + (f.hinweis ? '<small>' + esc(f.hinweis) + '</small>' : '') + '</li><li><a href="' + esc(mailHref(f.email)) + '">' + esc(f.email) + '</a></li></ul></div>' +
-      '<div><h4>Seite</h4><ul class="ftr__links">' + navItems(key, co).map(function (x) { return '<li><a href="' + x.href + '">' + esc(x.t) + '</a></li>'; }).join('') + '</ul></div>' +
-      '<div><h4>Auch an dieser Adresse</h4><a class="ftr__sister" href="' + pageOf(other(key)) + '"><small>Schwesterfirma</small><b>' + esc(o.firma.name) + '</b><span>' + esc(C.start[other(key)] ? C.start[other(key)].titel : '') + '</span></a></div>' +
+      '<div><h2 class="ftr__titel">Kontakt</h2><ul class="ftr__links"><li><a href="' + telHref(f.telefon) + '">' + esc(f.telefon) + '</a>' + (f.hinweis ? '<small>' + esc(f.hinweis) + '</small>' : '') + '</li><li><a href="' + esc(mailHref(f.email)) + '">' + esc(f.email) + '</a></li></ul></div>' +
+      '<div><h2 class="ftr__titel">Inhalt</h2><ul class="ftr__links">' + navItems(key, co).map(function (x) { return '<li><a href="' + x.href + '">' + esc(x.t) + '</a></li>'; }).join('') + '</ul></div>' +
+      '<div><h2 class="ftr__titel">Auch an dieser Adresse</h2><a class="ftr__sister" href="' + pageOf(other(key)) + '"><small>Schwesterfirma</small><b>' + esc(o.firma.name) + '</b><span>' + esc(C.start[other(key)] ? C.start[other(key)].titel : '') + '</span></a></div>' +
       '</div><div class="ftr__bottom"><span>© ' + year + ' ' + esc(f.name) + '</span>' + legalLinks() + '</div></div></footer>';
   }
 
@@ -880,10 +901,10 @@
       /* mit Bild: Foto oder Visualisierung (mit Hinweis), sonst die Zeichnung */
       var hw = String(t.hinweis || '').trim();
       var szene = t.bild
-        ? '<div class="door__scene door__scene--foto">' + pic(t.bild, altFor(co, t.bild) || (t.alt && typeof t.alt === 'object' ? String(t.alt[t.bild] || '') : ''), '(max-width: 900px) 100vw, 50vw', false, true) +
+        ? '<div class="door__scene door__scene--foto">' + pic(t.bild, altFor(co, t.bild) || (t.alt && typeof t.alt === 'object' ? String(t.alt[t.bild] || '') : ''), '(max-width: 900px) 100vw, 50vw', true, true) +
           (hw ? '<span class="hero__tag">' + esc(hw) + '</span>' : '') + '</div>'
         : '<div class="door__scene" data-door="' + k + '"><canvas aria-hidden="true"></canvas></div>';
-      return '<a class="door" href="' + pageOf(k) + '" style="' + brandStyle(co.design) + '">' + szene +
+      return '<a class="door' + (t.bild ? ' door--foto' : '') + '" data-firma="' + k + '" href="' + pageOf(k) + '" style="' + brandStyle(co.design) + '">' + szene +
         '<div class="door__body">' + kicker(t.kicker) + '<h2>' + esc(t.titel) + '</h2><p>' + esc(t.text) + '</p>' +
         '<span class="door__go">' + esc(t.button) + icon('arrow') + '</span></div></a>';
     };
@@ -945,6 +966,18 @@
     var hdr = D.querySelector('.hdr');
     if (!hdr) return;
     var last = W.scrollY, ticking = false;
+    /* Menü: den Abschnitt markieren, der die Linie bei 35 % der Fensterhöhe kreuzt */
+    var spy = [].slice.call(hdr.querySelectorAll('.nav a[href^="#"]')).map(function (a) {
+      return { a: a, s: D.getElementById(a.getAttribute('href').slice(1)) };
+    }).filter(function (x) { return x.s; });
+    function spyUpd() {
+      var linie = W.innerHeight * 0.35, cur = null;
+      spy.forEach(function (x) { var r = x.s.getBoundingClientRect(); if (r.top <= linie && r.bottom > linie) cur = x; });
+      spy.forEach(function (x) {
+        x.a.classList.toggle('is-current', x === cur);
+        if (x === cur) x.a.setAttribute('aria-current', 'true'); else x.a.removeAttribute('aria-current');
+      });
+    }
     function upd() {
       ticking = false;
       var y = W.scrollY;
@@ -954,21 +987,28 @@
         else if (y < last - 4 || y <= 360) hdr.classList.remove('is-hidden');
       }
       last = y;
+      if (spy.length) spyUpd();
     }
     on(W, 'scroll', function () { if (!ticking) { ticking = true; requestAnimationFrame(upd); } }, { passive: true });
     upd();
     var b = hdr.querySelector('.burger'), m = D.getElementById('mnav');
     if (!b || !m) return;
+    /* offenes Handy-Menü: Inhalt und Fuss dahinter sind für Tab und Screenreader gesperrt */
+    var dahinter = [D.getElementById('inhalt'), D.getElementById('fuss')].filter(Boolean);
     function setNav(o) {
       b.setAttribute('aria-expanded', String(o));
       m.classList.toggle('is-open', o);
       BODY.classList.toggle('nav-open', o);
       BODY.style.overflow = o ? 'hidden' : '';
+      dahinter.forEach(function (el) { el.inert = o; });
       if (o) hdr.classList.remove('is-hidden');
     }
     on(b, 'click', function () { setNav(b.getAttribute('aria-expanded') !== 'true'); });
     on(m, 'click', function (e) { if (e.target.closest('a')) setNav(false); });
     on(D, 'keydown', function (e) { if (e.key === 'Escape' && BODY.classList.contains('nav-open')) { setNav(false); b.focus(); } });
+    /* Fenster breiter als das Handy-Menü (site.css, 1080 px): Menü schliessen, sonst bleibt der Inhalt gesperrt */
+    var breit = W.matchMedia ? W.matchMedia('(min-width: 1081px)') : null;
+    if (breit && breit.addEventListener) on(breit, 'change', function () { if (breit.matches && BODY.classList.contains('nav-open')) setNav(false); });
   }
 
   /* Bild über ganze Fläche (Bildfolge, Video) */
@@ -1385,7 +1425,7 @@
      Jede neue Phase kommt Teil für Teil dazu, wie bei einem Zeitraffer.
      Ganze Seite (bau--seite): Die Bühne steht fest hinter allen Abschnitten. Zwischen den Abschnitten sind Fenster
      offen, in jedem Fenster kommt ein Schritt dazu. Solange ein Abschnitt den Bau verdeckt, steht der Bau still. */
-  var FENSTER = 90;   /* Höhe eines Fensters pro Schritt, in Prozent der Bildschirmhöhe */
+  var FENSTER = 100;   /* Höhe eines Fensters pro Schritt, in Prozent der Bildschirmhöhe (so hoch wie die Bühne: die Karte wird nicht abgeschnitten) */
   function initPhasen() {
     var mq = W.matchMedia ? W.matchMedia('(prefers-reduced-motion: no-preference)') : null;
     var SVH = W.CSS && CSS.supports && CSS.supports('height', '1svh') ? 'svh' : 'vh';
@@ -1401,6 +1441,7 @@
       var hinweisEl = bereich.querySelector('.bau__hinweis[data-hinweise]'), hinweise = null;
       if (hinweisEl) { try { hinweise = JSON.parse(hinweisEl.getAttribute('data-hinweise')); } catch (e) { hinweise = null; } }
       var auftakt = bereich.classList.contains('bau--auftakt'), seite = bereich.classList.contains('bau--seite');
+      var infoKarte = bereich.querySelector('.bau__info'), hinweisBau = bereich.querySelector('.bau__hinweis');
       /* WebGL erst, wenn der Ablauf in die Nähe kommt; bei mehreren Abläufen pro Seite spart das Speicher */
       var glc = bereich.querySelector('.bau__gl'), einbau = null, glVersucht = false, weit = true, kartenGL = {}, glKey = '', masse = '';
       function glBereit() {
@@ -1429,12 +1470,14 @@
         if (!iw || !ih || !cw || !ch) return null;
         if (!fokus) {
           var op = (W.getComputedStyle(im).objectPosition || '50% 50%').split(' ');
-          fokus = [parseFloat(op[0]) / 100 || 0.5, parseFloat(op[1] || op[0]) / 100 || 0.5];
+          fokus = [prozent(op[0]), prozent(op[1] || op[0])];
         }
         var s = Math.max(cw / iw, ch / ih);
         return { s: s, iw: iw, ih: ih, cw: cw, ch: ch, ox: (cw - iw * s) * fokus[0], oy: (ch - ih * s) * fokus[1] };
       }
       function bereit(im) { return im && im.complete && im.naturalWidth > 0; }
+      /* «0%» ist ein gültiger Ausschnitt (oben oder links), nur Unlesbares wird zur Mitte */
+      function prozent(v) { var x = parseFloat(v) / 100; return isNaN(x) ? 0.5 : x; }
       /* WebGL: welches Bildpaar, wie weit? Neue Teile erscheinen dort, wo sie eingebaut werden. */
       function glZeichnen(phase) {
         if (n < 2) return false;
@@ -1468,6 +1511,8 @@
       var filmPfad = bereich.getAttribute('data-film') || '', filmCv = bereich.querySelector('.bau__film'), film = null;
       if (/^(?:[a-z][a-z0-9+.-]*:|\/\/)/i.test(filmPfad)) filmPfad = '';
       function sparen() { var c = W.navigator && navigator.connection; return !!(c && c.saveData); }
+      /* Film vorhanden (oder noch am Laden): dann kein WebGL, siehe zeichnen() */
+      function filmKommt() { return !!(filmPfad && filmCv && W.fetch && !sparen() && !(film && film.aus)); }
       var filmWartet = false;
       function filmStart() {
         if (film || !filmPfad || !filmCv || !W.fetch || sparen()) return;
@@ -1477,12 +1522,14 @@
           return;
         }
         film = { m: null, bild: {}, warte: [], laeuft: 0, plan: '', reihen: {} };
+        var f0 = film;
+        function ohneFilm() { f0.aus = true; einplanen(); }   /* kein Film: wieder mit WebGL (filmKommt) */
         fetch(filmPfad + '/film.json', { cache: 'no-cache' }).then(function (r) { return r.ok ? r.json() : null; }).then(function (m) {
           var bz = m && (Array.isArray(m.bilder) ? m.bilder : [m.bilder]);
-          if (!m || !(m.teile > 0) || !m.d || !bz.length || !bz.every(function (x) { return x > 1; }) || (bz.length > 1 && bz.length < m.teile)) return;
+          if (!m || !(m.teile > 0) || !m.d || !bz.length || !bz.every(function (x) { return x > 1; }) || (bz.length > 1 && bz.length < m.teile)) return ohneFilm();
           film.m = m;
           einplanen();
-        }).catch(function () { /* ohne Film */ });
+        }).catch(ohneFilm);
       }
       /* Ladereihenfolge in einem Teil: Anfang, Ende, Mitte, dann immer feiner */
       function filmReihe(B) {
@@ -1506,7 +1553,11 @@
           (function (b) {
             var im = new Image();
             im.decoding = 'async';
-            im.onload = function () { film.laeuft--; b.laedt = false; if (!b.weg) { b.im = im; b.ok = true; einplanen(); } filmPumpe(); };
+            /* erst nach dem Dekodieren verwenden, sonst dekodiert drawImage im Hauptthread (Ruckeln beim Scrollen) */
+            im.onload = function () {
+              function da() { film.laeuft--; b.laedt = false; if (!b.weg) { b.im = im; b.ok = true; einplanen(); } filmPumpe(); }
+              if (im.decode) im.decode().then(da, da); else da();
+            };
             im.onerror = function () { film.laeuft--; b.laedt = false; b.fehler = true; filmPumpe(); };
             im.src = filmUrl(b);
           })(b);
@@ -1553,7 +1604,7 @@
         if (!cw || !ch) return false;
         if (!fokus) {
           var op = (W.getComputedStyle(imgs[0]).objectPosition || '50% 50%').split(' ');
-          fokus = [parseFloat(op[0]) / 100 || 0.5, parseFloat(op[1] || op[0]) / 100 || 0.5];
+          fokus = [prozent(op[0]), prozent(op[1] || op[0])];
         }
         var satz = filmSatz(cw, ch);
         /* in der Ruhe nach einem Schritt: den nächsten Teil vorbereiten */
@@ -1664,6 +1715,17 @@
           buehne.style.visibility = nah ? '' : 'hidden';
           bereich.classList.toggle('ist-los', y > tab.los0 + vh * 0.3);
           if (!nah) return;
+          /* Karte ausblenden, sobald ein Abschnitt über sie fährt (sonst halb abgeschnitten) */
+          if (infoKarte) { var ik = infoKarte.getBoundingClientRect(); bereich.classList.toggle('info-zu', tab.zu(y + ik.top, y + ik.bottom, false) > 1); }
+          /* Hinweis an den oberen Rand des offenen Fensters, sonst liegt er unter dem Abschnitt darüber */
+          if (hinweisBau) {
+            var kopf = D.querySelector('.hdr'), ob = kopf ? Math.max(0, kopf.getBoundingClientRect().bottom) : 0, hy = null;
+            fenster.forEach(function (el) {
+              var fr = el.getBoundingClientRect(), a = Math.max(fr.top - (parseFloat(W.getComputedStyle(el).marginTop) || 0), ob), b = Math.min(fr.top, vh);
+              if (hy === null && b - a > 60) hy = a + 12;
+            });
+            hinweisBau.style.top = hy === null ? '' : Math.round(hy) + 'px';
+          }
           anteil = tab.anteil(y);
         } else {
           var r = bereich.getBoundingClientRect(), strecke = r.height - buehne.offsetHeight;
@@ -1687,7 +1749,9 @@
         filmStart();
         var f = filmZeichnen(phase), g = false;
         bereich.toggleAttribute('data-film-an', f);
-        if (!f) {
+        /* Mit Film kein WebGL: in der Ruhe stehen die scharfen Bilder selbst, fehlt ein Filmbild, deckt die Maske auf.
+           Spart die Einbau-Karte (getImageData, 100–400 ms pro Bildpaar) und das Hochladen der Bilder in die Grafikkarte. */
+        if (!f && !filmKommt()) {
           /* Ebene vor dem Zeichnen einblenden, sonst misst sie 0 px und zeigt beim Sprung in den Ablauf nur eine Farbfläche */
           var glOk = glBereit();
           if (glOk && !bereich.hasAttribute('data-gl')) bereich.setAttribute('data-gl', '');
@@ -1741,6 +1805,31 @@
       on(W, 'pageshow', einplanen);
       if (mq && mq.addEventListener) on(mq, 'change', modus);
       imgs.forEach(function (im) { if (im && !im.complete) on(im, 'load', einplanen); });
+      /* Bilder mit data-src (phasen): erst nach der Seite laden, und wenn der Ablauf in die Nähe kommt */
+      var spaet = imgs.filter(function (im) { return im && im.hasAttribute('data-src'); });
+      if (spaet.length) {
+        var nachladen = function () {
+          var los = function () {
+            spaet.forEach(function (im) {
+              if (!im.hasAttribute('data-src')) return;
+              on(im, 'load', einplanen);
+              if (im.hasAttribute('data-srcset')) im.setAttribute('srcset', im.getAttribute('data-srcset'));
+              im.src = im.getAttribute('data-src');
+              im.removeAttribute('data-src'); im.removeAttribute('data-srcset');
+            });
+          };
+          if (!('IntersectionObserver' in W)) { los(); return; }
+          var io2 = new IntersectionObserver(function (en) {
+            if (!en.some(function (e) { return e.isIntersecting; })) return;
+            io2.disconnect();
+            los();
+          }, { rootMargin: '150% 0px' });
+          io2.observe(seite ? buehne : bereich);
+          offs.push(function () { io2.disconnect(); });
+        };
+        if (D.readyState === 'complete') nachladen(); else on(W, 'load', nachladen);
+        on(W, 'beforeprint', function () { spaet.forEach(function (im) { if (im.hasAttribute('data-src')) { im.src = im.getAttribute('data-src'); im.removeAttribute('data-src'); } }); });
+      }
       if (seite) {
         /* Abschnitte werden höher oder tiefer (Bilder, Schrift geladen): neu messen */
         var haupt = D.getElementById('inhalt');
@@ -2023,7 +2112,7 @@
         (facts.length ? '<dl>' + facts.map(function (p) { return '<div><dt>' + esc(p[0]) + '</dt><dd>' + esc(p[1]) + '</dd></div>'; }).join('') + '</dl>' : '') +
         (w.text ? '<p class="h3d__txt">' + esc(w.text) + '</p>' : '') +
         '<div class="h3d__btns"><button class="btn btn--sm btn--ghost" type="button" data-h3d-naeher>' + (b.length ? 'Bilder ansehen' : Z.nah ? 'Zurück zum Geschoss' : 'Näher ansehen') + '</button>' +
-        '<a class="btn btn--sm" href="#kontakt" data-thema="' + esc(d.art === 'kauf' ? 'Wohnung oder Haus kaufen' : 'Wohnung mieten') + '" data-nachricht="' + esc(nachricht) + '">' + (x.st === 'vergeben' ? 'Ähnliche anfragen' : 'Besichtigung anfragen') + '</a></div>';
+        '<a class="btn btn--sm" href="#formular" data-thema="' + esc(d.art === 'kauf' ? 'Wohnung oder Haus kaufen' : 'Wohnung mieten') + '" data-nachricht="' + esc(nachricht) + '">' + (x.st === 'vergeben' ? 'Ähnliche anfragen' : 'Besichtigung anfragen') + '</a></div>';
       karte.hidden = false;
     }
     function ui(z) {
@@ -2192,14 +2281,27 @@
     var sec = D.querySelector('.hs');
     if (!sec) return;
     var row = sec.querySelector('.hs__row'), bar = sec.querySelector('.hs__bar span'), dist = 0;
+    var sticky = sec.querySelector('.hs__sticky'), ROOT = D.documentElement;
     function pinned() { return W.innerWidth >= 960 && W.innerHeight >= 600 && !REDUCED; }
     function layout() {
       var p = pinned();
       sec.classList.toggle('is-pinned', p);
       row.style.transform = '';
-      if (!p) { sec.style.height = ''; return; }
-      dist = Math.max(0, row.scrollWidth - W.innerWidth);
-      sec.style.height = (W.innerHeight + dist) + 'px';
+      if (p) {
+        /* Strecke, bis das letzte Foto am rechten Inhaltsrand steht (Polster rechts = --rand) */
+        var last = row.lastElementChild, rr = row.getBoundingClientRect();
+        var pad = parseFloat(W.getComputedStyle(row).paddingRight) || 0;
+        dist = last ? Math.max(0, Math.round(last.getBoundingClientRect().right + pad - rr.right)) : 0;
+        /* passen alle Fotos auf den Bildschirm, klebt nichts */
+        if (dist < 48) { p = false; sec.classList.remove('is-pinned'); }
+      }
+      if (!p) { sec.style.height = ''; ROOT.style.removeProperty('--hs-frei'); upd(); return; }
+      /* Scroll-Strecke wächst mit der Zahl der Fotos: die Fotos laufen doppelt so schnell wie die Seite,
+         höchstens drei Bildschirmhöhen (bei sehr vielen Fotos laufen sie dann etwas schneller) */
+      sec.style.height = Math.round(W.innerHeight + Math.min(dist / 2, W.innerHeight * 3)) + 'px';
+      /* frei über dem Titel (der Inhalt steht in der Mitte); site.css zieht das vom Abstand zu den Nachbarn ab */
+      var frei = sticky.firstElementChild ? sticky.firstElementChild.getBoundingClientRect().top - sticky.getBoundingClientRect().top : 0;
+      ROOT.style.setProperty('--hs-frei', Math.max(0, Math.round(frei)) + 'px');
       upd();
     }
     function upd() {
@@ -2227,10 +2329,21 @@
       e.preventDefault();
       row.scrollBy({ left: (e.key === 'ArrowRight' ? 1 : -1) * row.clientWidth * 0.8, behavior: REDUCED ? 'auto' : 'smooth' });
     });
+    /* Tastatur in der klebenden Galerie: Der Browser würde die Bühne zur Seite schieben (Titel weg, Fotos halb).
+       Stattdessen die Seite so weit scrollen, dass das Foto mit dem Fokus in der Mitte steht. */
+    on(row, 'focusin', function (e) {
+      var item = e.target.closest && e.target.closest('.hs__item');
+      if (!item || !sec.classList.contains('is-pinned')) return;
+      sticky.scrollLeft = 0;
+      var x = item.getBoundingClientRect().left - row.getBoundingClientRect().left + item.offsetWidth / 2 - W.innerWidth / 2;
+      var k = dist ? clamp(x / dist, 0, 1) : 0;
+      W.scrollTo({ top: sec.getBoundingClientRect().top + W.scrollY + k * (sec.offsetHeight - W.innerHeight), behavior: 'instant' });
+    });
+    on(sticky, 'scroll', function () { if (sticky.scrollLeft) sticky.scrollLeft = 0; });
+    offs.push(function () { ROOT.style.removeProperty('--hs-frei'); });
     var P = (C[PAGE] && C[PAGE].projekte) || {};
     var items = list(P.liste).filter(function (x) { return x.bild; }).map(function (x) {
-      var note = String(x.hinweis || '').trim();
-      return { bild: projektGross(x), titel: (x.titel || '') + (note ? ' · ' + note : ''), alt: x.alt || '' };
+      return { bild: projektGross(x), titel: x.titel || '', hinweis: String(x.hinweis || '').trim(), alt: x.alt || '' };
     });
     on(row, 'click', function (e) { var b = e.target.closest('[data-lb]'); if (b) lightbox(items, +b.getAttribute('data-lb'), b); });
     layout();
@@ -2260,6 +2373,15 @@
         if (e.key === 'ArrowLeft') show(LB._i - 1);
         if (e.key === 'ArrowRight') show(LB._i + 1);
       });
+      /* Handy: wischen blättert */
+      var x0 = null, y0 = 0;
+      LB.addEventListener('touchstart', function (e) { x0 = e.touches.length === 1 ? e.touches[0].clientX : null; y0 = e.touches[0].clientY; }, { passive: true });
+      LB.addEventListener('touchend', function (e) {
+        if (x0 === null || !LB.classList.contains('is-open')) return;
+        var t = e.changedTouches[0], dx = t.clientX - x0, dy = t.clientY - y0;
+        x0 = null;
+        if (Math.abs(dx) > 50 && Math.abs(dx) > 1.5 * Math.abs(dy)) LB._show(LB._i + (dx < 0 ? 1 : -1));
+      }, { passive: true });
     }
     function show(k) {
       var n = LB._items.length;
@@ -2267,13 +2389,18 @@
       var it = LB._items[LB._i], img = LB.querySelector('img');
       img.src = bigSrc(it.bild);
       img.alt = it.alt || it.titel || '';
-      LB.querySelector('figcaption').textContent = it.titel || '';
+      /* Titel als Faktenzeile, der Hinweis («Foto», «Visualisierung») als eigenes Schild dahinter */
+      LB.querySelector('figcaption').innerHTML = fakten(it.titel) + (it.hinweis ? ' <span class="lb__tag">' + esc(it.hinweis) + '</span>' : '');
+      LB.setAttribute('aria-label', [it.titel, it.hinweis].filter(Boolean).join(', ') || 'Projektfoto');
     }
-    function close() { LB.classList.remove('is-open'); BODY.style.overflow = ''; if (LB._from) LB._from.focus(); }
-    LB._items = items; LB._from = from;
+    /* offen: die Seite dahinter ist für Tastatur und Screenreader gesperrt (der Fokus bleibt in der Grossansicht) */
+    function sperren(an) { var app = D.getElementById('app'); if (app) app.inert = an; }
+    function close() { LB.classList.remove('is-open'); BODY.style.overflow = ''; sperren(false); if (LB._from) LB._from.focus(); }
+    LB._items = items; LB._from = from; LB._show = show;
     show(i);
     LB.classList.add('is-open');
     BODY.style.overflow = 'hidden';
+    sperren(true);
     LB.querySelector('.lb__close').focus();
   }
 
@@ -2290,18 +2417,44 @@
         var href = 'mailto:' + f.email + '?subject=' + encodeURIComponent('Anfrage: ' + (get('thema') || 'Website')) + '&body=' + encodeURIComponent(body);
         say('err', esc(reason || 'Die Anfrage konnte nicht gesendet werden.') + ' Sie können uns auch direkt schreiben: <a href="' + esc(href) + '">E-Mail an ' + esc(f.email) + '</a> oder anrufen: <a href="' + telHref(f.telefon) + '">' + esc(f.telefon) + '</a>.');
       }
-      on(form, 'input', function (e) { var box = e.target.closest('.field, .check'); if (box) box.classList.remove('is-error'); });
+      /* Fehler am Feld: roter Rand, Text darunter, für Screenreader aria-invalid und aria-describedby. Leerer Text: weg. */
+      function fehler(el, text) {
+        var box = el.closest('.field, .check');
+        if (!box) return;
+        var p = box.querySelector('.field__fehler');
+        box.classList.toggle('is-error', !!text);
+        if (text) {
+          if (!p) { p = D.createElement('p'); p.className = 'field__fehler'; p.id = el.id + '-fehler'; box.appendChild(p); }
+          p.textContent = text;
+          el.setAttribute('aria-invalid', 'true');
+          el.setAttribute('aria-describedby', p.id);
+        } else {
+          if (p) p.parentNode.removeChild(p);
+          el.removeAttribute('aria-invalid');
+          el.removeAttribute('aria-describedby');
+        }
+      }
+      function korrigiert(e) { if (e.target.closest && e.target.closest('.field, .check')) fehler(e.target, ''); }
+      on(form, 'input', korrigiert);
+      on(form, 'change', korrigiert);   /* Häkchen */
       on(form, 'submit', function (e) {
         e.preventDefault();
         var first = null;
         [].forEach.call(form.querySelectorAll('[required]'), function (el) {
           var v = String(el.value || '').trim();
-          var bad = el.type === 'checkbox' ? !el.checked : (!v || (el.type === 'email' && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v)));
-          var box = el.closest('.field, .check');
-          if (box) box.classList.toggle('is-error', bad);
-          if (bad && !first) first = el;
+          var leer = el.type === 'checkbox' ? !el.checked : !v;
+          var falsch = !leer && el.type === 'email' && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v);
+          fehler(el, leer ? (el.type === 'checkbox' ? 'Bitte bestätigen Sie, dass Sie die Datenschutzerklärung gelesen haben.' : 'Bitte ausfüllen.')
+            : falsch ? 'Bitte prüfen Sie die E-Mail-Adresse, zum Beispiel name@beispiel.ch.' : '');
+          if ((leer || falsch) && !first) first = el;
         });
-        if (first) { first.focus(); say('err', 'Bitte füllen Sie die markierten Felder aus.'); return; }
+        if (first) {
+          /* Feld mit Fehler in die Mitte holen (nicht unter den Kopf) */
+          first.focus({ preventScroll: true });
+          (first.closest('.field, .check') || first).scrollIntoView({ block: 'center', behavior: REDUCED ? 'auto' : 'smooth' });
+          say('err', 'Bitte prüfen Sie die markierten Felder.');
+          return;
+        }
         if (PREVIEW || DEMO) { say('ok', 'Vorschau: Hier wird nichts gesendet. Auf der richtigen Website geht die Anfrage an ' + esc(f.email) + '.'); return; }
         btn.disabled = true;
         var fd = new FormData(form);
@@ -2395,7 +2548,7 @@
   function filmeErlaubt() {
     if (REDUCED || (RUHIG && RUHIG.matches)) return false;
     var nc = navigator.connection;
-    if (nc && nc.saveData) return false;
+    if (nc && (nc.saveData || /2g|3g/.test(nc.effectiveType || ''))) return false;   /* Datensparen, langsame Verbindung */
     var v = D.createElement('video');
     return !!(v.canPlayType && v.canPlayType('video/mp4'));
   }
@@ -2442,20 +2595,22 @@
      Hochformat: der Film fürs Handy (fehlt er, der fürs Querformat). Dreht man das Gerät, wird nur neu geladen,
      wenn es ein anderer Film ist. Ohne Schleife bleibt am Schluss das letzte Bild stehen. Ohne Autoplay, bei
      «Bewegung reduzieren» und beim Datensparen bleibt das Bild mit seinem eigenen Hinweis.
-     Bauablauf über die ganze Seite: Der Film läuft nur ganz oben. Beim Scrollen blendet er in 0,3 s aus (darunter
-     steht das Startbild = erstes Bild vom Ablauf), oben wieder ein und läuft weiter.
+     Bauablauf über die ganze Seite: wie beim Startbereich mit Foto; der Film läuft, solange der Startbereich zu sehen ist.
+     Der Film startet erst nach dem Laden der Seite (das Startbild kommt zuerst).
      Startbild ohne Film (Startbereich mit Foto): langsamer Zoom über 20 s (hero--zoom), nicht in der Vorschau im Admin
      (dort wird bei jeder Änderung neu aufgebaut, das Bild spränge jedes Mal zurück). */
   function initStartfilm() {
     [].forEach.call(D.querySelectorAll('.hero__start'), function (fig) {
-      var held = fig.closest('.hero'), foto = !!held && held.classList.contains('hero--foto'), seite = !!held && held.classList.contains('hero--seite');
+      var held = fig.closest('.hero'), foto = !!held && held.classList.contains('hero--foto');
       var quer = fig.getAttribute('data-film') || '', hoch = fig.getAttribute('data-film-handy') || quer;
       function zoom(z) { if (foto && !PREVIEW) held.classList.toggle('hero--zoom', z); }
       if (!(quer || hoch) || !filmeErlaubt()) { zoom(true); return; }
       var img = fig.querySelector('img'), sb = fig.querySelector('source'), tag = fig.querySelector('.hero__start-hinweis');
       var bild = img ? img.getAttribute('src') : '', bildHoch = sb ? sb.getAttribute('srcset') : '';
       var mqHoch = W.matchMedia ? W.matchMedia('(orientation: portrait)') : null;
-      var v = null, sichtbar = !('IntersectionObserver' in W), oben = W.scrollY <= 2, aus = false, tPause = 0;
+      var v = null, sichtbar = !('IntersectionObserver' in W), aus = false, tPause = 0;
+      /* erst nach dem Laden der Seite: sonst teilt sich der Film die Leitung mit dem Startbild (Handy: Bild viel später) */
+      var geladen = D.readyState === 'complete';
       function istHoch() { return !!(mqHoch && mqHoch.matches); }
       function quelle() { return istHoch() ? hoch : quer; }
       function poster() { return istHoch() && bildHoch ? bildHoch : bild; }
@@ -2466,7 +2621,8 @@
         tag.hidden = !t;
       }
       function zeigen(an) { if (v) { v.classList.toggle('is-an', an); hinweis(an); } }
-      function soll() { return sichtbar && (!seite || oben); }
+      /* läuft, solange der Startbereich zu sehen ist (auch beim Wegscrollen; kein Zurückspringen aufs Standbild) */
+      function soll() { return geladen && sichtbar; }
       function aufgeben() { aus = true; clearTimeout(tPause); filmWeg(v); v = null; hinweis(false); zoom(true); }
       function laden() {
         var src = quelle();
@@ -2488,9 +2644,7 @@
           else if (v.paused) abspielen(v, aufgeben);
           else if (v.readyState > 2 && v.currentTime > 0) zeigen(true); /* läuft noch (gleich wieder nach oben gescrollt) */
         } else if (v) {
-          if (!seite) { v.pause(); return; }                            /* Startbereich weg: anhalten, Bild bleibt */
-          zeigen(false);
-          tPause = setTimeout(function () { if (v && !soll()) v.pause(); }, 320);
+          v.pause();                                                    /* Startbereich weg: anhalten, Bild bleibt */
         }
       }
       if (!sichtbar) {
@@ -2498,14 +2652,7 @@
         io.observe(fig);
         offs.push(function () { io.disconnect(); });
       }
-      if (seite) {
-        var tick = false;
-        on(W, 'scroll', function () {
-          if (tick) return;
-          tick = true;
-          requestAnimationFrame(function () { tick = false; var o = W.scrollY <= 2; if (o !== oben) { oben = o; pruefen(); } });
-        }, { passive: true });
-      }
+      if (!geladen) on(W, 'load', function () { geladen = true; pruefen(); });
       if (mqHoch && mqHoch.addEventListener) on(mqHoch, 'change', function () {
         if (aus) return;
         if (!v) return pruefen();
@@ -2525,24 +2672,32 @@
   }
 
   /* Filme in den Karten (leistungen.liste[i].film, nur mit Bild): laden erst, wenn die Karte zur Hälfte zu sehen ist,
-     laufen dann ohne Ton in Schleife und halten an, wenn sie weniger als zur Hälfte zu sehen ist. Das Kartenbild ist
+     laufen dann einmal ohne Ton (Karten nebeneinander versetzt) und halten an, wenn sie weniger als zur Hälfte zu sehen ist. Das Kartenbild ist
      Vorschau und bleibt, bis der Film läuft. Im Bild steht filmHinweis, solange der Film läuft, sonst der Hinweis vom Bild.
      Kommt die Karte gerade herein (initRein), startet der Film erst danach, damit Bild und Film gleich gross sind. */
+  var kartenTakt = 0;
   function kartenFilm(fig, fertig) {
     var img = fig.querySelector('img'), tag = fig.querySelector('.card__tag');
     var text = tag ? tag.textContent : '', textFilm = fig.getAttribute('data-text-film') || 'Visualisierung';
-    var v = filmEl('card__film', fig.getAttribute('data-film'), img ? img.currentSrc || img.getAttribute('src') : '', true, 'none');
+    /* einmal abspielen; der Film endet auf seinem ersten Bild, danach steht wieder das Foto mit seinem Hinweis */
+    var v = filmEl('card__film', fig.getAttribute('data-film'), img ? img.currentSrc || img.getAttribute('src') : '', false, 'none');
     var tot = false, warte = 0;
     function hinweis(film) { if (tag) { var t = film ? textFilm : text; tag.textContent = t; tag.hidden = !t; } }
     function weg() { if (tot) return; tot = true; clearTimeout(warte); filmWeg(v); hinweis(false); fertig(); }
     on(v, 'playing', function () { nachBild(v, function () { if (!tot && !v.paused) { v.classList.add('is-an'); hinweis(true); } }); });
+    on(v, 'ended', function () { v.classList.remove('is-an'); hinweis(false); warte = setTimeout(weg, 700); });
     on(v, 'error', weg);
     fig.insertBefore(v, tag);
     function an() {
       clearTimeout(warte);
       if (tot) return;
       if (fig.closest('.rein')) { warte = setTimeout(an, 250); return; }
-      if (v.paused) abspielen(v, weg);
+      if (!v.paused) return;
+      /* Karten nebeneinander nicht im Gleichtakt: frühestens 1,5 s nach dem vorigen Film */
+      var jetzt = Date.now();
+      if (jetzt < kartenTakt) { warte = setTimeout(an, kartenTakt - jetzt); return; }
+      kartenTakt = jetzt + 1500;
+      abspielen(v, weg);
     }
     return { an: an, aus: function () { clearTimeout(warte); if (!tot) v.pause(); }, weg: weg };
   }
@@ -2600,26 +2755,46 @@
       });
     } catch (err) { io.disconnect(); els.forEach(fertig); return; }
     ruhigAn(function () { io.disconnect(); els.forEach(fertig); });
+    /* Tastatur: was den Fokus bekommt, ist sofort ganz zu sehen (nicht noch durchsichtig) */
+    on(D, 'focusin', function (e) {
+      var el = e.target && e.target.closest && e.target.closest('.rein, .rein-foto');
+      if (el) { io.unobserve(el); fertig(el); }
+    });
     offs.push(function () { io.disconnect(); });
   }
 
   /* Adressen und Firmendaten für Suchmaschinen */
   function jsonld(key, co) {
-    var old = D.getElementById('ld-json');
-    if (old) old.parentNode.removeChild(old);
+    /* Grundlage ist der feste Block im Kopf der Firmenseite (für Dienste ohne JavaScript, mit Bild und Gründungsjahr).
+       Was aus content.js kommt, wird hier überschrieben, damit Änderungen im Admin gelten. Nie Angaben der anderen Firma. */
+    var old = D.getElementById('ld-json'), basis = {};
+    if (old) {
+      try { basis = JSON.parse(old.textContent) || {}; } catch (e) { basis = {}; }
+      old.parentNode.removeChild(old);
+    }
     if (!co) return;
     var f = co.firma, i = co.impressum || {}, E = C.einstellungen || {};
     var dom = key === 'haustechnik' ? E.domainHaustechnik : E.domainImmobilien;
-    var data = {
-      '@context': 'https://schema.org',
-      '@type': key === 'haustechnik' ? ['HVACBusiness', 'Plumber'] : 'RealEstateAgent',
-      name: f.name, telephone: telIntl(f.telefon), email: f.email,
-      address: { '@type': 'PostalAddress', streetAddress: f.strasse, postalCode: f.plz, addressLocality: f.ort, addressRegion: 'AG', addressCountry: 'CH' },
-      areaServed: key === 'haustechnik' ? 'Limmattal' : 'Kanton Aargau'
-    };
-    if (dom) data.url = 'https://www.' + dom + '/';
+    var typ = key === 'haustechnik' ? ['HVACBusiness', 'Plumber'] : 'RealEstateAgent';
+    /* der feste Block gilt nur, wenn er zu dieser Firma gehört */
+    if (JSON.stringify(basis['@type']) !== JSON.stringify(typ) || basis.name !== f.name) basis = {};
+    var data = basis;
+    data['@context'] = 'https://schema.org';
+    data['@type'] = typ;
+    data.name = f.name; data.telephone = telIntl(f.telefon); data.email = f.email;
+    data.address = { '@type': 'PostalAddress', streetAddress: f.strasse, postalCode: f.plz, addressLocality: f.ort, addressRegion: 'AG', addressCountry: 'CH' };
+    data.areaServed = key === 'haustechnik' ? 'Limmattal' : 'Kanton Aargau';
+    if (dom) {
+      var web = 'https://www.' + dom + '/', logo = String((co.design && co.design.logo) || '').trim();
+      data.url = web; data['@id'] = web + '#firma';
+      if (logo && /^assets\//.test(logo)) data.logo = web + logo;
+    }
+    var leistungen = list(co.leistungen && co.leistungen.liste).map(function (x) { return String(x.titel || '').trim(); }).filter(Boolean);
+    if (leistungen.length) data.knowsAbout = leistungen; else delete data.knowsAbout;
+    /* suissetec nur bei Haustechnik und nur, solange die Logos gezeigt werden */
+    if (key === 'haustechnik' && co.logos) data.memberOf = { '@type': 'Organization', name: 'suissetec' }; else delete data.memberOf;
     /* nur eine echte MWST-Nummer, die UID allein ist keine */
-    if (i.mwst) data.vatID = i.mwst;
+    if (i.mwst) data.vatID = i.mwst; else delete data.vatID;
     var s = D.createElement('script');
     s.type = 'application/ld+json';
     s.id = 'ld-json';
