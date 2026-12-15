@@ -337,7 +337,22 @@ window.ADERA_CONTENT = {
       "personen": [],
       "bild": "",
       "bildAlt": "",
-      "bildHinweis": ""
+      "bildHinweis": "",
+      "plankopf": {
+        "aktiv": true,
+        "inhalt": "Firmenporträt",
+        "plannr": "U-01",
+        "massstab": "1:1",
+        "index": "A",
+        "zeilen": [
+          { "titel": "Firma", "wert": "Adera Partner GmbH" },
+          { "titel": "Gegründet", "wert": "Januar 2022" },
+          { "titel": "Sitz", "wert": "Industriestrasse 107, 8957 Spreitenbach" },
+          { "titel": "Gewerke", "wert": "Heizung, Lüftung, Sanitär, Planung, Service" },
+          { "titel": "Verband", "wert": "Mitglied bei suissetec" },
+          { "titel": "Ausbildung", "wert": "Lehrbetrieb" }
+        ]
+      }
     },
     "jobs": {
       "aktiv": true,
@@ -636,6 +651,7 @@ window.ADERA_CONTENT = {
       "kicker": "Angebot",
       "titel": "Für Eigentümer, Käufer und Mieter.",
       "text": "",
+      "darstellung": "grundriss",
       "liste": [
         { "icon": "grundstueck", "titel": "Ankauf", "text": "Wir kaufen Grundstücke, Einfamilienhäuser und Mehrfamilienhäuser, auch mit Sanierungsbedarf. Wir prüfen jedes Angebot.", "thema": "Grundstück oder Liegenschaft verkaufen" },
         { "icon": "planung", "titel": "Projektentwicklung", "text": "Wir klären, was auf einem Grundstück gebaut werden darf, und rechnen durch, ob sich ein Projekt lohnt.", "thema": "Grundstück oder Liegenschaft verkaufen" },

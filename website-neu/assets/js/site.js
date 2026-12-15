@@ -309,9 +309,19 @@
       '<a class="hdr__call" href="' + telHref(f.telefon) + '" aria-label="Anrufen: ' + esc(f.telefon) + '">' + icon('phone') + '<span>' + esc(f.telefon) + '</span></a>' +
       '<button class="burger" type="button" aria-label="Menü" aria-expanded="false" aria-controls="mnav"><span></span><span></span><span></span></button>' +
       '</div></header>' +
-      '<nav class="mnav" id="mnav" aria-label="Navigation">' + items.map(function (x) { return '<a href="' + x.href + '">' + esc(x.t) + '</a>'; }).join('') +
-      '<a class="btn" href="' + telHref(f.telefon) + '">' + icon('phone') + esc(f.telefon) + '</a>' +
-      '</nav>';
+      mnav(co, f, items);
+  }
+  /* Handy-Menü: grosse Punkte mit Nummer, unten Telefon, E-Mail und Adresse der Firma dieser Seite (auftritt.css «Menü») */
+  function mnav(co, f, items) {
+    var hw = co ? String(f.hinweis || '').trim() : '';
+    return '<nav class="mnav" id="mnav" aria-label="Navigation"><ol class="mnav__liste">' + items.map(function (x, i) {
+      return '<li style="--i:' + i + '"><a href="' + x.href + '"><span class="mnav__nr" aria-hidden="true">' + pad(i + 1) + '</span>' +
+        '<span class="mnav__t">' + esc(x.t) + '</span>' + icon('arrow') + '</a></li>';
+    }).join('') + '</ol>' +
+      '<div class="mnav__fuss" style="--i:' + items.length + '"><a class="btn" href="' + telHref(f.telefon) + '">' + icon('phone') + esc(f.telefon) + '</a>' +
+      (hw ? '<p class="mnav__hinweis"><span class="pulse" aria-hidden="true"></span>' + esc(hw) + '</p>' : '') +
+      (co ? '<p class="mnav__adr"><a href="' + esc(mailHref(f.email)) + '">' + esc(f.email) + '</a><span>' + esc(f.strasse) + ', ' + esc(f.plz) + '&nbsp;' + esc(f.ort) + '</span></p>' : '') +
+      '</div></nav>';
   }
 
   /* ---------- Hero ---------- */
@@ -505,6 +515,21 @@
     if (!m) return '';
     return breiten.map(function (w) { return esc(m[1]) + '-' + w + '.' + ext + ' ' + w + 'w'; }).join(', ');
   }
+  /* Trennstelle für zwei Zeilen: vor einem Mitlaut, auf den ein Selbstlaut folgt, möglichst in der Wortmitte
+     (An-kauf, Neu-bau, Ver-kauf, Hei-zung, Sani-tär). ch, sch und ck bleiben zusammen. Unter 6 Buchstaben: keine. */
+  function trennStelle(z) {
+    var V = /[aeiouäöüy]/i, best = -1, m = z.length / 2;
+    if (z.length < 6) return -1;
+    for (var j = 2; j <= z.length - 3; j++) {
+      if (V.test(z[j]) || !/[a-zäöüß]/i.test(z[j]) || !V.test(z[j + 1])) continue;
+      var k = j;
+      if (/h/i.test(z[k]) && /c/i.test(z[k - 1])) { k--; if (/s/i.test(z[k - 1])) k--; }
+      else if (/k/i.test(z[k]) && /c/i.test(z[k - 1])) k--;
+      if (k < 2) continue;
+      if (best < 0 || Math.abs(k - m) < Math.abs(best - m)) best = k;
+    }
+    return best;
+  }
   function heroEinblick(co, innen) {
     var h = co.hero || {}, f = co.firma, E = einblickOf(h);
     var b = String(E.bild).trim(), hb = String(E.bildHandy || '').trim(), bg = String(E.bildGross || '').trim();
@@ -530,12 +555,18 @@
        steht (t, f, l, i …). data-st: Lage des Strichs in der Buchstabenbreite. */
     var STRICH = { t: .42, f: .4, l: .5, i: .5, I: .5, T: .5, j: .55, L: .2, H: .2, E: .2, F: .2, B: .2, D: .2, K: .2, N: .2, P: .2, R: .2, h: .2, b: .2, k: .2, n: .2, m: .14, r: .26, u: .2, p: .2 };
     var mitte = Math.floor(worte.length / 2);
+    /* Jedes Wort hat eine Trennstelle (eb__teil): am Handy hochkant steht es auf zwei Zeilen («An-» / «kauf»), wenn die
+       Buchstaben so deutlich grösser werden (initEinblick). Sonst bleibt das Wort ganz. */
     var wort = worte.map(function (w, i) {
-      if (i !== mitte) return '<span>' + esc(w) + '</span>';
-      var z = Array.from(w), best = -1;
-      z.forEach(function (c, j) { if (STRICH[c] && (best < 0 || Math.abs(j - (z.length - 1) / 2) < Math.abs(best - (z.length - 1) / 2))) best = j; });
-      if (best < 0) best = Math.floor(z.length / 2);
-      return '<span>' + esc(z.slice(0, best).join('')) + '<b class="eb__anker" data-st="' + (STRICH[z[best]] || .5) + '">' + esc(z[best]) + '</b>' + esc(z.slice(best + 1).join('')) + '</span>';
+      var z = Array.from(w), best = -1, cut = trennStelle(z);
+      if (i === mitte) {
+        z.forEach(function (c, j) { if (STRICH[c] && (best < 0 || Math.abs(j - (z.length - 1) / 2) < Math.abs(best - (z.length - 1) / 2))) best = j; });
+        if (best < 0) best = Math.floor(z.length / 2);
+      }
+      var zeichen = function (c, j) { return j === best ? '<b class="eb__anker" data-st="' + (STRICH[c] || .5) + '">' + esc(c) + '</b>' : esc(c); };
+      if (cut < 0) return '<span>' + z.map(zeichen).join('') + '</span>';
+      return '<span><span class="eb__teil">' + z.slice(0, cut).map(zeichen).join('') + '<i class="eb__tr">-</i></span>' +
+        '<span class="eb__teil">' + z.slice(cut).map(function (c, j) { return zeichen(c, j + cut); }).join('') + '</span></span>';
     }).join('');
     /* Legende rechts wie auf einem Plan: die Leistungen mit Nummer */
     var leg = list(co.leistungen && co.leistungen.liste).map(function (x) { return String(x.titel || '').trim(); }).filter(Boolean).slice(0, 8);
@@ -602,17 +633,16 @@
       '<div class="sch__buehne">' +
         '<div class="sch__raster" aria-hidden="true"><div class="sch__zonen sch__zonen--o">' + zonen('ABCDEFGH') + '</div>' +
           '<div class="sch__zonen sch__zonen--l">' + zonen('1234') + '</div></div>' +
-        '<div class="sch__text"><div class="sch__box">' + kicker(h.kicker) +
+        '<div class="sch__text">' + (hw ? '<p class="sch__hinweis">' + esc(hw) + '</p>' : '') + '<div class="sch__box">' + kicker(h.kicker) +
           '<h1 id="sch-titel">' + esc(h.titel) + '</h1>' + (h.text ? '<p class="lead">' + esc(h.text) + '</p>' : '') + heroBtns(h, f) +
           (pts.length ? '<ul class="sch__punkte">' + pts.map(function (p) { return '<li>' + esc(p) + '</li>'; }).join('') + '</ul>' : '') +
         '</div></div>' +
         '<div class="sch__szene" aria-hidden="true"><div class="sch__kamera"><div class="sch__schatten"></div>' + lagen + '</div></div>' +
         '<svg class="sch__linien" aria-hidden="true"></svg>' +
-        '<ol class="sch__legende" aria-label="' + esc(S.s.planname || 'Bodenaufbau') + ', von oben nach unten">' + leg + '</ol>' +
+        '<ol class="sch__legende" aria-label="' + esc(S.s.planname || 'Bodenaufbau') + ', von oben nach unten"' + (hw ? ' data-hinweis="' + esc(hw) + '"' : '') + '>' + leg + '</ol>' +
         '<div class="sch__nummern" aria-hidden="true">' + L.map(function (x, i) { return '<span>' + pad(i + 1) + '</span>'; }).join('') + '</div>' +
         '<div class="sch__kopf" aria-hidden="true"><b>' + esc(f.name) + '</b><span>' + esc(S.s.planname || 'Bodenaufbau') + '</span>' +
           '<span>Axonometrie</span>' + (hw ? '<span class="sch__kopf-hw">' + esc(hw) + '</span>' : '') + '</div>' +
-        (hw ? '<p class="sch__hinweis">' + esc(hw) + '</p>' : '') +
         '<span class="sch__scroll" aria-hidden="true"><i></i>Scrollen</span>' +
       '</div></section>';
   }
@@ -2685,9 +2715,114 @@
     return '<figure class="' + cls + (x.bild ? '' : ' ' + cls + '--plan') + '" data-i="' + i + '">' + inhalt +
       (note ? '<span class="hero__tag">' + esc(note) + '</span>' : '') + '</figure>';
   }
+  /* ---------- Angebot als Grundriss (Immobilien, leistungen.darstellung = 'grundriss', genau 6 Angebote) ---------- */
+  /* Beispiel-Grundriss einer 3½-Zimmer-Wohnung im Stil der eigenen Pläne, Masse in cm, ohne Massstab. Jeder Raum ist ein
+     Angebot (Reihenfolge wie in der Liste, gelesen von links oben nach rechts unten). Raum oder Knopf wählen zeigt den
+     Text daneben. Keine IDs, Muster oder clipPaths im SVG. Code: grundriss(), grundrissSvg(), initGrundriss().
+     lx/ly: Mitte der Beschriftung, mw: grösste Breite der Beschriftung (sonst Raumbreite − 40). Beschriftungen stehen frei
+     von Möbeln, Wänden und Türen (geprüft von 390 bis 1920 px Breite). */
+  var GR_VB = [-130, -130, 1490, 1060]; /* Rand für Masslinien und Nordpfeil; Seitenverhältnis wie .gr__blatt in auftritt.css */
+  var GR_RAUM = [
+    { n: 'Wohnen/Essen', x: 30, y: 30, w: 490, h: 840, lx: 285, ly: 505 },
+    { n: 'Küche', x: 532, y: 30, w: 288, h: 350, lx: 676, ly: 192, mw: 230 },
+    { n: 'Zimmer', x: 832, y: 30, w: 438, h: 350, lx: 1085, ly: 282, mw: 250 },
+    { n: 'Korridor', x: 532, y: 392, w: 738, h: 168, lx: 765, ly: 470 },
+    { n: 'Bad', x: 532, y: 572, w: 288, h: 298, lx: 688, ly: 714 },
+    { n: 'Zimmer', x: 832, y: 572, w: 438, h: 298, lx: 1005, ly: 712 }
+  ];
+  function grundrissSvg() {
+    var r = function (x, y, w, h) { return 'M' + x + ' ' + y + 'h' + w + 'v' + h + 'h' + (-w) + 'z'; };
+    var P = function (c, d, lang) { return '<path class="' + c + '" d="' + d + '"' + (lang ? ' pathLength="1"' : '') + '/>'; };
+    /* Räume (Flächen zum Anklicken), unter allem anderen */
+    var raeume = GR_RAUM.map(function (q, i) { return '<path class="gr__raum" data-i="' + i + '" style="--d:' + (1.0 + i * 0.12).toFixed(2) + 's" d="' + r(q.x, q.y, q.w, q.h) + '"/>'; }).join('');
+    /* Möbel, fein und hell */
+    var m = '';
+    m += r(60, 160, 90, 250) + 'M85 160v250M60 243h90M60 327h90' + r(225, 235, 80, 100) + r(468, 190, 46, 190);
+    m += r(170, 640, 200, 100);
+    [190, 250, 310].forEach(function (x) { m += r(x, 600, 40, 34) + r(x, 746, 40, 34); });
+    m += r(537, 35, 278, 60) + r(588, 43, 80, 44) + 'M628 47v36';
+    [[738, 54], [764, 54], [738, 78], [764, 78]].forEach(function (c) { m += 'M' + (c[0] + 9) + ' ' + c[1] + 'a9 9 0 1 0 -18 0a9 9 0 1 0 18 0'; });
+    m += r(1066, 40, 200, 140) + r(1222, 48, 36, 58) + r(1222, 114, 36, 58) + 'M1150 40v140' + r(1228, 186, 38, 36) + r(837, 40, 60, 230) + 'M867 40v230';
+    m += r(1125, 600, 140, 200) + r(1133, 607, 58, 34) + r(1199, 607, 58, 34) + 'M1125 680h140' + r(1081, 604, 40, 38) + r(837, 785, 60, 80) + 'M943 825a22 22 0 1 0 -44 0a22 22 0 1 0 44 0';
+    m += r(640, 790, 172, 75) + 'M660 800h132a12 12 0 0 1 12 12v31a12 12 0 0 1 -12 12h-132a12 12 0 0 1 -12 -12v-31a12 12 0 0 1 12 -12z';
+    m += r(537, 795, 20, 50) + 'M613 820a28 20 0 1 0 -56 0a28 20 0 1 0 56 0' + r(765, 600, 50, 70) + 'M803 635a17 24 0 1 0 -34 0a17 24 0 1 0 34 0';
+    m += r(965, 502, 185, 54) + 'M965 529h185';
+    /* Wände: aussen 30 cm, innen 12 cm */
+    var wand = r(0, 0, 1300, 30) + r(0, 870, 1300, 30) + r(0, 30, 30, 840) + r(1270, 30, 30, 840) +
+      r(520, 30, 12, 840) + r(820, 30, 12, 350) + r(820, 572, 12, 298) + r(532, 380, 738, 12) + r(532, 560, 738, 12);
+    /* Öffnungen: Fenster [x, y, Breite, Höhe] und Türen [x, y, Breite, Höhe] werden aus der Wand ausgespart */
+    var FEN = [[0, 110, 30, 280], [0, 500, 30, 300], [90, 870, 360, 30], [590, 0, 180, 30], [940, 0, 240, 30], [600, 870, 120, 30], [940, 870, 240, 30]];
+    var TUER = [[1270, 420, 30, 100], [520, 420, 12, 120], [700, 380, 90, 12], [860, 380, 90, 12], [560, 560, 80, 12], [860, 560, 90, 12]];
+    var aus = FEN.concat(TUER).map(function (o) { return r(o[0], o[1], o[2], o[3]); }).join('');
+    var glas = FEN.map(function (o) {
+      var quer = o[2] > o[3];
+      return quer ? 'M' + o[0] + ' ' + (o[1] + 1) + 'h' + o[2] + 'M' + o[0] + ' ' + (o[1] + 13) + 'h' + o[2] + 'M' + o[0] + ' ' + (o[1] + 17) + 'h' + o[2] + 'M' + o[0] + ' ' + (o[1] + 29) + 'h' + o[2]
+        : 'M' + (o[0] + 1) + ' ' + o[1] + 'v' + o[3] + 'M' + (o[0] + 13) + ' ' + o[1] + 'v' + o[3] + 'M' + (o[0] + 17) + ' ' + o[1] + 'v' + o[3] + 'M' + (o[0] + 29) + ' ' + o[1] + 'v' + o[3];
+    }).join('');
+    /* Türflügel und Aufschlag (Viertelkreis) */
+    var fl = 'M1270 520H1170A100 100 0 0 1 1270 420' + 'M700 380V290A90 90 0 0 1 790 380' + 'M860 380V290A90 90 0 0 1 950 380' +
+      'M560 572V652A80 80 0 0 0 640 572' + 'M860 572V662A90 90 0 0 0 950 572';
+    /* Masslinien aussen: Teilmasse und Gesamtmass, mit Schrägstrichen */
+    var ml = '', mz = '';
+    var mx = function (xs, y, txt) {
+      ml += 'M' + xs[0] + ' ' + y + 'H' + xs[xs.length - 1];
+      xs.forEach(function (x) { ml += 'M' + (x - 9) + ' ' + (y + 9) + 'l18 -18M' + x + ' ' + (y - 16) + 'v32'; });
+      txt.forEach(function (t, i) { mz += '<text x="' + ((xs[i] + xs[i + 1]) / 2) + '" y="' + (y - 12) + '" text-anchor="middle">' + t + '</text>'; });
+    };
+    var my = function (ys, x, txt) {
+      ml += 'M' + x + ' ' + ys[0] + 'V' + ys[ys.length - 1];
+      ys.forEach(function (y) { ml += 'M' + (x - 9) + ' ' + (y + 9) + 'l18 -18M' + (x - 16) + ' ' + y + 'h32'; });
+      txt.forEach(function (t, i) { var yy = (ys[i] + ys[i + 1]) / 2; mz += '<text x="' + (x - 12) + '" y="' + yy + '" text-anchor="middle" transform="rotate(-90 ' + (x - 12) + ' ' + yy + ')">' + t + '</text>'; });
+    };
+    mx([0, 520, 820, 1300], -42, ['5.20', '3.00', '4.80']); mx([0, 1300], -86, ['13.00']);
+    my([0, 380, 560, 900], -42, ['3.80', '1.80', '3.40']); my([0, 900], -86, ['9.00']);
+    /* Nordpfeil */
+    var nord = '<g class="gr__nord"><circle cx="1318" cy="-70" r="24"/><path d="M1318 -92l10 34l-10 -7l-10 7z"/><text x="1318" y="-100" text-anchor="middle">N</text></g>';
+    return '<svg class="gr__svg" viewBox="' + GR_VB.join(' ') + '" aria-hidden="true" focusable="false">' +
+      '<g class="gr__raeume">' + raeume + '</g>' +
+      P('gr__moebel', m) +
+      P('gr__wand', wand) + P('gr__aus', aus) + P('gr__glas', glas) + P('gr__tuer', fl, true) +
+      '<g class="gr__mass">' + P('gr__ml', ml, true) + mz + '</g>' + nord + '</svg>';
+  }
+  /* weiche Trennung in langen Wörtern für die Marken im Plan («Projektent-wicklung») */
+  function trennWeich(t) {
+    return String(t || '').split(' ').map(function (w) {
+      var z = Array.from(w), k = z.length >= 12 ? trennStelle(z) : -1;
+      return k > 0 ? esc(z.slice(0, k).join('')) + '&shy;' + esc(z.slice(k).join('')) : esc(w);
+    }).join(' ');
+  }
+  function grundriss(co, L, items) {
+    var pc = function (v, a, b) { return ((v - a) / b * 100).toFixed(2) + '%'; };
+    var flaeche = function (q) { return (Math.round(q.w * q.h / 1000) / 10).toFixed(1) + ' m²'; };
+    var marken = items.map(function (x, i) {
+      var q = GR_RAUM[i];
+      return '<span class="gr__marke' + (i ? '' : ' is-an') + '" data-i="' + i + '" style="left:' + pc(q.lx, GR_VB[0], GR_VB[2]) + ';top:' + pc(q.ly, GR_VB[1], GR_VB[3]) +
+        ';max-width:' + ((q.mw || q.w - 40) / GR_VB[2] * 100).toFixed(2) + '%;--d:' + (1.1 + i * 0.12).toFixed(2) + 's">' +
+        '<b>' + pad(i + 1) + '</b><span>' + trennWeich(x.titel) + '</span><small>' + esc(q.n) + ' · ' + flaeche(q) + '</small></span>';
+    }).join('');
+    var panels = items.map(function (x, i) {
+      return '<div class="gr__panel' + (i ? '' : ' is-an') + '" data-i="' + i + '" id="gr-text-' + i + '">' +
+        '<p class="gr__kopf"><b>' + pad(i + 1) + '</b> / ' + pad(items.length) + '</p><span class="gr__icon" aria-hidden="true">' + icon(x.icon) + '</span>' +
+        '<h3>' + esc(x.titel) + '</h3>' + (x.text ? '<p>' + esc(x.text) + '</p>' : '') +
+        (x.thema ? '<a class="arrow-link" href="#formular" data-thema="' + esc(x.thema) + '">Anfrage stellen' + icon('arrow') + '</a>' : '') + '</div>';
+    }).join('');
+    var knoepfe = items.map(function (x, i) {
+      return '<button type="button" class="gr__knopf' + (i ? '' : ' is-an') + '" data-i="' + i + '" aria-pressed="' + (i ? 'false' : 'true') + '" aria-controls="gr-text-' + i + '">' +
+        '<b>' + pad(i + 1) + '</b><span>' + esc(x.titel) + '</span></button>';
+    }).join('');
+    return '<section class="sec gr-sec" id="angebot"><div class="wrap">' + head(L) +
+      '<div class="gr" data-gr><figure class="gr__plan"><div class="gr__blatt">' + grundrissSvg() +
+        '<div class="gr__marken" aria-hidden="true">' + marken + '</div></div>' +
+        '<figcaption class="gr__unter"><span>Beispiel-Grundriss, ohne Massstab</span><span class="gr__tipp" data-maus="Raum anklicken" data-finger="Raum antippen"></span></figcaption></figure>' +
+      '<div class="gr__seite"><div class="gr__panels">' + panels + '</div>' +
+        '<div class="gr__wahl" role="group" aria-label="' + esc(String(L.kicker || '').trim() || 'Angebot') + ' wählen">' + knoepfe + '</div></div>' +
+      '</div></div></section>';
+  }
+
   function services(co) {
     var L = co.leistungen || {};
     var items = list(L.liste);
+    if (L.darstellung === 'grundriss' && items.length === GR_RAUM.length) return grundriss(co, L, items);
     var mitBild = items.filter(function (x) { return x.bild; }).length;
     var film = items.some(function (x) { return String(x.film || '').trim(); });
     if (items.length > 1 && mitBild * 2 >= items.length && !film) {
@@ -2872,20 +3007,41 @@
   }
 
   /* ---------- Unternehmen ---------- */
+  /* Plankopf (team.plankopf): die Firma als Kopf eines Plans, Zeilen mit Titel und Wert, unten Logos, Massstab, Index
+     und Plan-Nummer. Nur Fakten, keine Namen. Steht er, sind die Logos im Plankopf statt unter dem Text. */
+  function plankopf(co, logos) {
+    var P = (co.team || {}).plankopf || {};
+    if (!P.aktiv) return '';
+    var Z = list(P.zeilen).filter(function (z) { return String(z.titel || '').trim() && String(z.wert || '').trim(); });
+    if (!Z.length) return '';
+    var d = co.design || {}, inhalt = String(P.inhalt || '').trim();
+    var zelle = function (t, w, c) { w = String(w || '').trim(); return w ? '<div class="pk__zelle' + (c ? ' ' + c : '') + '"><dt>' + t + '</dt><dd>' + esc(w) + '</dd></div>' : ''; };
+    var fuss = zelle('Massstab', P.massstab) + zelle('Index', P.index) + zelle('Plan-Nr.', P.plannr, 'pk__zelle--nr');
+    return '<div class="pk">' +
+      '<div class="pk__kopf">' + (d.logo ? '<img class="pk__logo" src="' + esc(d.logo) + '"' + (LOGO_MASS[d.logo] || '') + ' alt="">' : '') +
+        (inhalt ? '<p class="pk__inhalt"><span>Planinhalt</span>' + esc(inhalt) + '</p>' : '') + '</div>' +
+      '<dl class="pk__daten">' + Z.map(function (z, i) {
+        return '<div class="pk__zeile" style="--i:' + i + '"><dt>' + esc(z.titel) + '</dt><dd>' + esc(z.wert) + '</dd></div>';
+      }).join('') + '</dl>' +
+      (logos || fuss ? '<div class="pk__fuss">' + (logos ? '<div class="pk__logos">' + logos + '</div>' : '') + (fuss ? '<dl class="pk__felder">' + fuss + '</dl>' : '') + '</div>' : '') +
+      '</div>';
+  }
   function team(co) {
     var T = co.team || {};
     if (!T.aktiv) return '';
     var people = list(T.personen).filter(function (p) { return p.name; });
-    var logos = co.logos ? '<div class="logos"><img src="assets/img/logo-suissetec.svg" alt="Mitglied bei suissetec" width="150" height="54"><img src="assets/img/vignette-lehrbetrieb.svg" alt="Lehrbetrieb" width="54" height="54"></div>' : '';
+    var logoBilder = co.logos ? '<img src="assets/img/logo-suissetec.svg" alt="Mitglied bei suissetec" width="150" height="54"><img src="assets/img/vignette-lehrbetrieb.svg" alt="Lehrbetrieb" width="54" height="54">' : '';
+    var pk = people.length ? '' : plankopf(co, logoBilder);
+    var logos = logoBilder && !pk ? '<div class="logos">' + logoBilder + '</div>' : '';
     /* freiwilliges Bild (3:2): am PC neben dem Text, am Handy darunter (site.css «Unternehmen») */
-    var bild = String(T.bild || '').trim(), bh = String(T.bildHinweis || '').trim();
+    var bild = pk ? '' : String(T.bild || '').trim(), bh = String(T.bildHinweis || '').trim();
     var fig = bild ? '<figure class="team__bild">' + pic(bild, String(T.bildAlt || '').trim() || altFor(co, bild), '(max-width: 860px) 92vw, (max-width: 1300px) 45vw, 600px') +
       (bh ? '<span class="hero__tag">' + esc(bh) + '</span>' : '') + '</figure>' : '';
-    return '<section class="sec sec--soft" id="unternehmen"><div class="wrap team' + (people.length ? '' : bild ? ' team--bild' : ' team--ohne') + '"><div>' + kicker(T.kicker) + '<h2>' + esc(T.titel) + '</h2>' +
+    return '<section class="sec sec--soft" id="unternehmen"><div class="wrap team' + (people.length ? '' : pk ? ' team--pk' : bild ? ' team--bild' : ' team--ohne') + '"><div>' + kicker(T.kicker) + '<h2>' + esc(T.titel) + '</h2>' +
       (T.text ? '<p class="lead">' + esc(T.text) + '</p>' : '') + logos + '</div>' +
       (people.length ? '<div class="team__people">' + people.map(function (p) {
         return '<div class="person"><div><b>' + esc(p.name) + '</b>' + (String(p.rolle || '').trim() ? '<span>' + esc(p.rolle) + '</span>' : '') + '</div></div>';
-      }).join('') + '</div>' : '') + fig +
+      }).join('') + '</div>' : '') + pk + fig +
       '</div></section>';
   }
 
@@ -4367,16 +4523,31 @@
     var ax = 0, ay = 0, smax = 40, raf = 0, aktiv = false;
     function sanft(t) { return t <= 0 ? 0 : t >= 1 ? 1 : t * t * (3 - 2 * t); }
     function teil(k, a, b) { return clamp((k - a) / (b - a), 0, 1); }
-    function passen() {
-      /* Schriftgrösse: breiteste Zeile füllt die Breite, alle Zeilen passen in die Höhe */
+    var trennbar = !!worte.querySelector('.eb__teil');
+    /* Schriftgrösse: breiteste Zeile füllt die Breite, alle Zeilen passen in die Höhe. Mit zwei Zeilen pro Wort (eb--zwei)
+       nur, wenn die Buchstaben so mindestens ein Fünftel grösser werden: am Handy hochkant, nicht am PC. */
+    function groesse(zwei) {
+      sec.classList.toggle('eb--zwei', zwei);
+      /* Beginnt der Abschnitt unter dem Kopf (Immobilien: im Bau über die ganze Seite), ragt die Bühne am Anfang unten
+         um so viel hinaus: mit zwei Zeilen pro Wort bleibt dieser Teil frei, damit kein Wort abgeschnitten ist */
+      var off = zwei ? Math.max(0, Math.round(sec.getBoundingClientRect().top + W.scrollY)) : 0;
+      maske.style.paddingBottom = off ? 'calc(4vh + ' + off + 'px)' : '';
       worte.style.fontSize = '100px';
-      var spans = worte.children, breit = 0;
-      for (var i = 0; i < spans.length; i++) breit = Math.max(breit, spans[i].getBoundingClientRect().width);
+      var spans = worte.children, breit = 0, zeilen = 0;
+      for (var i = 0; i < spans.length; i++) {
+        breit = Math.max(breit, spans[i].getBoundingClientRect().width);
+        zeilen += zwei && spans[i].querySelector('.eb__teil') ? 2 : 1;
+      }
       var cs = W.getComputedStyle(maske), frei = maske.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
       var hoch = maske.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom);
       var lh = parseFloat(W.getComputedStyle(worte).lineHeight) / 100 || 0.84;
-      var fs = Math.min(frei / Math.max(breit, 1) * 100 * 0.985, hoch / (spans.length * lh) * 0.96);
-      worte.style.fontSize = Math.max(32, Math.floor(fs)) + 'px';
+      return Math.min(frei / Math.max(breit, 1) * 100 * 0.985, hoch / (Math.max(zeilen, 1) * lh) * 0.96);
+    }
+    function passen() {
+      var fs = groesse(false), fs2 = trennbar ? groesse(true) : 0, zwei = fs2 > fs * 1.2;
+      sec.classList.toggle('eb--zwei', zwei);
+      if (!zwei) maske.style.paddingBottom = '';
+      worte.style.fontSize = Math.max(32, Math.floor(zwei ? fs2 : fs)) + 'px';
     }
     function messen() {
       worte.style.transform = 'none';
@@ -4413,6 +4584,7 @@
       sec.classList.toggle('eb--ruhig', r);
       if (r) {
         aktiv = false;
+        sec.classList.remove('eb--zwei');
         [worte, maske, rand, foto, karte, unter].forEach(function (el) { if (el) el.removeAttribute('style'); });
         return;
       }
@@ -4441,7 +4613,7 @@
     var text = sec.querySelector('.sch__text'), svg = sec.querySelector('.sch__linien'), scroll = sec.querySelector('.sch__scroll');
     var lagen = [].slice.call(sec.querySelectorAll('.sch__lage')), marken = [].slice.call(sec.querySelectorAll('.sch__marke'));
     var nummern = [].slice.call(sec.querySelectorAll('.sch__nummern span')), legende = sec.querySelector('.sch__legende');
-    var hinweis = sec.querySelector('.sch__hinweis'), kopf = sec.querySelector('.sch__kopf');
+    var kopf = sec.querySelector('.sch__kopf');
     var n = lagen.length, NS = 'http://www.w3.org/2000/svg';
     var Wp = 300, T = [], basis = [], zGes = 0, gap = 0, stapel = false, ruhigAktiv = false;
     var X0 = 0, Y0 = 0, Y1 = 0, raf = 0, t0 = 0, intro = 1, mx = 0, my = 0, zx = 0, zy = 0;
@@ -4467,7 +4639,8 @@
         marken.forEach(function (m) { m.style.width = ''; m.style.transform = ''; });
         text.style.transform = '';
         var g0 = parseFloat(W.getComputedStyle(text).left) || 20;
-        var oben = hh + (hinweis ? hinweis.offsetHeight + 16 : 12);
+        /* Handy: der Hinweis steht über dem Text, also gleich unter dem Boden (auftritt.css), oben bleibt frei */
+        var oben = hh + 14;
         var tTop = text.offsetTop, lTop = legende.offsetTop;
         if (ruhigAktiv) {
           Wp = Math.round(Math.min((vw - 2 * g0 - 44) / 1.44, 380));
@@ -4560,6 +4733,7 @@
         m.style.transform = 'translate3d(' + lx.toFixed(1) + 'px,' + top.toFixed(1) + 'px,0)';
         m.style.opacity = o.toFixed(3);
         if (stapel && marken[i]) marken[i].style.opacity = o.toFixed(3);
+        if (i === n - 1) legende.style.setProperty('--hw-o', o.toFixed(3));
         var L = linien[i], ly = ys[i];
         L.p.setAttribute('d', 'M' + P[i].x.toFixed(1) + ' ' + P[i].y.toFixed(1) + 'L' + (lx - (stapel ? 8 : 16)).toFixed(1) + ' ' + ly.toFixed(1) + 'L' + (lx - 4).toFixed(1) + ' ' + ly.toFixed(1));
         L.p.style.strokeDashoffset = (1 - o).toFixed(3);
@@ -4592,6 +4766,54 @@
     messen();
     if (!ruhigAktiv && sec.getBoundingClientRect().top > -20) { intro = 0; t0 = performance.now(); }
     zeichnen();
+  }
+
+  /* Angebot als Grundriss: Raum anklicken oder antippen, Knöpfe darunter (Tastatur). Beim ersten Anblick zeichnet sich der
+     Plan und die Räume leuchten der Reihe nach kurz auf (ohne Bewegung und im Admin: gleich fertig). */
+  function initGrundriss() {
+    var gr = D.querySelector('[data-gr]');
+    if (!gr) return;
+    var raeume = [].slice.call(gr.querySelectorAll('.gr__raum')), marken = [].slice.call(gr.querySelectorAll('.gr__marke'));
+    var panels = [].slice.call(gr.querySelectorAll('.gr__panel')), knoepfe = [].slice.call(gr.querySelectorAll('.gr__knopf'));
+    var tipp = gr.querySelector('.gr__tipp'), svg = gr.querySelector('.gr__svg');
+    var maus = !!(W.matchMedia && W.matchMedia('(pointer: fine)').matches);
+    if (tipp) tipp.textContent = tipp.getAttribute(maus ? 'data-maus' : 'data-finger');
+    function waehle(i) {
+      raeume.forEach(function (el, j) { el.classList.toggle('is-an', j === i); });
+      marken.forEach(function (el, j) { el.classList.toggle('is-an', j === i); });
+      panels.forEach(function (el, j) { el.classList.toggle('is-an', j === i); });
+      knoepfe.forEach(function (el, j) { el.classList.toggle('is-an', j === i); el.setAttribute('aria-pressed', String(j === i)); });
+    }
+    var hover = -1;
+    function schwebe(i) {
+      if (i === hover) return;
+      hover = i;
+      marken.forEach(function (el, j) { el.classList.toggle('is-hover', j === i); });
+    }
+    on(svg, 'click', function (e) {
+      var r = e.target.closest && e.target.closest('.gr__raum');
+      if (!r) return;
+      waehle(+r.getAttribute('data-i'));
+      /* am Handy steht der Text unter dem Plan: so weit scrollen, dass er ganz zu sehen ist */
+      if (!maus) {
+        var p = gr.querySelector('.gr__panels').getBoundingClientRect();
+        if (p.bottom > W.innerHeight - 12) W.scrollBy({ top: p.bottom - W.innerHeight + 24, behavior: REDUCED ? 'auto' : 'smooth' });
+      }
+    });
+    if (maus) {
+      on(svg, 'pointermove', function (e) { var r = e.target.closest && e.target.closest('.gr__raum'); schwebe(r ? +r.getAttribute('data-i') : -1); });
+      on(svg, 'pointerleave', function () { schwebe(-1); });
+    }
+    knoepfe.forEach(function (b) { on(b, 'click', function () { waehle(+b.getAttribute('data-i')); }); });
+    gr.classList.add('gr--an');
+    if (REDUCED || PREVIEW || !('IntersectionObserver' in W)) { gr.classList.add('gr--da', 'gr--ruhig'); return; }
+    var io = new IntersectionObserver(function (en) {
+      if (!en[0].isIntersecting) return;
+      gr.classList.add('gr--da');
+      io.disconnect();
+    }, { threshold: 0.3 });
+    io.observe(gr.querySelector('.gr__plan'));
+    offs.push(function () { io.disconnect(); });
   }
 
   /* Hinter der Wand: Lupe folgt der Maus (PC) oder dem Finger (Handy). Bevor jemand etwas macht, fährt sie selbst
@@ -5779,6 +6001,7 @@
     initEinblick();
     initSchichten();
     initWand();
+    initGrundriss();
     initZeitlinse();
     initRohbau();
     initZahlen();

@@ -1085,7 +1085,9 @@
     var co = S.c[k], L = obj(co, 'leistungen');
     var topics = function () { return [['', '(kein Thema)']].concat(lines(co.kontakt && co.kontakt.themen).map(function (t) { return [t, t]; })); };
     return [
-      grp('Text', null, [txt(L, 'kicker', 'Kleine Zeile'), area(L, 'titel', 'Titel', { rows: 2 }), area(L, 'text', 'Text')]),
+      grp('Text', null, [txt(L, 'kicker', 'Kleine Zeile'), area(L, 'titel', 'Titel', { rows: 2 }), area(L, 'text', 'Text')].concat(k === 'immobilien' ? [
+        pick(L, 'darstellung', 'Darstellung', [['', 'Liste'], ['grundriss', 'Grundriss: jeder Raum ein Angebot']],
+          { hint: 'Der Grundriss braucht genau 6 Leistungen, sonst zeigt die Website die Liste. Die Reihenfolge gilt von links oben nach rechts unten.' })] : [])),
       listEd(L, 'liste', 'Leistungen', {
         item: 'Leistung', thumb: function (it) { return it.bild; },
         hint: 'Jede Leistung ist eine Karte mit Symbol und, wenn gewünscht, mit Bild. Der Button öffnet das Formular mit dem passenden Thema.',
@@ -1251,10 +1253,19 @@
         fields: function (it) { return [txt(it, 'titel', 'Titel'), area(it, 'text', 'Text')]; } })];
   }
   function buildTeam(k) {
-    var co = S.c[k], T = obj(co, 'team');
+    var co = S.c[k], T = obj(co, 'team'), ht = k === 'haustechnik', P = ht ? obj(T, 'plankopf') : null;
     return [aktiv(T), grp('Text', null, [txt(T, 'kicker', 'Kleine Zeile'), area(T, 'titel', 'Titel', { rows: 2 }), area(T, 'text', 'Text', { rows: 5 }),
-      k === 'haustechnik' ? sw(co, 'logos', 'Logos suissetec und Lehrbetrieb zeigen') : null]),
-      grp('Bild', 'Freiwillig. Am PC steht es neben dem Text, am Handy darunter. Querformat 3:2.', [
+      ht ? sw(co, 'logos', 'Logos suissetec und Lehrbetrieb zeigen', { hint: 'Mit Plankopf stehen sie unten im Plankopf.' }) : null]),
+      ht ? grp('Plankopf', 'Steht neben dem Text wie der Kopf auf unseren Plänen. Nur Fakten, keine Namen von Personen. Er erscheint nur, wenn unten keine Personen eingetragen sind. Das Bild fällt dann weg.', [
+        sw(P, 'aktiv', 'Plankopf zeigen'),
+        txt(P, 'inhalt', 'Planinhalt', { ph: 'z.B. Firmenporträt' }),
+        txt(P, 'plannr', 'Plan-Nr.', { ph: 'z.B. U-01', spell: false }),
+        txt(P, 'massstab', 'Massstab', { ph: 'z.B. 1:1', spell: false }),
+        txt(P, 'index', 'Index', { ph: 'z.B. A', spell: false })]) : null,
+      ht ? listEd(P, 'zeilen', 'Zeilen im Plankopf', { item: 'Zeile', hint: 'Links der Titel, rechts der Wert. Zeilen ohne Titel oder ohne Wert werden nicht gezeigt.',
+        title: function (it) { return [val(it.titel).trim(), val(it.wert).trim()].filter(Boolean).join(': '); }, make: function () { return { titel: '', wert: '' }; },
+        fields: function (it) { return [txt(it, 'titel', 'Titel', { ph: 'z.B. Gegründet' }), txt(it, 'wert', 'Wert', { ph: 'z.B. Januar 2022' })]; } }) : null,
+      grp('Bild', 'Freiwillig. Am PC steht es neben dem Text, am Handy darunter. Querformat 3:2.' + (ht ? ' Wird nicht gezeigt, solange der Plankopf eingeschaltet ist.' : ''), [
         media(T, 'bild', 'Bild', 'image', { none: 'Kein Bild' }),
         txt(T, 'bildAlt', 'Bildbeschreibung', { ph: 'z.B. Wärmepumpen im Technikraum' }),
         txt(T, 'bildHinweis', 'Hinweis im Bild', { ph: 'z.B. Foto', hint: 'Bei Bildern, die mit KI bearbeitet wurden, «Visualisierung» eintragen.' })]),
