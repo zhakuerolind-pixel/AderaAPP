@@ -455,12 +455,11 @@ window.ADERA_CONTENT = {
           "thema": "Wohnung oder Haus kaufen",
           "film": "assets/filme/wuerenlingen",
           "hinweis": "Visualisierung auf Basis eigener Fotos",
+          "fenster": ["bauablauf", "kontakt"],
           "phasen": [
             { "bild": "assets/wuerenlingen/01-tag-ecke-buehne.webp", "titel": "Würenlingen", "text": "Mehrfamilienhaus von der Strassenecke aus.", "alt": "Mehrfamilienhaus in Würenlingen von der Strassenecke aus: weisser Verputz, dunkle Fensterrahmen, grauer Treppenhausturm mit Glasfront, davor eine Hecke. Visualisierung auf Basis eigener Fotos." },
             { "bild": "assets/wuerenlingen/02-tag-strasse.webp", "titel": "Fassade", "text": "Weisser Verputz, dunkle Fensterrahmen, zurückversetztes Attikageschoss.", "alt": "Strassenseite des Mehrfamilienhauses mit drei Geschossen und Attika, davor eine Hecke und die Strasse. Visualisierung auf Basis eigener Fotos." },
-            { "bild": "assets/wuerenlingen/03-abend-strasse.webp", "titel": "Am Abend", "text": "In einigen Wohnungen brennt Licht.", "alt": "Dieselbe Strassenseite in der Abenddämmerung, hinter einigen Fenstern brennt Licht. Visualisierung auf Basis eigener Fotos." },
-            { "bild": "assets/wuerenlingen/04-abend-ecke.webp", "titel": "Glasfront", "text": "Dahinter liegt das beleuchtete Treppenhaus.", "alt": "Das Haus von der Strassenecke aus am Abend, das Treppenhaus hinter der Glasfront ist beleuchtet. Visualisierung auf Basis eigener Fotos." },
-            { "bild": "assets/wuerenlingen/01-tag-ecke-buehne.webp", "titel": "Verkauft", "text": "Fertig 2024.", "alt": "Mehrfamilienhaus in Würenlingen am Tag von der Strassenecke aus. Visualisierung auf Basis eigener Fotos." }
+            { "bild": "assets/wuerenlingen/03-abend-strasse.webp", "titel": "Verkauft", "text": "Fertig 2024.", "alt": "Dieselbe Strassenseite in der Abenddämmerung, hinter einigen Fenstern brennt Licht. Visualisierung auf Basis eigener Fotos." }
           ]
         },
         {
@@ -542,7 +541,7 @@ window.ADERA_CONTENT = {
         { "titel": "Umgebung", "text": "Kran und Gerüst sind weg. Garten, Wege und Parkplätze werden fertig." },
         { "titel": "Schlüsselübergabe", "text": "Abnahme, Übergabe, Schlüssel. Willkommen zu Hause." }
       ],
-      "menu": "Klingnau"
+      "menu": "Zeitraffer"
     },
     "objekt3d": {
       "aktiv": false,

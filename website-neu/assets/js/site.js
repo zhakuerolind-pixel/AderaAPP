@@ -294,8 +294,23 @@
         { href: PAGE === 'start' ? '#kontakt' : startOf('#kontakt'), t: 'Kontakt' }
       ];
     }
+    var ablauf = co.story && co.story.aktiv && (!heroKapitel(co) || restKapitel(co).length) ?
+      { href: '#ablauf', t: String(co.story.menu || '').trim() || (heroKapitel(co) && restKapitel(co).length === 1 ? kapitelName(restKapitel(co)[0], 0) : 'Ablauf') } : null;
+    /* Immobilien: in der Reihenfolge der Seite (companyPage) */
+    if (key === 'immobilien') {
+      var m = [];
+      if (co.projekte && co.projekte.aktiv && list(co.projekte.liste).length) m.push({ href: '#projekte', t: 'Referenzen' });
+      if (ablauf) m.push(ablauf);
+      if (co.objekt3d && co.objekt3d.aktiv && list(co.objekt3d.wohnungen).length) m.push({ href: '#wohnungen', t: 'Wohnungen' });
+      m.push({ href: '#angebot', t: 'Angebot' });
+      if (hatObjekte(co)) m.push({ href: '#objekte', t: 'Objekte' });
+      if (co.team && co.team.aktiv) m.push({ href: '#unternehmen', t: 'Unternehmen' });
+      if (co.jobs && co.jobs.aktiv) m.push({ href: '#jobs', t: 'Stellen' });
+      m.push({ href: '#kontakt', t: 'Kontakt' });
+      return m;
+    }
     var n = [{ href: '#angebot', t: 'Angebot' }];
-    if (co.story && co.story.aktiv && (!heroKapitel(co) || restKapitel(co).length)) n.push({ href: '#ablauf', t: String(co.story.menu || '').trim() || (heroKapitel(co) && restKapitel(co).length === 1 ? kapitelName(restKapitel(co)[0], 0) : 'Ablauf') });
+    if (ablauf) n.push(ablauf);
     if (key === 'immobilien' && co.objekt3d && co.objekt3d.aktiv && list(co.objekt3d.wohnungen).length) n.push({ href: '#wohnungen', t: 'Wohnungen' });
     if (co.projekte && co.projekte.aktiv && list(co.projekte.liste).length) n.push({ href: '#projekte', t: key === 'immobilien' ? 'Referenzen' : 'Projekte' });
     if (key === 'immobilien' && hatObjekte(co)) n.push({ href: '#objekte', t: 'Objekte' });
@@ -746,8 +761,10 @@
     var wahl = nav && nav.K.length > 1 ? '<div class="bau__kap" role="navigation" aria-label="Abläufe">' + nav.K.map(function (k, j) {
       return '<a href="#' + kapitelId(j) + '"' + (j === nav.i ? ' class="is-on" aria-current="true"' : '') + '>' + esc(kapitelName(k, j)) + '</a>';
     }).join('') + '</div>' : '';
+    /* Ganze Seite: Fenster nur vor diesen Abschnitten (kapitel.fenster, IDs wie «bauablauf»), sonst verteilt */
+    var vor = seite && Array.isArray(s.fenster) ? s.fenster.map(function (x) { return String(x || '').trim(); }).filter(function (x) { return /^[a-z][\w-]*$/i.test(x); }) : [];
     return '<div class="bau' + (auftakt ? ' bau--auftakt' : '') + (seite ? ' bau--seite' : '') + '" data-adera-bauablauf role="group" aria-label="' + esc((name ? 'Ablauf ' + name : String(s.name || '').trim() || 'Bauablauf') + ' in ' + n + ' Bildern') + '" style="--n:' + n + '"' +
-      (film ? ' data-film="' + esc(film) + '"' : '') + '>' +
+      (film ? ' data-film="' + esc(film) + '"' : '') + (vor.length ? ' data-fenster="' + esc(vor.join(' ')) + '"' : '') + '>' +
       '<div class="bau__buehne">' + wahl + '<div class="bau__kamera">' +
       items.map(function (p, i) {
         /* Im Startbereich nur das erste Bild sofort (mit eigenem Startbild hat dieses den Vorrang), ohne Startbild die
@@ -3153,10 +3170,13 @@
      ====================================================================== */
   function companyPage(key) {
     var co = C[key];
-    /* Immobilien: Referenzen gleich nach den Zahlen, danach der Bauablauf in Fotos. Haustechnik: Projektfotos nach dem Band */
-    return header(key, co) + '<main id="inhalt">' + hero(key, co) + ticker(co) + story(key, co) + (key === 'immobilien' ? objekt3d(co) : '') + rohbau(co) + zahlen(co) +
-      (key === 'immobilien' ? projects(co) + zeitlinse(co) + bauschritte(co) : '') + services(co) + band(co) +
-      (key === 'haustechnik' ? wand(co) + projects(co) : objects(co)) + values(co) + team(co) + jobs(co) + contact(key, co) + '</main>' + footer(key, co);
+    /* Immobilien: zuerst das Ergebnis (Referenzen), dann die Zahlen, Klingnau im Zeitraffer mit der Zeitlinse, im ersten
+       Fenster das Haus in Würenlingen und gleich danach sein Bauablauf in Fotos, dann Angebot, Werte, Band und Kontakt.
+       Das Menü folgt derselben Reihenfolge (navItems). Haustechnik: Projektfotos nach dem Band. */
+    if (key === 'immobilien') return header(key, co) + '<main id="inhalt">' + hero(key, co) + ticker(co) + projects(co) + zahlen(co) + story(key, co) + zeitlinse(co) +
+      objekt3d(co) + bauschritte(co) + services(co) + objects(co) + values(co) + band(co) + team(co) + jobs(co) + contact(key, co) + '</main>' + footer(key, co);
+    return header(key, co) + '<main id="inhalt">' + hero(key, co) + ticker(co) + story(key, co) + rohbau(co) + zahlen(co) + services(co) + band(co) +
+      wand(co) + projects(co) + values(co) + team(co) + jobs(co) + contact(key, co) + '</main>' + footer(key, co);
   }
 
   function startPage() {
@@ -3944,7 +3964,11 @@
         fenster = [];
         if (!an) return;
         /* die Kamerafahrt am Anfang (#flug) deckt zwar zu, bekommt aber kein Fenster */
-        var L = deckel().filter(function (el) { return !el.classList.contains('ftr') && el.id !== 'flug'; }).slice(1), T = n - 1, S = L.length, k = [], i;
+        var L = deckel().filter(function (el) { return !el.classList.contains('ftr') && el.id !== 'flug'; }).slice(1), T = n - 1, S, k = [], i;
+        /* feste Stellen (data-fenster): nur vor diesen Abschnitten, die übrigen bleiben zu */
+        var vor = (bereich.getAttribute('data-fenster') || '').split(/\s+/).filter(Boolean);
+        if (vor.length) { var fest = L.filter(function (el) { return vor.indexOf(el.id) >= 0; }); if (fest.length) L = fest; }
+        S = L.length;
         if (!S || T < 1) return;
         for (i = 0; i < S; i++) k.push(T >= S ? Math.floor(T / S) + (i < T % S ? 1 : 0) : 0);
         if (T < S) for (i = 0; i < T; i++) k[Math.round((i + 1) * S / T) - 1] = 1;
