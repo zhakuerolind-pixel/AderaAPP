@@ -4917,7 +4917,8 @@
     function schwebe(i) {
       if (i === hover) return;
       hover = i;
-      marken.forEach(function (el, j) { el.classList.toggle('is-hover', j === i); });
+      /* Raum, Marke und Eintrag in der Liste zeigen dasselbe an (Maus über dem Plan oder über der Liste) */
+      [marken, raeume, knoepfe].forEach(function (L) { L.forEach(function (el, j) { el.classList.toggle('is-hover', j === i); }); });
     }
     on(svg, 'click', function (e) {
       var r = e.target.closest && e.target.closest('.gr__raum');
@@ -4932,6 +4933,7 @@
     if (maus) {
       on(svg, 'pointermove', function (e) { var r = e.target.closest && e.target.closest('.gr__raum'); schwebe(r ? +r.getAttribute('data-i') : -1); });
       on(svg, 'pointerleave', function () { schwebe(-1); });
+      knoepfe.forEach(function (b) { on(b, 'pointerenter', function () { schwebe(+b.getAttribute('data-i')); }); on(b, 'pointerleave', function () { schwebe(-1); }); });
     }
     knoepfe.forEach(function (b) { on(b, 'click', function () { waehle(+b.getAttribute('data-i')); }); });
     gr.classList.add('gr--an');
@@ -5227,8 +5229,11 @@
       }
       if (bar) bar.style.transform = 'scaleX(' + k.toFixed(4) + ')';
     }
-    on(W, 'scroll', function () { if (sec.classList.contains('is-pinned')) requestAnimationFrame(upd); }, { passive: true });
-    on(row, 'scroll', upd, { passive: true });
+    /* höchstens einmal pro Bild rechnen, auch wenn beim schnellen Scrollen mehrere Ereignisse kommen */
+    var updRaf = 0;
+    function updBild() { if (updRaf) return; updRaf = requestAnimationFrame(function () { updRaf = 0; upd(); }); }
+    on(W, 'scroll', function () { if (sec.classList.contains('is-pinned')) updBild(); }, { passive: true });
+    on(row, 'scroll', updBild, { passive: true });
     on(W, 'resize', layout);
     [].forEach.call(row.querySelectorAll('img'), function (im) { if (!im.complete) on(im, 'load', layout); });
     [].forEach.call(sec.querySelectorAll('[data-hs]'), function (b) {

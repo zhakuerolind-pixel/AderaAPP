@@ -164,3 +164,24 @@
 [data-page="immobilien"] #zeitlinse { padding-top: clamp(32px, 4vw, 56px); }
 [data-page="immobilien"] #zeitlinse .zl__kopf h2 { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 [data-page="immobilien"] #zeitlinse .zl__kopf { align-items: start; }
+
+/* ---------- Hover mit Absicht (Punkt 13) ----------
+   Fotos: 1.05 in 900 ms, Bildzeile 6 px nach oben, «Ansehen +» erscheint. Eigene Eigenschaft scale, damit das
+   Einblenden (transform) nicht stört. Grundriss: Raum hellblau, Marke und Eintrag in der Liste gleichzeitig. */
+[data-page="immobilien"] .gr__raum.is-hover:not(.is-an) { fill: rgba(0, 158, 227, .08); }
+@media (hover: hover) and (pointer: fine) {
+  [data-page="immobilien"] .gr__raum:hover:not(.is-an) { fill: rgba(0, 158, 227, .08); }
+  [data-page="immobilien"] .gr__knopf.is-hover, [data-page="immobilien"] .gr__knopf.is-hover b { color: var(--brand-ink); }
+}
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  [data-page="immobilien"] :is(.hs__item, .bauschritt__zoom) img,
+  [data-page="immobilien"] .hs__item.rein-foto.rein--da img,
+  [data-page="immobilien"] .rein.rein--da .bauschritt__zoom img { transition: transform 1.1s cubic-bezier(.25, .6, .3, 1) var(--rein-d, 0ms), scale .9s var(--ease-aus); }
+  [data-page="immobilien"] :is(.hs__item, .bauschritt__zoom):hover img { transform: none; scale: 1.05; }
+  [data-page="immobilien"] .hs__cap { transition: translate .6s var(--ease-aus); }
+  [data-page="immobilien"] .hs__item:hover .hs__cap { translate: 0 -6px; }
+  [data-page="immobilien"] :is(.hs__item, .bauschritt__zoom)::before { content: "Ansehen +"; position: absolute; z-index: 3; left: 14px; top: 14px; padding: 6px 9px 5px;
+    border-radius: 999px; background: rgba(255, 255, 255, .92); color: var(--ink); font: 500 11px/1 var(--mono); letter-spacing: .08em; text-transform: uppercase;
+    opacity: 0; translate: 0 -4px; transition: opacity .35s ease, translate .5s var(--ease-aus); pointer-events: none; }
+  [data-page="immobilien"] :is(.hs__item, .bauschritt__zoom):hover::before { opacity: 1; translate: none; }
+}
