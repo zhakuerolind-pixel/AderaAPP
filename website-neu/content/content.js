@@ -674,9 +674,9 @@ window.ADERA_CONTENT = {
       "kicker": "Arbeitsweise",
       "titel": "So arbeiten wir.",
       "liste": [
-        { "titel": "Ehrliche Einschätzung", "text": "Wir sagen Ihnen, was ein Grundstück oder eine Liegenschaft hergibt, auch wenn die Antwort nicht die erhoffte ist.", "bild": "assets/wuerenlingen-bau/01-aushub.webp", "klein": "assets/wuerenlingen-bau/01-aushub-600.webp", "fokus": "100% 50%", "bildtext": "Würenlingen · Aushub", "alt": "Ausgehobene Baugrube mit Holzpfählen am Boden, hinter dem Bauzaun Nachbarhäuser" },
-        { "titel": "Eigene Bauprojekte", "text": "Wir entwickeln und bauen auch selbst, zuletzt in Würenlingen und Klingnau.", "bild": "assets/wuerenlingen-bau/05-geruest.webp", "klein": "assets/wuerenlingen-bau/05-geruest-600.webp", "fokus": "50% 50%", "bildtext": "Würenlingen · Rohbau", "alt": "Rohbau aus Beton und Backstein mit Gerüst, die Fensteröffnungen sind noch leer" },
-        { "titel": "Kurze Bauzeit", "text": "In Würenlingen war das Mehrfamilienhaus ab der Bodenplatte in 12 Monaten fertig.", "bild": "assets/wuerenlingen-bau/03-bodenplatte.webp", "klein": "assets/wuerenlingen-bau/03-bodenplatte-600.webp", "fokus": "60% 50%", "bildtext": "Würenlingen · Bodenplatte", "alt": "Verlegte Armierung der Bodenplatte, links stehen Anschlusseisen" }
+        { "titel": "Ehrliche Einschätzung", "text": "Wir sagen Ihnen, was ein Grundstück oder eine Liegenschaft hergibt, auch wenn die Antwort nicht die erhoffte ist.", "bild": "assets/img/klingnau-dachterrasse-900.jpg", "fokus": "38% 50%", "bildtext": "Klingnau · Dachterrasse", "alt": "Dachterrasse mit grossen Platten und Geländer, Blick über das Dorf mit dem Kirchturm auf die Hügel" },
+        { "titel": "Eigene Bauprojekte", "text": "Wir entwickeln und bauen auch selbst, zuletzt in Würenlingen und Klingnau.", "bild": "assets/img/klingnau-gartenseite-900.jpg", "fokus": "52% 50%", "bildtext": "Klingnau · Reihenhäuser", "alt": "Gartenseite der Reihenhäuser in Klingnau mit hellen Fassaden, grossen Fenstern und dunklen Sichtschutzwänden" },
+        { "titel": "Kurze Bauzeit", "text": "In Würenlingen war das Mehrfamilienhaus ab der Bodenplatte in 12 Monaten fertig.", "bild": "assets/img/wuerenlingen-glasfront-900.jpg", "fokus": "62% 50%", "bildtext": "Würenlingen · fertig 2024", "alt": "Seitenfassade des Mehrfamilienhauses in Würenlingen mit dem verglasten Treppenhaus über alle Geschosse" }
       ]
     },
     "team": {

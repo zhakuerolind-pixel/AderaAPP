@@ -537,7 +537,8 @@ b, strong { font-weight: 600; }
 
 /* Projekte: grössere Fotos, Bildtitel in Mono auf dunklem Verlauf */
 .hs__item { border-radius: var(--radius); }
-.hs__item::after { content: ""; position: absolute; z-index: 1; left: 0; right: 0; bottom: 0; height: 46%; background: linear-gradient(rgba(10, 16, 20, 0), rgba(10, 16, 20, .62)); pointer-events: none; }
+/* Verlauf unter der Bildzeile: weich auslaufend (ease-in-out), damit auf hellen Wänden keine Kante entsteht */
+.hs__item::after { content: ""; position: absolute; z-index: 1; left: 0; right: 0; bottom: 0; height: 58%; background: linear-gradient(rgba(10, 16, 20, 0) 0%, rgba(10, 16, 20, 0.008) 8.1%, rgba(10, 16, 20, 0.03) 15.5%, rgba(10, 16, 20, 0.064) 22.5%, rgba(10, 16, 20, 0.108) 29%, rgba(10, 16, 20, 0.161) 35.3%, rgba(10, 16, 20, 0.218) 41.2%, rgba(10, 16, 20, 0.279) 47.1%, rgba(10, 16, 20, 0.341) 52.9%, rgba(10, 16, 20, 0.402) 58.8%, rgba(10, 16, 20, 0.459) 64.7%, rgba(10, 16, 20, 0.511) 71%, rgba(10, 16, 20, 0.556) 77.5%, rgba(10, 16, 20, 0.59) 84.5%, rgba(10, 16, 20, 0.612) 91.9%, rgba(10, 16, 20, 0.62) 100%); pointer-events: none; }
 .hs__cap { z-index: 2; left: 18px; right: 18px; bottom: 16px; padding: 0; border-radius: 0; background: none; box-shadow: none; color: #fff; font: 500 12px/1.45 var(--mono); letter-spacing: .07em; text-transform: uppercase; }
 .hs__item .hero__tag { z-index: 3; }
 .hs.is-pinned .hs__item { height: min(60vh, 660px); }
