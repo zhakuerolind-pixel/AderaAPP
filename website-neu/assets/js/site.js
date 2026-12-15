@@ -2997,12 +2997,32 @@
   }
 
   /* ---------- Werte ---------- */
+  /* ---------- So arbeiten wir (werte) ----------
+     Pro Punkt Titel, Text und ein eigenes Foto: bild, alt, bildtext (kurze Zeile im Bild), fokus (Bildausschnitt wie
+     «50% 40%», als --fokus für object-position), klein (kleinere Fassung wie beim Bauablauf, nur ausserhalb assets/img).
+     Hat kein Punkt ein Foto, bleibt es wie bisher: nur Text. Gestaltet wird je Seite in auftritt.css (.values--bild). */
+  function werteBild(x) {
+    var b = String(x.bild || '').trim();
+    if (!b) return '';
+    var f = String(x.fokus || '').trim(), t = String(x.bildtext || '').trim(), alt = x.alt || '';
+    var sizes = '(max-width: 860px) 92vw, 30vw', img;
+    if (/^assets\/img\/.+-(600|900|1200)\.jpg$/.test(b)) img = pic(b, alt, sizes, false, true);
+    else {
+      var k = kleinFassung(x);
+      img = '<img src="' + esc(b) + '"' + (k ? ' srcset="' + esc(k) + ' 600w, ' + esc(b) + ' 1200w" sizes="' + sizes + '"' : '') + ' alt="' + esc(alt) + '" loading="lazy" decoding="async">';
+    }
+    return '<figure class="value__bild"' + (/^-?\d{1,3}(\.\d+)?% -?\d{1,3}(\.\d+)?%$/.test(f) ? ' style="--fokus:' + f + '"' : '') + '>' + img +
+      (t ? '<figcaption>' + esc(t) + '</figcaption>' : '') + '</figure>';
+  }
   function values(co) {
     var V = co.werte || {};
     if (!V.aktiv) return '';
     var L = list(V.liste);
-    return '<section class="sec" id="werte"><div class="wrap"><h2 class="values-title">' + esc(V.titel) + '</h2><div class="values' + (L.length === 2 ? ' values--2' : '') + '">' +
-      L.map(function (x) { return '<div class="value">' + icon('check') + '<h3>' + esc(x.titel) + '</h3><p>' + esc(x.text) + '</p></div>'; }).join('') +
+    var mitBild = L.some(function (x) { return String(x.bild || '').trim(); });
+    return '<section class="sec" id="werte"><div class="wrap">' + kicker(V.kicker) + '<h2 class="values-title">' + esc(V.titel) + '</h2><div class="values' + (L.length === 2 ? ' values--2' : '') + (mitBild ? ' values--bild' : '') + '">' +
+      L.map(function (x) {
+        return '<div class="value">' + (mitBild ? werteBild(x) + '<span class="value__anschluss" aria-hidden="true"></span>' : icon('check')) + '<h3>' + esc(x.titel) + '</h3><p>' + esc(x.text) + '</p></div>';
+      }).join('') +
       '</div></div></section>';
   }
 

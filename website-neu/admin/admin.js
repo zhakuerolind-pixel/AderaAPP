@@ -1248,13 +1248,15 @@
   }
   function buildWerte(k) {
     var V = obj(S.c[k], 'werte');
-    return [aktiv(V), grp(null, null, [area(V, 'titel', 'Titel', { rows: 2 })]),
+    return [aktiv(V), grp(null, null, [txt(V, 'kicker', 'Kleine Zeile', { ph: 'z.B. Arbeitsweise' }), area(V, 'titel', 'Titel', { rows: 2 })]),
       listEd(V, 'liste', 'Werte', { item: 'Wert', thumb: function (it) { return it.bild; },
         hint: 'Am besten genau drei. Zu jedem Punkt ein eigenes Foto, ohne Personen, fremde Logos und Autokennzeichen. Ohne Foto steht nur der Text.',
         make: function () { return { titel: '', text: '', bild: '', alt: '' }; },
         fields: function (it, i, re) {
           return [txt(it, 'titel', 'Titel'), area(it, 'text', 'Text'), media(it, 'bild', 'Foto', 'image', { on: re }),
-            txt(it, 'alt', 'Bildbeschreibung', { ph: 'z.B. Heizungsraum mit Speicher und Manometern', hint: 'Für Suchmaschinen und Screenreader. Was ist auf dem Foto zu sehen?' })];
+            txt(it, 'bildtext', 'Zeile im Foto', { ph: 'z.B. Heizungsraum', hint: 'Kurz, steht klein unten im Foto. Leer lassen, wenn keine Zeile gewünscht ist.' }),
+            txt(it, 'alt', 'Bildbeschreibung', { ph: 'z.B. Heizungsraum mit Speicher und Manometern', hint: 'Für Suchmaschinen und Screenreader. Was ist auf dem Foto zu sehen?' }),
+            txt(it, 'fokus', 'Bildausschnitt', { ph: 'z.B. 50% 40%', spell: false, hint: 'Welcher Teil des Fotos sichtbar bleibt: zuerst waagrecht (0% links, 100% rechts), dann senkrecht (0% oben, 100% unten). Leer = Mitte.' })];
         } })];
   }
   function buildTeam(k) {
