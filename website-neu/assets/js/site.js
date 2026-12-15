@@ -323,13 +323,29 @@
       mnav(co, f, items);
   }
   /* Handy-Menü: grosse Punkte mit Nummer, unten Telefon, E-Mail und Adresse der Firma dieser Seite (auftritt.css «Menü») */
+  /* Kurzzeile zu einem Projekt im Handy-Menü: erste Angabe und «fertig …» aus den Fakten */
+  function mnavRefZeile(t) {
+    var p = String(t || '').split(/\s+·\s+/).map(function (x) { return x.trim(); }).filter(Boolean);
+    var fe = p.filter(function (x) { return /^fertig\b/i.test(x); })[0];
+    return p.length ? [p[0]].concat(fe && fe !== p[0] ? [fe] : []).join(' · ') : '';
+  }
+  /* Gebaute und verkaufte Projekte im Handy-Menü (nur mit Projektgruppen, z.B. Immobilien): füllt die leere Fläche unter den Punkten.
+     Es zählen nur Gruppen, deren Fakten «fertig» und «verkauft» enthalten. */
+  function mnavRef(co, i) {
+    var pj = co && co.projekte, g = pj && pj.aktiv !== false && Array.isArray(pj.gruppen) ? pj.gruppen.filter(function (x) {
+      return x && x.name && /\bfertig\b/i.test(x.fakten || '') && /\bverkauft\b/i.test(x.fakten || '');
+    }).slice(0, 3) : [];
+    if (!g.length) return '';
+    return '<a class="mnav__ref" href="#projekte" style="--i:' + i + '"><span class="mnav__ref-k">Gebaut und verkauft' + icon('arrow') + '</span>' +
+      g.map(function (x) { var z = mnavRefZeile(x.fakten); return '<span class="mnav__ref-z"><b>' + esc(x.name) + '</b>' + (z ? '<span>' + esc(z) + '</span>' : '') + '</span>'; }).join('') + '</a>';
+  }
   function mnav(co, f, items) {
-    var hw = co ? String(f.hinweis || '').trim() : '';
+    var hw = co ? String(f.hinweis || '').trim() : '', ref = mnavRef(co, items.length);
     return '<nav class="mnav" id="mnav" aria-label="Navigation"><ol class="mnav__liste">' + items.map(function (x, i) {
       return '<li style="--i:' + i + '"><a href="' + x.href + '"><span class="mnav__nr" aria-hidden="true">' + pad(i + 1) + '</span>' +
         '<span class="mnav__t">' + esc(x.t) + '</span>' + icon('arrow') + '</a></li>';
-    }).join('') + '</ol>' +
-      '<div class="mnav__fuss" style="--i:' + items.length + '"><a class="btn" href="' + telHref(f.telefon) + '">' + icon('phone') + esc(f.telefon) + '</a>' +
+    }).join('') + '</ol>' + ref +
+      '<div class="mnav__fuss" style="--i:' + (items.length + (ref ? 1 : 0)) + '"><a class="btn" href="' + telHref(f.telefon) + '">' + icon('phone') + esc(f.telefon) + '</a>' +
       (hw ? '<p class="mnav__hinweis"><span class="pulse" aria-hidden="true"></span>' + esc(hw) + '</p>' : '') +
       (co ? '<p class="mnav__adr"><a href="' + esc(mailHref(f.email)) + '">' + esc(f.email) + '</a><span>' + esc(f.strasse) + ', ' + esc(f.plz) + '&nbsp;' + esc(f.ort) + '</span></p>' : '') +
       '</div></nav>';

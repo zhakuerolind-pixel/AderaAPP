@@ -440,7 +440,19 @@ button.zl__m:focus-visible { outline: 2px solid var(--brand); outline-offset: 2p
 .mnav__liste .i { flex: none; align-self: center; width: 22px; height: 22px; color: var(--brand-ink); opacity: 0; transform: translateX(-8px); transition: opacity .25s, transform .35s var(--ease-aus); }
 .mnav .mnav__liste a:hover, .mnav .mnav__liste a:focus-visible { color: var(--brand-ink); }
 .mnav__liste a:hover .i, .mnav__liste a:focus-visible .i { opacity: 1; transform: none; }
+/* Referenzen unter den Punkten (Immobilien): wie eine kleine Planliste, ganzer Block führt zu den Projekten */
+.mnav a.mnav__ref { flex: none; display: block; min-height: 0; margin: 30px 0 0; padding: 0; border: 0; color: var(--ink); font: inherit; letter-spacing: normal; text-decoration: none; }
+.mnav__ref-k { display: flex; align-items: center; justify-content: space-between; padding-bottom: 10px; font: 500 11px/1 var(--mono); letter-spacing: .1em; text-transform: uppercase; color: var(--muted); }
+.mnav__ref-k .i { width: 16px; height: 16px; color: var(--brand-ink); transition: transform .3s var(--ease-aus); }
+.mnav__ref-z { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 2px 14px; padding: 11px 0 10px; border-top: 1px solid var(--line); }
+.mnav__ref-z:last-child { border-bottom: 1px solid var(--line); }
+.mnav__ref-z b { font-size: 18px; font-weight: 600; letter-spacing: -.02em; }
+.mnav__ref-z span { font: 500 12px/1.35 var(--mono); letter-spacing: .02em; color: var(--muted); }
+.mnav a.mnav__ref:hover, .mnav a.mnav__ref:focus-visible { color: var(--ink); text-decoration: none; }
+.mnav__ref:hover b, .mnav__ref:focus-visible b { color: var(--brand-ink); }
+.mnav__ref:hover .mnav__ref-k .i, .mnav__ref:focus-visible .mnav__ref-k .i { transform: translateX(4px); }
 .mnav__fuss { margin-top: auto; padding-top: 26px; }
+@media (max-height: 720px) { .mnav a.mnav__ref { display: none; } }
 .mnav .mnav__fuss .btn { width: 100%; margin: 0; }
 .mnav__hinweis { display: flex; align-items: center; justify-content: center; gap: 10px; margin: 12px 0 0; font: 500 12px/1.3 var(--mono); letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
 .mnav__hinweis .pulse { width: 9px; height: 9px; }
@@ -449,8 +461,8 @@ button.zl__m:focus-visible { outline: 2px solid var(--brand); outline-offset: 2p
 .mnav .mnav__adr a { display: inline; min-height: 0; padding: 0; border: 0; color: var(--ink); font: inherit; letter-spacing: inherit; }
 .mnav .mnav__adr a:hover { color: var(--brand-ink); text-decoration: underline; }
 @media (prefers-reduced-motion: no-preference) {
-  .mnav__liste li, .mnav__fuss { opacity: 0; transform: translate3d(0, 18px, 0); transition: opacity .3s, transform .3s var(--ease-aus); }
-  .mnav.is-open .mnav__liste li, .mnav.is-open .mnav__fuss { opacity: 1; transform: none;
+  .mnav__liste li, .mnav__ref, .mnav__fuss { opacity: 0; transform: translate3d(0, 18px, 0); transition: opacity .3s, transform .3s var(--ease-aus); }
+  .mnav.is-open .mnav__liste li, .mnav.is-open .mnav__ref, .mnav.is-open .mnav__fuss { opacity: 1; transform: none;
     transition: opacity .5s var(--ease-aus) calc(70ms + var(--i, 0) * 45ms), transform .7s var(--ease-aus) calc(70ms + var(--i, 0) * 45ms); }
 }
 /* Handy quer: wenig Höhe, darum kleiner und der Kontakt läuft mit */
@@ -458,6 +470,7 @@ button.zl__m:focus-visible { outline: 2px solid var(--brand); outline-offset: 2p
   .mnav .mnav__liste a { padding: 9px 0 8px; font-size: 24px; }
   .mnav__nr { transform: translateY(-.5em); }
   .mnav__fuss { padding-top: 16px; }
+  .mnav a.mnav__ref { display: none; }
 }
 
 /* ---------- Angebot als Grundriss (Immobilien) ----------
