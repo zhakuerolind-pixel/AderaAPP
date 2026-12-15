@@ -614,11 +614,14 @@
     return L.length > 1 ? { s: s, liste: L.slice(0, 7) } : null;
   }
   function schichtArt(x) { var a = String(x.art || '').trim(); return SCHNITT[a] ? a : 'andere'; }
+  /* Breite wie in initSchichten: Handy etwa 55vw, Tablet (Stapel) bis 46vw, PC 22vw. Die Fassung in 400 px gibt es für die
+     eigenen Flächen in assets/schichten (Handy: kleinere Dateien, schnellerer Start). Gleiche Angaben im Preload in haustechnik.html. */
+  var SCH_SIZES = '(max-width: 760px) 55vw, (max-width: 1099px) 46vw, 22vw';
   function schichtBild(src) {
     var m = /^(.+)-(600|1000)\.jpg$/.exec(src || ''), a = ' alt="" decoding="async" draggable="false"';
     if (!m) return '<img src="' + esc(src) + '"' + a + '>';
-    var b = esc(m[1]);
-    return '<img src="' + b + '-1000.jpg" srcset="' + b + '-600.jpg 600w, ' + b + '-1000.jpg 1000w" sizes="(max-width: 760px) 50vw, 28vw"' + a + '>';
+    var b = esc(m[1]), klein = /^assets\/schichten\//.test(m[1]) ? b + '-400.jpg 400w, ' : '';
+    return '<img src="' + b + '-1000.jpg" srcset="' + klein + b + '-600.jpg 600w, ' + b + '-1000.jpg 1000w" sizes="' + SCH_SIZES + '"' + a + '>';
   }
   /* Rohre im Schnitt der Rohdecke (eingelegte Lüftungsrohre) */
   function schnittRohre(a, vorn) {
