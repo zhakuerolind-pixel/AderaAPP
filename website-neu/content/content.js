@@ -587,26 +587,28 @@ window.ADERA_CONTENT = {
     "projekte": {
       "aktiv": true,
       "kicker": "Referenzen",
-      "titel": "Unsere Projekte.",
-      "text": "Mehrfamilienhaus in Würenlingen, fertig 2024 und verkauft. Reihenhäuser in Klingnau, fertig 2026 und verkauft. Projekt mit 8 Wohnungen in Othmarsingen, bewilligt und verkauft.",
+      "titel": "Gebaut und verkauft.",
+      "text": "Würenlingen · Mehrfamilienhaus · fertig 2024 · verkauft\nKlingnau · Reihenhäuser · fertig 2026 · verkauft\nOthmarsingen · 8 Wohnungen · bewilligt und verkauft",
+      "hinweis": "Eigene Fotos. Bilder mit dem Hinweis «Visualisierung» sind auf Basis eigener Fotos bearbeitet.",
       "format": "quer",
       "gruppen": [
         { "name": "Würenlingen", "fakten": "Mehrfamilienhaus · Bauzeit 12 Monate ab Bodenplatte · fertig 2024 · verkauft" },
-        { "name": "Klingnau", "fakten": "Reihenhäuser · fertig 2026 · verkauft" }
+        { "name": "Klingnau", "fakten": "Reihenhäuser · fertig 2026 · verkauft" },
+        { "name": "Othmarsingen", "fakten": "Projekt mit 8 Wohnungen · bewilligt und verkauft" }
       ],
       "liste": [
         { "bild": "assets/img/wuerenlingen-strasse-900.jpg", "titel": "Würenlingen · Strassenseite", "alt": "Mehrfamilienhaus in Würenlingen von oben: weisser Verputz, dunkle Fensterrahmen und ein Treppenhaus mit hoher Glasfront. Links die Strasse, entlang dem Trottoir eine Hecke. Die Hecke ist mit KI ergänzt.", "hinweis": "Visualisierung auf Basis eigener Fotos" },
         { "bild": "assets/img/wuerenlingen-gartenseite-900.jpg", "titel": "Würenlingen · Gartenseite", "alt": "Gartenseite des Mehrfamilienhauses in Würenlingen mit zwei Balkonen, dunklen Stabgeländern und grossen Fenstern. Vorne Rasen, rechts junge Thujen vor einer Hecke. Die Hecke ist mit KI ergänzt.", "hinweis": "Visualisierung auf Basis eigener Fotos" },
-        { "bild": "assets/img/wuerenlingen-glasfront-900.jpg", "titel": "Würenlingen · Treppenhaus", "alt": "Seitenfassade mit dem verglasten Treppenhaus über alle Geschosse, links der Garten mit frischer Erde.", "hinweis": "Foto" },
-        { "bild": "assets/img/wuerenlingen-kueche-900.jpg", "titel": "Würenlingen · Küche", "alt": "Küche mit dunkelgrauen Fronten, Hochschränken in Eiche, Kochinsel mit Natursteinabdeckung und Eichenparkett.", "hinweis": "Foto" },
-        { "bild": "assets/img/wuerenlingen-wohnen-900.jpg", "titel": "Würenlingen · Wohnen und Essen", "alt": "Heller Wohn- und Essraum mit grossen Platten am Boden und raumhohen Fenstern zum Garten. Vorne rechts die Abdeckung der Küche.", "hinweis": "Foto" },
-        { "bild": "assets/img/wuerenlingen-bad-900.jpg", "titel": "Würenlingen · Bad", "alt": "Bad mit grossen grauen Platten, bodenebener Dusche und Waschtisch aus Eiche mit grüner Natursteinplatte und Aufsatzbecken, darüber ein beleuchteter Spiegelschrank.", "hinweis": "Foto" },
-        { "bild": "assets/img/klingnau-gartenseite-900.jpg", "titel": "Klingnau · Gartenseite", "alt": "Gartenseite der Reihenhäuser in Klingnau mit hellen Fassaden, grossen Fenstern, Sitzplätzen aus Platten und dunklen Sichtschutzwänden. Vorne frische Erde für den Garten.", "hinweis": "Foto" },
-        { "bild": "assets/img/klingnau-dachterrasse-900.jpg", "titel": "Klingnau · Dachterrasse", "alt": "Dachterrasse mit grossen Platten und Geländer, Blick über das Dorf mit dem Kirchturm auf die Hügel.", "hinweis": "Foto" },
-        { "bild": "assets/img/klingnau-kueche-900.jpg", "titel": "Klingnau · Küche", "alt": "Weisse Küche mit Kochinsel, schwarzer Abdeckung und Eichenparkett, dahinter Fenster und Fenstertüren.", "hinweis": "Foto" },
-        { "bild": "assets/img/klingnau-treppe-900.jpg", "titel": "Klingnau · Treppe", "alt": "Treppe mit Stufen aus Eiche und einem Geländer aus dunklen Stäben, daneben der Gang mit Eichenparkett.", "hinweis": "Foto" },
-        { "bild": "assets/img/klingnau-bad-900.jpg", "titel": "Klingnau · Bad", "alt": "Helles Bad mit grossen beigen Platten, Dusche mit Glaswand, Wand-WC, Badewanne und Waschtisch, rechts ein Fenster.", "hinweis": "Foto" },
-        { "bild": "assets/img/klingnau-zimmer-900.jpg", "titel": "Klingnau · Zimmer", "alt": "Leeres Zimmer mit Eichenparkett und weissen Wänden, im Fenster der Kirchturm.", "hinweis": "Foto" }
+        { "bild": "assets/img/wuerenlingen-glasfront-900.jpg", "titel": "Würenlingen · Treppenhaus", "alt": "Seitenfassade mit dem verglasten Treppenhaus über alle Geschosse, links der Garten mit frischer Erde.", "hinweis": "" },
+        { "bild": "assets/img/wuerenlingen-kueche-900.jpg", "titel": "Würenlingen · Küche", "alt": "Küche mit dunkelgrauen Fronten, Hochschränken in Eiche, Kochinsel mit Natursteinabdeckung und Eichenparkett.", "hinweis": "" },
+        { "bild": "assets/img/wuerenlingen-wohnen-900.jpg", "titel": "Würenlingen · Wohnen und Essen", "alt": "Heller Wohn- und Essraum mit grossen Platten am Boden und raumhohen Fenstern zum Garten. Vorne rechts die Abdeckung der Küche.", "hinweis": "" },
+        { "bild": "assets/img/wuerenlingen-bad-900.jpg", "titel": "Würenlingen · Bad", "alt": "Bad mit grossen grauen Platten, bodenebener Dusche und Waschtisch aus Eiche mit grüner Natursteinplatte und Aufsatzbecken, darüber ein beleuchteter Spiegelschrank.", "hinweis": "" },
+        { "bild": "assets/img/klingnau-gartenseite-900.jpg", "titel": "Klingnau · Gartenseite", "alt": "Gartenseite der Reihenhäuser in Klingnau mit hellen Fassaden, grossen Fenstern, Sitzplätzen aus Platten und dunklen Sichtschutzwänden. Vorne frische Erde für den Garten.", "hinweis": "" },
+        { "bild": "assets/img/klingnau-dachterrasse-900.jpg", "titel": "Klingnau · Dachterrasse", "alt": "Dachterrasse mit grossen Platten und Geländer, Blick über das Dorf mit dem Kirchturm auf die Hügel.", "hinweis": "" },
+        { "bild": "assets/img/klingnau-kueche-900.jpg", "titel": "Klingnau · Küche", "alt": "Weisse Küche mit Kochinsel, schwarzer Abdeckung und Eichenparkett, dahinter Fenster und Fenstertüren.", "hinweis": "" },
+        { "bild": "assets/img/klingnau-treppe-900.jpg", "titel": "Klingnau · Treppe", "alt": "Treppe mit Stufen aus Eiche und einem Geländer aus dunklen Stäben, daneben der Gang mit Eichenparkett.", "hinweis": "" },
+        { "bild": "assets/img/klingnau-bad-900.jpg", "titel": "Klingnau · Bad", "alt": "Helles Bad mit grossen beigen Platten, Dusche mit Glaswand, Wand-WC, Badewanne und Waschtisch, rechts ein Fenster.", "hinweis": "" },
+        { "bild": "assets/img/klingnau-zimmer-900.jpg", "titel": "Klingnau · Zimmer", "alt": "Leeres Zimmer mit Eichenparkett und weissen Wänden, im Fenster der Kirchturm.", "hinweis": "" }
       ]
     },
     "zeitlinse": {
@@ -638,12 +640,12 @@ window.ADERA_CONTENT = {
       "titel": "So ist das Haus in Würenlingen entstanden.",
       "text": "Vom Aushub bis zum fertigen Mehrfamilienhaus. Ab der Bodenplatte war das Haus in 12 Monaten fertig.",
       "liste": [
-        { "bild": "assets/wuerenlingen-bau/01-aushub.webp", "klein": "assets/wuerenlingen-bau/01-aushub-600.webp", "titel": "Aushub", "datum": "", "text": "Die Baugrube wird ausgehoben.", "alt": "Ausgehobene Baugrube an einem sonnigen Tag. Oben links ein gelber Raupenbagger, vorne liegen Holzpfähle und eine Baggerschaufel, hinter dem Bauzaun Nachbarhäuser.", "hinweis": "Foto" },
-        { "bild": "assets/wuerenlingen-bau/02-fundamente.webp", "klein": "assets/wuerenlingen-bau/02-fundamente-600.webp", "titel": "Fundamente", "datum": "", "text": "Die Fundamente sind betoniert, die Armierung liegt bereit.", "alt": "Baugrube mit betonierten Fundamenten, darauf Bündel von Armierungseisen und gelbe Schalungsbretter, dazu Messgeräte auf Stativen. Die Böschung links ist mit Folie abgedeckt, oben hinter dem Bauzaun ein Nachbarhaus.", "hinweis": "Foto" },
-        { "bild": "assets/wuerenlingen-bau/03-bodenplatte.webp", "klein": "assets/wuerenlingen-bau/03-bodenplatte-600.webp", "titel": "Bodenplatte", "datum": "", "text": "Die Armierung der Bodenplatte ist verlegt.", "alt": "Verlegte Armierung der Bodenplatte, links stehen Anschlusseisen, schräg durch das Bild läuft ein langes, helles Betonteil. Hinten die Wand der Baugrube.", "hinweis": "Foto" },
-        { "bild": "assets/wuerenlingen-bau/05-geruest.webp", "klein": "assets/wuerenlingen-bau/05-geruest-600.webp", "titel": "Gerüst", "datum": "", "text": "Die Wände aus Beton und Backstein stehen, das Haus ist eingerüstet.", "alt": "Rohbau mit Gerüst unter bedecktem Himmel. Die Wände sind aus Beton und Backstein, die Fensteröffnungen noch leer. Davor stehen mehrere Gerüstlagen mit Geländern.", "hinweis": "Foto" },
-        { "bild": "assets/wuerenlingen-bau/06-innenausbau.webp", "klein": "assets/wuerenlingen-bau/06-innenausbau-600.webp", "titel": "Innenausbau", "datum": "", "text": "Als Nächstes werden Platten und Parkett verlegt.", "alt": "Wohnraum im Innenausbau: weisse Wände, in der Decke Aussparungen für Leuchten, auf dem Unterlagsboden liegt ein Kabel. Rechts eine grosse Schiebetür zum Balkon, über den Fenstern blaue Bänder, draussen steht noch das Gerüst.", "hinweis": "Foto" },
-        { "bild": "assets/wuerenlingen-bau/07-fertig.webp", "klein": "assets/wuerenlingen-bau/07-fertig-600.webp", "titel": "Fertig", "datum": "2024", "text": "Das Mehrfamilienhaus ist fertig.", "alt": "Das fertige Mehrfamilienhaus mit weissem Verputz und einem verglasten Treppenhaus über alle Geschosse, unter blauem Himmel mit Wolken.", "hinweis": "Foto" }
+        { "bild": "assets/wuerenlingen-bau/01-aushub.webp", "klein": "assets/wuerenlingen-bau/01-aushub-600.webp", "titel": "Aushub", "datum": "", "text": "Die Baugrube wird ausgehoben.", "alt": "Ausgehobene Baugrube an einem sonnigen Tag. Oben links ein gelber Raupenbagger, vorne liegen Holzpfähle und eine Baggerschaufel, hinter dem Bauzaun Nachbarhäuser.", "hinweis": "" },
+        { "bild": "assets/wuerenlingen-bau/02-fundamente.webp", "klein": "assets/wuerenlingen-bau/02-fundamente-600.webp", "titel": "Fundamente", "datum": "", "text": "Die Fundamente sind betoniert, die Armierung liegt bereit.", "alt": "Baugrube mit betonierten Fundamenten, darauf Bündel von Armierungseisen und gelbe Schalungsbretter, dazu Messgeräte auf Stativen. Die Böschung links ist mit Folie abgedeckt, oben hinter dem Bauzaun ein Nachbarhaus.", "hinweis": "" },
+        { "bild": "assets/wuerenlingen-bau/03-bodenplatte.webp", "klein": "assets/wuerenlingen-bau/03-bodenplatte-600.webp", "titel": "Bodenplatte", "datum": "", "text": "Die Armierung der Bodenplatte ist verlegt.", "alt": "Verlegte Armierung der Bodenplatte, links stehen Anschlusseisen, schräg durch das Bild läuft ein langes, helles Betonteil. Hinten die Wand der Baugrube.", "hinweis": "" },
+        { "bild": "assets/wuerenlingen-bau/05-geruest.webp", "klein": "assets/wuerenlingen-bau/05-geruest-600.webp", "titel": "Gerüst", "datum": "", "text": "Die Wände aus Beton und Backstein stehen, das Haus ist eingerüstet.", "alt": "Rohbau mit Gerüst unter bedecktem Himmel. Die Wände sind aus Beton und Backstein, die Fensteröffnungen noch leer. Davor stehen mehrere Gerüstlagen mit Geländern.", "hinweis": "" },
+        { "bild": "assets/wuerenlingen-bau/06-innenausbau.webp", "klein": "assets/wuerenlingen-bau/06-innenausbau-600.webp", "titel": "Innenausbau", "datum": "", "text": "Als Nächstes werden Platten und Parkett verlegt.", "alt": "Wohnraum im Innenausbau: weisse Wände, in der Decke Aussparungen für Leuchten, auf dem Unterlagsboden liegt ein Kabel. Rechts eine grosse Schiebetür zum Balkon, über den Fenstern blaue Bänder, draussen steht noch das Gerüst.", "hinweis": "" },
+        { "bild": "assets/wuerenlingen-bau/07-fertig.webp", "klein": "assets/wuerenlingen-bau/07-fertig-600.webp", "titel": "Fertig", "datum": "2024", "text": "Das Mehrfamilienhaus ist fertig.", "alt": "Das fertige Mehrfamilienhaus mit weissem Verputz und einem verglasten Treppenhaus über alle Geschosse, unter blauem Himmel mit Wolken.", "hinweis": "" }
       ]
     },
     "leistungen": {
@@ -675,7 +677,8 @@ window.ADERA_CONTENT = {
       "titel": "Sie haben ein Grundstück oder ein älteres Haus?",
       "text": "Wir schauen es uns an. Möglich sind Verkauf, Zusammenarbeit oder Neubau.",
       "button": "Kontakt aufnehmen",
-      "ziel": "kontakt"
+      "ziel": "kontakt",
+      "thema": "Grundstück oder Liegenschaft verkaufen"
     },
     "werte": {
       "aktiv": true,

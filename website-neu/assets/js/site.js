@@ -2890,12 +2890,13 @@
   function band(co) {
     var b = co.band || {}, f = co.firma;
     if (!b.aktiv) return '';
-    var tel = b.ziel === 'telefon';
+    var tel = b.ziel === 'telefon', thema = tel ? '' : String(b.thema || '').trim();
     return '<section class="sec band" id="band" aria-label="' + esc(b.kicker || b.titel) + '"><div class="wrap"><div class="band__box">' +
       '<div>' + (b.kicker ? '<p class="kicker">' + (tel ? '<span class="pulse" aria-hidden="true"></span>' : '') + esc(b.kicker) + '</p>' : '') +
       '<h2>' + esc(b.titel) + '</h2>' + (b.text ? '<p>' + esc(b.text) + '</p>' : '') + '</div>' +
       '<div class="band__act">' + (tel ? '<a class="band__tel" href="' + telHref(f.telefon) + '">' + icon('phone') + esc(f.telefon) + '</a>' : '') +
-      '<a class="btn" href="' + (tel ? telHref(f.telefon) : '#kontakt') + '">' + esc(b.button || 'Kontakt') + icon('arrow') + '</a></div>' +
+      /* Mit Thema direkt ins Formular, das Thema ist dort gewählt (wie «Anfrage stellen» im Angebot) */
+      '<a class="btn" href="' + (tel ? telHref(f.telefon) : thema ? '#formular' : '#kontakt') + '"' + (thema ? ' data-thema="' + esc(thema) + '"' : '') + '>' + esc(b.button || 'Kontakt') + icon('arrow') + '</a></div>' +
       '</div></div></section>';
   }
 
@@ -2918,18 +2919,31 @@
      Die Karte ist kein Knopf und hat kein data-lb, die Nummern der Grossansicht bleiben gleich. */
   function projektKarten(P) {
     var offen = list(P.gruppen).filter(function (g) { return String(g.name || '').trim(); }), nr = 0;
-    return function (x) {
+    var karte = function (g, ohne) {
+      var n = String(g.name).trim(), teile = String(g.fakten || '').split(/\s+·\s+/).filter(function (s) { return s.trim(); });
+      nr++;
+      return '<div class="hs__kapitel' + (ohne ? ' hs__kapitel--ohne' : '') + '" role="group" aria-label="' + esc(n) + '"><span class="hs__nr" aria-hidden="true">' + (nr < 10 ? '0' : '') + nr + '</span>' +
+        '<h3>' + esc(n) + '</h3>' + (teile.length ? '<ul class="hs__fakten">' + teile.map(function (s) { return '<li>' + esc(s.trim()) + '</li>'; }).join('') + '</ul>' : '') + '</div>';
+    };
+    var f = function (x) {
       var t = String(x.titel || '').trim();
       for (var k = 0; k < offen.length; k++) {
         var n = String(offen[k].name).trim();
         if (t !== n && t.indexOf(n + ' ') !== 0) continue;
-        var g = offen.splice(k, 1)[0], teile = String(g.fakten || '').split(/\s+·\s+/).filter(function (s) { return s.trim(); });
-        nr++;
-        return '<div class="hs__kapitel" role="group" aria-label="' + esc(n) + '"><span class="hs__nr" aria-hidden="true">' + (nr < 10 ? '0' : '') + nr + '</span>' +
-          '<h3>' + esc(n) + '</h3>' + (teile.length ? '<ul class="hs__fakten">' + teile.map(function (s) { return '<li>' + esc(s.trim()) + '</li>'; }).join('') + '</ul>' : '') + '</div>';
+        return karte(offen.splice(k, 1)[0]);
       }
       return '';
     };
+    /* Projekte ohne Foto (z.B. bewilligt und verkauft) stehen als Karte am Schluss der Reihe */
+    f.rest = function () { return offen.splice(0).map(function (g) { return karte(g, true); }).join(''); };
+    return f;
+  }
+  /* Text über den Referenzen: eine Zeile pro Projekt ergibt eine Faktenliste («Ort · Art · fertig 2024 · verkauft»),
+     ein Absatz bleibt ein Absatz. Dazu freiwillig ein Hinweis zu den Bildern (hinweis). */
+  function projektText(P) {
+    var z = String(P.text || '').split('\n').map(function (s) { return s.trim(); }).filter(Boolean), h = String(P.hinweis || '').trim();
+    return (z.length > 1 ? '<ul class="hs__liste">' + z.map(function (s) { return '<li>' + fakten(s) + '</li>'; }).join('') + '</ul>' :
+      z.length ? '<p class="lead">' + esc(z[0]) + '</p>' : '') + (h ? '<p class="hs__hinweis">' + esc(h) + '</p>' : '');
   }
   function projects(co) {
     var P = co.projekte || {}, items = list(P.liste).filter(function (x) { return x.bild; });
@@ -2938,7 +2952,7 @@
     var sizes = quer ? '(max-width: 700px) 88vw, (max-width: 1500px) 60vw, 960px' : '(max-width: 700px) 78vw, 30vw';
     return '<section class="hs' + (quer ? ' hs--quer' : '') + '" id="projekte"><div class="hs__sticky">' +
       '<div class="wrap"><div class="sec-head"><div>' + kicker(P.kicker) + '<h2>' + esc(P.titel) + '</h2></div>' +
-      '<div>' + (P.text ? '<p class="lead">' + esc(P.text) + '</p>' : '') +
+      '<div>' + projektText(P) +
       '<div class="hs__nav"><button type="button" data-hs="-1" aria-label="Zurück">' + icon('left') + '</button><button type="button" data-hs="1" aria-label="Weiter">' + icon('right') + '</button></div></div></div></div>' +
       '<div class="hs__row" tabindex="0" role="region" aria-label="' + esc(P.kicker || 'Projektfotos') + '">' + items.map(function (x, i) {
         var note = String(x.hinweis || '').trim();
@@ -2947,7 +2961,7 @@
         return karte(x) + '<button type="button" class="hs__item" data-lb="' + i + '">' + pic(x.bild, alt, sizes) +
           (note ? '<span class="hero__tag">' + esc(note) + '</span>' : '') +
           '<span class="hs__cap">' + fakten(x.titel) + '</span></button>';
-      }).join('') + '</div>' +
+      }).join('') + karte.rest() + '</div>' +
       '<div class="hs__bar" aria-hidden="true"><span></span></div>' +
       '</div></section>';
   }

@@ -118,3 +118,23 @@
 @container (max-width: 300px) {
   [data-page="immobilien"] .gr__marke b { padding: 3px 4px 2px; font-size: 11.5px; }
 }
+
+/* ---------- Referenzen: Faktenliste statt Lauftext, Hinweis zu den Bildern, Projekt ohne Foto (Punkte 11, 12) ----------
+   site.js projektText(): eine Zeile pro Projekt. Die Pillen «Foto» sind weg, «Visualisierung …» bleibt im Bild. */
+[data-page="immobilien"] .hs__liste { margin: 0; padding: 0; list-style: none; max-width: 600px; border-top: 1px solid var(--ink);
+  font: 500 12.5px/1.45 var(--mono); letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
+[data-page="immobilien"] .hs__liste li { padding: 11px 0 10px; border-bottom: 1px solid var(--line); }
+[data-page="immobilien"] .hs__liste .fakt { white-space: nowrap; }
+[data-page="immobilien"] .hs__liste .fakt:first-child { color: var(--ink); font-weight: 600; }
+[data-page="immobilien"] .hs__hinweis { max-width: 600px; margin: 14px 0 0; font: 400 12px/1.5 var(--mono); letter-spacing: .02em; color: var(--muted); }
+/* Othmarsingen: bewilligt und verkauft, ohne Foto. Karte mit Planraster wie ein leeres Planblatt */
+[data-page="immobilien"] .hs__kapitel--ohne { background-color: #fff;
+  background-image: linear-gradient(var(--line) 1px, transparent 1px), linear-gradient(90deg, var(--line) 1px, transparent 1px);
+  background-size: 24px 24px; background-position: -1px -1px; }
+[data-page="immobilien"] .hs__kapitel--ohne :is(h3, .hs__fakten) { background: #fff; }
+[data-page="immobilien"] .hs__kapitel--ohne h3 { align-self: flex-start; padding-right: 8px; }
+
+/* ---------- Band: Kicker am Handy auf einer Zeile (Punkt 17) ---------- */
+@media (max-width: 760px) {
+  [data-page="immobilien"] .band__box .kicker { font-size: 11.5px; letter-spacing: .06em; white-space: nowrap; }
+}
