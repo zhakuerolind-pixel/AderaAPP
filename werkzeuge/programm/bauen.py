@@ -90,6 +90,8 @@ def main():
         for wert in re.findall(r'(?:href|src|content)="([^"]+)"', h):
             if wert.startswith('assets/'):
                 kandidaten.append(wert)
+        for v in re.findall(r'imagesrcset="([^"]+)"', h):
+            kandidaten += [w.strip().split()[0] for w in v.split(',') if w.strip().startswith('assets/')]
     site_js = open(os.path.join(repo, 'assets', 'js', 'site.js'), encoding='utf-8').read()
     kandidaten += re.findall(r'["\'](assets/[^"\'\s]+\.[a-z0-9]+)["\']', site_js)
     admin_js = open(os.path.join(repo, 'admin', 'admin.js'), encoding='utf-8').read()
@@ -123,6 +125,14 @@ def main():
                 noetig |= {p + e for e in ('-960.webp', '-1600.webp') if os.path.isfile(voll + e)}
             elif not re.search(r'\{|\$', p):
                 fehlt.add(p)
+    # Bodenaufbau: site.js setzt -400/-600/-1000 selbst zusammen, also alle vorhandenen Grössen mitnehmen
+    for p in [q for q in noetig if re.match(r'^assets/schichten/.+-\d{3,4}\.jpg$', q)]:
+        b0 = re.sub(r'-\d{3,4}\.jpg$', '', os.path.basename(p)); d0 = os.path.dirname(p)
+        noetig |= {d0 + '/' + f for f in os.listdir(os.path.join(repo, d0)) if re.match(re.escape(b0) + r'-\d{3,4}\.jpg$', f)}
+    # Filme: im Programm nur die PC-Bilder (d/). Ohne «m» in film.json nimmt site.js auch am Handy d/. Grenze 512 Dateien.
+    filme = sorted({m.group(1) for q in noetig for m in [re.match(r'^(assets/filme/[^/]+)/film\.json$', q)] if m})
+    for f in filme:
+        noetig = {q for q in noetig if not q.startswith(f + '/m/')}
     for p in ('content/content.js', 'assets/css/site.css', 'admin/admin.js', 'admin/admin.css', 'favicon.ico'):
         noetig.add(p)
     for h in seiten_html.values():
@@ -147,6 +157,10 @@ def main():
         os.makedirs(os.path.dirname(d), exist_ok=True)
         shutil.copyfile(os.path.join(repo, p), d)   # kopieren, nie verlinken (Artefakte lehnen Hardlinks ab)
 
+    for f in filme:
+        fj = json.load(open(os.path.join(repo, f, 'film.json'), encoding='utf-8'))
+        fj.pop('m', None)
+        schreiben(f + '/film.json', json.dumps(fj, ensure_ascii=False))
     # site.js: Startseite heisst startseite.html; im Programm keine Inhalte aus dem Browser-Speicher
     s = ersetzen(site_js, "(LIVE.home ? './' : 'index.html')", "(LIVE.home ? './' : 'startseite.html')", 'site.js')
     s = ersetzen(s, 'if (DEMO && !PREVIEW) {', 'if (DEMO && !PREVIEW && !W.ADERA_PROGRAMM) {', 'site.js')
