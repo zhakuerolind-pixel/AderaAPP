@@ -1249,8 +1249,13 @@
   function buildWerte(k) {
     var V = obj(S.c[k], 'werte');
     return [aktiv(V), grp(null, null, [area(V, 'titel', 'Titel', { rows: 2 })]),
-      listEd(V, 'liste', 'Werte', { item: 'Wert', hint: 'Am besten genau drei.', make: function () { return { titel: '', text: '' }; },
-        fields: function (it) { return [txt(it, 'titel', 'Titel'), area(it, 'text', 'Text')]; } })];
+      listEd(V, 'liste', 'Werte', { item: 'Wert', thumb: function (it) { return it.bild; },
+        hint: 'Am besten genau drei. Zu jedem Punkt ein eigenes Foto, ohne Personen, fremde Logos und Autokennzeichen. Ohne Foto steht nur der Text.',
+        make: function () { return { titel: '', text: '', bild: '', alt: '' }; },
+        fields: function (it, i, re) {
+          return [txt(it, 'titel', 'Titel'), area(it, 'text', 'Text'), media(it, 'bild', 'Foto', 'image', { on: re }),
+            txt(it, 'alt', 'Bildbeschreibung', { ph: 'z.B. Heizungsraum mit Speicher und Manometern', hint: 'Für Suchmaschinen und Screenreader. Was ist auf dem Foto zu sehen?' })];
+        } })];
   }
   function buildTeam(k) {
     var co = S.c[k], T = obj(co, 'team'), ht = k === 'haustechnik', P = ht ? obj(T, 'plankopf') : null;
