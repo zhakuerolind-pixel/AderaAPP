@@ -96,6 +96,8 @@ def main():
     a = admin_js.index('var FOTOS = [')
     kandidaten += ['assets/img/%s-900.jpg' % n for n in re.findall(r"'([a-z0-9-]+)'", admin_js[a:admin_js.index('];', a)])]
     kandidaten.append('assets/icons')
+    # Fotos, die site.js fest einsetzt (z.B. WAND_BILD), Pfad ohne Endung
+    kandidaten += [g + '-900.jpg' for g in re.findall(r"=\s*'(assets/img/[^'.]+)'", site_js)]
 
     noetig, fehlt, weg = set(), set(), set()
     for k in kandidaten:
@@ -112,8 +114,13 @@ def main():
                 for wurzel, _, dateien in os.walk(voll):
                     for d in dateien:
                         q = os.path.relpath(os.path.join(wurzel, d), repo).replace(os.sep, '/')
+                        # Grosse App-Icons aus dem Manifest lädt im Programm (Seite im Rahmen) niemand: Grenze 512 Dateien
+                        if re.match(r'assets/icons/.*icon-512\.png$', q):
+                            continue
                         if not ausgeschlossen(q, muster) and not d.startswith('.'):
                             noetig.add(q)
+            elif os.path.isfile(voll + '-960.webp'):   # Zeitlinse: Pfad ohne «-960.webp» und «-1600.webp»
+                noetig |= {p + e for e in ('-960.webp', '-1600.webp') if os.path.isfile(voll + e)}
             elif not re.search(r'\{|\$', p):
                 fehlt.add(p)
     for p in ('content/content.js', 'assets/css/site.css', 'admin/admin.js', 'admin/admin.css', 'favicon.ico'):
