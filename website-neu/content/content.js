@@ -398,7 +398,7 @@ window.ADERA_CONTENT = {
     },
     "seo": {
       "titel": "Adera Immobilien – Projektentwicklung und Verkauf im Aargau",
-      "beschreibung": "Ankauf, Projektentwicklung, Umbau, Verkauf, Vermietung und Bewertung im Kanton Aargau. Projekte in Würenlingen, Klingnau und Othmarsingen. Sitz in Spreitenbach."
+      "beschreibung": "Ankauf, Projektentwicklung, Umbau, Verkauf, Vermietung und Bewertung im Aargau. Projekte in Würenlingen, Klingnau und Othmarsingen. Sitz in Spreitenbach."
     },
     "hero": {
       "kicker": "Immobilien im Aargau",
@@ -411,7 +411,7 @@ window.ADERA_CONTENT = {
       "ganzeSeite": true,
       "startbild": "assets/wuerenlingen/01-tag-ecke.webp",
       "startbildHandy": "assets/wuerenlingen/start-handy.webp",
-      "startbildAlt": "Mehrfamilienhaus in Würenlingen von der Strassenecke aus, davor eine Hecke",
+      "startbildAlt": "Mehrfamilienhaus in Würenlingen von der Strassenecke aus, davor eine Hecke. Die Hecke ist mit KI ergänzt.",
       "startbildHinweis": "Visualisierung auf Basis eigener Fotos",
       "startfilm": "assets/clips/immobilien-start-pc.mp4",
       "startfilmHandy": "assets/clips/immobilien-start-handy.mp4",
@@ -423,7 +423,7 @@ window.ADERA_CONTENT = {
         "bild": "assets/wuerenlingen/04-abend-ecke.webp",
         "bildGross": "",
         "bildHandy": "",
-        "alt": "Mehrfamilienhaus in Würenlingen am Abend, in einigen Wohnungen brennt Licht",
+        "alt": "Mehrfamilienhaus in Würenlingen am Abend, in einigen Wohnungen brennt Licht. Visualisierung auf Basis eigener Fotos.",
         "unterschrift": "",
         "hinweis": "Visualisierung auf Basis eigener Fotos"
       },
@@ -456,11 +456,11 @@ window.ADERA_CONTENT = {
           "film": "assets/filme/wuerenlingen",
           "hinweis": "Visualisierung auf Basis eigener Fotos",
           "phasen": [
-            { "bild": "assets/wuerenlingen/01-tag-ecke-buehne.webp", "titel": "Würenlingen", "text": "Mehrfamilienhaus von der Strassenecke aus.", "alt": "Mehrfamilienhaus in Würenlingen von der Strassenecke aus: weisser Verputz, dunkle Fensterrahmen, grauer Treppenhausturm mit Glasfront, davor eine Hecke" },
-            { "bild": "assets/wuerenlingen/02-tag-strasse.webp", "titel": "Fassade", "text": "Weisser Verputz, dunkle Fensterrahmen, zurückversetztes Attikageschoss.", "alt": "Strassenseite des Mehrfamilienhauses mit drei Geschossen und Attika, davor eine Hecke und die Strasse" },
-            { "bild": "assets/wuerenlingen/03-abend-strasse.webp", "titel": "Am Abend", "text": "In einigen Wohnungen brennt Licht.", "alt": "Dieselbe Strassenseite in der Abenddämmerung, hinter einigen Fenstern brennt Licht" },
-            { "bild": "assets/wuerenlingen/04-abend-ecke.webp", "titel": "Glasfront", "text": "Dahinter liegt das beleuchtete Treppenhaus.", "alt": "Das Haus von der Strassenecke aus am Abend, das Treppenhaus hinter der Glasfront ist beleuchtet" },
-            { "bild": "assets/wuerenlingen/01-tag-ecke-buehne.webp", "titel": "Verkauft", "text": "Fertig 2024.", "alt": "Mehrfamilienhaus in Würenlingen am Tag von der Strassenecke aus" }
+            { "bild": "assets/wuerenlingen/01-tag-ecke-buehne.webp", "titel": "Würenlingen", "text": "Mehrfamilienhaus von der Strassenecke aus.", "alt": "Mehrfamilienhaus in Würenlingen von der Strassenecke aus: weisser Verputz, dunkle Fensterrahmen, grauer Treppenhausturm mit Glasfront, davor eine Hecke. Visualisierung auf Basis eigener Fotos." },
+            { "bild": "assets/wuerenlingen/02-tag-strasse.webp", "titel": "Fassade", "text": "Weisser Verputz, dunkle Fensterrahmen, zurückversetztes Attikageschoss.", "alt": "Strassenseite des Mehrfamilienhauses mit drei Geschossen und Attika, davor eine Hecke und die Strasse. Visualisierung auf Basis eigener Fotos." },
+            { "bild": "assets/wuerenlingen/03-abend-strasse.webp", "titel": "Am Abend", "text": "In einigen Wohnungen brennt Licht.", "alt": "Dieselbe Strassenseite in der Abenddämmerung, hinter einigen Fenstern brennt Licht. Visualisierung auf Basis eigener Fotos." },
+            { "bild": "assets/wuerenlingen/04-abend-ecke.webp", "titel": "Glasfront", "text": "Dahinter liegt das beleuchtete Treppenhaus.", "alt": "Das Haus von der Strassenecke aus am Abend, das Treppenhaus hinter der Glasfront ist beleuchtet. Visualisierung auf Basis eigener Fotos." },
+            { "bild": "assets/wuerenlingen/01-tag-ecke-buehne.webp", "titel": "Verkauft", "text": "Fertig 2024.", "alt": "Mehrfamilienhaus in Würenlingen am Tag von der Strassenecke aus. Visualisierung auf Basis eigener Fotos." }
           ]
         },
         {
@@ -540,7 +540,7 @@ window.ADERA_CONTENT = {
         { "titel": "Dach", "text": "Das Dach kommt drauf, auf Wunsch mit Photovoltaik für eigenen Strom." },
         { "titel": "Fassade und Fenster", "text": "Fenster, Fassade und Balkone. Innen arbeiten jetzt Haustechnik, Elektriker, Gipser und Schreiner." },
         { "titel": "Umgebung", "text": "Kran und Gerüst sind weg. Garten, Wege und Parkplätze werden fertig." },
-        { "titel": "Schlüsselübergabe", "text": "Abnahme, Übergabe, Schlüssel. Willkommen zuhause." }
+        { "titel": "Schlüsselübergabe", "text": "Abnahme, Übergabe, Schlüssel. Willkommen zu Hause." }
       ],
       "menu": "Klingnau"
     },
@@ -621,13 +621,13 @@ window.ADERA_CONTENT = {
       "start": 2,
       "knopf": "Ganzes Bild",
       "knopfZu": "Zurück zur Linse",
-      "hinweis": "Echte Bilder aus dem Zeitraffer der Baustelle.",
+      "hinweis": "Bilder der Baustellenkamera. Fremde Schriftzüge und Logos sind wegretuschiert.",
       "liste": [
-        { "bild": "assets/zeitlinse/2025-07", "monat": "Juli 2025", "text": "Der Rohbau wächst, rundherum das Gerüst." },
+        { "bild": "assets/zeitlinse/2025-07", "monat": "Juli 2025", "text": "Der Rohbau wächst." },
         { "bild": "assets/zeitlinse/2025-08", "monat": "August 2025", "text": "Der Rohbau ist fast fertig." },
         { "bild": "assets/zeitlinse/2025-09", "monat": "September 2025", "text": "Der Rohbau steht, rundherum das Gerüst." },
         { "bild": "assets/zeitlinse/2025-10", "monat": "Oktober 2025", "text": "Die Fassade wird gedämmt." },
-        { "bild": "assets/zeitlinse/2025-11", "monat": "November 2025", "text": "Der Verputz ist drauf, das Gerüst kommt weg." },
+        { "bild": "assets/zeitlinse/2025-11", "monat": "November 2025", "text": "Der Verputz ist fertig, das Gerüst kommt weg." },
         { "bild": "assets/zeitlinse/2025-12", "monat": "Dezember 2025", "text": "Die Fassade ist fertig, jetzt folgt die Umgebung." },
         { "bild": "assets/zeitlinse/2026-01", "monat": "Januar 2026", "text": "Arbeiten an der Umgebung." },
         { "bild": "assets/zeitlinse/2026-02", "monat": "Februar 2026", "text": "Wege und Gärten entstehen." }
@@ -664,7 +664,7 @@ window.ADERA_CONTENT = {
     "objekte": {
       "aktiv": true,
       "kicker": "Objekte",
-      "titel": "Aktuelle Angebote.",
+      "titel": "Zu kaufen und zu mieten.",
       "text": "Wohnungen und Häuser, die zum Verkauf oder zur Miete stehen.",
       "leerTitel": "Zurzeit sind keine Objekte ausgeschrieben.",
       "leerText": "Schreiben Sie uns. Wir melden uns, sobald ein neues Objekt ausgeschrieben ist.",

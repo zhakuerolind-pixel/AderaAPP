@@ -4571,8 +4571,25 @@
     var buehne = sec.querySelector('.eb__buehne'), worte = sec.querySelector('.eb__worte'), anker = sec.querySelector('.eb__anker');
     var maske = sec.querySelector('.eb__maske'), foto = sec.querySelector('.eb__foto img'), rand = sec.querySelector('.eb__rand');
     var karte = sec.querySelector('.eb__karte'), unter = sec.querySelector('.eb__unterschrift');
+    var hinweis = sec.querySelector('.eb__hinweis'), box = sec.querySelector('.eb__box'), h0 = 0, hh = 0, hx0 = 0, hx1 = 0;
     function ruhig() { return REDUCED || PREVIEW || (RUHIG && RUHIG.matches); }
     var ax = 0, ay = 0, smax = 40, raf = 0, aktiv = false;
+    /* Hinweis «Visualisierung» (UWG): bleibt im sichtbaren Teil des Fotos, solange davon etwas zu sehen ist. Beim
+       Wegscrollen wandert er mit dem unteren Rand des Fotos mit und steht nie auf der Karte. */
+    function hinweisMessen() {
+      if (!hinweis) return;
+      hinweis.style.transform = '';
+      h0 = hinweis.offsetTop; hh = hinweis.offsetHeight; hx0 = hinweis.offsetLeft; hx1 = hx0 + hinweis.offsetWidth;
+    }
+    function hinweisHalten() {
+      if (!hinweis || !hh) return;
+      var br = buehne.getBoundingClientRect(), y = br.top + h0, ziel = Math.min(Math.max(y, h0), br.bottom - hh - 10);
+      if (box && karte.style.visibility !== 'hidden') {
+        var kr = box.getBoundingClientRect();
+        if (kr.height && kr.left < br.left + hx1 + 8 && kr.right > br.left + hx0 - 8) ziel = Math.min(ziel, kr.top - hh - 10);
+      }
+      hinweis.style.transform = Math.abs(ziel - y) > 0.5 ? 'translate3d(0,' + (ziel - y).toFixed(1) + 'px,0)' : '';
+    }
     function sanft(t) { return t <= 0 ? 0 : t >= 1 ? 1 : t * t * (3 - 2 * t); }
     function teil(k, a, b) { return clamp((k - a) / (b - a), 0, 1); }
     var trennbar = !!worte.querySelector('.eb__teil');
@@ -4630,6 +4647,7 @@
       karte.style.transform = 'translate3d(0,' + ((1 - c) * 48).toFixed(1) + 'px,0)';
       karte.style.visibility = c <= 0 ? 'hidden' : 'visible';
       if (unter) unter.style.opacity = c.toFixed(3);
+      hinweisHalten();
     }
     function an() {
       var r = ruhig();
@@ -4638,14 +4656,18 @@
         aktiv = false;
         sec.classList.remove('eb--zwei');
         [worte, maske, rand, foto, karte, unter].forEach(function (el) { if (el) el.removeAttribute('style'); });
+        hinweisMessen(); hinweisHalten();
         return;
       }
-      aktiv = true; messen(); zeichnen();
+      aktiv = true; messen(); hinweisMessen(); zeichnen();
     }
-    on(W, 'scroll', function () { if (aktiv && !raf) raf = requestAnimationFrame(zeichnen); }, { passive: true });
-    on(W, 'resize', function () { if (aktiv) { messen(); zeichnen(); } else an(); });
+    on(W, 'scroll', function () {
+      if (raf) return;
+      raf = requestAnimationFrame(aktiv ? zeichnen : function () { raf = 0; hinweisHalten(); });
+    }, { passive: true });
+    on(W, 'resize', function () { if (aktiv) { messen(); hinweisMessen(); zeichnen(); } else an(); });
     ruhigAn(an);
-    if (D.fonts && D.fonts.ready) D.fonts.ready.then(function () { if (aktiv) { messen(); zeichnen(); } });
+    if (D.fonts && D.fonts.ready) D.fonts.ready.then(function () { hinweisMessen(); if (aktiv) { messen(); zeichnen(); } else hinweisHalten(); });
     /* Fokus auf Titel oder Knöpfe (Tastatur): gleich zum Ende der Fahrt */
     on(karte, 'focusin', function () {
       if (!aktiv) return;
