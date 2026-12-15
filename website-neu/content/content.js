@@ -256,6 +256,40 @@ window.ADERA_CONTENT = {
       "alt": "Fertiges Bad mit Lavabo, Wand-WC und bodenebener Dusche",
       "hinweis": "Zeichnung: Beispiel, schematisch. Leitungsführung vereinfacht."
     },
+    "durchblick": {
+      "aktiv": true,
+      "kicker": "Haus in 3D",
+      "titel": "Ein Haus, durchleuchtet.",
+      "text": "Ein Mehrfamilienhaus als Modell, Schritt für Schritt: zuerst das Haus, dann Heizung, Lüftung und Sanitär.",
+      "stufen": [
+        {
+          "titel": "Das Haus",
+          "text": "Mehrfamilienhaus mit sechs Wohnungen: Untergeschoss, Erdgeschoss, zwei Obergeschosse und Flachdach."
+        },
+        {
+          "titel": "Durchleuchtet",
+          "text": "Die Haustechnik beginnt im Technikraum im Untergeschoss. Von dort führen Steigzonen durch alle Geschosse zu den Wohnungen."
+        },
+        {
+          "titel": "Heizung",
+          "text": "Die Wärmepumpe nutzt die Wärme der Aussenluft. Über Speicher und Heizgruppen fliesst das Heizwasser in den Steigzonen nach oben und in die Bodenheizung jeder Wohnung."
+        },
+        {
+          "titel": "Lüftung",
+          "text": "Das Lüftungsgerät bringt gefilterte Aussenluft als Zuluft in Wohn- und Schlafzimmer. Die Abluft aus Bad und Küche gibt ihre Wärme im Gerät ab und geht als Fortluft über das Dach."
+        },
+        {
+          "titel": "Sanitär",
+          "text": "Trinkwasser kommt über den Wasserzähler ins Haus, Warmwasser aus dem Speicher im Technikraum. Abwasser fliesst über Fallleitungen und Grundleitung in die Kanalisation."
+        },
+        {
+          "titel": "Alles zusammen",
+          "text": "Heizung, Lüftung und Sanitär teilen sich Steigzonen, Decken und Wände. Wir planen und installieren alle drei und stimmen sie aufeinander ab."
+        }
+      ],
+      "knopf": "Offerte anfragen",
+      "hinweis": "Modell: Beispiel, schematisch. Leitungsführung vereinfacht."
+    },
     "zahlen": {
       "aktiv": true,
       "kicker": "Stand Dezember 2026",

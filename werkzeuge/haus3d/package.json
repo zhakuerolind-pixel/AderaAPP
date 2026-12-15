@@ -1,10 +1,11 @@
 {
   "name": "adera-haus3d",
   "private": true,
-  "description": "Quellen für website-neu/assets/js/haus3d.js (3D-Objekt) und planhaus3d.js («Vom Plan zum Haus») auf der Immobilien-Seite",
+  "description": "Quellen für website-neu/assets/js/haus3d.js (3D-Objekt, Immobilien, ausgeschaltet), planhaus3d.js («Vom Plan zum Haus», Immobilien) und durchblick3d.js («Haus in 3D», Haustechnik)",
   "scripts": {
     "bauen": "esbuild quelle.js --bundle --minify --format=iife --target=es2020 --legal-comments=eof --alias:postprocessing=./pp-stub.js --outfile=../../website-neu/assets/js/haus3d.js",
-    "planhaus": "esbuild planhaus.js --bundle --minify --format=iife --target=es2020 --legal-comments=eof --outfile=../../website-neu/assets/js/planhaus3d.js"
+    "planhaus": "esbuild planhaus.js --bundle --minify --format=iife --target=es2020 --legal-comments=eof --outfile=../../website-neu/assets/js/planhaus3d.js",
+    "durchblick": "esbuild durchblick.js --bundle --minify --format=iife --target=es2020 --legal-comments=eof --outfile=../../website-neu/assets/js/durchblick3d.js"
   },
   "devDependencies": {
     "esbuild": "0.25.12",

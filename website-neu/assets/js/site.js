@@ -1054,6 +1054,400 @@
     '</div></section>';
   }
 
+  /* ---------- Haus in 3D (haustechnik.durchblick) ----------
+     Ein Mehrfamilienhaus als Modell, gerechnet mit WebGL (assets/js/durchblick3d.js, Quelle werkzeuge/haus3d/durchblick.js).
+     Die Bühne bleibt beim Scrollen stehen: das Haus wird von oben nach unten durchleuchtet, die Geschosse gehen auseinander,
+     dann kommen Heizung, Lüftung und Sanitär in den Farben der Pläne. Ohne Bewegung: Stufen als Knöpfe, ohne Kamerafahrt.
+     Ohne WebGL und in der Vorschau: ein Bild des Modells (gerechnet, kein Foto) und alle Stufen als Liste. Texte im Admin,
+     das Modell nicht. */
+  var DB_BILD = ['assets/durchblick/haus-900.webp', 'assets/durchblick/haus-1600.webp'];
+  /* Legende je Stufe: Art, Kürzel, Name, kurzer Name fürs Handy */
+  var DB_LEG = [null, null,
+    [['hvl', 'HVL', 'Vorlauf'], ['hrl', 'HRL', 'Rücklauf'], ['fbh', 'FBH', 'Bodenheizung']],
+    [['aul', 'AUL', 'Aussenluft'], ['zul', 'ZUL', 'Zuluft'], ['abl', 'ABL', 'Abluft'], ['fol', 'FOL', 'Fortluft']],
+    [['pwc', 'PWC', 'Trinkwasser kalt', 'Kaltwasser'], ['pwh', 'PWH', 'Trinkwasser warm', 'Warmwasser'], ['pwhc', 'PWH-C', 'Zirkulation'],
+      ['was', 'WAS', 'Schmutzabwasser', 'Abwasser']],
+    null];
+  /* Beschriftungen im Modell. st: Stufe (0 bis 5), a: Punkt im Modell (ANKER in durchblick.js), t: Titel, e: Zusatz,
+     k: Höhenkote (nur am PC), h: auch am Handy, von/bis: sichtbar im Ablauf (s von 0 bis 6), sonst rund um die eigene Stufe */
+  var DB_MARKEN = [
+    { st: 0, a: 'k9', k: '+9.00', t: 'Dach', von: 0.55, bis: 1.4 }, { st: 0, a: 'k6', k: '+6.00', t: '2. OG', von: 0.55, bis: 2.4 },
+    { st: 0, a: 'k3', k: '+3.00', t: '1. OG', von: 0.55, bis: 2.4 }, { st: 0, a: 'k0', k: '±0.00', t: 'EG', von: 0.55, bis: 2.4 },
+    { st: 1, a: 'km3', k: '−3.00', t: 'UG', von: 1.6, bis: 2.4 },
+    { st: 1, a: 'steig', t: 'Steigzone', e: 'durch alle Geschosse', h: 1 }, { st: 1, a: 'technik', t: 'Technikraum', e: 'im Untergeschoss', h: 1 },
+    { st: 2, a: 'wp', t: 'Wärmepumpe', e: 'Luft/Wasser, aussen', h: 1 }, { st: 2, a: 'speicher', t: 'Speicher', e: 'Heizwasser' },
+    { st: 2, a: 'verteiler', t: 'Heizgruppen', e: 'Vorlauf und Rücklauf', h: 1 }, { st: 2, a: 'fbh', t: 'Bodenheizung', e: 'ein Heizkreis je Raum', h: 1 },
+    { st: 3, a: 'aul', t: 'Aussenluft', e: 'Ansaugung im Garten' }, { st: 3, a: 'klg', t: 'Lüftungsgerät', e: 'mit Wärmerückgewinnung', h: 1 },
+    { st: 3, a: 'zul', t: 'Zuluft', e: 'Wohn- und Schlafzimmer', h: 1 }, { st: 3, a: 'abl', t: 'Abluft', e: 'Bad und Küche' },
+    { st: 3, a: 'fol', t: 'Fortluft', e: 'über Dach', h: 1 },
+    { st: 4, a: 'wz', t: 'Wasserzähler', e: 'Hausanschluss', h: 1 }, { st: 4, a: 'ww', t: 'Warmwasser', e: 'Speicher, Zirkulation' },
+    { st: 4, a: 'was', t: 'Fallleitung', e: 'Schmutzabwasser', h: 1 }, { st: 4, a: 'ks', t: 'Kontrollschacht', h: 1 },
+    { st: 4, a: 'kanal', t: 'Kanalisation', e: 'öffentlich' }
+  ];
+  function dbStufen(Db) {
+    var st = list(Db && Db.stufen).slice(0, 6);
+    while (st.length < 6) st.push({});
+    return st;
+  }
+  function durchblick(co) {
+    var Db = co.durchblick;
+    if (!Db || Db.aktiv === false) return '';
+    var st = dbStufen(Db), n = st.length, hw = String(Db.hinweis || '').trim();
+    var zonen = function (z) { return z.split('').map(function (c) { return '<span>' + c + '</span>'; }).join(''); };
+    var karten = st.map(function (s, i) {
+      var leg = DB_LEG[i];
+      return '<li class="db__karte" data-i="' + i + '">' +
+        '<p class="db__nr"><b>' + pad(i + 1) + '</b><span> / ' + pad(n) + '</span></p>' +
+        '<h3><span>' + esc(s.titel || '') + '</span></h3>' + (String(s.text || '').trim() ? '<p class="db__satz">' + esc(s.text) + '</p>' : '') +
+        (leg ? '<ul class="db__legende" aria-label="Legende">' + leg.map(function (l) {
+          return '<li><i class="db-l db-l--' + l[0] + '"></i><b>' + l[1] + '</b>' + (l[3] ? '<span class="db__lang">' + l[2] + '</span><span class="db__kurz">' + l[3] + '</span>' : '<span>' + l[2] + '</span>') + '</li>';
+        }).join('') + '</ul>' : '') +
+        (i === n - 1 && String(Db.knopf || '').trim() ? '<a class="btn db__knopf" href="#kontakt">' + esc(Db.knopf) + icon('arrow') + '</a>' : '') +
+      '</li>';
+    }).join('');
+    var schritte = st.map(function (s, i) {
+      return '<button type="button" class="db__schritt" data-i="' + i + '" aria-label="' + esc('Stufe ' + (i + 1) + ': ' + (s.titel || '')) + '"><b>' + pad(i + 1) + '</b></button>';
+    }).join('');
+    return '<section class="db" id="haus3d" aria-labelledby="db-titel" data-db data-eigene-bewegung>' +
+      '<div class="db__buehne">' +
+        '<div class="db__raster" aria-hidden="true"><div class="db__zonen db__zonen--o">' + zonen('ABCDEFGH') + '</div>' +
+          '<div class="db__zonen db__zonen--l">' + zonen('1234') + '</div></div>' +
+        '<div class="db__szene" aria-hidden="true"></div>' +
+        '<svg class="db__linien" aria-hidden="true" focusable="false"></svg><div class="db__marken" aria-hidden="true"></div>' +
+        '<div class="db__text">' +
+          (hw ? '<p class="db__hinweis">' + esc(hw) + '</p>' : '') +
+          '<div class="db__kopfzeile">' + kicker(Db.kicker) + '<h2 id="db-titel">' + esc(Db.titel || '') + '</h2>' +
+            (String(Db.text || '').trim() ? '<p class="lead">' + esc(Db.text) + '</p>' : '') + '</div>' +
+          '<ol class="db__karten">' + karten + '</ol>' +
+          '<div class="db__fuss"><div class="db__mass" role="group" aria-label="Stufen"><span class="db__lauf" aria-hidden="true"><i></i></span>' + schritte + '</div>' +
+            '<button type="button" class="db__weiter" hidden>' + icon('arrow') + '<span>Weiter</span></button></div>' +
+        '</div>' +
+        '<div class="db__kopf" aria-hidden="true"><b>' + esc(co.firma && co.firma.name || '') + '</b><span>Mehrfamilienhaus, Haustechnik</span>' +
+          '<span>Axonometrie</span>' + (hw ? '<span class="db__kopf-hw">' + esc(hw) + '</span>' : '') + '</div>' +
+      '</div></section>';
+  }
+
+  /* Haus in 3D: three.js kommt erst, wenn der Bereich nahe ist (anderthalb Bildschirmhöhen) */
+  var dbLaden = null, dbGL = null;
+  function ladeDurchblick() {
+    if (W.AderaDurchblick) return Promise.resolve();
+    if (!dbLaden) {
+      dbLaden = new Promise(function (ok, nein) {
+        var s = D.createElement('script');
+        s.src = 'assets/js/durchblick3d.js';
+        s.async = true;
+        s.onload = function () { if (W.AderaDurchblick) ok(); else nein(); };
+        s.onerror = function () { dbLaden = null; nein(); };
+        D.head.appendChild(s);
+      });
+    }
+    return dbLaden;
+  }
+  /* WebGL 2 vorhanden? (einmal prüfen, die Probe gibt ihren Kontext gleich wieder frei) */
+  function dbWebgl() {
+    if (dbGL !== null) return dbGL;
+    try {
+      var c = D.createElement('canvas'), g = W.WebGL2RenderingContext ? c.getContext('webgl2') : null, x = g && g.getExtension('WEBGL_lose_context');
+      dbGL = !!g;
+      if (x) x.loseContext();
+    } catch (e) { dbGL = false; }
+    return dbGL;
+  }
+  function initDurchblick() {
+    var sec = D.querySelector('[data-db]');
+    if (!sec) return;
+    var buehne = sec.querySelector('.db__buehne'), szene = sec.querySelector('.db__szene'), svg = sec.querySelector('.db__linien');
+    var markenEl = sec.querySelector('.db__marken'), text = sec.querySelector('.db__text'), kopf = sec.querySelector('.db__kopf'), raster = sec.querySelector('.db__raster');
+    var kopfzeile = sec.querySelector('.db__kopfzeile'), hinweis = sec.querySelector('.db__hinweis');
+    var karten = [].slice.call(sec.querySelectorAll('.db__karte')), schritte = [].slice.call(sec.querySelectorAll('.db__schritt'));
+    var lauf = sec.querySelector('.db__lauf i'), weiter = sec.querySelector('.db__weiter'), knopfLink = sec.querySelector('.db__knopf');
+    var N = karten.length, NS = 'http://www.w3.org/2000/svg';
+    var api = null, tot = false, io = null, nah = false, modus = '', hoch = false, wenig = false, intro = false, raf = 0, fahrt = 0;
+    var aktiv = -1, sJetzt = 1, A = {}, frei = null, bildEl = null;
+    function weich(a, b, x) { var t = clamp((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); }
+    function kopfH() { return parseFloat(W.getComputedStyle(D.documentElement).getPropertyValue('--header-h')) || 70; }
+
+    /* Beschriftungen: Nummer, Titel und Zusatz wie im Startbereich; Höhenkoten mit Dreieck auf der Geschosslinie */
+    var proStufe = {};
+    var marken = DB_MARKEN.map(function (m) {
+      var el = D.createElement('div'), p = D.createElementNS(NS, 'path'), c = D.createElementNS(NS, m.k ? 'path' : 'circle');
+      if (m.k) {
+        el.className = 'db__kote';
+        el.innerHTML = '<b>' + esc(m.k) + '</b><span>' + esc(m.t) + '</span>';
+        p.setAttribute('class', 'db__niveau'); c.setAttribute('class', 'db__dreieck');
+      } else {
+        proStufe[m.st] = (proStufe[m.st] || 0) + 1;
+        el.className = 'db__marke';
+        el.innerHTML = '<b>' + pad(proStufe[m.st]) + '</b><span><strong>' + esc(m.t) + '</strong>' + (m.e ? '<em>' + esc(m.e) + '</em>' : '') + '</span>';
+        p.setAttribute('class', 'db__leit'); p.setAttribute('pathLength', '1');
+        c.setAttribute('class', 'db__punkt'); c.setAttribute('r', '2.6');
+      }
+      markenEl.appendChild(el); svg.appendChild(p); svg.appendChild(c);
+      return { m: m, el: el, p: p, c: c, o: 0, seite: 0, w: 0, h: 0, y: 0 };
+    });
+    function messenMarken() { marken.forEach(function (M) { M.w = M.el.offsetWidth; M.h = M.el.offsetHeight; }); }
+    function sicht(m, s) {
+      if (m.von != null) return weich(m.von - 0.12, m.von, s) * (1 - weich(m.bis, m.bis + 0.12, s));
+      var c = m.st + 1;
+      return weich(c - 0.34, c - 0.08, s) * (1 - weich(c + 0.3, c + 0.46, s));
+    }
+    function verstecken(M) {
+      if (M.o === 0) return;
+      M.o = 0; M.seite = 0;
+      M.el.style.visibility = 'hidden'; M.el.style.opacity = '0';
+      M.p.style.opacity = '0'; M.c.style.opacity = '0';
+    }
+    function platzieren(s) {
+      var bw = buehne.clientWidth, bh = buehne.clientHeight, hh = kopfH();
+      /* Fläche für die Beschriftungen: am PC rechts vom Text und über dem Plankopf, am Handy über dem Text unten */
+      var g = { l: 8, r: bw - 8, t: hh + 10, b: bh - 10 };
+      if (hoch) g.b = text.offsetTop - 6;
+      else g.l = text.offsetLeft + text.offsetWidth + 14;
+      if (raster && raster.offsetParent) g.r = raster.offsetLeft + raster.offsetWidth - 10;   /* im Planrahmen bleiben */
+      var kq = !hoch && kopf && kopf.offsetParent ? { l: kopf.offsetLeft, t: kopf.offsetTop } : null;
+      var mitte = frei ? (frei.l + frei.r) / 2 : bw / 2, seiten = [[], []];
+      marken.forEach(function (M) {
+        var a = A[M.m.a], o = modus === 'bild' || !a || !a.ok || (wenig && !M.m.h) ? 0 : sicht(M.m, s);
+        if (o <= 0.002) { verstecken(M); return; }
+        if (!M.seite) M.seite = M.m.k ? 1 : a.x >= mitte ? 1 : -1;   /* Seite beim Erscheinen festlegen, damit nichts springt */
+        M.o = o;
+        if (M.m.k) kote(M, a, g);
+        else seiten[M.seite > 0 ? 1 : 0].push(M);
+      });
+      var ab = wenig ? 22 : 34, luft = wenig ? 5 : 8, mz = wenig ? 9 : 11;
+      seiten.forEach(function (L, rechts) {
+        if (!L.length) return;
+        L.forEach(function (M) { M.y = A[M.m.a].y - ab - mz; });
+        L.sort(function (x, y) { return x.y - y.y; });
+        var i;
+        for (i = 1; i < L.length; i++) L[i].y = Math.max(L[i].y, L[i - 1].y + L[i - 1].h + luft);
+        var zu = L[L.length - 1].y + L[L.length - 1].h - g.b;
+        if (zu > 0) L.forEach(function (M) { M.y -= zu; });
+        for (i = 0; i < L.length; i++) L[i].y = Math.max(L[i].y, i ? L[i - 1].y + L[i - 1].h + luft : g.t);
+        L.forEach(function (M) {
+          var a = A[M.m.a], dx = wenig ? 24 : 44;
+          var x = clamp(rechts ? a.x + dx : a.x - dx - M.w, g.l, g.r - M.w), y = M.y;
+          if (kq && x + M.w > kq.l - 6 && y + M.h > kq.t - 8) y = kq.t - 8 - M.h;
+          setzen(M, a, x, y, rechts, mz);
+        });
+      });
+    }
+    function setzen(M, a, x, y, rechts, mz) {
+      var o = M.o, oL = weich(0, 0.7, o), oT = weich(0.35, 1, o), ly = y + mz;
+      M.el.style.visibility = 'visible';
+      M.el.style.opacity = oT.toFixed(3);
+      M.el.style.transform = 'translate3d(' + x.toFixed(1) + 'px,' + y.toFixed(1) + 'px,0)';
+      var x1 = rechts ? x - 16 : x + M.w + 16, x2 = rechts ? x - 4 : x + M.w + 4;
+      M.p.setAttribute('d', 'M' + a.x.toFixed(1) + ' ' + a.y.toFixed(1) + 'L' + x1.toFixed(1) + ' ' + ly.toFixed(1) + 'L' + x2.toFixed(1) + ' ' + ly.toFixed(1));
+      M.p.style.opacity = '1';
+      M.p.style.strokeDashoffset = (1 - oL).toFixed(3);
+      M.c.setAttribute('cx', a.x.toFixed(1)); M.c.setAttribute('cy', a.y.toFixed(1));
+      M.c.style.opacity = oL.toFixed(3);
+    }
+    function kote(M, a, g) {
+      /* Kote rechts an der Hausecke: Dreieck mit der Spitze auf der Geschosslinie, Text darüber */
+      var tx = a.x + 15, x = Math.min(tx + 9, g.r - M.w), y = a.y - M.h - 1;
+      if (x < a.x + 13 || y < g.t || a.y > g.b) { verstecken(M); return; }   /* zu wenig Platz: lieber weglassen als über das Haus */
+      tx = Math.min(tx, x - 9);
+      var o = M.o.toFixed(3);
+      M.el.style.visibility = 'visible';
+      M.el.style.opacity = o;
+      M.el.style.transform = 'translate3d(' + x.toFixed(1) + 'px,' + y.toFixed(1) + 'px,0)';
+      M.p.setAttribute('d', 'M' + (a.x + 3).toFixed(1) + ' ' + a.y.toFixed(1) + 'H' + (x + M.w + 4).toFixed(1));
+      M.c.setAttribute('d', 'M' + (tx - 4.5).toFixed(1) + ' ' + (a.y - 7.5).toFixed(1) + 'H' + (tx + 4.5).toFixed(1) + 'L' + tx.toFixed(1) + ' ' + a.y.toFixed(1) + 'Z');
+      M.p.style.opacity = o; M.c.style.opacity = o;
+    }
+    function rahmen(anker, info) {
+      for (var i = 0; i < anker.length; i++) A[anker[i].id] = anker[i];
+      platzieren(info.s);
+    }
+
+    /* Karten, Massstab und Knöpfe */
+    function karteZeigen(i) {
+      if (i === aktiv) return;
+      aktiv = i;
+      karten.forEach(function (k, j) {
+        k.classList.toggle('is-an', j === i);
+        k.classList.toggle('is-vorher', j < i);
+      });
+      if (knopfLink) knopfLink.tabIndex = modus === 'bild' || i === N - 1 ? 0 : -1;
+      schritte.forEach(function (b, j) {
+        b.classList.toggle('is-an', j === i);
+        b.classList.toggle('is-fertig', j < i);
+        if (j === i) b.setAttribute('aria-current', 'step'); else b.removeAttribute('aria-current');
+      });
+      if (weiter) weiter.lastChild.textContent = i === N - 1 ? 'Von vorn' : 'Weiter';
+    }
+    function zeigen(s) {
+      karteZeigen(clamp(Math.round(s) - 1, 0, N - 1));
+      if (lauf) lauf.style.transform = 'scaleX(' + clamp((s - 1) / (N - 1), 0, 1).toFixed(4) + ')';
+    }
+
+    /* Ablauf beim Scrollen: Eintritt 0 bis 1, dann je Stufe ein Stück mit Ruhe am Anfang und am Ende */
+    function fortschritt() {
+      var r = sec.getBoundingClientRect(), vh = W.innerHeight, total = r.height - vh, vor = hoch ? 0.06 : 0;
+      if (r.top > 0) { intro = true; return 1 - weich(0, 1, clamp(r.top / vh, 0, 1)); }
+      var p = total > 0 ? clamp(-r.top / total, 0, 1) : 1;
+      intro = p < vor;
+      p = clamp((p - vor) / (1 - vor), 0, 1);
+      var u = p * (N - 1), k = Math.min(N - 2, Math.floor(u)), f = u - k;
+      return 1 + k + weich(0.12, 0.88, f);
+    }
+    function update() {
+      raf = 0;
+      if (tot || modus !== 'pin') return;
+      var s = fortschritt();
+      sec.classList.toggle('db--intro', hoch && intro);
+      sJetzt = s;
+      if (api) api.setProgress(s);
+      zeigen(s);
+    }
+    function fahren(ziel) {
+      cancelAnimationFrame(fahrt);
+      var von = sJetzt, t0 = performance.now(), dauer = 650 + 600 * Math.min(2.4, Math.abs(ziel - von));
+      function schritt(now) {
+        var t = clamp((now - t0) / dauer, 0, 1), e = t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+        sJetzt = von + (ziel - von) * e;
+        if (api) api.setProgress(sJetzt);
+        zeigen(sJetzt);
+        fahrt = t < 1 && !tot ? requestAnimationFrame(schritt) : 0;
+      }
+      fahrt = requestAnimationFrame(schritt);
+    }
+    function gehe(j) {
+      if (modus === 'pin') {
+        var total = sec.offsetHeight - W.innerHeight, vor = hoch ? 0.06 : 0;
+        var p = j ? vor + (1 - vor) * j / (N - 1) : vor;
+        W.scrollTo({ top: Math.round(sec.getBoundingClientRect().top + W.scrollY + p * total + (j ? 0 : 1)), behavior: 'smooth' });
+      } else if (modus === 'ruhig') {
+        sJetzt = j + 1;
+        if (api) api.setStufe(sJetzt, true);
+        zeigen(sJetzt);
+      } else if (modus === 'knopf') fahren(j + 1);
+    }
+    schritte.forEach(function (b, j) { on(b, 'click', function () { gehe(j); }); });
+    if (weiter) on(weiter, 'click', function () { gehe(aktiv >= N - 1 ? 0 : aktiv + 1); });
+
+    /* Freie Fläche für das Modell (die Kamera stellt das Haus dort hinein) */
+    function freiRect(bw, bh) {
+      var hh = kopfH();
+      if (hoch) {
+        var t = hh + (hinweis && hinweis.offsetParent === null ? 14 : 20);
+        frei = { l: 10, t: t, r: bw - 10, b: Math.max(t + 140, text.offsetTop + 10) };
+      } else {
+        var kq = kopf && kopf.offsetParent ? kopf.offsetTop - 14 : bh - 28;
+        frei = { l: text.offsetLeft + text.offsetWidth + (bw > 1300 ? 60 : 36), t: hh + 30, r: bw - (bw > 1300 ? 84 : 40), b: Math.min(bh - 28, kq) };
+      }
+      return frei;
+    }
+
+    /* Ohne WebGL und in der Vorschau: Bild des Modells, alle Stufen untereinander */
+    function bildZeigen() {
+      if (bildEl) return;
+      var hw = hinweis ? hinweis.textContent : '';
+      bildEl = D.createElement('figure');
+      bildEl.className = 'db__bild';
+      bildEl.innerHTML = '<img src="' + DB_BILD[1] + '" srcset="' + DB_BILD[0] + ' 900w, ' + DB_BILD[1] + ' 1600w" sizes="(max-width: 900px) 92vw, min(1200px, 80vw)"' +
+        ' width="1600" height="1000" alt="Modell eines Mehrfamilienhauses mit Heizung, Lüftung und Sanitär in den Farben der Pläne" loading="lazy" decoding="async">' +
+        (hw ? '<figcaption>' + esc(hw) + '</figcaption>' : '');
+      kopfzeile.parentNode.insertBefore(bildEl, kopfzeile.nextSibling);
+    }
+    function bildWeg() { if (bildEl && bildEl.parentNode) bildEl.parentNode.removeChild(bildEl); bildEl = null; }
+
+    function fehler() {
+      if (tot) return;
+      if (api) { try { api.destroy(); } catch (e) { /* schon weg */ } api = null; }
+      dbGL = false;
+      sec.classList.remove('db--bereit');
+      wechseln('bild');
+    }
+    function starten() {
+      if (tot || api || !nah || modus === 'bild') return;
+      ladeDurchblick().then(function () {
+        /* Modell aufbauen, wenn der Browser Zeit hat (die Bewegung im Startbereich soll nicht stocken), sofort, wenn der
+           Bereich schon zu sehen ist */
+        var r = sec.getBoundingClientRect();
+        if (r.top < W.innerHeight && r.bottom > 0 || !W.requestIdleCallback) aufbauen(); else W.requestIdleCallback(aufbauen, { timeout: 900 });
+      }, fehler);
+    }
+    function aufbauen() {
+      if (tot || api || modus === 'bild') return;
+      var ru = modus === 'ruhig';
+      try {
+        api = W.AderaDurchblick.start(szene, { ruhig: ru, stufe: modus === 'pin' ? fortschritt() : sJetzt, frei: freiRect, onFrame: rahmen, onFehler: fehler });
+      } catch (e) { api = null; }
+      if (!api) { fehler(); return; }
+      sec.classList.add('db--bereit');
+      if (modus === 'pin') update();
+    }
+    function wechseln(m) {
+      var alt = modus;
+      if (m === alt) return;
+      modus = m;
+      ['pin', 'knopf', 'ruhig', 'bild'].forEach(function (x) { sec.classList.toggle('db--' + x, x === m); });
+      sec.classList.toggle('is-pinned', m === 'pin');   /* initStrang: kein Abzweig in die klebende Bühne */
+      if (weiter) weiter.hidden = !(m === 'knopf' || m === 'ruhig');
+      cancelAnimationFrame(fahrt);
+      if (api && (m === 'bild' || (alt === 'ruhig') !== (m === 'ruhig'))) { api.destroy(); api = null; sec.classList.remove('db--bereit'); }
+      sec.classList.remove('db--intro');
+      if (m === 'bild') {
+        marken.forEach(verstecken);
+        bildZeigen();
+        aktiv = -1;
+        karteZeigen(N - 1);
+        return;
+      }
+      bildWeg();
+      if (m === 'ruhig') sJetzt = N;
+      else if (m === 'knopf') sJetzt = 1;
+      aktiv = -1;
+      zeigen(sJetzt);
+      if (api) api.setStufe(sJetzt, true);
+      if (!io) beobachten(); else starten();
+    }
+    function beobachten() {
+      if (!('IntersectionObserver' in W)) { nah = true; starten(); return; }
+      io = new IntersectionObserver(function (en) {
+        if (!en[0].isIntersecting || nah) return;
+        nah = true;
+        io.disconnect();
+        starten();
+      }, { rootMargin: '150% 0px' });
+      io.observe(sec);
+    }
+    function wahl() {
+      if (PREVIEW || !dbWebgl()) return 'bild';
+      if (REDUCED || (RUHIG && RUHIG.matches)) return 'ruhig';
+      return W.innerHeight < 520 ? 'knopf' : 'pin';
+    }
+    function layout() {
+      if (tot) return;
+      var vw = W.innerWidth, vh = W.innerHeight;
+      hoch = vw < 761 ? vh >= 520 : vw / vh < 0.95;
+      wenig = vw < 600 || vh < 520;
+      sec.classList.toggle('db--hoch', hoch);
+      sec.classList.toggle('db--wenig', wenig);
+      wechseln(wahl());
+      if (modus === 'bild') return;
+      messenMarken();
+      marken.forEach(function (M) { M.seite = 0; });
+      if (api) api.resize();
+      if (modus === 'pin') update(); else zeigen(sJetzt);
+    }
+    on(W, 'scroll', function () { if (modus === 'pin' && !raf) raf = requestAnimationFrame(update); }, { passive: true });
+    on(W, 'resize', layout);
+    ruhigAn(layout);
+    if (D.fonts && D.fonts.ready) D.fonts.ready.then(function () { if (!tot && sec.isConnected) layout(); });
+    running.push({ destroy: function () {
+      tot = true;
+      if (io) io.disconnect();
+      cancelAnimationFrame(raf); cancelAnimationFrame(fahrt);
+      if (api) api.destroy();
+      api = null;
+    } });
+    layout();
+  }
+
   /* ---------- Zeitlinse (immobilien.zeitlinse) ----------
      Das fertige Haus, darüber eine Linse mit demselben Ort in einem früheren Monat. Alle Bilder stammen aus dem Zeitraffer
      derselben Kamera und sind gleich ausgerichtet (je 1600 × 1200 und 960 × 720, Pfad ohne «-1600.webp»). */
@@ -3476,7 +3870,7 @@
        Das Menü folgt derselben Reihenfolge (navItems). Haustechnik: Projektfotos nach dem Band. */
     if (key === 'immobilien') return header(key, co) + '<main id="inhalt">' + hero(key, co) + ticker(co) + projects(co) + zahlen(co) + planhaus(co) + story(key, co) + zeitlinse(co) +
       objekt3d(co) + bauschritte(co) + services(co) + objects(co) + values(co) + band(co) + team(co) + jobs(co) + contact(key, co) + '</main>' + footer(key, co);
-    return header(key, co) + '<main id="inhalt">' + hero(key, co) + ticker(co) + story(key, co) + rohbau(co) + zahlen(co) + services(co) + band(co) +
+    return header(key, co) + '<main id="inhalt">' + hero(key, co) + ticker(co) + durchblick(co) + story(key, co) + rohbau(co) + zahlen(co) + services(co) + band(co) +
       wand(co) + projects(co) + values(co) + team(co) + jobs(co) + contact(key, co) + '</main>' + footer(key, co);
   }
 
@@ -5035,7 +5429,8 @@
       qsvg.appendChild(p); qsvg.appendChild(t); qWeg.push(p); qText.push(t);
     });
     var n = lagen.length, NS = 'http://www.w3.org/2000/svg';
-    var Wp = 300, T = [], basis = [], zGes = 0, gap = 0, stapel = false, ruhigAktiv = false;
+    var Wp = 300, T = [], basis = [], zGes = 0, gap = 0, stapel = false, quer = false, ruhigAktiv = false;
+    var sk0 = 1, sk1 = 1, ruheHandy = false, untenR = 0, untenO = 0, hinweis = sec.querySelector('.sch__hinweis');
     var X0 = 0, Y0 = 0, Y1 = 0, raf = 0, t0 = 0, intro = 1, ruhe = 1, mx = 0, my = 0, zx = 0, zy = 0;
     var linien = lagen.map(function () {
       var g = D.createElementNS(NS, 'g'), p = D.createElementNS(NS, 'path'), c = D.createElementNS(NS, 'circle');
@@ -5050,9 +5445,14 @@
     function messen() {
       ruhigAktiv = ruhig();
       sec.classList.toggle('sch--ruhig', ruhigAktiv);
+      sk0 = sk1 = 1; ruheHandy = false;
       var vw = W.innerWidth, vh = W.innerHeight;
       stapel = vw < 1100 || vh > vw * 1.05;
+      /* Handy quer: Text links, Boden rechts, Tabelle beim Öffnen links (seite-haustechnik.css) */
+      quer = stapel && !ruhigAktiv && vh < 560 && vw > vh * 1.3;
       sec.classList.toggle('sch--stapel', stapel);
+      sec.classList.toggle('sch--quer', quer);
+      sec.classList.remove('sch--knapp', 'sch--kurz');
       var hh = parseFloat(W.getComputedStyle(D.documentElement).getPropertyValue('--header-h')) || 70;
       var bh = buehne.clientHeight;
       if (stapel) {
@@ -5061,14 +5461,41 @@
         var g0 = parseFloat(W.getComputedStyle(text).left) || 20;
         /* Handy: der Hinweis steht über dem Text, also gleich unter dem Boden (auftritt.css), oben bleibt frei */
         var oben = hh + 14;
+        /* reicht die Höhe nicht, fällt der Lead weg (Text) bzw. die Beschreibung in der Tabelle */
+        if (quer && text.offsetTop < hh + 6) sec.classList.add('sch--knapp');
+        if (quer && legende.offsetTop < hh + 6) sec.classList.add('sch--kurz');
         var tTop = text.offsetTop, lTop = legende.offsetTop;
-        if (ruhigAktiv) {
-          Wp = Math.round(Math.min((vw - 2 * g0 - 44) / 1.44, 380));
+        if (quer) {
+          var bq = buehne.getBoundingClientRect(), qa = text.getBoundingClientRect().right - bq.left + 28, qb = vw - g0, ob = hh + 12, un = bh - 14;
+          var hwT = hinweis && hinweis.offsetParent ? hinweis.getBoundingClientRect().top - bq.top : un;
+          var wq = Math.min((qb - qa - 44) / 1.44, 380), q2 = Math.min(wq, (un - ob) / 2.05), q1 = Math.min(wq, (hwT - 12 - ob) / 1.29);
+          ruheHandy = q1 >= 110;
+          if (!ruheHandy) q1 = Math.min(wq, (hwT - 12 - ob) / 1.16);
+          q1 = Math.max(q1, 40); q2 = Math.max(q2, 40);
+          Wp = Math.round(Math.max(q1, q2));
+          sk0 = q1 / Wp; sk1 = q2 / Wp;
+          X0 = (qa + qb) / 2 - 14;
+          Y0 = (ob + hwT - 12) / 2 - 0.0001 * q1 * q1; Y1 = (ob + un) / 2;
+          untenR = hwT - 8; untenO = un;
+        } else if (ruhigAktiv) {
+          /* quer: der geöffnete Boden passt in die Fensterhöhe */
+          Wp = Math.round(Math.min((vw - 2 * g0 - 44) / 1.44, Math.max(140, (vh - hh - 30) / 2.1), 380));
           X0 = vw / 2 - 14; Y0 = Y1 = oben + Wp * 1.04;
         } else {
-          Wp = Math.round(Math.min((vw - 2 * g0 - 44) / 1.44, (lTop - oben - 12) / 2.05, (tTop - oben - 12) / 1.16, 380));
+          /* Erster Bildschirm: Boden so gross, wie es über dem Text Platz hat, leicht geöffnet und mit Nummern, wenn es
+             reicht. Beim Öffnen wird er kleiner (sk0 bis sk1), damit er geöffnet über der Tabelle Platz hat. Gezeichnet wird
+             in der grösseren Grösse und nur verkleinert, so bleiben die Fotos scharf. */
+          var wMax = Math.min((vw - 2 * g0 - 44) / 1.44, 380), w2 = Math.min(wMax, (lTop - oben - 12) / 2.05);
+          var w1 = Math.min(wMax, (tTop - oben - 16) / 1.29);
+          ruheHandy = w1 >= 120;
+          if (!ruheHandy) w1 = Math.min(wMax, (tTop - oben - 16) / 1.16);
+          w1 = Math.max(w1, 40); w2 = Math.max(w2, 40);
+          Wp = Math.round(Math.max(w1, w2));
+          sk0 = w1 / Wp; sk1 = w2 / Wp;
           X0 = vw / 2 - 14;
-          Y0 = (oben + tTop) / 2; Y1 = (oben + lTop) / 2;
+          /* mit der Perspektive reicht der Boden unten etwas weiter als oben */
+          Y0 = (oben + tTop) / 2 - 0.0001 * w1 * w1; Y1 = (oben + lTop) / 2;
+          untenR = tTop - 8; untenO = lTop - 8;
         }
       } else {
         /* Boden zwischen Kopfzeile und Plankopf, Beschriftung bis an den rechten Rand */
@@ -5112,7 +5539,7 @@
       /* Ruhezustand am PC: nach dem Einfallen öffnet sich der Boden leicht und die Beschriftungen erscheinen (70 %),
          damit schon der erste Bildschirm sagt, was der Block zeigt. Beim Scrollen geht es von dort aus weiter. */
       if (ruhe < 1) ruhe = clamp((tn - t0 - 1700) / 1100, 0, 1);
-      var rr = stapel || ruhigAktiv ? 0 : sanft(ruhe);
+      var rr = ruhigAktiv || (stapel && !ruheHandy) ? 0 : sanft(ruhe);
       var e = ruhigAktiv ? 1 : Math.max(sanft(teil(k, stapel ? 0.14 : 0.04, stapel ? 0.66 : 0.6)), 0.14 * rr);
       /* Schichten: unten zuerst, jede fällt von oben auf die darunter */
       lagen.forEach(function (el, i) {
@@ -5124,7 +5551,9 @@
       var zTop = zGes + e * gap * (n - 1);
       zx += (mx - zx) * 0.08; zy += (my - zy) * 0.08;
       var rx = 57 + 5 * e - zy * 3, rz = -45 + 8 * e + zx * 5;
-      kam.style.transform = 'rotateX(' + rx.toFixed(2) + 'deg) rotateZ(' + rz.toFixed(2) + 'deg) translateZ(' + (-zTop / 2).toFixed(1) + 'px)';
+      var sk = sk0 + (sk1 - sk0) * tf;
+      kam.style.transform = (sk < 0.999 ? 'scale3d(' + sk.toFixed(4) + ',' + sk.toFixed(4) + ',' + sk.toFixed(4) + ') ' : '') +
+        'rotateX(' + rx.toFixed(2) + 'deg) rotateZ(' + rz.toFixed(2) + 'deg) translateZ(' + (-zTop / 2).toFixed(1) + 'px)';
       var y = Y0 + (Y1 - Y0) * tf;
       szene.style.transform = 'translate3d(' + X0.toFixed(1) + 'px,' + y.toFixed(1) + 'px,0)';
       if (stapel && !ruhigAktiv) {
@@ -5133,7 +5562,7 @@
         text.style.visibility = tf >= 1 ? 'hidden' : '';
       }
       if (scroll) scroll.style.opacity = (1 - teil(k, 0, 0.06)).toFixed(3);
-      beschriften(e, rr);
+      beschriften(e, rr, tf);
       quelleZeichnen(k, y);
       if (intro < 1 || ruhe < 1 || Math.abs(mx - zx) > 0.002 || Math.abs(my - zy) > 0.002) raf = requestAnimationFrame(zeichnen);
     }
@@ -5157,7 +5586,7 @@
       qText[0].setAttribute('x', L.x2 + 18); qText[0].setAttribute('y', (yr - 8).toFixed(1));
       qText[1].setAttribute('x', L.x2 + 18); qText[1].setAttribute('y', (yr + 6 + 18).toFixed(1));
     }
-    function beschriften(e, rr) {
+    function beschriften(e, rr, tf) {
       var br = buehne.getBoundingClientRect(), rechts = -1e9, P = [];
       lagen.forEach(function (el, i) {
         var a = el.querySelector('.sch__anker').getBoundingClientRect();
@@ -5176,7 +5605,9 @@
       for (var i = 1; i < n; i++) tp[i] = Math.max(tp[i], tp[i - 1] + hs[i - 1] + abst);
       var unten = br.height - 24;
       if (!stapel && kopf && kopf.offsetParent) unten = Math.min(unten, kopf.offsetTop - 14);
-      if (stapel) unten = Math.min(unten, legende.offsetTop - 8);
+      /* Handy: über dem Hinweis (erster Bildschirm), geöffnet über der Tabelle */
+      if (stapel && !ruhigAktiv) unten = Math.min(unten, untenR + (untenO - untenR) * (tf || 0));
+      else if (stapel) unten = Math.min(unten, legende.offsetTop - 8);
       if (n && tp[n - 1] + hs[n - 1] > unten) {
         var zu = tp[n - 1] + hs[n - 1] - unten;
         for (i = 0; i < n; i++) tp[i] -= zu;
@@ -5189,8 +5620,9 @@
         var top = tp[i];
         m.style.transform = 'translate3d(' + lx.toFixed(1) + 'px,' + top.toFixed(1) + 'px,0)';
         m.style.opacity = o.toFixed(3);
-        if (stapel && marken[i]) marken[i].style.opacity = o.toFixed(3);
-        if (i === n - 1) legende.style.setProperty('--hw-o', o.toFixed(3));
+        /* Handy: in Ruhe nur die Nummern; die Tabelle und der Hinweis darunter kommen erst beim Öffnen */
+        if (stapel && marken[i]) marken[i].style.opacity = oS.toFixed(3);
+        if (i === n - 1) legende.style.setProperty('--hw-o', (stapel ? oS : o).toFixed(3));
         var L = linien[i], ly = ys[i];
         L.p.setAttribute('d', 'M' + P[i].x.toFixed(1) + ' ' + P[i].y.toFixed(1) + 'L' + (lx - (stapel ? 8 : 16)).toFixed(1) + ' ' + ly.toFixed(1) + 'L' + (lx - 4).toFixed(1) + ' ' + ly.toFixed(1));
         L.p.style.strokeDashoffset = (1 - oL).toFixed(3);
@@ -6487,6 +6919,7 @@
     initStills();
     initEinblick();
     initSchichten();
+    initDurchblick();
     initWand();
     initGrundriss();
     initPlanHaus();
