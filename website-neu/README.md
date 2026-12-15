@@ -99,7 +99,8 @@ Braucht Node, Playwright mit Chromium und ffmpeg (Details im Kopf der Datei). Si
 - [x] Impressum Adera Immobilien AG: Vertretung, Firmennummer und UID aus dem Handelsregister (zefix.ch, SHAB vom 01.02.2022) eingetragen. Keine MWST-Nummer: Laut UID-Register (uid.admin.ch) ist die Immobilien AG seit 31.12.2023 nicht mehr im MWST-Register. Bitte kurz kontrollieren.
 - [x] Datenschutz: Hosting-Anbieter «hosttech GmbH, Schweiz» eingetragen. Bei einem anderen Hoster im Admin unter Rechtliches ändern.
 - [ ] Kontaktformular für beide Firmen testen (siehe oben, SPF).
-- [ ] Bei den Badfotos: Einverständnis der Kunden vorhanden?
+- [x] Badfotos: vor der Schlüsselübergabe entstanden, ohne Personen und Adresse (Auskunft Inhaber 15.12.2026). Kein Einverständnis der Käufer nötig.
+- [ ] Alle Fotos selber aufgenommen? Fotos von Dritten (Architekt, Fotograf) nur mit deren Erlaubnis.
 
 ## Regeln für Inhalte
 

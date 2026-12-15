@@ -950,7 +950,7 @@
       h('ul', { class: 'tips' }, [
         h('li', { text: 'Video: langsam und ruhig filmen, am besten vom Rohbau bis zum fertigen Raum (Zeitraffer oder mehrere Clips zusammengeschnitten).' }),
         h('li', { text: 'Fotos: mehrere Fotos derselben Baustelle, immer vom gleichen Standort. Die Reihenfolge richtet sich nach dem Dateinamen.' }),
-        h('li', { text: 'Nur eigene Aufnahmen. Bei Kundenobjekten vorher das Einverständnis einholen.' })
+        h('li', { text: 'Nur eigene Aufnahmen, ohne Personen und ohne Adresse. Aufnahmen vor der Schlüsselübergabe sind in Ordnung. In bewohnten Wohnungen vorher das Einverständnis der Kunden einholen.' })
       ])
     ]);
   }
@@ -1116,7 +1116,7 @@
     return [aktiv(P), grp('Text', null, [txt(P, 'kicker', 'Kleine Zeile'), area(P, 'titel', 'Titel', { rows: 2 }), area(P, 'text', 'Text')]),
       listEd(P, 'liste', 'Fotos', {
         item: 'Foto', open: false, thumb: function (it) { return it.bild; },
-        hint: 'Nur eigene Fotos. Bei Bädern von Kunden vorher das Einverständnis einholen. Der Titel ist auch der Text für Suchmaschinen und Screenreader.',
+        hint: 'Nur eigene Fotos, ohne Personen und ohne Adresse. Fotos vor der Schlüsselübergabe sind in Ordnung, bei Bädern in bewohnten Wohnungen vorher das Einverständnis der Kunden einholen. Der Titel ist auch der Text für Suchmaschinen und Screenreader.',
         make: function () { return { bild: '', titel: '' }; },
         fields: function (it, i, re) { return [media(it, 'bild', 'Foto', 'image', { on: re }), txt(it, 'titel', 'Titel')]; }
       })];
