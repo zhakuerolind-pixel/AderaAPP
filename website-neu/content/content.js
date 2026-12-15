@@ -335,9 +335,9 @@ window.ADERA_CONTENT = {
       "titel": "Familienbetrieb in Spreitenbach.",
       "text": "Im Januar 2022 haben die Brüder Erolind und Tosum Zhaku die Adera Partner GmbH gegründet. Wir sind Mitglied bei suissetec, dem Gebäudetechnikverband.",
       "personen": [],
-      "bild": "assets/img/baustelle-banner-900.jpg",
-      "bildAlt": "Neubau im Rohbau mit Gerüst, am Bauzaun das Banner der Adera Partner GmbH",
-      "bildHinweis": "Foto von unserer Baustelle"
+      "bild": "",
+      "bildAlt": "",
+      "bildHinweis": ""
     },
     "jobs": {
       "aktiv": true,

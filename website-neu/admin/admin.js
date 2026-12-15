@@ -19,7 +19,7 @@
   var FOTOS = ['karte-heizung-waermepumpen', 'karte-lueftung-gitter', 'karte-sanitaer-wc', 'karte-badumbau-eiche',
     'karte-service-technikraum', 'bad-marmor-schwarz-v2', 'bad-rundspiegel-dusche-v3',
     'doppellavabo-rundspiegel-v2', 'dusche-armatur-bronze-v2', 'heizraum-v3',
-    'kueche-armatur-schwarz-v2', 'kueche-spuele-v2', 'wanne-ecke-hell-v2', 'wanne-marmor-v2', 'wanne-armatur-schwarz', 'waschtisch-blau-led-v2', 'baustelle-banner'];
+    'kueche-armatur-schwarz-v2', 'kueche-spuele-v2', 'wanne-ecke-hell-v2', 'wanne-marmor-v2', 'wanne-armatur-schwarz', 'waschtisch-blau-led-v2'];
   var ICONS = [['heizung', 'Heizung'], ['lueftung', 'Lüftung'], ['sanitaer', 'Sanitär'], ['bad', 'Bad'], ['planung', 'Planung'],
     ['service', 'Service'], ['grundstueck', 'Grundstück'], ['verkauf', 'Verkauf'], ['vermietung', 'Vermietung'],
     ['bewertung', 'Bewertung'], ['umbau', 'Umbau'], ['phone', 'Telefon'], ['doc', 'Dokument'], ['route', 'Route'], ['clock', 'Uhr'], ['check', 'Haken']];
