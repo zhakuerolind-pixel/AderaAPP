@@ -154,6 +154,9 @@
 @media (max-width: 760px) { .band__tel { font-size: clamp(40px, 12.4vw, 64px); } }
 
 /* ---------- So arbeiten wir: eine Leitung mit Anschlüssen ---------- */
+/* Mit Fotos (values--bild): nur die Grundlage. Gestaltet wird je Seite in seite-haustechnik.css und seite-immobilien.css. */
+.value__bild { position: relative; margin: 0; overflow: hidden; }
+.value__bild img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: var(--fokus, 50% 50%); }
 .values { position: relative; padding-top: 46px; }
 .values::before { content: ""; position: absolute; left: 0; right: 0; top: 6px; height: 2px; background: linear-gradient(90deg, var(--brand), var(--brand) 60%, var(--warm)); transform-origin: 0 50%; }
 .value { position: relative; padding-top: 0; border-top: 0; }
