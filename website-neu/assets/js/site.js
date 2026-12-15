@@ -911,7 +911,7 @@
       '<div class="wrap rb__kopf"><div class="rb__titel">' + kicker(R.kicker) + '<h2 id="rohbau-titel">' + esc(R.titel) + '</h2></div>' +
       '<div class="rb__seite">' + (R.text ? '<p class="lead">' + esc(R.text) + '</p>' : '') +
       '<p class="rb__zaehler" aria-hidden="true"><b data-rb-nr>01</b><span>/ ' + pad(n) + '</span></p></div></div>' +
-      '<div class="rb__bahn" tabindex="0" role="region" aria-label="' + esc(R.titel || 'Fotos') + '">' + L.map(function (x, i) {
+      '<div class="rb__bahn" tabindex="0" role="region" aria-label="' + esc(R.titel ? 'Fotos: ' + R.titel : 'Fotos') + '">' + L.map(function (x, i) {
         var quer = x.format === 'quer';
         return '<figure class="rb__bild' + (quer ? ' rb__bild--quer' : '') + '"><div class="rb__rahmen">' +
           pic(x.bild, x.alt || x.titel || '', quer ? '(max-width: 760px) 86vw, 52vw' : '(max-width: 760px) 66vw, 30vw', false, true) +

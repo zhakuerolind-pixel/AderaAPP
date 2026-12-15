@@ -21,3 +21,57 @@
 
 /* Fokus wie überall auf der Seite */
 .rb__bahn:focus-visible { outline: 3px solid var(--brand-ink); outline-offset: 6px; }
+
+/* ---------- So arbeiten wir: «Drei Anschlüsse» ----------
+   Eine Leitung mit drei Anschlüssen, über jedem Anschluss ein eigenes Foto. Beim Scrollen läuft die Leitung durch und
+   die Fotos öffnen sich vom Anschluss aus nach oben. Bildtext als Pille im Foto, Bildausschnitt aus dem Feld «fokus». */
+.values--bild { --spalt: clamp(24px, 3vw, 40px); column-gap: var(--spalt); padding-top: 0; }
+.values--bild::before, .values--bild .value::after { display: none; }
+.values--bild .value { display: flex; flex-direction: column; }
+.values--bild .value::before { font-size: clamp(56px, 5.4vw, 96px); margin-bottom: 16px; }
+.values--bild .value__bild { order: -2; aspect-ratio: 4 / 5; border-radius: var(--radius); background: var(--soft); }
+.values--bild .value__bild picture { display: block; height: 100%; }
+.values--bild .value__bild figcaption { position: absolute; left: 12px; bottom: 12px; max-width: calc(100% - 24px); padding: 7px 10px; border-radius: 999px;
+  background: rgba(255, 255, 255, .94); font: 500 11px/1.2 var(--mono); letter-spacing: .08em; text-transform: uppercase; color: var(--ink); }
+.values--bild .value__anschluss { order: -1; position: relative; display: block; height: 14px; margin: 24px 0 30px; }
+.values--bild .value__anschluss::before { content: ""; position: absolute; left: 7px; right: calc(-1 * var(--spalt) - 7px); top: 6px; height: 2px; background: var(--brand); transform-origin: 0 50%; }
+.values--bild .value:last-child .value__anschluss::before { right: 0; background: linear-gradient(90deg, var(--brand), var(--warm)); }
+.values--bild .value__anschluss::after { content: ""; position: absolute; left: 0; top: 0; width: 14px; height: 14px; box-sizing: border-box; border: 2px solid var(--brand); border-radius: 50%; background: #fff; }
+.values--bild .value:last-child .value__anschluss::after { border-color: var(--warm); }
+.values--bild .value h3 { font-size: clamp(21px, 1.7vw, 28px); }
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    /* fertig, sobald das Foto ganz im Fenster steht; die Leitung läuft danach von Anschluss zu Anschluss */
+    .values--bild .value__bild { animation: wb-auf linear both; animation-timeline: view(); animation-range: entry 15% entry 85%; }
+    .values--bild .value:nth-child(2) .value__bild { animation-range: entry 25% entry 100%; }
+    .values--bild .value:nth-child(3) .value__bild { animation-range: entry 35% contain 12%; }
+    .values--bild .value__anschluss::before { animation: auf-linie linear both; animation-timeline: view(); animation-range: cover 6% cover 16%; }
+    .values--bild .value:nth-child(2) .value__anschluss::before { animation-range: cover 16% cover 26%; }
+    .values--bild .value:nth-child(3) .value__anschluss::before { animation-range: cover 26% cover 36%; }
+    .values--bild .value__anschluss::after { animation: wb-voll linear both; animation-timeline: view(); animation-range: cover 4% cover 7%; }
+    .values--bild .value:nth-child(2) .value__anschluss::after { animation-range: cover 14% cover 17%; }
+    .values--bild .value:nth-child(3) .value__anschluss::after { animation-range: cover 24% cover 27%; }
+  }
+}
+/* Browser ohne Scroll-Animation: dieselbe Öffnung beim Einblenden (Klassen aus initRein) */
+@supports not (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .values--bild .value.rein .value__bild { clip-path: inset(100% 0 0 0 round var(--radius)); }
+    .values--bild .value.rein--da .value__bild { clip-path: inset(0 0 0 0 round var(--radius)); transition: clip-path 1.1s var(--ease-aus) var(--rein-d, 0ms); }
+  }
+}
+@keyframes wb-auf { from { clip-path: inset(100% 0 0 0 round var(--radius)); } to { clip-path: inset(0 0 0 0 round var(--radius)); } }
+@keyframes wb-voll { from { background: #fff; } to { background: var(--brand); } }
+.values--bild .value:last-child .value__anschluss::after { animation-name: wb-voll-warm; }
+@keyframes wb-voll-warm { from { background: #fff; } to { background: var(--warm); } }
+/* Tablet und Handy: eine Spalte, senkrechte Leitung links, Kreis bei der Nummer, Foto 4:3 (gilt schon ab 860 px, sonst
+   liegen die Kreise der waagrechten Leitung auf dem Text) */
+@media (max-width: 860px) {
+  .values { padding-top: 0; padding-left: 34px; }
+  .values::before { display: block; left: 6px; right: auto; top: 0; bottom: 0; width: 2px; height: auto; background: linear-gradient(180deg, var(--brand), var(--brand) 60%, var(--warm)); transform-origin: 50% 0; }
+  .value::after, .values--bild .value::after { display: block; left: -34px; top: 4px; }
+  @supports (animation-timeline: view()) { @media (prefers-reduced-motion: no-preference) { .values::before { animation-name: auf-linie-y; } } }
+  .values--bild { row-gap: 52px; }
+  .values--bild .value__anschluss { display: none; }
+  .values--bild .value__bild { order: 0; aspect-ratio: 4 / 3; margin-bottom: 22px; }
+}
