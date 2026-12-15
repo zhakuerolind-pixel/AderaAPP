@@ -599,6 +599,26 @@ window.ADERA_CONTENT = {
         { "bild": "assets/img/klingnau-zimmer-900.jpg", "titel": "Klingnau · Zimmer", "alt": "Leeres Zimmer mit Eichenparkett und weissen Wänden, im Fenster der Kirchturm.", "hinweis": "" }
       ]
     },
+    "planhaus": {
+      "aktiv": true,
+      "kicker": "Vom Plan zum Haus",
+      "titel": "Vom Grundstück bis zum Verkauf.",
+      "text": "Was wir bei eigenen Bauprojekten tun, gezeigt an einem Modell. Am Schluss das fertige Haus in Würenlingen.",
+      "hinweis": "Modell: Beispiel, nicht massstäblich.",
+      "stufen": [
+        { "titel": "Grundstück", "text": "Wir prüfen Lage, Bauzone und Ausnützung, dann kaufen wir das Grundstück." },
+        { "titel": "Projektentwicklung", "text": "Innerhalb der Grenzabstände planen wir das Haus: Volumen, Geschosse und Wohnungen." },
+        { "titel": "Bewilligung", "text": "Während der öffentlichen Auflage zeigt das Baugespann, wie gross das Haus wird. Danach erteilt die Gemeinde die Baubewilligung." },
+        { "titel": "Bau", "text": "Baugrube, Untergeschoss, dann Geschoss um Geschoss. In Würenlingen war das Haus ab der Bodenplatte in 12 Monaten fertig." },
+        { "titel": "Fertig", "text": "Fassade, Fenster und Umgebung sind fertig. Die Wohnungen sind bezugsbereit." },
+        { "titel": "Verkauft", "text": "Das Mehrfamilienhaus in Würenlingen: fertig 2024 und verkauft." }
+      ],
+      "foto": "assets/wuerenlingen-bau/07-fertig.webp",
+      "fotoAlt": "Das fertige Mehrfamilienhaus in Würenlingen mit weissem Verputz und einem verglasten Treppenhaus über alle Geschosse, unter blauem Himmel mit Wolken.",
+      "fotoText": "Würenlingen · Mehrfamilienhaus · fertig 2024 · verkauft",
+      "fotoHinweis": "Foto",
+      "knopf": "Kontakt aufnehmen"
+    },
     "zeitlinse": {
       "aktiv": true,
       "kicker": "Zeitlinse Klingnau",

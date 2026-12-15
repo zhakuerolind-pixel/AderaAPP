@@ -166,6 +166,8 @@
     });
     /* neuer Bereich «Referenzen» Immobilien (gleich wie in site.js) */
     if (c.immobilien && c.immobilien.projekte === undefined && def && def.immobilien && def.immobilien.projekte) c.immobilien.projekte = clone(def.immobilien.projekte);
+    /* neuer Bereich «Vom Plan zum Haus» Immobilien (site.js nimmt sonst den Bereich aus content.js) */
+    if (c.immobilien && c.immobilien.planhaus === undefined && def && def.immobilien && def.immobilien.planhaus) c.immobilien.planhaus = clone(def.immobilien.planhaus);
     /* neuer Bereich «Zeitlinse» Immobilien (gleich wie in site.js) */
     if (c.immobilien && c.immobilien.zeitlinse === undefined && def && def.immobilien && def.immobilien.zeitlinse) c.immobilien.zeitlinse = clone(def.immobilien.zeitlinse);
     /* neuer Bereich «Bauschritte» Immobilien, Bauablauf in Fotos (gleich wie in site.js) */
@@ -487,6 +489,7 @@
       if (k === 'haustechnik') def(k + '-rohbau', g, 'Rohbau-Fotos', k, 'rohbau', function () { return buildRohbau(k); }, { flag: 'rohbau' });
       def(k + '-zahlen', g, 'Zahlen', k, 'zahlen', function () { return buildZahlen(k); }, { flag: 'zahlen' });
       if (k === 'immobilien') def(k + '-referenzen', g, 'Referenzen', k, 'projekte', function () { return buildReferenzen(k); }, { flag: 'projekte' });
+      if (k === 'immobilien') def(k + '-planhaus', g, 'Vom Plan zum Haus', k, 'vom-plan-zum-haus', function () { return buildPlanhaus(k); }, { flag: 'planhaus' });
       if (k === 'immobilien') def(k + '-zeitlinse', g, 'Zeitlinse', k, 'zeitlinse', function () { return buildZeitlinse(k); }, { flag: 'zeitlinse' });
       if (k === 'immobilien') def(k + '-bauschritte', g, 'Bauschritte', k, 'bauablauf', function () { return buildBauschritte(k); }, { flag: 'bauablauf' });
       def(k + '-angebot', g, 'Angebot', k, 'angebot', function () { return buildAngebot(k); });
@@ -1220,6 +1223,25 @@
       txt(Wd, 'knopf', 'Knopf', { ph: 'Wand öffnen' }), txt(Wd, 'knopfZu', 'Knopf, wenn die Wand offen ist', { ph: 'Wand schliessen' }),
       txt(Wd, 'alt', 'Bildbeschreibung', { hint: 'Was auf dem Foto zu sehen ist. Für Suchmaschinen und Screenreader.' }),
       txt(Wd, 'hinweis', 'Hinweis unter dem Bild', { ph: 'Zeichnung: Beispiel, schematisch.' })])];
+  }
+  /* «Vom Plan zum Haus»: Das Modell ist gezeichnet (Beispiel) und hat genau sechs Schritte. Änderbar sind die Texte und das
+     Foto am Schluss. Die Kamera im Modell endet dort, wo das Foto in Würenlingen aufgenommen wurde. */
+  function buildPlanhaus(k) {
+    var P = obj(S.c[k], 'planhaus');
+    return [aktiv(P), grp('Text', 'Das Modell ist ein gezeichnetes Beispiel und lässt sich hier nicht ändern. Beim Scrollen läuft es vom Grundstück bis zum fertigen Haus, am Schluss erscheint das Foto.', [
+      txt(P, 'kicker', 'Kleine Zeile'), area(P, 'titel', 'Titel', { rows: 2 }), area(P, 'text', 'Text'),
+      txt(P, 'hinweis', 'Hinweis im Bild', { ph: 'Modell: Beispiel, nicht massstäblich.', hint: 'Steht oben rechts über dem Modell. Bitte nicht leer lassen: Das Modell zeigt kein echtes Projekt.' })]),
+      listEd(P, 'stufen', 'Sechs Schritte', {
+        item: 'Schritt', fixed: true, num: true, hint: 'Jeder Schritt gehört zu einem Bild im Modell: Grundstück, Projektentwicklung, Bewilligung, Bau, fertig, verkauft. Titel und Text stehen beim Scrollen unten im Bild.',
+        title: function (it) { return val(it.titel).trim(); },
+        fields: function (it) { return [txt(it, 'titel', 'Titel'), area(it, 'text', 'Text', { rows: 2, hint: 'Ein bis zwei kurze Sätze.' })]; }
+      }),
+      grp('Foto am Schluss', 'Ein eigenes Foto des fertigen Hauses. Die Kamera im Modell passt zum Foto aus Würenlingen; mit einem anderen Foto blendet das Modell einfach über.', [
+        media(P, 'foto', 'Foto', 'image'),
+        txt(P, 'fotoAlt', 'Bildbeschreibung', { hint: 'Was auf dem Foto zu sehen ist. Für Suchmaschinen und Screenreader.' }),
+        txt(P, 'fotoText', 'Zeile im Foto', { ph: 'Würenlingen · Mehrfamilienhaus · fertig 2024 · verkauft' }),
+        txt(P, 'fotoHinweis', 'Hinweis im Foto', { list: ['Foto', 'Visualisierung auf Basis eigener Fotos'], hint: 'Eigene Fotos: «Foto». Mit KI bearbeitete Bilder: «Visualisierung auf Basis eigener Fotos».' }),
+        txt(P, 'knopf', 'Knopf beim letzten Schritt', { ph: 'Kontakt aufnehmen' })])];
   }
   function buildZeitlinse(k) {
     var Z = obj(S.c[k], 'zeitlinse');
