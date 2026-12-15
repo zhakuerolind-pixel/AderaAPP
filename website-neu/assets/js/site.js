@@ -803,6 +803,11 @@
     var s = co.story || {};
     if (!s.aktiv) return '';
     var intro = '<div class="wrap story__intro">' + kicker(s.kicker) + '<h2>' + esc(s.titel) + '</h2>' + (s.text ? '<p class="lead">' + esc(s.text) + '</p>' : '') + '</div>';
+    /* Immobilien: zuerst das Ergebnis (titelbild, Standbild 4:3 neben dem Titel), dann der Zeitraffer. titelzeile in Mono darunter. */
+    var tb = String(s.titelbild || '').trim();
+    if (tb) intro = '<div class="wrap story__intro story__intro--bild"><div>' + kicker(s.kicker) + '<h2>' + esc(s.titel) + '</h2>' + (s.text ? '<p class="lead">' + esc(s.text) + '</p>' : '') +
+      (s.titelzeile ? '<p class="story__zeile">' + fakten(s.titelzeile) + '</p>' : '') + '</div>' +
+      '<figure class="story__titelbild"><img src="' + esc(tb) + '" alt="' + esc(s.titelbildAlt || '') + '" width="1600" height="1200" loading="lazy" decoding="async"></figure></div>';
     var hk = heroKapitel(co);
     var K = s.medium === 'phasen' ? kapitelOf(s).filter(function (k) { return k !== hk; }) : [];
     if (hk && !K.length) return '';

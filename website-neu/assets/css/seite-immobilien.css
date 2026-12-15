@@ -138,3 +138,29 @@
 @media (max-width: 760px) {
   [data-page="immobilien"] .band__box .kicker { font-size: 11.5px; letter-spacing: .06em; white-space: nowrap; }
 }
+
+/* ---------- Klingnau in einem Kapitel, einfache Fassung (Punkt 6) ----------
+   Titel mit dem fertigen Haus (story.titelbild, site.js story), dann der Zeitraffer gerahmt auf Weiss,
+   direkt danach die Zeitlinse ohne eigenen grossen Titel (für Screenreader bleibt er). */
+[data-page="immobilien"] .story__intro--bild { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr); gap: 24px clamp(32px, 5vw, 96px); align-items: end; }
+[data-page="immobilien"] .story__intro--bild .lead { margin-bottom: 0; }
+[data-page="immobilien"] .story__zeile { margin: 22px 0 0; padding-top: 12px; border-top: 1px solid var(--ink); max-width: 34em;
+  font: 500 12px/1.5 var(--mono); letter-spacing: .07em; text-transform: uppercase; color: var(--muted); }
+[data-page="immobilien"] .story__zeile .fakt { white-space: nowrap; }
+[data-page="immobilien"] .story__titelbild { margin: 0; overflow: hidden; border-radius: var(--im-r-bild); background: #e9e5dd; }
+[data-page="immobilien"] .story__titelbild img { display: block; width: 100%; height: auto; aspect-ratio: 4 / 3; object-fit: cover; }
+@media (max-width: 819px) {
+  [data-page="immobilien"] .story__intro--bild { grid-template-columns: minmax(0, 1fr); }
+}
+/* Bühne Klingnau am PC gerahmt: ein Passepartout auf Weiss (Ecken innen rund), Karte und Hinweis im Rahmen */
+@media (min-width: 820px) {
+  [data-page="immobilien"] #ablauf .bau[data-scroll] .bau__buehne { background: #fff; }
+  [data-page="immobilien"] #ablauf .bau[data-scroll] .bau__buehne::after { content: ""; position: absolute; z-index: 2; pointer-events: none;
+    inset: calc(var(--header-h) + 16px) var(--rand) 24px; border-radius: var(--im-r-karte); box-shadow: 0 0 0 100vmax #fff; }
+  [data-page="immobilien"] #ablauf .bau[data-scroll] .bau__info { left: calc(var(--rand) + 24px); bottom: 48px; }
+  [data-page="immobilien"] #ablauf .bau[data-scroll] .bau__hinweis { top: calc(var(--header-h) + 32px); right: calc(var(--rand) + 16px); bottom: auto; }
+}
+/* Zeitlinse schliesst an den Zeitraffer an: kein zweiter grosser Titel, weniger Abstand */
+[data-page="immobilien"] #zeitlinse { padding-top: clamp(32px, 4vw, 56px); }
+[data-page="immobilien"] #zeitlinse .zl__kopf h2 { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+[data-page="immobilien"] #zeitlinse .zl__kopf { align-items: start; }
