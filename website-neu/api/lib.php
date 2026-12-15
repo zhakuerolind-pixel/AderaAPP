@@ -28,6 +28,8 @@ if (realpath((string) ($_SERVER['SCRIPT_FILENAME'] ?? '')) === __FILE__) {
     exit;
 }
 
+require_once __DIR__ . '/geheim.php';
+
 // ===========================================================================
 // Pfade und feste Werte
 // ===========================================================================
@@ -402,7 +404,7 @@ function login_guard_open()
             }
         }
     }
-    $handle = @fopen(DATA_DIR . '/login-' . hash('sha256', 'adera-login|' . $ip) . '.txt', 'c+');
+    $handle = @fopen(DATA_DIR . '/login-' . adera_pruefwert('login', $ip) . '.txt', 'c+');
     if ($handle === false) {
         return null;
     }

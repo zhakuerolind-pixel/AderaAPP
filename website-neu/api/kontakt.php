@@ -29,6 +29,7 @@
 declare(strict_types=1);
 
 require_once __DIR__ . '/config.php';
+require_once __DIR__ . '/geheim.php';
 
 // Formularfelder: Name => [Bezeichnung in der E-Mail, Pflichtfeld, max. Zeichen, mehrzeilig]
 const KONTAKT_FELDER = [
@@ -89,7 +90,7 @@ if ($data['email'] !== '' && filter_var($data['email'], FILTER_VALIDATE_EMAIL) =
     $invalid[] = 'E-Mail';
 }
 if (($_POST['datenschutz'] ?? '') !== 'ja') {
-    $invalid[] = 'Zustimmung zur Datenschutzerklärung';
+    $invalid[] = 'Häkchen bei «Datenschutzerklärung gelesen»';
 }
 if ($invalid) {
     respond(422, 'Bitte prüfen Sie folgende Angaben: ' . implode(', ', $invalid) . '.', $firma['firma']);
@@ -294,8 +295,8 @@ function encoded_words(string $text): string
 
 /**
  * Einfaches Rate-Limit pro IP-Adresse über kleine Dateien im temporären Verzeichnis.
- * Gespeichert wird nicht die IP-Adresse, sondern ein Hash davon mit den Zeitpunkten
- * der Anfragen. Einträge, die älter als RATE_LIMIT_WINDOW sind, werden gelöscht.
+ * Gespeichert wird nicht die IP-Adresse, sondern ein Prüfwert davon (mit geheimem
+ * Schlüssel, geheim.php) und die Zeitpunkte der Anfragen. Einträge, die älter als RATE_LIMIT_WINDOW sind, werden gelöscht.
  * Fehlen Schreibrechte, läuft das Formular ohne Rate-Limit weiter.
  */
 function rate_limit_reached(): bool
@@ -328,7 +329,7 @@ function rate_limit_reached(): bool
         }
     }
 
-    $file = $dir . DIRECTORY_SEPARATOR . hash('sha256', 'adera-kontakt|' . $ip) . '.txt';
+    $file = $dir . DIRECTORY_SEPARATOR . adera_pruefwert('kontakt', $ip) . '.txt';
     $handle = @fopen($file, 'c+');
     if ($handle === false) {
         return false;

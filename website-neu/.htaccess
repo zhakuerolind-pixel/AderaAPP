@@ -59,15 +59,15 @@ ErrorDocument 404 /404.html
   RewriteRule ^content/content\.js$ api/inhalte.php [L]
 
   # ---------------------------------------------------------------------------
-  # 4. robots.txt, sitemap.xml und Fehlerseite je Domain
+  # 4. robots.txt, sitemap.xml, Fehlerseite, Impressum und Datenschutz je Domain
   #    Die Dateien liegen in domains/<domain>/. Direkt aufgerufen gibt es sie nicht.
   #    Auf anderen Adressen (z.B. Vorschau-Adresse von Plesk) gelten robots.txt und
   #    404.html im Hauptordner, eine sitemap.xml gibt es dort nicht.
   # ---------------------------------------------------------------------------
   RewriteCond %{HTTP_HOST} (^|\.)aderapartner\.ch\.?$ [NC]
-  RewriteRule ^(robots\.txt|sitemap\.xml|404\.html)$ domains/aderapartner.ch/$1 [L]
+  RewriteRule ^(robots\.txt|sitemap\.xml|404\.html|impressum\.html|datenschutz\.html)$ domains/aderapartner.ch/$1 [L]
   RewriteCond %{HTTP_HOST} (^|\.)aderaimmobilien\.ch\.?$ [NC]
-  RewriteRule ^(robots\.txt|sitemap\.xml|404\.html)$ domains/aderaimmobilien.ch/$1 [L]
+  RewriteRule ^(robots\.txt|sitemap\.xml|404\.html|impressum\.html|datenschutz\.html)$ domains/aderaimmobilien.ch/$1 [L]
   RewriteCond %{ENV:REDIRECT_STATUS} ^$
   RewriteRule ^domains/ - [R=404,L]
 

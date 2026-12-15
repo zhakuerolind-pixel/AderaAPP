@@ -121,6 +121,13 @@
     var home = host === d.haustechnik ? 'haustechnik' : host === d.immobilien ? 'immobilien' : null;
     return { domain: d, home: PREVIEW || DEMO || !E.domainWeiche ? null : home };
   })();
+  /* Firma für Impressum und Datenschutz: auf den zwei Domains die Firma der Domain. Die Kopien in
+     domains/<domain>/ und die Vorschauen setzen window.ADERA_FIRMA, zum Prüfen geht auch ?firma=immobilien.
+     Ohne Firma (neutrale Adresse) stehen dort beide Firmen. */
+  var FIRMA = LIVE.home || (function () {
+    var v = W.ADERA_FIRMA || (location.search.match(/[?&]firma=(haustechnik|immobilien)\b/) || [])[1];
+    return v === 'haustechnik' || v === 'immobilien' ? v : null;
+  })();
 
   /* ---------- Hilfen ---------- */
   function esc(s) {
@@ -298,9 +305,13 @@
     return n;
   }
 
-  function header(key, co) {
+  /* Menü einer Firmenseite auf Impressum und Datenschutz: vor die Sprungmarken kommt die Firmenseite */
+  function mitBasis(items, basis) {
+    return basis ? items.map(function (x) { return { href: x.href.charAt(0) === '#' ? basis + x.href : x.href, t: x.t }; }) : items;
+  }
+  function header(key, co, basis) {
     var f = co ? co.firma : C.haustechnik.firma;
-    var items = navItems(key, co);
+    var items = mitBasis(navItems(key, co), basis);
     var home = co ? pageOf(key) : startOf();
     var label = co ? f.name + ', zur Startseite' : 'Adera, zur Startseite';
     return '<a class="skip" href="#inhalt">Zum Inhalt springen</a>' +
@@ -3115,7 +3126,7 @@
   function legalLinks() { return '<nav aria-label="Rechtliches"><a href="impressum.html">Impressum</a><a href="datenschutz.html">Datenschutz</a></nav>'; }
   /* ganz unten das ADERA-Zeichen aus dem Logo über die ganze Breite, sehr hell (nur Schmuck) */
   function ftrMarke() { return '<div class="ftr__marke" aria-hidden="true">' + MARK.replace('class="brand__mark"', 'class="ftr__mark" focusable="false"') + '</div>'; }
-  function footer(key, co) {
+  function footer(key, co, basis) {
     var year = new Date().getFullYear();
     if (!co) {
       var H = C.haustechnik, I = C.immobilien;
@@ -3133,7 +3144,7 @@
     return '<footer class="ftr" id="fuss"><div class="wrap"><div class="ftr__grid">' +
       '<div>' + brandLink(co, pageOf(key), f.name) + addr(f) + '</div>' +
       '<div><h2 class="ftr__titel">Kontakt</h2><ul class="ftr__links"><li><a href="' + telHref(f.telefon) + '">' + esc(f.telefon) + '</a>' + (f.hinweis ? '<small>' + esc(f.hinweis) + '</small>' : '') + '</li><li><a href="' + esc(mailHref(f.email)) + '">' + esc(f.email) + '</a></li></ul></div>' +
-      '<div><h2 class="ftr__titel">Inhalt</h2><ul class="ftr__links">' + navItems(key, co).map(function (x) { return '<li><a href="' + x.href + '">' + esc(x.t) + '</a></li>'; }).join('') + '</ul></div>' +
+      '<div><h2 class="ftr__titel">Inhalt</h2><ul class="ftr__links">' + mitBasis(navItems(key, co), basis).map(function (x) { return '<li><a href="' + x.href + '">' + esc(x.t) + '</a></li>'; }).join('') + '</ul></div>' +
       '</div><div class="ftr__bottom"><span>© ' + year + ' ' + esc(f.name) + '</span>' + legalLinks() + '</div></div>' + ftrMarke() + '</footer>';
   }
 
@@ -3176,17 +3187,36 @@
       '</main>' + footer('start', null);
   }
 
+  /* Datenschutz: wer verantwortlich ist und wohin die Anfrage geht. Auf der Domain einer Firma nur diese Firma. */
+  function dsVerantwortlich(co) {
+    var adr = function (f) { return f.name + ', ' + f.strasse + ', ' + f.plz + ' ' + f.ort; };
+    if (co) {
+      var f = co.firma;
+      return 'Verantwortlich für diese Website ist die ' + adr(f) + ', Telefon ' + f.telefon + ', ' + f.email + '. Für Fragen zum Datenschutz erreichen Sie uns unter diesen Angaben.';
+    }
+    var H = C.haustechnik.firma, I = C.immobilien.firma, d = LIVE.domain;
+    return 'Auf dieser Website stellen sich zwei Firmen vor. Verantwortlich ist:\n' +
+      '- für die Website www.' + d.haustechnik + ' und für Anfragen zur Haustechnik: ' + adr(H) + ', ' + H.email + '\n' +
+      '- für die Website www.' + d.immobilien + ' und für Anfragen zu Immobilien: ' + adr(I) + ', ' + I.email + '\n\n' +
+      (H.telefon === I.telefon ? 'Telefon für beide Firmen: ' + H.telefon : 'Telefon: ' + H.name + ' ' + H.telefon + ', ' + I.name + ' ' + I.telefon) +
+      '. Für Fragen zum Datenschutz erreichen Sie uns unter diesen Angaben.';
+  }
+  function dsAnfrage(co) {
+    return co ? 'Die Anfrage geht nur an die ' + co.firma.name + '.'
+      : 'Je nach Seite geht die Anfrage an die ' + C.haustechnik.firma.name + ' oder an die ' + C.immobilien.firma.name + ', nie an beide.';
+  }
   function legalPage(kind) {
     var R = C.rechtliches || {};
+    var co = FIRMA ? C[FIRMA] : null, key = FIRMA || 'start', basis = FIRMA ? pageOf(FIRMA) : '';
     var body;
     if (kind === 'impressum') {
-      var box = function (co) {
-        var f = co.firma, i = co.impressum || {};
+      var box = function (c) {
+        var f = c.firma, i = c.impressum || {};
         var rows = [
           ['Adresse', f.strasse + '\n' + f.plz + ' ' + f.ort + '\nSchweiz'],
+          ['Sitz', i.sitz],
           ['Telefon', f.telefon],
           ['E-Mail', f.email],
-          ['Vertretungsberechtigt', i.vertretung],
           ['Handelsregister', i.register],
           ['Firmennummer', i.firmennummer],
           ['UID', i.uid],
@@ -3201,16 +3231,18 @@
           return '<dt>' + r[0] + '</dt><dd>' + v + '</dd>';
         }).join('') + '</dl></div>';
       };
-      /* auf aderaimmobilien.ch zuerst die Adera Immobilien AG */
-      var boxes = LIVE.home === 'immobilien' ? box(C.immobilien) + box(C.haustechnik) : box(C.haustechnik) + box(C.immobilien);
-      body = '<h1>Impressum</h1><div class="legal__cols">' + boxes + '</div><div class="prose">' + md(R.impressumText) + '</div>';
+      /* auf der Domain einer Firma nur diese Firma, auf der neutralen Adresse beide */
+      var boxes = co ? box(co) : box(C.haustechnik) + box(C.immobilien);
+      /* der Satz zu suissetec und Lehrbetrieb nur dort, wo die Logos stehen ({logos} im Text) */
+      var logos = (co ? co.logos : C.haustechnik.logos || C.immobilien.logos) ? 'Das Logo von suissetec und die Vignette «Lehrbetrieb» gehören den jeweiligen Organisationen.' : '';
+      body = '<h1>Impressum</h1><div class="legal__cols' + (co ? ' legal__cols--eins' : '') + '">' + boxes + '</div><div class="prose">' + md(R.impressumText, { logos: logos }) + '</div>';
     } else {
       /* nur Text vom Admin; HTML nur, wenn es von hier kommt */
       var hoster = typeof R.hoster === 'string' && R.hoster.trim() ? R.hoster : (PREVIEW || DEMO ? { html: todo('Hoster eintragen') } : 'unserem Hosting-Anbieter');
-      body = '<h1>Datenschutzerklärung</h1><div class="prose">' + md(R.datenschutz, { hoster: hoster }) + '</div>';
+      body = '<h1>Datenschutzerklärung</h1><div class="prose">' + md(R.datenschutz, { hoster: hoster, verantwortlich: dsVerantwortlich(co), anfrage: dsAnfrage(co) }) + '</div>';
     }
-    return header('start', null) + '<main id="inhalt" class="legal"><div class="wrap">' + body +
-      (R.stand ? '<p class="legal__stand">Stand: ' + esc(R.stand) + '</p>' : '') + '</div></main>' + footer('start', null);
+    return header(key, co, basis) + '<main id="inhalt" class="legal"><div class="wrap">' + body +
+      (R.stand ? '<p class="legal__stand">Stand: ' + esc(R.stand) + '</p>' : '') + '</div></main>' + footer(key, co, basis);
   }
 
   /* ======================================================================
@@ -6000,13 +6032,16 @@
     if (!app || !C.haustechnik) return;
     var key = PAGE === 'haustechnik' || PAGE === 'immobilien' ? PAGE : null;
     var co = key ? C[key] : null;
-    setRootBrand(co ? co.design : C.haustechnik.design);
+    var recht = PAGE === 'impressum' || PAGE === 'datenschutz', lf = recht && FIRMA ? C[FIRMA].firma : null;
+    setRootBrand(co ? co.design : lf ? C[FIRMA].design : C.haustechnik.design);
     var html;
     if (co) html = companyPage(key);
     else if (PAGE === 'impressum' || PAGE === 'datenschutz') html = legalPage(PAGE);
     else html = startPage();
     app.innerHTML = html;
     if (co) meta(co.seo && co.seo.titel, co.seo && co.seo.beschreibung);
+    else if (lf && PAGE === 'impressum') meta('Impressum – ' + lf.name, 'Impressum der ' + lf.name + ', ' + lf.strasse + ', ' + lf.plz + ' ' + lf.ort + ': Handelsregister, UID und Kontakt.');
+    else if (lf) meta('Datenschutzerklärung – ' + lf.name, 'Datenschutzerklärung der ' + lf.name + ': welche Daten wir bearbeiten, wozu, wie lange und welche Rechte Sie haben.');
     else if (PAGE === 'impressum') meta('Impressum – Adera Partner GmbH und Adera Immobilien AG');
     else if (PAGE === 'datenschutz') meta('Datenschutzerklärung – Adera Partner GmbH und Adera Immobilien AG');
     else meta(C.start.seo && C.start.seo.titel, C.start.seo && C.start.seo.beschreibung);

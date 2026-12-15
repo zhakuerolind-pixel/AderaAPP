@@ -1294,13 +1294,13 @@
   }
   function buildImpressum(k) {
     var im = obj(S.c[k], 'impressum');
-    var empty = ['vertretung', 'firmennummer', 'uid'].some(function (f) { return !val(im[f]).trim(); });
+    var empty = ['sitz', 'uid'].some(function (f) { return !val(im[f]).trim(); });
     return [
       empty ? h('div', { class: 'msg msg--warn', text: 'Es fehlen Pflichtangaben. Die Angaben stehen im Handelsregister (zefix.ch).' }) : null,
-      grp(NAME[k], 'Erscheint auf der Seite Impressum. Adresse, Telefon und E-Mail kommen aus «Firma & Farben».', [
-        area(im, 'vertretung', 'Vertretungsberechtigte Personen', { rows: 2, req: true, hint: 'Eine Person pro Zeile, nur der Name.' }),
+      grp(NAME[k], 'Erscheint auf der Seite Impressum, auf der Domain dieser Firma nur diese Firma. Adresse, Telefon und E-Mail kommen aus «Firma & Farben». Personen stehen bewusst nicht im Impressum.', [
+        txt(im, 'sitz', 'Sitz', { req: true, ph: 'Spreitenbach (AG)', hint: 'Wie im Handelsregister (zefix.ch).' }),
         txt(im, 'register', 'Handelsregister', { ph: 'Handelsregister des Kantons Aargau' }),
-        txt(im, 'firmennummer', 'Firmennummer', { req: true, ph: 'CH-400.…', spell: false }),
+        txt(im, 'firmennummer', 'Firmennummer', { ph: 'CH-400.…', spell: false, hint: 'Freiwillig, neben der UID nicht nötig.' }),
         txt(im, 'uid', 'UID', { req: true, ph: 'CHE-123.456.789', spell: false }),
         txt(im, 'mwst', 'MWST-Nummer', { ph: 'CHE-123.456.789 MWST', spell: false, hint: 'Nur wenn die Firma im MWST-Register eingetragen ist (uid.admin.ch). Sonst leer lassen.' })
       ])];
@@ -1311,7 +1311,7 @@
   function buildRechtImpressum() {
     var r = obj(S.c, 'rechtliches');
     return [grp(null, null, [txt(r, 'stand', 'Stand', { ph: 'z.B. Dezember 2026', hint: 'Steht unten auf Impressum und Datenschutz.' }),
-      area(r, 'impressumText', 'Text unter den Firmenangaben', { rows: 12, md: true, hint: mdHelp() })])];
+      area(r, 'impressumText', 'Text unter den Firmenangaben', { rows: 12, md: true, hint: mdHelp() + ' {logos} wird zum Satz über die Logos von suissetec und Lehrbetrieb, aber nur dort, wo die Logos auch stehen.' })])];
   }
   function buildDatenschutz() {
     var r = obj(S.c, 'rechtliches');
@@ -1319,7 +1319,7 @@
       h('div', { class: 'msg msg--info', text: 'Wird etwas an der Website geändert, das Daten betrifft (z.B. Google Maps einbetten, Analyse-Tools, Newsletter), muss die Datenschutzerklärung angepasst werden.' }),
       grp(null, null, [
         txt(r, 'hoster', 'Hosting-Anbieter', { req: true, ph: 'z.B. Firmenname AG, Ort, Schweiz', hint: 'Wird im Text bei {hoster} eingesetzt. Leer steht dort «unserem Hosting-Anbieter».' }),
-        area(r, 'datenschutz', 'Datenschutzerklärung', { rows: 20, md: true, hint: mdHelp() })])];
+        area(r, 'datenschutz', 'Datenschutzerklärung', { rows: 20, md: true, hint: mdHelp() + ' Platzhalter: {verantwortlich} (auf der Domain einer Firma nur diese Firma, sonst beide), {anfrage} (wohin das Formular geht), {hoster}.' })])];
   }
 
   /* ---------- Bilder & Dateien ---------- */
@@ -1557,7 +1557,7 @@
       if (!val(f.email).trim()) w(k + '-firma', n + ': E-Mail fehlt.');
       else if (!/^[^@\s]+@[^@\s]+\.[a-z]{2,}$/i.test(f.email)) w(k + '-firma', n + ': E-Mail-Adresse prüfen.');
       if ((k === 'immobilien' && /aderapartner/i.test(f.email)) || (k === 'haustechnik' && /aderaimmobilien/i.test(f.email))) w(k + '-firma', n + ': Die E-Mail gehört zur anderen Firma.');
-      var miss = [['vertretung', 'Vertretung'], ['firmennummer', 'Firmennummer'], ['uid', 'UID']]
+      var miss = [['sitz', 'der Sitz'], ['uid', 'die UID']]
         .filter(function (x) { return !val(im[x[0]]).trim(); }).map(function (x) { return x[1]; });
       if (miss.length) w(k + '-impressum', n + ': Im Impressum fehlt ' + joinDe(miss) + '.');
       if (s.aktiv && s.medium === 'bilder' && !(s.bilderfolge && (s.bilderfolge.count || s.bilderfolge.urls))) w(k + '-ablauf', n + ': Bauablauf steht auf Bildfolge, aber es gibt noch keine. Bis dahin läuft die gezeichnete Animation.');
