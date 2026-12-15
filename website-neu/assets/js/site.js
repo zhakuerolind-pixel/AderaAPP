@@ -1054,6 +1054,14 @@
       return P('tab', d) + s;
     }
 
+    /* Wände Untergeschoss in cm ab Aussenkante Nordwest: Beton und Mauerwerk (für A-01 und E-01) */
+    var UG_BET = [[0, 0, 2000, 30], [0, 1370, 2000, 1400], [0, 30, 30, 1370], [1970, 30, 2000, 1370],
+      [760, 30, 785, 645], [1215, 30, 1240, 645], [785, 620, 900, 645], [1000, 620, 1215, 645], [1030, 30, 1045, 250], [1045, 235, 1215, 250],
+      [30, 780, 600, 805], [700, 780, 785, 805], [760, 805, 785, 1370], [785, 780, 950, 805], [1050, 780, 1215, 805],
+      [1215, 780, 1300, 805], [1400, 780, 1970, 805], [1215, 805, 1240, 1370]];
+    var UG_MAU = [[380, 30, 392, 608], [30, 608, 290, 620], [370, 608, 560, 620], [640, 608, 760, 620], [1600, 30, 1612, 608], [1240, 608, 1360, 620],
+      [1440, 608, 1680, 620], [1760, 608, 1970, 620], [648, 508, 760, 520], [648, 520, 660, 608], [1240, 508, 1352, 520], [1340, 520, 1352, 608]];
+
     /* ================= A-01: Ausführungsplan Untergeschoss, Massstab 1:50 ================= */
     function ausfuehrung() {
       var X0 = 102, Y0 = 58;
@@ -1061,12 +1069,7 @@
       var pt = function (p) { return [X0 + p[0] / 5, Y0 + p[1] / 5]; };
       var arch = '', netz = '', mauer = '', s = '';
       /* Beton (Netz-Schraffur) und Mauerwerk (grau), Masse in cm ab Aussenkante */
-      var BET = [[0, 0, 2000, 30], [0, 1370, 2000, 1400], [0, 30, 30, 1370], [1970, 30, 2000, 1370],
-        [760, 30, 785, 645], [1215, 30, 1240, 645], [785, 620, 900, 645], [1000, 620, 1215, 645], [1030, 30, 1045, 250], [1045, 235, 1215, 250],
-        [30, 780, 600, 805], [700, 780, 785, 805], [760, 805, 785, 1370], [785, 780, 950, 805], [1050, 780, 1215, 805],
-        [1215, 780, 1300, 805], [1400, 780, 1970, 805], [1215, 805, 1240, 1370]];
-      var MAU = [[380, 30, 392, 608], [30, 608, 290, 620], [370, 608, 560, 620], [640, 608, 760, 620], [1600, 30, 1612, 608], [1240, 608, 1360, 620],
-        [1440, 608, 1680, 620], [1760, 608, 1970, 620], [648, 508, 760, 520], [648, 520, 660, 608], [1240, 508, 1352, 520], [1340, 520, 1352, 608]];
+      var BET = UG_BET, MAU = UG_MAU;
       BET.forEach(function (r) { arch += rp(gx(r[0]), gy(r[1]), (r[2] - r[0]) / 5, (r[3] - r[1]) / 5); netz += schraffur(X0 + r[0] / 5, Y0 + r[1] / 5, X0 + r[2] / 5, Y0 + r[3] / 5, 2.6, true); });
       MAU.forEach(function (r) { mauer += rp(gx(r[0]), gy(r[1]), (r[2] - r[0]) / 5, (r[3] - r[1]) / 5); });
       /* Türen: Anschlag (cm), Breite (Vorzeichen = Richtung), Aufschlag nach oben (−1) oder unten (1) */
@@ -1163,10 +1166,10 @@
       var fl1 = [+gx(710), +gy(540)], fl2 = [+gx(1290), +gy(540)], szO = +gy(560) - 3.6, rd = function (dx) { return R(Math.sqrt(2.2 * 2.2 - dx * dx)); };
       b += schild(xL, yo - sh(1, g5), ['Einrohrventilator mit Verzögerung 60 m3/h'], { l: ['r', [+gx(120) - 2.2, +gy(80) - 1]] });
       b += schild(114, yo - sh(1, g5), ['AUL 180Ø Frischluftzufuhr'], { c: 'g', lx: +gx(330), l: ['b', [+gx(330), +gy(60) - 2.6]] });
-      b += schild(188, yo - sh(2, g5), ['FL 1 110Ø auf 125Ø GLA', '20.0DU'], { c: 'r', lx: fl1[0] - 1.5, l: ['b', [fl1[0] - 1.5, fl1[1] - rd(1.5)]] });
+      b += schild(188, yo - sh(2, g5), ['FL 1 110Ø auf 125Ø GLA', '20.3DU'], { c: 'r', lx: fl1[0] - 1.5, l: ['b', [fl1[0] - 1.5, fl1[1] - rd(1.5)]] });
       b += schild(248, yo - sh(3, g5), ['Steigzone Heizung', 'VL: 28Ø', 'RL: 28Ø'], { kopf: 1, lx: 250, l: ['b', [250, szO]] });
       b += schild(313, yo - sh(4, g5), ['Steigzone Sanitär', 'KW: 28Ø', 'WW: 28Ø', 'Zirk: 20Ø'], { kopf: 1, lx: 354, l: ['b', [354, szO]] });
-      b += schild(359, yo - sh(2, g5), ['FL 2 110Ø auf 125Ø GLA', '23.8DU'], { c: 'r', lx: fl2[0] + 1.5, l: ['b', [fl2[0] + 1.5, fl2[1] - rd(1.5)]] });
+      b += schild(359, yo - sh(2, g5), ['FL 2 110Ø auf 125Ø GLA', '24.1DU'], { c: 'r', lx: fl2[0] + 1.5, l: ['b', [fl2[0] + 1.5, fl2[1] - rd(1.5)]] });
       b += schild(xR, yo - sh(1, g5), ['Einrohrventilator mit Verzögerung 60 m3/h'], { re: 1, l: ['l', [+gx(1880) + 2.2, +gy(80) - 1]] });
       /* zweiter Kasten der Steigzonen im Keller, Linie mit Knick */
       b += schild(190, 120, ['Steigzone Sanitär', 'KW: 28Ø', 'WW: 28Ø', 'Zirk: 20Ø'], { kopf: 1, ly: 124.4, l: ['r', [238.5, 124.4], [238.5, szO]] });
@@ -1955,11 +1958,434 @@
       return s;
     }
 
+    /* ================= E-01: Kanalisationsplan wie die eigenen Entwässerungspläne =================
+       Situation und Schnitt 1:100 (1 m = 10 mm). Ursprung Aussenkante Nordwest des Gebäudes, x nach Osten, y nach Süden.
+       Gebäude, Räume im UG und die Fallleitungen FL 1 und FL 2 wie auf A-01. Koten in m ü. M., ±0.00 = 412.50.
+       WAS-H unter der Bodenplatte mit 2 %, Anschlussleitung 160Ø mit 3 % und Sturz (30° Bogen) über Kämpfer in die Kanalisation. */
+    var EX = 580, EY = 64, EZ = 380;
+    function ep(x, y) { return [EX + x * 10, EY + y * 10]; }
+    function eps(a) { return a.map(function (p) { return ep(p[0], p[1]); }); }
+    /* Grundleitung: Rohrwände gestrichelt in der Farbe des Systems (h WAS-H, r WAR-R, v WAS-R, k Kanal), Mittellinie rot strichpunktiert,
+       Fliesspfeile auf langen Strecken. Punkte in Fliessrichtung, b halber Abstand der Rohrwände. */
+    function grundl(art, pts, o) {
+      o = o || {};
+      var b = o.b || 0.9, s = P('ge ge-' + art, pl(versatz(pts, b)) + pl(versatz(pts, -b))) + P('ge-m', pl(pts)), pf = '';
+      for (var i = 0; i < pts.length - 1 && !o.ohne; i++) {
+        var a = pts[i], c = pts[i + 1], dx = c[0] - a[0], dy = c[1] - a[1], l = Math.sqrt(dx * dx + dy * dy);
+        if (l < 18) continue;
+        var ux = dx / l, uy = dy / l, n = Math.max(1, Math.round(l / 40)), q = Math.min(0.62, b * 0.7);
+        for (var k = 1; k <= n; k++) {
+          var t = l * k / (n + 1), mx = a[0] + ux * t, my = a[1] + uy * t;
+          pf += 'M' + R(mx + ux * 1.4) + ' ' + R(my + uy * 1.4) + 'L' + R(mx - ux * 1.1 - uy * q) + ' ' + R(my - uy * 1.1 + ux * q) +
+            'L' + R(mx - ux * 1.1 + uy * q) + ' ' + R(my - uy * 1.1 - ux * q) + 'Z';
+        }
+      }
+      return s + (pf ? P('gp-' + art, pf) : '');
+    }
+    /* Fallleitung im Grundriss: Ring mit Punkt in der Farbe des Systems; Ablauf (Kreis) und Bodenablauf (Quadrat mit Kreis) */
+    function fallE(art, p) { return C('fall-' + art, p[0], p[1], 1.7) + C('gp-' + art, p[0], p[1], 0.55); }
+    function ablaufE(p, ba) { return (ba ? P('ba', rp(p[0] - 1.3, p[1] - 1.3, 2.6, 2.6)) : '') + C('ab', p[0], p[1], ba ? 0.75 : 0.8); }
+    /* Schacht im Grundriss: Schachtring mit Wand 12 cm, Konus mit Deckel 60 cm exzentrisch, Durchlaufrinne zu den Leitungen.
+       o.r Innenradius (DN 1000: 5, DN 800: 4), o.rinne [[dx, dy, art], …], o.art 'o' für den Schacht der Gemeinde */
+    function schachtE(p, o) {
+      o = o || {};
+      var r = o.r || 5, x = p[0], y = p[1], z = o.art ? ' es-' + o.art : '', s = C('es' + z, x, y, r + 0.6);
+      (o.rinne || []).forEach(function (q) {
+        var l = Math.sqrt(q[0] * q[0] + q[1] * q[1]);
+        s += P('es-r ge-' + q[2], 'M' + R(x) + ' ' + R(y) + 'L' + R(x + q[0] / l * (r - 0.3)) + ' ' + R(y + q[1] / l * (r - 0.3)));
+      });
+      return s + C('es-k' + z, x + r * 0.24, y - r * 0.24, r * 0.6);
+    }
+    /* Angaben zum Schacht wie auf den Plänen: Kopf und Koten links, Angaben rechts. o.l Hinweislinie wie bei schild() */
+    function schachtBox(x, y, kopf, li, re, o) {
+      o = o || {};
+      var g = o.g || 2.6, lh = g * 1.3, wl = o.wl || 15.5, wr = o.wr || 30, n = Math.max(li.length, re.length) + 1, h = R(n * lh + g * 0.5), w = wl + wr, s = '', l = '';
+      if (o.re) x -= w;
+      var d = rp(x, y, w, h) + 'M' + R(x + wl) + ' ' + R(y) + 'V' + R(y + h) + 'M' + R(x) + ' ' + R(y + lh + g * 0.25) + 'H' + R(x + w);
+      s += T(x + g * 0.45, y + lh - g * 0.15, kopf, g, { k: 0.84, b: 1 }) + T(x + wl + g * 0.45, y + lh - g * 0.15, 'Angaben Schacht', g, { k: 0.84, b: 1 });
+      li.forEach(function (t, i) { s += T(x + g * 0.45, y + (i + 2) * lh, t, g, { k: 0.84 }); });
+      re.forEach(function (t, i) { s += T(x + wl + g * 0.45, y + (i + 2) * lh, t, g, { k: 0.84 }); });
+      if (o.l) {
+        var sd = o.l[0], ym = o.ly || y + h / 2, xm = o.lx || x + w / 2;
+        l = pl([sd === 'l' ? [x, ym] : sd === 'r' ? [x + w, ym] : sd === 't' ? [xm, y] : [xm, y + h]].concat(o.l.slice(1)));
+      }
+      return P('sch', d) + (l ? P('leit', l) : '') + s;
+    }
+    /* Gefällspfeil wie auf den Plänen: rote Linie mit Spitze in Fliessrichtung (x0 nach x1), Text darüber */
+    function gefaelle(x0, x1, y, txt, g) {
+      var k = x1 < x0 ? -1 : 1;
+      return P('rot-l', 'M' + R(x0) + ' ' + R(y) + 'H' + R(x1)) + P('f-rot', 'M' + R(x1) + ' ' + R(y) + 'l' + R(-k * 2.6) + ' -1.05v2.1z') +
+        T((x0 + x1) / 2, y - 1.1, txt, g || 3.2, { a: 'm', c: 'tr' });
+    }
+    /* Schacht im Schnitt: Boden, Ringe, Konus exzentrisch (Steigseite links), Deckel. X(m) und Z(Kote) rechnen in Blatt-Koordinaten */
+    function schachtS(xc, S, D, ri, X, Z) {
+      var w = ri >= 0.5 ? 0.12 : 0.1, K = D - 0.1 - 0.6, xl = xc - ri - w, xr = xc + ri + w, dk = 0.3;
+      var aussen = pl([[X(xl), Z(S - 0.15)], [X(xr), Z(S - 0.15)], [X(xr), Z(K)], [X(xl + 2 * dk + 2 * w), Z(D - 0.1)], [X(xl), Z(D - 0.1)]]) + 'Z';
+      var innen = pl([[X(xc - ri), Z(S)], [X(xc + ri), Z(S)], [X(xc + ri), Z(K - 0.02)], [X(xc - ri + 2 * dk), Z(D - 0.1)], [X(xc - ri), Z(D - 0.1)]]) + 'Z';
+      return P('es-f', aussen) + P('es-i', innen) + P('e-deckel', rp(X(xl + 0.02), Z(D), X(xl + 2 * dk + 2 * w - 0.02) - X(xl + 0.02), Z(D - 0.1) - Z(D)));
+    }
+
+    function kanalSituation() {
+      var s = '', u = '', o = ep(-17, -4), H = 230;
+      /* Umgebung: Strasse mit Randsteinen, Trottoir, Grundstück (Rasen), Belag Vorplatz und Zugang, Parkplätze */
+      u += P('e-str', rp(o[0], o[1], 70, H)) + P('e-trott', rp(EX - 100, o[1], 20, H)) + P('e-gras', rp(EX - 80, o[1], 310, H));
+      u += P('e-belag', pl(eps([[-8, -2.2], [11, -2.2], [11, -0.6], [9.8, -0.6], [9.8, 0], [8.2, 0], [8.2, -0.6], [-1, -0.6], [-1, 9.6], [-8, 9.6]])) + 'Z');
+      u += P('e-rand', 'M' + R(EX - 170) + ' ' + R(o[1]) + 'V' + R(o[1] + H) + 'M' + R(EX - 100) + ' ' + R(o[1]) + 'V' + R(o[1] + H));
+      var mk = '';
+      [1.6, 4.1, 6.6, 9.1].forEach(function (y) { mk += 'M' + R(EX - 80) + ' ' + R(EY + y * 10) + 'h50'; });
+      u += P('e-mark', mk) + T(EX - 38, EY + 30, 'PP 1', 2.8, { c: 'tz' }) + T(EX - 38, EY + 55, 'PP 2', 2.8, { c: 'tz' }) + T(EX - 38, EY + 80, 'PP 3', 2.8, { c: 'tz' });
+      u += T(EX - 164, EY - 2, 'Gemeindestrasse', 4.4, { r: -90, a: 'm', c: 'tz' }) + T(EX - 89.6, EY + 40, 'Trottoir', 3, { r: -90, a: 'm', c: 'tz' });
+      /* Rinne am Vorplatz mit Rost */
+      var rr = '';
+      for (var j = 0; j < 69; j++) rr += 'M' + R(EX - 74) + ' ' + R(EY + 17.2 + j * 1.2) + 'h2';
+      u += P('e-rinne', rp(EX - 74, EY + 16, 2, 83)) + P('e-linie', rr);
+      /* Retention unter den Parkplätzen: Rigole aus Füllkörpern, Geotextil */
+      var rl = 'M' + R(EX - 60) + ' ' + R(EY + 20) + 'V' + R(EY + 68);
+      for (j = 1; j < 6; j++) rl += 'M' + R(EX - 68) + ' ' + R(EY + 20 + j * 8) + 'h16';
+      u += P('ret', rp(EX - 68, EY + 20, 16, 48)) + P('ret-l', rl) + P('geotex', rp(EX - 68.7, EY + 19.3, 17.4, 49.4));
+      s += G(0, u);
+
+      /* Gebäude: Fassade, Wände UG wie A-01 (grau), Treppe, Lift, Balkone (darüber, gestrichelt), Lichtschächte */
+      var b = P('e-geb', rp(EX, EY, 200, 140)), wd = '', tr = '';
+      UG_BET.concat(UG_MAU).forEach(function (r) { wd += rp(EX + r[0] / 10, EY + r[1] / 10, (r[2] - r[0]) / 10, (r[3] - r[1]) / 10); });
+      for (var i = 0; i <= 11; i++) { var yt = R(EY + 59 - i * 2.4); tr += 'M' + (EX + 80) + ' ' + yt + 'h11M' + (EX + 92.5) + ' ' + yt + 'h10.5'; }
+      tr += 'M' + (EX + 104.5) + ' ' + (EY + 3) + 'L' + (EX + 121.5) + ' ' + (EY + 23.5) + 'M' + (EX + 121.5) + ' ' + (EY + 3) + 'L' + (EX + 104.5) + ' ' + (EY + 23.5);
+      b += P('e-wand', wd) + P('e-linie', tr);
+      b += P('e-balk', rp(EX + 10, EY + 140, 50, 25) + rp(EX + 140, EY + 140, 50, 25)) + P('e-wand', rp(EX + 28, EY + 140, 18.5, 10.5) + rp(EX + 52, EY + 140, 18.5, 10.5));
+      [['Keller 1', 2.05, 4.6], ['Keller 2', 5.0, 4.6], ['Keller 3', 14.2, 4.6], ['Keller 4', 17.9, 4.6], ['Lift', 11.3, 2.95], ['Korridor', 16.4, 7.3],
+        ['Technik', 3.8, 9.6], ['Veloraum', 10.0, 9.6], ['Waschraum', 16.0, 9.6]].forEach(function (r) {
+        b += T(EX + r[1] * 10, EY + r[2] * 10, r[0], 2.8, { a: 'm', c: 'tz' });
+      });
+      b += T(EX + 100, EY + 72, 'OK FB UG -2.80 = 409.70', 2.6, { a: 'm', c: 'tz' });
+      b += T(EX + 35, EY + 158, 'Balkon', 2.6, { a: 'm', c: 'tz' }) + T(EX + 165, EY + 158, 'Balkon', 2.6, { a: 'm', c: 'tz' });
+      b += P('pfeil-u', 'M' + (EX + 90) + ' ' + (EY - 1) + 'l-1.6 -3h3.2z') + T(EX + 90, EY - 5.2, 'Eingang', 2.6, { a: 'm' });
+      s += G(0.05, b);
+
+      /* Grenze Grundstück (strichpunktiert), Baulinie */
+      var g0 = ep(-8, -4);
+      s += G(0.1, P('e-grenze', rp(g0[0], g0[1], 310, H)) + P('e-bau', 'M' + R(EX - 10) + ' ' + R(g0[1]) + 'V' + R(g0[1] + H)) +
+        T(EX - 81.2, EY + 150, 'Grenze Grundstück', 3.2, { r: -90, a: 'm', c: 'tg' }) + T(EX + 115, EY + 188.6, 'Grenze Grundstück', 3.2, { a: 'm', c: 'tg' }) +
+        T(EX - 11.2, EY + 40, 'Baulinie', 3, { r: -90, a: 'm', c: 'tz' }));
+
+      /* Öffentliche Kanalisation (Mischabwasser Ø 500, bestehend) mit Schacht der Gemeinde */
+      s += G(0.25, grundl('k', eps([[-15.5, -4], [-15.5, 19]]), { b: 2.5 }) + schachtE(ep(-15.5, 2.0), { art: 'o', rinne: [[0, -1, 'k'], [0, 1, 'k']] }) +
+        T(EX - 160, EY + 80, 'Öffentliche Kanalisation, Mischabwasser Ø 500 (bestehend)', 3, { r: -90, a: 'm' }) +
+        T(EX - 145.6, EY + 24.4, 'Schacht Gemeinde (bestehend)', 2.6, { k: 0.9 }));
+
+      /* WAS-R: Balkone (FL 3, FL 4) entlang der Südseite in ES 1; Vorplatz über Rinne und SS 2 in ES 1 */
+      s += G(0.35, grundl('v', eps([[18.7, 16.2], [-1.8, 16.2], [-6, 12]])) + grundl('v', eps([[-7.3, 9.9], [-7.3, 10.7], [-6, 12]]), { ohne: 1 }) +
+        fallE('v', ep(1.3, 16.2)) + fallE('v', ep(18.7, 16.2)));
+      /* WAR-R: Flachdach (FL 1, FL 2) entlang der Nordseite über SS 1 in die Retention, gedrosselt über KS in ES 1 */
+      s += G(0.45, grundl('r', eps([[18, -0.3], [18, -1], [-4.4, -1], [-6, 0.6]])) + grundl('r', eps([[2, -0.3], [2, -1]]), { ohne: 1 }) +
+        grundl('r', eps([[-6, 0.6], [-6, 2]]), { ohne: 1 }) + grundl('r', eps([[-6, 6.8], [-6, 12]])) + fallE('r', ep(2, -0.3)) + fallE('r', ep(18, -0.3)));
+      /* WAS-H unter der Bodenplatte: Waschraum, FL 2, FL 1, Technik; ES 2, ES 1, Anschlussleitung 160Ø in die Kanalisation */
+      s += G(0.55, grundl('h', eps([[19, 8.45], [19, 11.4], [18.4, 12], [-6, 12]])) + grundl('h', eps([[7.1, 5.4], [7.1, 11.4], [6.5, 12]])) +
+        grundl('h', eps([[12.9, 5.4], [12.9, 11.4], [12.3, 12]])) + grundl('h', eps([[16.4, 13.1], [15.3, 12]]), { ohne: 1 }) +
+        grundl('h', eps([[7, 13.35], [5.65, 12]]), { ohne: 1 }) + grundl('h', eps([[-6, 12], [-15.25, 12]]), { b: 1.1 }) +
+        fallE('h', ep(7.1, 5.4)) + fallE('h', ep(12.9, 5.4)) + ablaufE(ep(19, 8.45)) + ablaufE(ep(19, 9.65)) + ablaufE(ep(16.4, 13.1)) + ablaufE(ep(15, 12), 1) +
+        ablaufE(ep(7, 13.35)) + ablaufE(ep(1.6, 11.8), 1));
+      /* Schächte */
+      s += G(0.7, schachtE(ep(-2, 12), { rinne: [[1, 0, 'h'], [-1, 0, 'h']] }) +
+        schachtE(ep(-6, 12), { rinne: [[1, 0, 'h'], [-1, 0, 'h'], [0, -1, 'r'], [-1, -1, 'v'], [1, 1, 'v']] }) +
+        schachtE(ep(-6, 0.6), { rinne: [[1, -1, 'r'], [0, 1, 'r']] }) + schachtE(ep(-7.3, 10.7), { rinne: [[0, -1, 'v'], [1, 1, 'v']] }) +
+        schachtE(ep(-6, 7.7), { r: 4, rinne: [[0, -1, 'r'], [0, 1, 'r']] }) + P('drossel', rp(EX - 61.2, EY + 79.6, 2.4, 2.4)));
+
+      /* Schnittlinie A-A (Blick nach Norden), Nordpfeil */
+      var sa = function (x) {
+        var p = ep(x, 12);
+        return P('e-sl', 'M' + R(p[0] - 7) + ' ' + R(p[1]) + 'h14') + P('sy-f', 'M' + R(p[0]) + ' ' + R(p[1] - 7.5) + 'l-2.2 4.2h4.4z') + T(p[0], p[1] + 6.4, 'A', 4.6, { a: 'm', b: 1 });
+      };
+      var np = ep(21.4, -2.4);
+      s += G(0.8, sa(-17.9) + sa(23.9) + C('sy', np[0], np[1], 3.4) + P('sy-f', 'M' + R(np[0]) + ' ' + R(np[1] - 3.4) + 'l-1.6 5.6l1.6 -1.2l1.6 1.2z') +
+        T(np[0], np[1] - 4.6, 'N', 3.4, { a: 'm', b: 1 }));
+
+      /* Beschriftung: Fallleitungen, Schächte, Koten, Durchflüsse, Gefälle */
+      var t = '', g = 2.6;
+      t += schild(586, 69.5, ['FL 1 WAS-H (Wohnungen 1, 3, 5)', 'Kote GLA: 408.98', 'Material: PE, 110Ø auf 125Ø', 'Anschluss: GLA Doppelbogen 45° nach oben', '(Berechnung siehe Tabelle)'],
+        { g: g, kopf: 1, l: ['b', [651, 116.3]], lx: 626 });
+      t += schild(716, 69.5, ['FL 2 WAS-H (Wohnungen 2, 4, 6)', 'Kote GLA: 409.09', 'Material: PE, 110Ø auf 125Ø', 'Anschluss: GLA Doppelbogen 45° nach oben', '(Berechnung siehe Tabelle)'],
+        { g: g, kopf: 1, l: ['b', [709, 116.3]], lx: 722 });
+      t += schild(598, 25.5, ['FL 1 WAR-R (Flachdach West)', 'Kote GLA: 410.85', 'Material: PE, 110Ø auf 125Ø', 'Anschluss: GLA Doppelbogen 45°'],
+        { g: g, kopf: 1, l: ['b', [600, 59.3]], lx: 600 });
+      t += schild(762, 25.5, ['FL 2 WAR-R (Flachdach Ost)', 'Kote GLA: 411.17', 'Material: PE, 110Ø auf 125Ø', 'Anschluss: GLA Doppelbogen 45°'],
+        { g: g, kopf: 1, re: 1, l: ['b', [760, 59.3]], lx: 760 });
+      t += schild(598, 234.4, ['FL 3 WAS-R (Balkone West)', 'Kote GLA: 410.80', 'Material: PE, 90Ø auf 125Ø', 'Anschluss: GLA Doppelbogen 45°'],
+        { g: g, kopf: 1, l: ['t', [593, 227.7]], lx: 600 });
+      t += schild(764, 234.4, ['FL 4 WAS-R (Balkone Ost)', 'Kote GLA: 411.15', 'Material: PE, 90Ø auf 125Ø', 'Anschluss: GLA Doppelbogen 45°'],
+        { g: g, kopf: 1, re: 1, l: ['t', [767, 227.7]], lx: 762 });
+      t += schild(655, 236, ['Alle Grundleitungen 125Ø,', 'wo nicht anders angegeben'], { g: 3, c: 'r' });
+      /* Schächte (Angaben wie auf den Plänen) */
+      t += schachtBox(430, 26, 'SS Nr. 1', ['D: 412.10', 'E: 410.66', 'A: 410.63', 'S: 409.63'], ['DN: 100 cm', 'H: 247 cm (Nutztiefe 1 m)', 'Deckel: 60 cm', 'Tauchbogen am Auslauf'],
+        { l: ['r', [513.8, 70]], ly: 41 });
+      t += schild(430, 50, ['Retention unter den Parkplätzen', 'Rigole L 4.80 × B 1.60 × H 0.66 m', 'Drossel im KS: 1.50 l/s'], { g: 2.6, c: 'b', kopf: 1, l: ['r', [511.3, 92]] });
+      t += schachtBox(430, 95, 'KS Nr. 1', ['D: 412.05', 'E: 410.08', 'A: 410.08', 'S: 409.88'], ['DN: 80 cm', 'H: 217 cm', 'Drossel: 1.50 l/s', 'Notüberlauf: 410.60'],
+        { l: ['r', [515.4, 141]], ly: 110 });
+      t += schachtBox(430, 121, 'SS Nr. 2', ['D: 412.00', 'E: 411.45', 'A: 411.40', 'S: 410.40'], ['DN: 100 cm', 'H: 160 cm (Nutztiefe 1 m)', 'Deckel: 60 cm', 'Tauchbogen am Auslauf'],
+        { l: ['r', [500.8, 171]], ly: 136 });
+      t += schachtBox(430, 197, 'ES Nr. 1', ['D: 412.05', 'E1: 408.56', 'E2: 411.36', 'E3: 410.62', 'E4: 410.01', 'A: 408.52', 'S: 408.40'],
+        ['DN: 100 cm', 'H: 365 cm', 'Deckel: 60 cm', 'W: 12 cm', 'Schachtring mit Konus', 'E2 bis E4 mit Absturz', 'Montage durch Baumeister'], { l: ['r', [515.6, 188.4]], ly: 200 });
+      t += schachtBox(526, 157, 'ES Nr. 2', ['D: 412.15', 'E1: 408.67', 'A: 408.64', 'S: 408.52'], ['DN: 100 cm', 'H: 363 cm', 'Deckel: 60 cm', 'W: 12 cm'],
+        { wl: 14.5, wr: 22, l: ['b', [557.6, 178.6]], lx: 556 });
+      /* Koten, Dimensionen, Durchflüsse */
+      t += schild(781.5, 141, ['409.15'], { g: 3, l: ['l', [770.8, 148.5]] });
+      t += schild(583.5, 170.6, ['408.71'], { g: 3, l: ['b', [586, 183]], lx: 586 });
+      t += schild(596, 187.4, ['125Ø'], { g: 3 }) + schild(608.6, 187.4, ['3.57 l/s'], { g: 3, c: 'r' });
+      t += schild(491.2, 186.6, ['160Ø'], { g: 3 }) + schild(458, 172.6, ['Total 7.79 l/s'], { g: 3, c: 'r', l: ['r', [480.4, 182.2]], ly: 175.6 });
+      t += schild(534, 64, ['2.40 l/s'], { g: 3, c: 'r' }) + schild(645, 56.2, ['125Ø'], { g: 3 });
+      t += schild(521.6, 148, ['1.50 l/s'], { g: 3, c: 'r' });
+      t += schild(482.4, 176.2, ['1.92 l/s'], { g: 3, c: 'r', l: ['r', [513.2, 178.0]], ly: 178.65 });
+      t += schild(564, 230.4, ['0.80 l/s'], { g: 3, c: 'r' }) + schild(664, 228.6, ['125Ø'], { g: 3 });
+      /* Gefälle */
+      t += gefaelle(696, 664, 196, '2% Gefälle') + gefaelle(686, 652, 47.4, '2% Gefälle') + gefaelle(700, 666, 218.6, '2% Gefälle') + gefaelle(472, 436, 190.4, '3% Gefälle');
+      /* Hinweis zur Anschlussleitung */
+      t += schild(430, 236.4, ['Anschlussleitung in Kanalisation', 'vom ES 1 gerade bis in die', 'öffentliche Kanalisation führen.', 'Sturz mit 30° Bogen, über Kämpfer'], { g: 2.6, kopf: 1 });
+      s += G(1.0, t);
+      return T(398, 17.4, 'Situation 1:100', 6.4, { b: 1, k: 0.88 }) + s;
+    }
+
+    function kanalSchnitt() {
+      var s = '', X = function (x) { return EX + x * 10; }, Z = function (k) { return EZ - (k - 412.5) * 10; }, h = function (r) { return 412.5 + r; };
+      /* Erdreich (ohne Untergeschoss), Terrain mit Strasse, Trottoir und Vorplatz */
+      var erd = pl([[X(-17), Z(h(-0.6))], [X(-10), Z(h(-0.6))], [X(-10), Z(h(-0.48))], [X(-8), Z(h(-0.48))], [X(0), Z(h(-0.3))], [X(0), Z(h(-3.15))],
+        [X(20), Z(h(-3.15))], [X(20), Z(h(-0.3))], [X(24.6), Z(h(-0.3))], [X(24.6), Z(h(-5.6))], [X(-17), Z(h(-5.6))]]) + 'Z';
+      var terr = pl([[X(-17), Z(h(-0.6))], [X(-10), Z(h(-0.6))], [X(-10), Z(h(-0.48))], [X(-8), Z(h(-0.48))], [X(0), Z(h(-0.3))]]) + pl([[X(20), Z(h(-0.3))], [X(24.6), Z(h(-0.3))]]);
+      s += G(0, P('e-erd', erd) + P('e-terr', terr));
+      /* Fallleitungen hinter der Schnittebene mit Hauptlüftung über Dach (unter den geschnittenen Bauteilen), Anschluss an die Grundleitung */
+      var fl = function (x, xj, kGla, kJ) {
+        return grundl('h', [[X(x), Z(h(9.8))], [X(x), Z(kGla + 0.06)], [X(xj), Z(kJ + 0.06)]], { b: 0.55, ohne: 1 }) +
+          P('sy-l', 'M' + R(X(x) - 1.6) + ' ' + R(Z(h(9.8))) + 'h3.2M' + R(X(x) - 1.1) + ' ' + R(Z(h(9.8)) - 1) + 'h2.2');
+      };
+      s += G(0.4, fl(7.1, 6.5, 408.98, 408.84) + fl(12.9, 12.3, 409.09, 408.95) +
+        T(X(7.1) - 2, Z(h(9.95)) - 1, 'FL 1 WAS-H 110Ø', 2.8, { a: 'e' }) + T(X(12.9) + 2, Z(h(9.95)) - 1, 'FL 2 WAS-H 110Ø', 2.8) +
+        T(X(10), Z(h(10.25)) - 4.2, 'Hauptlüftung über Dach (FL hinter der Schnittebene)', 2.6, { a: 'm', c: 'tz' }));
+      /* Gebäude im Schnitt: Bodenplatte, Wände UG, Decken, Fassaden mit Fenstern, Attika, Dach begrünt, Wohnungstrennwand */
+      var cut = '', gl = '', dach = '';
+      var re = function (x0, x1, r0, r1) { cut += rp(X(x0), Z(h(r1)), (x1 - x0) * 10, (r1 - r0) * 10); };
+      re(0, 20, -3.15, -2.8); re(0, 0.3, -2.8, -0.3); re(19.7, 20, -2.8, -0.3); re(7.6, 7.85, -2.8, -0.3); re(12.15, 12.4, -2.8, -0.3);
+      [0, 2.9, 5.8].forEach(function (f) {
+        re(0, 20, f - 0.3, f); re(0, 0.3, f, f + 0.9); re(19.7, 20, f, f + 0.9); re(0, 0.3, f + 2.3, f + 2.6); re(19.7, 20, f + 2.3, f + 2.6); re(9.875, 10.125, f, f + 2.6);
+        gl += 'M' + R(X(0.15)) + ' ' + R(Z(h(f + 0.9))) + 'V' + R(Z(h(f + 2.3))) + 'M' + R(X(19.85)) + ' ' + R(Z(h(f + 0.9))) + 'V' + R(Z(h(f + 2.3)));
+      });
+      re(0, 20, 8.4, 8.7); re(0, 0.3, 8.7, 9.3); re(19.7, 20, 8.7, 9.3);
+      dach += rp(X(0.3), Z(h(9.1)), 194, 4);
+      var lab = '';
+      [['Technik', 3.8, -1.7], ['Veloraum', 10, -1.7], ['Waschraum', 16, -1.7], ['Wohnung 1', 5, 1.2], ['Wohnung 2', 15, 1.2], ['Wohnung 3', 5, 4.1], ['Wohnung 4', 15, 4.1],
+        ['Wohnung 5', 5, 7.0], ['Wohnung 6', 15, 7.0]].forEach(function (r) { lab += T(X(r[1]), Z(h(r[2])), r[0], 3, { a: 'm', c: 'tz' }); });
+      lab += T(X(10), Z(h(9.42)), 'Flachdach begrünt', 2.6, { a: 'm', c: 'tz' });
+      s += G(0.05, P('e-dach', dach) + P('e-cut', cut) + P('e-glas', gl) + lab);
+      /* Höhen rechts: Attika, Geschosse, Untergeschoss, Unterkant Bodenplatte (Text unter der Linie), Terrain */
+      var hk = '';
+      [['OK Attika +9.30', 9.3], ['2.OG +5.80', 5.8], ['1.OG +2.90', 2.9], ['EG ±0.00 = 412.50', 0], ['UG -2.80 = 409.70', -2.8], ['UK Bodenplatte 409.35', -3.15, 1]].forEach(function (r) {
+        var y = Z(h(r[1]));
+        hk += P('sy', 'M' + R(X(20.8)) + ' ' + R(y) + 'l-1.2 -2.1h2.4z') + P('e-linie', 'M' + R(X(20.2)) + ' ' + R(y) + 'H' + R(X(21.6))) + T(X(21.3), r[2] ? y + 3.4 : y - 1.2, r[0], 2.8);
+      });
+      hk += T(X(21.3), Z(412.2) + 3.6, 'Terrain 412.20', 2.8);
+      s += G(0.1, hk);
+      /* Rückstauebene = OK Strasse */
+      s += G(0.15, P('e-rs', 'M' + R(X(-17)) + ' ' + R(Z(411.9)) + 'H' + R(X(20))) + T(X(-16.6), Z(411.9) - 1.3, 'Rückstauebene 411.90 (OK Strasse)', 2.8, { c: 'tb' }));
+      /* Grundleitung WAS-H mit 2 %, ES 2, ES 1, Anschlussleitung mit 3 % und Sturz in die Kanalisation */
+      var gh = function (x, k) { return [X(x), Z(k + 0.0625)]; };
+      s += G(0.55, grundl('h', [gh(19, 409.09), gh(18.4, 409.074), gh(0, 408.706), gh(-2, 408.666)], { b: 0.625 }) +
+        grundl('h', [gh(-2, 408.64), gh(-6, 408.56)], { b: 0.625, ohne: 1 }) +
+        grundl('h', [[X(-6), Z(408.6)], [X(-14.56), Z(408.343)], [X(-15.25), Z(407.94)]], { b: 0.8 }));
+      s += G(0.65, schachtS(-2, 408.52, 412.15, 0.5, X, Z) + schachtS(-6, 408.4, 412.05, 0.5, X, Z) +
+        P('es-r ge-h', 'M' + R(X(-2.5)) + ' ' + R(Z(408.66)) + 'L' + R(X(-1.5)) + ' ' + R(Z(408.67)) + 'M' + R(X(-6.5)) + ' ' + R(Z(408.53)) + 'L' + R(X(-5.5)) + ' ' + R(Z(408.56))) +
+        C('fall-v', X(-6.25), Z(411.43), 0.8) + C('fall-v', X(-5.75), Z(410.69), 0.8) + C('fall-r', X(-6.0), Z(410.07), 0.8) +
+        C('e-kanal', X(-15.5), Z(407.7), 2.8) + C('ge-mk', X(-15.5), Z(407.7), 0.4));
+      /* Beschriftung im Schnitt */
+      var t = '';
+      t += gefaelle(X(11.6), X(7.6), Z(408.95) + 4.6, '2% Gefälle') + gefaelle(X(-7.4), X(-11), Z(408.4) + 4.4, '3% Gefälle');
+      t += schild(X(17.4), Z(409.09) + 2.6, ['409.09'], { g: 3, l: ['t', [X(19), Z(409.15)]], lx: X(18.6) });
+      t += schild(X(0.6), Z(408.71) + 2.8, ['408.71'], { g: 3, l: ['l', [X(0.1), Z(408.77)]] });
+      t += schild(535, 362, ['ES 2', 'D: 412.15', 'E1: 408.67 / A: 408.64'], { g: 2.6, kopf: 1, l: ['b', [557, 382.8]], lx: 555 });
+      t += schild(489, 362, ['ES 1', 'D: 412.05', 'E1: 408.56 / A: 408.52'], { g: 2.6, kopf: 1, l: ['b', [517, 383.8]], lx: 510 });
+      t += schild(X(-11.2), Z(407.7) + 1.6, ['Sturz 40 cm mit 30° Bogen', 'über Kämpfer in die Kanalisation'], { g: 2.6, l: ['l', [X(-14.9), Z(408.1)]], ly: Z(407.7) + 3.2 });
+      t += schild(X(-17), Z(406.9) + 0.6, ['Mischabwasser Ø 500, Sohle 407.45 (Annahme)'], { g: 2.6 });
+      s += G(1.0, t);
+      return T(398, 274, 'Schnitt A-A 1:100', 6.4, { b: 1, k: 0.88 }) + s;
+    }
+
+    /* Detail Retention 1:50 (1 m = 20 mm): Schlammsammler, Rigole, Kontrollschacht mit Drossel und Notüberlauf; Angaben rechts */
+    function kanalRetention(x0, y0, w, hh) {
+      var s = '', X = function (u) { return 444 + u * 20; }, Z = function (k) { return y0 + 26 + (412.1 - k) * 20; };
+      s += P('det', rp(x0, y0, w, hh)) + T(x0 + 5, y0 + 9.4, 'Detail Retention 1:50', 6, { b: 1, k: 0.88, c: 'tr' });
+      s += P('e-erd', rp(X(-1.3), Z(412.05), 204, (412.05 - 409.45) * 20)) + P('e-asph', rp(X(-1.3), Z(412.05), 204, 1.6)) +
+        P('e-terr', 'M' + R(X(-1.3)) + ' ' + R(Z(412.05)) + 'H' + R(X(8.9)));
+      /* Rigole mit Füllkörpern (6 Module à 0.80 m), Geotextil, Wasserstand beim Stauziel */
+      var mod = '', kr = '', ok = 410.76, uk = 410.1, sz = 410.6;
+      for (var i = 1; i < 6; i++) mod += 'M' + R(X(1.4 + i * 0.8)) + ' ' + R(Z(ok)) + 'V' + R(Z(uk));
+      for (i = 0; i < 6; i++) kr += C('ret-l', X(1.8 + i * 0.8), Z((ok + uk) / 2), 3.6);
+      s += P('ret', rp(X(1.4), Z(ok), 96, R((ok - uk) * 20))) + P('ret-l', mod) + kr + P('geotex', rp(X(1.4) - 1.2, Z(ok) - 1.2, 98.4, R((ok - uk) * 20 + 2.4))) +
+        P('e-wasser', 'M' + R(X(1.4)) + ' ' + R(Z(sz)) + 'H' + R(X(6.2)));
+      /* Schlammsammler SS 1 mit Tauchbogen, Kontrollschacht KS mit Drossel und Notüberlauf */
+      s += schachtS(0, 409.63, 412.1, 0.5, X, Z) + schachtS(7.1, 409.88, 412.05, 0.4, X, Z);
+      s += grundl('r', [[X(-1.3), Z(410.72)], [X(-0.5), Z(410.72)]], { b: 1.25, ohne: 1 }) + grundl('r', [[X(0.5), Z(410.69)], [X(1.4), Z(410.67)]], { b: 1.25, ohne: 1 });
+      s += P('es-r ge-r', 'M' + R(X(0.5)) + ' ' + R(Z(410.69)) + 'H' + R(X(0.3)) + 'V' + R(Z(410.38)));
+      s += grundl('r', [[X(6.2), Z(410.16)], [X(6.7), Z(410.15)]], { b: 1.25, ohne: 1 }) + grundl('r', [[X(7.5), Z(410.14)], [X(8.9), Z(410.11)]], { b: 1.25 });
+      s += P('drossel', rp(X(6.9), Z(410.14) - 1.6, 3.2, 3.2)) + P('es-r ge-r', 'M' + R(X(7.32)) + ' ' + R(Z(410.14)) + 'V' + R(Z(sz)) + 'm-1.2 0h2.4');
+      /* Masse, Koten und Bezeichnungen */
+      var t = masskette([X(1.4), X(6.2)], R(Z(uk) + 6.5), ['4.80'], 'tb', 3);
+      t += T(X(0), Z(412.1) - 1.6, 'SS 1', 3, { a: 'm', b: 1 }) + T(X(7.1), Z(412.05) - 1.6, 'KS mit Drossel', 3, { a: 'm', b: 1 });
+      t += T(X(-1.25), Z(410.72) - 5.6, 'WAR-R', 2.6, { c: 'tb' }) + T(X(-1.25), Z(410.72) - 2.2, '2.40 l/s', 2.6, { c: 'tb' });
+      t += T(X(3.8), Z(ok) - 2.4, 'OK Rigole 410.76', 2.6, { a: 'm' }) + T(X(3.8), Z(uk) + 11.8, 'UK Rigole 410.10', 2.6, { a: 'm' });
+      t += T(X(6.2), Z(ok) - 2.4, 'Stauziel 410.60', 2.4, { a: 'e', c: 'tb' }) + P('leit', 'M' + R(X(6.05)) + ' ' + R(Z(ok) - 1.9) + 'L' + R(X(5.9)) + ' ' + R(Z(sz)));
+      t += T(X(6.75), Z(sz) - 1, 'Notüberlauf', 2.4) + T(X(7.7), Z(410.14) - 3.2, 'Drossel 1.50 l/s', 2.4) + T(X(7.7), Z(410.14) + 5, 'zu ES 1, E4: 410.01', 2.4, { c: 'tb' });
+      t += T(X(-1.3), Z(412.1) - 1.6, 'Schnitt', 3.4, { b: 1 });
+      s += t;
+      /* Grundriss auf der gleichen Achse: SS 1, Rigole mit 6 × 2 Modulen, KS mit Drossel und Notüberlauf, Leitungen */
+      var yg = 553, gr = '', ml = 'M' + R(X(1.4)) + ' ' + yg + 'H' + R(X(6.2));
+      for (i = 1; i < 6; i++) ml += 'M' + R(X(1.4 + i * 0.8)) + ' ' + (yg - 16) + 'V' + (yg + 16);
+      gr += P('ret', rp(X(1.4), yg - 16, 96, 32)) + P('ret-l', ml) + P('geotex', rp(X(1.4) - 1.2, yg - 17.2, 98.4, 34.4));
+      gr += grundl('r', [[X(-1.3), yg], [X(-0.62), yg]], { b: 1.25, ohne: 1 }) + grundl('r', [[X(0.62), yg], [X(1.4), yg]], { b: 1.25, ohne: 1 }) +
+        grundl('r', [[X(6.2), yg], [X(6.6), yg]], { b: 1.25, ohne: 1 }) + grundl('r', [[X(7.6), yg], [X(8.9), yg]], { b: 1.25 });
+      gr += C('es es-g', X(0), yg, 11.2) + C('es-k', X(-0.2), yg, 6) + C('es es-g', X(7.1), yg, 9.1) + C('es-k', X(7.0), yg, 6) +
+        P('drossel', rp(X(6.9), yg - 1.6, 3.2, 3.2)) + C('fall-r', X(7.32), yg + 4, 1.1);
+      gr += T(X(-1.3), yg - 19.6, 'Grundriss', 3.4, { b: 1 }) + T(X(3.8), yg + 22.4, 'Füllkörper 6 × 2 Module à 0.80 × 0.80 m', 2.6, { a: 'm' });
+      s += gr;
+      /* Angaben wie auf den Plänen */
+      var A = [['Retentionsanlage:', 'Rigole aus Füllkörpern'], ['Abmessung:', 'L 4.80 m × B 1.60 m × H 0.66 m'], ['Volumen Rigole:', '5.07 m³ brutto / 4.82 m³ netto'],
+        ['Volumen wirksam:', '3.65 m³ bei Stauhöhe 0.50 m'], ['Überdeckung:', '1.34 m, befahrbar mit PW'],
+        ['Deckelkote KS:', '412.05'], ['Drosselung:', '1.50 l/s'], ['Entlüftung:', 'über Schlammsammler SS 1'],
+        ['Notüberlauf:', 'im KS auf 410.60, in ES 1'], ['Umhüllung:', 'Geotextil und Folie, dicht']];
+      /* zwei Spalten mit je 5 Zeilen, damit der Kasten die Breite füllt */
+      var xa = 634, ya = y0 + 14.6, zh = 7, hk = 5 * zh + 2.6;
+      s += P('sch sch-r', rp(xa - 3, ya - 6, 192, hk)) + P('rot-l', 'M' + (xa + 93) + ' ' + R(ya - 6) + 'V' + R(ya - 6 + hk));
+      A.forEach(function (a, i) {
+        var x = i < 5 ? xa : xa + 98, y = ya + (i % 5) * zh, v = i < 5 ? 33 : 28;
+        s += T(x, y, a[0], 3.6, { k: 0.86, c: 'tr' }) + T(x + v, y, a[1], 3.6, { k: 0.86, c: 'tr' });
+      });
+      var yb = ya - 6 + hk + 11;
+      s += T(xa, yb, 'WAR-R 2.40 l/s = Total in Retention 2.40 l/s', 4.4, { k: 0.9 }) + T(xa, yb + 7.4, 'Auslauf nach Drosselung: 1.50 l/s (Einstellung Drossel)', 4.4, { k: 0.9 });
+      /* Unterhalt auf der Höhe des Grundrisses */
+      s += T(xa, yg - 19.6, 'Unterhalt', 4.4, { b: 1, k: 0.9 });
+      ['Kontrolle und Spülung der Rigole über SS 1 und KS', 'Drossel und Notüberlauf jährlich kontrollieren', 'Schlammsammler bei Bedarf entleeren',
+        'Schachtdeckel frei zugänglich halten'].forEach(function (z, i) { s += T(xa, yg - 12.6 + i * 6.4, '- ' + z, 3.8, { k: 0.9 }); });
+      return G(0, s);
+    }
+
+    /* Legende wie auf den Entwässerungsplänen: Abkürzungen, Apparate mit Anschlusswert (DU), Rohre, Werkstoffe, Beschriftungen */
+    function kanalLegende(x, y, w) {
+      var g = 4, zh = 7.8, s = '', d = '', yy = y, c2 = x + 31, c3 = x + w - 24, bl = zh / 2 + 1.45;
+      s += T(x + 2.4, yy + 8, 'Legende', 7, { b: 1, k: 0.86 });
+      yy += 10.4; d += 'M' + x + ' ' + R(yy) + 'H' + R(x + w);
+      s += T(x + 2.4, yy + bl, 'Abkürzungen', 4.3, { b: 1, k: 0.86 }) + T(c2 + 2.4, yy + bl, 'Bezeichnung und Definition', 4.3, { b: 1, k: 0.86 });
+      var yv = yy; yy += zh; d += 'M' + x + ' ' + R(yy) + 'H' + R(x + w);
+      var Z = [['Entwässerung'], ['WAR-B', 'Brunnenwasser'], ['WAR-G', 'Grund- und Quellwasser'], ['WAR-K', 'Kühlwasser aus Durchlaufsystemen'],
+        ['WAR-R', 'Nicht verschmutztes Regenwasser'], ['WAR-S', 'Sickerwasser'], ['WAS-H', 'Häusliches Abwasser'], ['WAS-I', 'Industrielles Abwasser'],
+        ['WAS-K', 'Kühlwasser aus Kreislaufsystemen'], ['WAS-R', 'Verschmutztes Regenwasser'],
+        ['Apparate'], ['WC', 'Klosettanlage', '2.5 DU'], ['BA', 'Bodenablauf', '2.0 DU'], ['BW', 'Badewanne', '0.8 DU'], ['DU', 'Dusche', '0.8 DU'], ['WT', 'Waschtisch', '0.5 DU'],
+        ['SP', 'Spülbecken', '0.8 DU'], ['GWA', 'Geschirrwaschmaschine', '0.8 DU'], ['AG', 'Ausguss, Waschtrog', '0.8 DU'], ['WM', 'Waschmaschine', '0.8 DU'],
+        ['TW', 'Tropfwasser, Kondensat', '0.1 DU'],
+        ['Rohre'], ['WAS-H', '#h'], ['WAS-R', '#v'], ['WAR-R', '#r'], ['WAR-S', '#s'],
+        ['Werkstoffe'], ['PE', 'Polyethylen'], ['PE-S', 'Polyethylen, schallgedämmt'], ['PE-HD', 'Polyethylen hoher Dichte'], ['PP', 'Polypropylen'],
+        ['SBR', 'Schleuderbetonrohre'], ['STZ', 'Steinzeugrohre'],
+        ['Beschriftungen'], ['GLA', 'Grundleitungsanschluss'], ['ES', 'Einstiegsschacht'], ['SS', 'Schlammsammler'], ['KS', 'Kontrollschacht mit Drossel'],
+        ['D / E / A / S', 'Deckel / Einlauf / Auslauf / Sohle']];
+      var v3 = '';
+      Z.forEach(function (z) {
+        var yb = yy + bl;
+        if (z.length === 1) s += T(x + 2.4, yb, z[0], 4.3, { b: 1, k: 0.86 });
+        else {
+          s += T(x + 2.4, yb, z[0], g, { k: 0.9 });
+          if (z[1].charAt(0) === '#') {
+            var a = z[1].charAt(1), ym = yy + zh / 2, l0 = c2 + 3, l1 = c2 + 62;
+            s += P('ge ge-' + a, 'M' + l0 + ' ' + R(ym - 0.9) + 'H' + l1 + 'M' + l0 + ' ' + R(ym + 0.9) + 'H' + l1) + P('ge-m', 'M' + l0 + ' ' + R(ym) + 'H' + l1);
+          } else s += T(c2 + 2.4, yb, z[1], g, { k: 0.9 });
+          if (z[2]) { s += T(c3 + 2.4, yb, z[2], g, { k: 0.9 }); v3 += 'M' + R(c3) + ' ' + R(yy) + 'V' + R(yy + zh); }
+        }
+        yy += zh; d += 'M' + x + ' ' + R(yy) + 'H' + R(x + w);
+      });
+      d += 'M' + R(c2) + ' ' + R(yv) + 'V' + R(yy) + v3;
+      return { s: P('tab', d) + s, y: yy };
+    }
+
+    /* Berechnungen wie auf den Plänen: Anschlusswerte je Fallleitung, Regenwasser QRW = A x r x C, Gesamtdurchfluss */
+    function kanalBerechnung(x, y, w) {
+      var g = 4, zh = 7.2, s = '', d = '', yy = y, cB = x + 42, cC = x + 68, bl = zh / 2 + 1.45;
+      var li = function () { d += 'M' + x + ' ' + R(yy) + 'H' + R(x + w); };
+      s += T(x + 2.4, yy + 7.6, 'Berechnungen Fallleitungen und Anschlüsse', 5.4, { b: 1, k: 0.86 }) + T(x + 2.4, yy + 13.4, 'Schmutzwasser und Regenwasser', 4.2, { k: 0.9 });
+      yy += 16; li();
+      var kopf = function (a, b2) {
+        var wa = br(a, 4.1, 1) * 0.86;
+        s += T(x + 2.4, yy + bl, a, 4.1, { b: 1, k: 0.86 }) + T(x + 4.2 + wa, yy + bl, '(' + b2 + ')', g, { k: 0.9 });
+        yy += zh; li();
+      };
+      var zeile = function (a, b2, c, fett) {
+        s += T(x + 2.4, yy + bl, a, g, { k: 0.9, b: fett }) + (b2 ? T(cB, yy + bl, b2, g, { k: 0.9 }) : '') + T(cC, yy + bl, c, g, { k: 0.9, b: fett });
+        yy += zh; li();
+      };
+      var text = function (t) { s += T(x + 2.4, yy + bl, t, g, { k: 0.9 }); yy += zh; li(); };
+      var f1 = function (v) { return (Math.round(v * 10) / 10).toFixed(1); };
+      [['FL 1 WAS-H', 'Wohnungen 1, 3, 5', [[4, 'WC', 2.5], [4, 'WT', 0.5], [1, 'BW', 0.8], [3, 'DU', 0.8], [3, 'SP', 0.8], [3, 'GWA', 0.8], [3, 'TW', 0.1]], 'Fallleitung 110Ø, Grundleitung 125Ø'],
+        ['FL 2 WAS-H', 'Wohnungen 2, 4, 6', [[5, 'WC', 2.5], [5, 'WT', 0.5], [2, 'BW', 0.8], [3, 'DU', 0.8], [3, 'SP', 0.8], [3, 'GWA', 0.8], [3, 'TW', 0.1]], 'Fallleitung 110Ø, Grundleitung 125Ø'],
+        ['UG WAS-H', 'Waschraum, Technik', [[2, 'WM', 0.8], [1, 'AG', 0.8], [2, 'BA', 2.0], [1, 'TW', 0.1]], 'Unter der Rückstauebene: Rückstauverschluss']].forEach(function (b) {
+        var sum = 0;
+        kopf(b[0], b[1]);
+        var ya = yy;
+        b[2].forEach(function (a) { sum += a[0] * a[2]; zeile(a[0] + 'x ' + a[1], f1(a[2]) + ' DU', '= ' + f1(a[0] * a[2]) + ' DU'); });
+        zeile('Total DU', '', '= ' + f1(sum) + ' DU', 1);
+        d += 'M' + R(cB - 2.4) + ' ' + R(ya) + 'V' + R(yy) + 'M' + R(cC - 2.4) + ' ' + R(ya) + 'V' + R(yy);
+        text(b[3]);
+      });
+      [['FL 1 WAR-R', 'Flachdach West', ['Flachdach begrünt, Aufbau 15–25 cm', 'Fläche: 125 m² / C = 0.3', 'Fläche nicht begehbar', 'QRW = A x r x C', '125 m² x 0.032 l/s·m² x 0.3 = 1.20 l/s', 'Einleitung in die Retention']],
+        ['FL 2 WAR-R', 'Flachdach Ost', ['Flachdach begrünt, Aufbau 15–25 cm', 'Fläche: 125 m² / C = 0.3', 'Fläche nicht begehbar', 'QRW = A x r x C', '125 m² x 0.032 l/s·m² x 0.3 = 1.20 l/s', 'Einleitung in die Retention']],
+        ['FL 3 WAS-R', 'Balkone West', ['Balkone mit Plattenbelag', 'Fläche: 12.5 m² / C = 1.0', 'Fläche begehbar', 'QRW = A x r x C', '12.5 m² x 0.032 l/s·m² x 1.0 = 0.40 l/s', 'Einleitung in die Kanalisation']],
+        ['FL 4 WAS-R', 'Balkone Ost', ['Balkone mit Plattenbelag', 'Fläche: 12.5 m² / C = 1.0', 'Fläche begehbar', 'QRW = A x r x C', '12.5 m² x 0.032 l/s·m² x 1.0 = 0.40 l/s', 'Einleitung in die Kanalisation']],
+        ['Rinne 1 WAS-R', 'Vorplatz, Parkplätze', ['Asphalt, befahrbar', 'Fläche: 60 m² / C = 1.0', 'QRW = A x r x C', '60 m² x 0.032 l/s·m² x 1.0 = 1.92 l/s', 'Über Schlammsammler SS 2 in die Kanalisation']]].forEach(function (b) {
+        kopf(b[0], b[1]);
+        b[2].forEach(function (t) { text(t); });
+      });
+      /* Gesamtdurchfluss */
+      yy += 4;
+      var gz = 5.6;
+      var titel = function (t, c) { s += T(x + 2.4, yy + 6, t, 5, { b: 1, k: 0.86, c: c }); yy += 8; };
+      var z2 = function (t, fett) { s += T(x + 2.4, yy + 4.2, t, g, { k: 0.9, b: fett }); yy += gz; };
+      titel('Gesamtdurchfluss WAS-H', 'tr');
+      z2('FL 1 (20.3 DU) + FL 2 (24.1 DU) + UG (6.5 DU) = 50.9 DU'); z2('Qww = K x √ΣDU = 0.5 x √50.9 = 3.57 l/s'); z2('Total Durchfluss WAS-H = 3.57 l/s', 1);
+      yy += 2; titel('Gesamtdurchfluss WAR-R', 'tb');
+      z2('FL 1 (1.20 l/s) + FL 2 (1.20 l/s) = 2.40 l/s'); z2('Total in Retention = 2.40 l/s'); z2('Auslauf nach Drosselung = 1.50 l/s', 1);
+      yy += 2; titel('Gesamtdurchfluss WAS-R', 'tv');
+      z2('FL 3 (0.40 l/s) + FL 4 (0.40 l/s) + Rinne 1 (1.92 l/s) = 2.72 l/s'); z2('Total Durchfluss WAS-R = 2.72 l/s', 1);
+      yy += 2; titel('Total Abfluss in Kanalisation', 'tr');
+      z2('WAS-H (3.57 l/s) + WAS-R (2.72 l/s)'); z2('+ Regenwasser nach Drosselung (1.50 l/s) = 7.79 l/s'); z2('Max. Abfluss in die Kanalisation = 7.79 l/s', 1);
+      z2('Anschlussleitung PE 160Ø, Gefälle 3 %');
+      return { s: P('tab', d) + s, y: yy };
+    }
+
+    function blattE() {
+      var s = '';
+      s += P('rahmen', 'M200 6V588M392 6V588');
+      var k = plankopf(6, 6, 194, {
+        felder: [['Gez. AP', 'Dat. 01.12.2026'], ['Mst. A1 1:100', 'Nr. E-01'], ['Gr.', 'Rev.']], art: 'Kanalisationsplan', artC: 'tr',
+        zeilen: [['MFH Neubau', 'bf'], ['Beispielprojekt', 'bf'], ['Eigentümer / Bauherr:', 'bf'], ['', 'l'], ['Architekt / Verwalter:', 'bf'], ['', 'l']]
+      });
+      var le = kanalLegende(6, 6 + k.h, 194), ya = le.y + 9, hi = '';
+      var HW = ['Planung und Ausführung nach SN 592 000', 'Grundleitungen PE 125Ø, Gefälle 2 %, wo nicht anders angegeben', 'Anschlussleitung PE 160Ø, Gefälle 3 %, Sturz mit 30° Bogen',
+        'Versickerung nach Baugrund nicht möglich: Retention mit Drossel', 'Ablaufstellen im UG unter der Rückstauebene: mit Rückstauverschluss',
+        'Dichtheitsprüfung der Grundleitungen vor dem Eindecken', 'Kanalfernsehen vor der Abnahme', 'Koten der öffentlichen Kanalisation vor Baubeginn prüfen',
+        'Drosselabfluss und Einleitbewilligung gemäss Gemeinde'];
+      hi += T(8.4, ya, 'Hinweise', 4.6, { b: 1, k: 0.9 });
+      HW.forEach(function (t, i) { hi += T(8.4, ya + 6.4 + i * 5.8, '- ' + t, 3.8, { k: 0.9 }); });
+      var yt = ya + 6.4 + HW.length * 5.8 + 4;
+      hi += P('tab', 'M6 ' + R(yt - 4.4) + 'H200') + T(8.4, yt + 2.6, 'Systemtrennung', 4.6, { b: 1, k: 0.9 });
+      ['Häusliches Abwasser (WAS-H), verschmutztes Regenwasser (WAS-R) von', 'Balkonen und Vorplatz sowie Regenwasser (WAR-R) vom Flachdach werden',
+        'in getrennten Leitungen geführt. Die Systeme bleiben bis zum letzten', 'Einstiegsschacht ES 1 getrennt und werden erst dort zusammengeführt,',
+        'bevor sie in die öffentliche Kanalisation eingeleitet werden.'].forEach(function (t, i) { hi += T(8.4, yt + 9 + i * 5.8, t, 3.8, { k: 0.9 }); });
+      var yf = yt + 9 + 5 * 5.8 + 3;
+      hi += P('tab', 'M6 ' + R(yf - 4.4) + 'H200') + T(8.4, yf + 2.6, 'Freigabe', 4.6, { b: 1, k: 0.9 }) + T(8.4, yf + 9, 'Gebäudetechnikplaner Sanitär', 3.8, { k: 0.9 }) +
+        T(8.4, yf + 14.8, 'Firma: Adera Partner GmbH', 3.8, { k: 0.9 }) + T(8.4, yf + 20.6, 'Ort / Datum:', 3.8, { k: 0.9 }) + T(8.4, yf + 26.4, 'Unterschrift:', 3.8, { k: 0.9 });
+      var be = kanalBerechnung(200, 6, 192);
+      s += G(0, k.s + le.s + hi + be.s);
+      s += kanalSituation() + kanalSchnitt() + kanalRetention(398, 446, 430, 136);
+      return s;
+    }
+
     var BL = [
       ['Grundriss', 'A-01', 'Ausführungsplan Untergeschoss', 'Ausführungsplan Untergeschoss im Massstab 1:50: Technikraum mit Wärmepumpe, Wassererwärmer, Pufferspeicher und Verteilbatterie, Leitungen zu zwei Steigzonen, Waschraum, Legenden nach SIA 410 und Plankopf', blattA()],
       ['Sanitär', 'S-01', 'Sanitärschema für die Bewilligung', 'Sanitärschema für die Bewilligung: Geschosse mit sechs Wohnungen, Steigzonen mit Belastungswerten, Verteilbatterie, Wassererwärmer, LU-Tabelle und Feld für die Bewilligung', blattS()],
       ['Heizung', 'H-01', 'Prinzipschema Heizung', 'Prinzipschema Heizung: Luft/Wasser-Wärmepumpe innen aufgestellt mit Ladegruppe, Umschaltventil, Pufferspeicher, Wassererwärmer mit Register und Heizeinsatz, Heizgruppe Fussbodenheizung mit Mischventil, sechs Wohnungen mit Wärmezähler, Komponentenliste und Einstellwerte', blattH()],
-      ['Lüftung', 'L-01', 'Prinzipschema Lüftung', 'Prinzipschema Lüftung: Komfortlüftungsgerät je Wohnung mit Vorheizregister, Filtern, Wärmerückgewinnung, Sommer-Bypass und zwei Ventilatoren, Schalldämpfer, Verteilkasten und Sammelkasten, Wohnung als Zonenschema mit Luftmengen, Luftmengentabelle und Gerätedaten', blattL()]
+      ['Lüftung', 'L-01', 'Prinzipschema Lüftung', 'Prinzipschema Lüftung: Komfortlüftungsgerät je Wohnung mit Vorheizregister, Filtern, Wärmerückgewinnung, Sommer-Bypass und zwei Ventilatoren, Schalldämpfer, Verteilkasten und Sammelkasten, Wohnung als Zonenschema mit Luftmengen, Luftmengentabelle und Gerätedaten', blattL()],
+      ['Entwässerung', 'E-01', 'Kanalisationsplan', 'Kanalisationsplan im Massstab 1:100: Situation mit Grundleitungen für häusliches Abwasser, Regenwasser und verschmutztes Regenwasser, Einstiegsschächte, Schlammsammler, Retention mit Drossel, Schnitt mit Gefälle bis in die öffentliche Kanalisation, Berechnungen nach SN 592 000, Legende und Plankopf', blattE()]
     ];
     return '<div class="leist__plan pzb" data-k="0"><div class="pzb__kopf"><span class="pzb__titel">Planliste</span>' +
       '<div class="pzb__tabs" role="group" aria-label="Plan wählen">' +
