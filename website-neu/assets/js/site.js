@@ -647,6 +647,7 @@
       '<div class="sch__buehne">' +
         '<div class="sch__raster" aria-hidden="true"><div class="sch__zonen sch__zonen--o">' + zonen('ABCDEFGH') + '</div>' +
           '<div class="sch__zonen sch__zonen--l">' + zonen('1234') + '</div></div>' +
+        '<svg class="sch__quelle" aria-hidden="true" focusable="false"></svg>' +
         '<div class="sch__text">' + (hw ? '<p class="sch__hinweis">' + esc(hw) + '</p>' : '') + '<div class="sch__box">' + kicker(h.kicker) +
           '<h1 id="sch-titel">' + esc(h.titel) + '</h1>' + (h.text ? '<p class="lead">' + esc(h.text) + '</p>' : '') + heroBtns(h, f) +
           (pts.length ? '<ul class="sch__punkte">' + pts.map(function (p) { return '<li>' + esc(p) + '</li>'; }).join('') + '</ul>' : '') +
@@ -4675,6 +4676,15 @@
     var lagen = [].slice.call(sec.querySelectorAll('.sch__lage')), marken = [].slice.call(sec.querySelectorAll('.sch__marke'));
     var nummern = [].slice.call(sec.querySelectorAll('.sch__nummern span')), legende = sec.querySelector('.sch__legende');
     var kopf = sec.querySelector('.sch__kopf'), raster = sec.querySelector('.sch__raster'), rahmenR = 0;
+    /* Signature «Die Leitung beginnt im Boden» (nur PC): Vor- und Rücklauf kommen unter dem Boden hervor, laufen unter dem
+       Text nach links und gehen am Rand in den Strang über (initStrang beginnt dann an der Unterkante des Starts). */
+    var qsvg = sec.querySelector('.sch__quelle'), qWeg = [], qText = [], qOk = false, buehneH = 0, textUnten = 0, kopfQ = null, blockUnten = 0;
+    if (qsvg) ['kalt', 'warm'].forEach(function (a) {
+      var p = D.createElementNS('http://www.w3.org/2000/svg', 'path'), t = D.createElementNS('http://www.w3.org/2000/svg', 'text');
+      p.setAttribute('pathLength', '1'); p.setAttribute('class', 'strang--' + a);
+      t.setAttribute('class', 'strang--' + a); t.textContent = a === 'warm' ? 'VORLAUF' : 'RÜCKLAUF';
+      qsvg.appendChild(p); qsvg.appendChild(t); qWeg.push(p); qText.push(t);
+    });
     var n = lagen.length, NS = 'http://www.w3.org/2000/svg';
     var Wp = 300, T = [], basis = [], zGes = 0, gap = 0, stapel = false, ruhigAktiv = false;
     var X0 = 0, Y0 = 0, Y1 = 0, raf = 0, t0 = 0, intro = 1, ruhe = 1, mx = 0, my = 0, zx = 0, zy = 0;
@@ -4725,6 +4735,11 @@
       /* rechter Rand des Planrahmens (nur PC), damit die Beschriftungen nicht über die Linie laufen */
       var rq = !stapel && raster && raster.offsetParent ? raster.getBoundingClientRect() : null;
       rahmenR = rq ? rq.right - buehne.getBoundingClientRect().left : 0;
+      buehneH = bh;
+      textUnten = text.getBoundingClientRect().bottom - buehne.getBoundingClientRect().top;
+      kopfQ = !stapel && kopf && kopf.offsetParent ? { l: kopf.offsetLeft, t: kopf.offsetTop } : null;
+      qOk = !!qsvg && !stapel && textUnten + 30 <= bh - 40;
+      sec.classList.toggle('sch--quelle', qOk);
       sec.style.setProperty('--w', Wp + 'px');
       lagen.forEach(function (el, i) {
         var t = Math.max(3, Math.round((SCHNITT[el.getAttribute('data-art')] || 0.06) * Wp));
@@ -4770,7 +4785,28 @@
       }
       if (scroll) scroll.style.opacity = (1 - teil(k, 0, 0.06)).toFixed(3);
       beschriften(e, rr);
+      quelleZeichnen(k, y);
       if (intro < 1 || ruhe < 1 || Math.abs(mx - zx) > 0.002 || Math.abs(my - zy) > 0.002) raf = requestAnimationFrame(zeichnen);
+    }
+    function quelleZeichnen(k, sy) {
+      if (!qOk) return;
+      var L = strangLage, pr = ruhigAktiv ? 1 : sanft(teil(k, 0.5, 0.88));
+      if (!L || L.klein) pr = 0;
+      /* Höhe der Leitung: unter dem Boden, mit Abstand zum Text, über dem Planrahmen und nicht durch den Plankopf */
+      var yr = clamp(blockUnten + 34, textUnten + 30, buehneH - 40), r = 7, xs = [X0 - 3, X0 + 3], xe = [L ? L.x1 : 0, L ? L.x2 : 0];
+      if (kopfQ && X0 + 12 > kopfQ.l) yr = Math.min(yr, kopfQ.t - 22);
+      /* Vorlauf und Rücklauf nur anschreiben, wenn zwischen Text und Planrahmen genug Luft ist */
+      var schrift = yr - textUnten >= 40 && yr + 30 <= buehneH - 12 ? sanft(teil(pr, 0.8, 1)) : 0;
+      qText.forEach(function (t) { t.style.opacity = schrift.toFixed(3); });
+      qWeg.forEach(function (p) { p.style.strokeDashoffset = (1 - pr).toFixed(4); });
+      if (!pr) return;
+      qWeg.forEach(function (p, i) {
+        var x = xs[i], y = yr + i * 6, z = xe[i];
+        p.setAttribute('d', 'M' + x.toFixed(1) + ' ' + sy.toFixed(1) + 'V' + (y - r).toFixed(1) + 'Q' + x.toFixed(1) + ' ' + y.toFixed(1) + ' ' + (x - r).toFixed(1) + ' ' + y.toFixed(1) +
+          'H' + (z + r) + 'Q' + z + ' ' + y.toFixed(1) + ' ' + z + ' ' + (y + r).toFixed(1) + 'V' + buehneH);
+      });
+      qText[0].setAttribute('x', L.x2 + 18); qText[0].setAttribute('y', (yr - 8).toFixed(1));
+      qText[1].setAttribute('x', L.x2 + 18); qText[1].setAttribute('y', (yr + 6 + 18).toFixed(1));
     }
     function beschriften(e, rr) {
       var br = buehne.getBoundingClientRect(), rechts = -1e9, P = [];
@@ -4779,6 +4815,7 @@
         P[i] = { x: a.left + a.width / 2 - br.left, y: a.top + a.height / 2 - br.top };
         var o = el.children[0].getBoundingClientRect();
         rechts = Math.max(rechts, o.right - br.left);
+        if (i === n - 1 && qOk) blockUnten = Math.max(el.children[1].getBoundingClientRect().bottom, el.children[2].getBoundingClientRect().bottom) - br.top;
       });
       /* PC: Titel und Text neben dem Boden. Handy: nur die Nummer am Boden, Titel und Text in der Tabelle unten */
       var ziel = stapel ? nummern : marken, vw = br.width, lx = rechts + (stapel ? 12 : 44), tp = [], hs = [], off = [], lw = 0;
@@ -4821,6 +4858,7 @@
     }
     on(W, 'scroll', function () { if (!ruhigAktiv) los(); }, { passive: true });
     on(W, 'resize', an);
+    on(W, 'adera:strang', los);
     ruhigAn(an);
     if (W.matchMedia && W.matchMedia('(pointer: fine)').matches) {
       on(buehne, 'pointermove', function (ev) {
@@ -5877,6 +5915,8 @@
     if (!st) return docOben(el);
     return docOben(sec) + (el.getBoundingClientRect().top - st.getBoundingClientRect().top);
   }
+  /* Lage der zwei Leitungen (x), für die Leitungen im Startbereich (initSchichten) */
+  var strangLage = null;
   function initStrang() {
     if (PAGE !== 'haustechnik' || PREVIEW) return;
     var main = D.getElementById('inhalt');
@@ -5901,8 +5941,11 @@
       var rand = Math.round(docLinks(anker[0].el)), klein = rand < 76;
       var x1 = klein ? Math.max(4, Math.round(rand * 0.22)) : rand - 58, x2 = x1 + (klein ? 5 : 11);
       var nx = rand - (klein ? 6 : 15), r = klein ? 2.5 : 5;
+      strangLage = { x1: x1, x2: x2, klein: klein };
+      /* Bodenaufbau am PC: die Leitungen kommen aus dem Startbereich, der Strang beginnt nahtlos an dessen Unterkante */
+      var ausBoden = !!eb && !klein && eb.classList.contains('sch--quelle');
       /* Einblick: die Leitungen beginnen erst unter dem Startbereich */
-      var y0 = startK ? docOben(startK) + startK.offsetHeight / 2 - oben : eb ? docOben(eb) + eb.offsetHeight - oben + 24 : 24;
+      var y0 = startK ? docOben(startK) + startK.offsetHeight / 2 - oben : eb ? docOben(eb) + eb.offsetHeight - oben + (ausBoden ? 0 : 24) : 24;
       var ys = anker.map(function (a) { return Math.round(ruheOben(a.el, a.sec) + a.el.offsetHeight / 2 - oben); });
       var yEnde = ys[ys.length - 1];
       if (!(yEnde > y0)) return;
@@ -5919,7 +5962,7 @@
       });
       svg.appendChild(basis); svg.appendChild(voll);
       /* Anfang: zwei Punkte auf der Höhe des Titels oben */
-      [[x1, 'kalt'], [x2, 'warm']].forEach(function (p) { svg.appendChild(svgEl('circle', { 'class': 'strang__anfang strang--' + p[1], cx: p[0], cy: y0, r: klein ? 1.8 : 2.6 })); });
+      if (!ausBoden) [[x1, 'kalt'], [x2, 'warm']].forEach(function (p) { svg.appendChild(svgEl('circle', { 'class': 'strang__anfang strang--' + p[1], cx: p[0], cy: y0, r: klein ? 1.8 : 2.6 })); });
       ys.forEach(function (y, k) {
         var warm = k % 2 === 0, xs = warm ? x2 : x1, art = warm ? 'warm' : 'kalt';
         var d = warm ? 'M' + x2 + ' ' + y + 'H' + nx : 'M' + x1 + ' ' + y + 'H' + (x2 - r) + 'a' + r + ' ' + r + ' 0 0 1 ' + (2 * r) + ' 0H' + nx;
@@ -5937,6 +5980,7 @@
       front = REDUCED ? H : Math.min(front, H);
       zielSetzen();
       zeichnen(true);
+      W.dispatchEvent(new Event('adera:strang'));
     }
     function zielSetzen() { ziel = REDUCED ? H : Math.max(0, Math.min(H, W.scrollY + (W.innerHeight || 800) * 0.62 - oben)); }
     function zeichnen(sofort) {
@@ -5966,6 +6010,7 @@
       offs.push(function () { ro.disconnect(); });
     }
     offs.push(function () {
+      strangLage = null;
       clearTimeout(warte); if (raf) cancelAnimationFrame(raf);
       punkte.forEach(function (p) { p.sec.classList.remove('is-angeschlossen'); });
     });
