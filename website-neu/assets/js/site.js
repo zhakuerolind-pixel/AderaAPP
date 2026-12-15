@@ -4008,7 +4008,7 @@
       /* So viele Schritte wie Bilder minus eins, verteilt auf die Lücken zwischen den Abschnitten.
          Vor dem ersten Abschnitt (Laufband) und vor der Fusszeile bleibt es zu. */
       function fensterSetzen(an) {
-        fenster.forEach(function (el) { el.style.marginTop = ''; });
+        fenster.forEach(function (el) { el.style.marginTop = ''; el.style.removeProperty('--fenster'); el.classList.remove('ist-fenster'); });
         fenster = [];
         if (!an) return;
         /* die Kamerafahrt am Anfang (#flug) deckt zwar zu, bekommt aber kein Fenster */
@@ -4020,7 +4020,8 @@
         if (!S || T < 1) return;
         for (i = 0; i < S; i++) k.push(T >= S ? Math.floor(T / S) + (i < T % S ? 1 : 0) : 0);
         if (T < S) for (i = 0; i < T; i++) k[Math.round((i + 1) * S / T) - 1] = 1;
-        L.forEach(function (el, j) { if (k[j]) { el.style.marginTop = (k[j] * FENSTER) + SVH; fenster.push(el); } });
+        /* ist-fenster und --fenster: für die Kante oben am Fenster (seite-immobilien.css) */
+        L.forEach(function (el, j) { if (k[j]) { el.style.marginTop = (k[j] * FENSTER) + SVH; el.style.setProperty('--fenster', (k[j] * FENSTER) + SVH); el.classList.add('ist-fenster'); fenster.push(el); } });
       }
       /* Tabelle: wie weit ist der Bau bei welcher Scroll-Position? Gezählt wird nur, was man vom Bau sieht
          (die Fenster). Im Startbereich steht der erste Schritt still. */

@@ -261,3 +261,20 @@
   [data-page="immobilien"] .band__box.rein:not(.rein--da) .sp .sp-l { stroke-dashoffset: 1; transition: none; }
   [data-page="immobilien"] .band__box.rein:not(.rein--da) .sp :is(.sp-t, .sp-grenze, .sp-feld, .sp-nord, .sp-gespann) { opacity: 0; transition: none; }
 }
+
+/* ---------- Übergänge an den Fenstern (Punkt 9) ----------
+   Oben am Fenster (Ende des Abschnitts davor) eine Kante in --ink wie ein Planrand. Sie zeichnet sich von links,
+   während das Fenster aufgeht (scroll-gebunden, wo der Browser das kann, sonst steht sie einfach). Die Karte kommt
+   200 ms nach dem Bild. site.js fensterSetzen() setzt .ist-fenster und --fenster. */
+[data-page="immobilien"] .ist-fenster { position: relative; }
+[data-page="immobilien"] .ist-fenster::before { content: ""; position: absolute; z-index: 5; left: 0; right: 0; top: calc(-1 * var(--fenster, 100svh)); height: 1px;
+  background: var(--ink); transform-origin: 0 50%; pointer-events: none; }
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    [data-page="immobilien"] .ist-fenster::before { animation: im-kante linear both; animation-timeline: view(); animation-range: cover 0% cover 30%; }
+  }
+}
+@keyframes im-kante { from { scale: 0 1; } to { scale: 1 1; } }
+@media (prefers-reduced-motion: no-preference) {
+  .seite-ganz [data-page="immobilien"] .bau--seite[data-scroll].ist-los:not(.info-zu) .bau__info { transition-delay: .2s, .2s, 0s; }
+}
