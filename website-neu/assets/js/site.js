@@ -4674,7 +4674,7 @@
     var text = sec.querySelector('.sch__text'), svg = sec.querySelector('.sch__linien'), scroll = sec.querySelector('.sch__scroll');
     var lagen = [].slice.call(sec.querySelectorAll('.sch__lage')), marken = [].slice.call(sec.querySelectorAll('.sch__marke'));
     var nummern = [].slice.call(sec.querySelectorAll('.sch__nummern span')), legende = sec.querySelector('.sch__legende');
-    var kopf = sec.querySelector('.sch__kopf');
+    var kopf = sec.querySelector('.sch__kopf'), raster = sec.querySelector('.sch__raster'), rahmenR = 0;
     var n = lagen.length, NS = 'http://www.w3.org/2000/svg';
     var Wp = 300, T = [], basis = [], zGes = 0, gap = 0, stapel = false, ruhigAktiv = false;
     var X0 = 0, Y0 = 0, Y1 = 0, raf = 0, t0 = 0, intro = 1, ruhe = 1, mx = 0, my = 0, zx = 0, zy = 0;
@@ -4722,6 +4722,9 @@
         Y0 = Y1 = (obenD + untenD) / 2;
         marken.forEach(function (m) { m.style.width = lw + 'px'; });
       }
+      /* rechter Rand des Planrahmens (nur PC), damit die Beschriftungen nicht über die Linie laufen */
+      var rq = !stapel && raster && raster.offsetParent ? raster.getBoundingClientRect() : null;
+      rahmenR = rq ? rq.right - buehne.getBoundingClientRect().left : 0;
       sec.style.setProperty('--w', Wp + 'px');
       lagen.forEach(function (el, i) {
         var t = Math.max(3, Math.round((SCHNITT[el.getAttribute('data-art')] || 0.06) * Wp));
@@ -4782,6 +4785,7 @@
       /* tp: Oberkante jeder Beschriftung; die Linie trifft beim PC die Titelzeile, am Handy die Mitte der Nummer */
       ziel.forEach(function (m, i) { hs[i] = m.offsetHeight; off[i] = stapel ? hs[i] / 2 : 11; tp[i] = P[i].y - off[i]; lw = Math.max(lw, m.offsetWidth); });
       if (lx + lw > vw - 8) lx = Math.max(rechts - 24, vw - 8 - lw);
+      if (!stapel && rahmenR && lx + lw > rahmenR - 10) lx = Math.max(rechts + 16, rahmenR - 10 - lw);
       var abst = stapel ? 4 : 16;
       for (var i = 1; i < n; i++) tp[i] = Math.max(tp[i], tp[i - 1] + hs[i - 1] + abst);
       var unten = br.height - 24;
