@@ -510,13 +510,14 @@
     var gross = mit1600 ? [600, 900, 1200, 1600] : [600, 900, 1200];
     var bb = mit1600 ? bg : b;
     var quellen = '';
+    /* Vorschau ohne Server (DEMO): nur JPEG, wie pic() */
     if (hb && stufen(hb, 'jpg', [600])) {
-      quellen += '<source media="(max-width: 760px) and (orientation: portrait)" type="image/avif" srcset="' + stufen(hb, 'avif', [600, 900, 1200]) + '" sizes="100vw">' +
+      quellen += (DEMO ? '' : '<source media="(max-width: 760px) and (orientation: portrait)" type="image/avif" srcset="' + stufen(hb, 'avif', [600, 900, 1200]) + '" sizes="100vw">') +
         '<source media="(max-width: 760px) and (orientation: portrait)" srcset="' + stufen(hb, 'jpg', [600, 900, 1200]) + '" sizes="100vw">';
     } else if (hb) quellen += '<source media="(max-width: 760px) and (orientation: portrait)" srcset="' + esc(hb) + '">';
     var img;
     if (stufen(bb, 'jpg', [600])) {
-      quellen += '<source type="image/avif" srcset="' + stufen(bb, 'avif', gross) + '" sizes="100vw">';
+      if (!DEMO) quellen += '<source type="image/avif" srcset="' + stufen(bb, 'avif', gross) + '" sizes="100vw">';
       img = '<img src="' + esc(bb.replace(/-(600|900|1600)\.jpg$/, '-1200.jpg')) + '" srcset="' + stufen(bb, 'jpg', gross) + '" sizes="100vw"';
     } else img = '<img src="' + esc(b) + '"';
     img += ' alt="' + esc(E.alt || '') + '" fetchpriority="high" decoding="async">';
