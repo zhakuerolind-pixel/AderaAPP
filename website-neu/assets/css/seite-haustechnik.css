@@ -1,1 +1,23 @@
 /* Adera Partner GmbH: Feinschliff nur für haustechnik.html. Lädt nach auftritt.css. */
+
+/* ---------- Rohbau: klebende Fotoleiste passt in jedes Laptop-Fenster ----------
+   Der Inhalt steht unter der Kopfzeile (auch wenn sie beim Zurückscrollen wieder erscheint). Die Höhe der Fotos richtet
+   sich nach der Fensterhöhe, damit Kicker, Bildtexte und Fortschrittslinie immer ganz zu sehen sind. */
+@media (min-width: 960px) {
+  .rb.is-pinned .rb__pin { box-sizing: border-box; padding: calc(var(--header-h) + 12px) 0 18px; gap: clamp(14px, 2.6vh, 34px); }
+  .rb.is-pinned .rb__kopf { grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr); }
+  .rb.is-pinned .rb__kopf h2 { font-size: clamp(44px, 4.4vw, 80px); max-width: 16ch; }
+  .rb.is-pinned .rb__rahmen { height: clamp(220px, calc(100svh - 440px), 600px); }
+  .rb__zaehler b { font-weight: 600; }
+}
+@media (min-width: 960px) and (max-height: 960px) {
+  .rb.is-pinned .rb__kopf .kicker { margin-bottom: 10px; }
+  .rb.is-pinned .rb__seite .lead { margin-bottom: 10px; font-size: 17px; }
+  .rb.is-pinned .rb__zaehler b { font-size: clamp(36px, 3.4vw, 56px); }
+  .rb.is-pinned .rb__bild figcaption { margin-top: 10px; }
+}
+/* Grosse Bildschirme: breiterer Inhalt, damit Titel nicht auf vier Zeilen umbrechen */
+@media (min-width: 1600px) { :root { --container: 1480px; } }
+
+/* Fokus wie überall auf der Seite */
+.rb__bahn:focus-visible { outline: 3px solid var(--brand-ink); outline-offset: 6px; }
