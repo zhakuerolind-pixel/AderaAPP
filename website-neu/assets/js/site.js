@@ -3081,13 +3081,15 @@
   }
 
   /* ---------- Jobs ---------- */
+  /* Telefonnummern im Fliesstext nicht umbrechen («056 402 10 00» mit geschützten Leerzeichen) */
+  function nummerZusammen(html) { return String(html).replace(/(0\d{2}) (\d{3}) (\d{2}) (\d{2})/g, '$1\u00a0$2\u00a0$3\u00a0$4'); }
   function jobs(co) {
     var J = co.jobs || {};
     if (!J.aktiv) return '';
-    return '<section class="sec" id="jobs"><div class="wrap">' + head(J) + '<div class="jobs">' +
+    return '<section class="sec" id="jobs"><div class="wrap">' + nummerZusammen(head(J)) + '<div class="jobs">' +
       list(J.liste).map(function (x) {
         return '<article class="job">' + (x.art ? '<span class="tag">' + esc(x.art) + '</span>' : '') + '<h3>' + esc(x.titel) + '</h3>' +
-          (x.text ? '<p>' + esc(x.text) + '</p>' : '') +
+          (x.text ? '<p>' + nummerZusammen(esc(x.text)) + '</p>' : '') +
           '<a class="btn btn--ghost" href="' + esc(mailHref(co.firma.email, 'Bewerbung: ' + x.titel)) + '">' + icon('mail') + 'Bewerbung per E-Mail</a></article>';
       }).join('') + '</div></div></section>';
   }

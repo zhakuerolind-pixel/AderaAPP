@@ -122,3 +122,9 @@
 @media (max-height: 700px) and (max-width: 760px) {
   .sch--stapel:not(.sch--ruhig) .sch__punkte, .sch--stapel:not(.sch--ruhig) .sch__hinweis { display: none; }
 }
+
+/* ---------- Kanten ---------- */
+/* Nach dem blauen Band (Fläche) braucht die Wand ihren Abstand oben, sonst klebt das Foto am Band */
+#band + .sec { padding-top: var(--section); }
+/* Kicker im Band wie alle Kicker (die Regel für den Text im Band traf auch ihn: 18.7 statt 12.5 px) */
+.band__box p.kicker { font-size: 12.5px; max-width: none; margin-bottom: 18px; }
