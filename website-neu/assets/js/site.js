@@ -346,6 +346,10 @@
       : '<div class="bau__auftakt">' + kicker(h.kicker) + '<h1>' + esc(h.titel) + '</h1>' +
         (h.text ? '<p class="lead">' + esc(h.text) + '</p>' : '') + heroBtns(h, f) + weiter + '</div>';
     var vor = fl ? flug(co, fl) : '', sb = seite && !fl ? startBild(h) : '';
+    /* Einblick (hero.effekt): grosse Wörter statt Startbild und Titel. Der Bau steht wie mit Startbild fest dahinter
+       und beginnt im ersten Fenster. */
+    if (seite && !fl && einblickOf(h)) return '<section class="hero hero--buehne hero--seite hero--startbild hero--eb" id="start" aria-labelledby="eb-titel">' +
+      heroEinblick(co, true) + phasen(co, k, co.story || {}, null, null, true, true) + '</section>';
     /* ganze Seite: Titel im Startbereich, der Bau steht fest dahinter (site.css «Ganze Seite») */
     if (seite) return vor + '<section class="hero hero--buehne hero--seite' + (sb ? ' hero--startbild' : '') + '" id="start">' + sb + auftakt +
       phasen(co, k, co.story || {}, null, null, true, !!sb) + '</section>';
@@ -449,6 +453,7 @@
   function hero(key, co) {
     var hk = heroKapitel(co);
     if (hk) return heroBuehne(co, hk);
+    if (einblickOf(co.hero)) return heroEinblick(co);
     var fl = flugOf(co);
     if (fl) return flug(co, fl);
     if (String((co.hero || {}).startbild || '').trim()) return heroFoto(co);
@@ -482,6 +487,74 @@
     return '<section class="hero hero--foto" id="start">' + startBild(h) +
       '<div class="wrap hero__foto-text">' + kicker(h.kicker) + '<h1>' + esc(h.titel) + '</h1>' +
       (h.text ? '<p class="lead">' + esc(h.text) + '</p>' : '') + heroBtns(h, f) + '</div></section>';
+  }
+  /* ---------- Einblick (hero.effekt = 'einblick') ----------
+     Weisse Seite mit sehr grossen Wörtern (hero.einblick.worte, eine Zeile pro Wort). Durch die Buchstaben sieht man ein
+     eigenes Foto. Beim Scrollen fährt die Ansicht durch einen Buchstaben ins Foto hinein, dann kommen Titel und Knöpfe.
+     Ohne Bewegung (Systemeinstellung) und im Admin steht gleich das Foto mit dem Titel. */
+  function einblickOf(h) {
+    var e = h && h.effekt === 'einblick' && h.einblick;
+    return e && String(e.bild || '').trim() ? e : null;
+  }
+  function stufen(src, ext, breiten) {
+    var m = /^(assets\/img\/.+)-(600|900|1200|1600)\.jpg$/.exec(src || '');
+    if (!m) return '';
+    return breiten.map(function (w) { return esc(m[1]) + '-' + w + '.' + ext + ' ' + w + 'w'; }).join(', ');
+  }
+  function heroEinblick(co, innen) {
+    var h = co.hero || {}, f = co.firma, E = einblickOf(h);
+    var b = String(E.bild).trim(), hb = String(E.bildHandy || '').trim(), bg = String(E.bildGross || '').trim();
+    /* bildGross (-1600.jpg) nur, wenn es zum Foto gehört: wird im Admin ein anderes Foto gewählt, gilt es nicht mehr */
+    var stamm = function (x) { return x.replace(/-(600|900|1200|1600)\.jpg$/, ''); };
+    var mit1600 = /-1600\.jpg$/.test(bg) && stamm(bg) === stamm(b);
+    var gross = mit1600 ? [600, 900, 1200, 1600] : [600, 900, 1200];
+    var bb = mit1600 ? bg : b;
+    var quellen = '';
+    if (hb && stufen(hb, 'jpg', [600])) {
+      quellen += '<source media="(max-width: 760px) and (orientation: portrait)" type="image/avif" srcset="' + stufen(hb, 'avif', [600, 900, 1200]) + '" sizes="100vw">' +
+        '<source media="(max-width: 760px) and (orientation: portrait)" srcset="' + stufen(hb, 'jpg', [600, 900, 1200]) + '" sizes="100vw">';
+    } else if (hb) quellen += '<source media="(max-width: 760px) and (orientation: portrait)" srcset="' + esc(hb) + '">';
+    var img;
+    if (stufen(bb, 'jpg', [600])) {
+      quellen += '<source type="image/avif" srcset="' + stufen(bb, 'avif', gross) + '" sizes="100vw">';
+      img = '<img src="' + esc(bb.replace(/-(600|900|1600)\.jpg$/, '-1200.jpg')) + '" srcset="' + stufen(bb, 'jpg', gross) + '" sizes="100vw"';
+    } else img = '<img src="' + esc(b) + '"';
+    img += ' alt="' + esc(E.alt || '') + '" fetchpriority="high" decoding="async">';
+    var worte = lines(E.worte || 'Heizung\nLüftung\nSanitär');
+    /* Anker für die Fahrt: in der mittleren Zeile der Buchstabe mit geradem Strich, der am nächsten bei der Wortmitte
+       steht (t, f, l, i …). data-st: Lage des Strichs in der Buchstabenbreite. */
+    var STRICH = { t: .42, f: .4, l: .5, i: .5, I: .5, T: .5, j: .55, L: .2, H: .2, E: .2, F: .2, B: .2, D: .2, K: .2, N: .2, P: .2, R: .2, h: .2, b: .2, k: .2, n: .2, m: .14, r: .26, u: .2, p: .2 };
+    var mitte = Math.floor(worte.length / 2);
+    var wort = worte.map(function (w, i) {
+      if (i !== mitte) return '<span>' + esc(w) + '</span>';
+      var z = Array.from(w), best = -1;
+      z.forEach(function (c, j) { if (STRICH[c] && (best < 0 || Math.abs(j - (z.length - 1) / 2) < Math.abs(best - (z.length - 1) / 2))) best = j; });
+      if (best < 0) best = Math.floor(z.length / 2);
+      return '<span>' + esc(z.slice(0, best).join('')) + '<b class="eb__anker" data-st="' + (STRICH[z[best]] || .5) + '">' + esc(z[best]) + '</b>' + esc(z.slice(best + 1).join('')) + '</span>';
+    }).join('');
+    /* Legende rechts wie auf einem Plan: die Leistungen mit Nummer */
+    var leg = list(co.leistungen && co.leistungen.liste).map(function (x) { return String(x.titel || '').trim(); }).filter(Boolean).slice(0, 8);
+    var pts = lines(h.punkte);
+    var unter = String(E.unterschrift || '').trim();
+    /* hinweis: steht immer im Bild (z.B. «Visualisierung auf Basis eigener Fotos», UWG), oben rechts statt Ort */
+    var hw = String(E.hinweis || '').trim();
+    return (innen ? '<div class="eb" data-eb>' : '<section class="hero eb" id="start" aria-labelledby="eb-titel" data-eb>') +
+      '<div class="eb__buehne">' +
+        '<div class="eb__foto"><picture>' + quellen + img + '</picture></div>' +
+        '<div class="eb__maske" aria-hidden="true"><p class="eb__worte">' + wort + '</p></div>' +
+        '<div class="eb__rand" aria-hidden="true">' +
+          (hw ? '' : '<span class="eb__ecke eb__ecke--ro">' + esc(f.ort ? f.plz + ' ' + f.ort : '') + '</span>') +
+          (h.kicker ? '<span class="eb__ecke eb__ecke--lu">' + esc(h.kicker) + '</span>' : '') +
+          '<span class="eb__ecke eb__ecke--ru"><i></i>Scrollen</span>' +
+          (leg.length ? '<ol class="eb__legende">' + leg.map(function (t, i) { return '<li><b>' + pad(i + 1) + '</b>' + esc(t) + '</li>'; }).join('') + '</ol>' : '') +
+        '</div>' +
+        '<div class="eb__karte"><div class="wrap"><div class="eb__box">' + kicker(f.name) +
+          '<h1 id="eb-titel">' + esc(h.titel) + '</h1>' + (h.text ? '<p class="lead">' + esc(h.text) + '</p>' : '') + heroBtns(h, f) +
+          (pts.length ? '<ul class="eb__punkte">' + pts.map(function (p) { return '<li>' + esc(p) + '</li>'; }).join('') + '</ul>' : '') +
+        '</div></div></div>' +
+        (unter ? '<p class="eb__unterschrift">' + esc(unter) + '</p>' : '') +
+        (hw ? '<p class="eb__hinweis">' + esc(hw) + '</p>' : '') +
+      '</div>' + (innen ? '</div>' : '</section>');
   }
   function altFor(co, src) {
     if (!src) return '';
@@ -722,6 +795,29 @@
           (x.text ? '<p class="zahl__text">' + esc(x.text) + '</p>' : '') + '</div></li>';
       }).join('') + '</ul>' +
       (String(Z.hinweis || '').trim() ? '<p class="zahlen__hinweis">' + esc(Z.hinweis) + '</p>' : '') +
+      '</div></section>';
+  }
+
+  /* ---------- Rohbau (haustechnik.rohbau) ----------
+     Eigene Fotos von der Baustelle, quer nebeneinander. Am PC klebt der Abschnitt und die Fotos fahren beim Scrollen
+     seitwärts (initRohbau), am Handy wischt man. Pro Foto: Bild, Titel, kurzer Text, Hinweis (z.B. «Eigenes Foto»). */
+  function rohbauListe(co) { var R = co.rohbau || {}; return R.aktiv ? list(R.liste).filter(function (x) { return String(x.bild || '').trim(); }) : []; }
+  function rohbau(co) {
+    var R = co.rohbau || {}, L = rohbauListe(co);
+    if (!L.length) return '';
+    var n = L.length;
+    return '<section class="sec rb" id="rohbau" aria-labelledby="rohbau-titel"><div class="rb__pin">' +
+      '<div class="wrap rb__kopf"><div class="rb__titel">' + kicker(R.kicker) + '<h2 id="rohbau-titel">' + esc(R.titel) + '</h2></div>' +
+      '<div class="rb__seite">' + (R.text ? '<p class="lead">' + esc(R.text) + '</p>' : '') +
+      '<p class="rb__zaehler" aria-hidden="true"><b data-rb-nr>01</b><span>/ ' + pad(n) + '</span></p></div></div>' +
+      '<div class="rb__bahn" tabindex="0" role="region" aria-label="' + esc(R.titel || 'Fotos') + '">' + L.map(function (x, i) {
+        var quer = x.format === 'quer';
+        return '<figure class="rb__bild' + (quer ? ' rb__bild--quer' : '') + '"><div class="rb__rahmen">' +
+          pic(x.bild, x.alt || x.titel || '', quer ? '(max-width: 760px) 86vw, 52vw' : '(max-width: 760px) 66vw, 30vw', false, true) +
+          (x.hinweis ? '<span class="rb__hinweis">' + esc(x.hinweis) + '</span>' : '') + '</div>' +
+          '<figcaption><span class="rb__nr">' + pad(i + 1) + '</span><b>' + esc(x.titel) + '</b>' + (x.text ? '<span>' + esc(x.text) + '</span>' : '') + '</figcaption></figure>';
+      }).join('') + '</div>' +
+      '<div class="wrap rb__leitung" aria-hidden="true"><div class="rb__linie"><i></i>' + L.map(function (x, i) { return '<b style="left:' + (n > 1 ? (i / (n - 1) * 100).toFixed(2) : 0) + '%"></b>'; }).join('') + '</div></div>' +
       '</div></section>';
   }
 
@@ -2683,7 +2779,7 @@
   function companyPage(key) {
     var co = C[key];
     /* Immobilien: Referenzen gleich nach den Zahlen, danach der Bauablauf in Fotos. Haustechnik: Projektfotos nach dem Band */
-    return header(key, co) + '<main id="inhalt">' + hero(key, co) + ticker(co) + story(key, co) + (key === 'immobilien' ? objekt3d(co) : '') + zahlen(co) +
+    return header(key, co) + '<main id="inhalt">' + hero(key, co) + ticker(co) + story(key, co) + (key === 'immobilien' ? objekt3d(co) : '') + rohbau(co) + zahlen(co) +
       (key === 'immobilien' ? projects(co) + bauschritte(co) : '') + services(co) + band(co) +
       (key === 'haustechnik' ? projects(co) : objects(co)) + values(co) + team(co) + jobs(co) + contact(key, co) + '</main>' + footer(key, co);
   }
@@ -4071,6 +4167,142 @@
   }
 
   /* Projekte: auf grossen Bildschirmen seitlich mit dem Scrollen, sonst wischen */
+  /* Einblick: Fahrt durch einen Buchstaben ins Foto. Fortschritt k (0..1) über die Höhe des Abschnitts:
+     0–0.56 Wörter werden gross, das Foto kommt näher; 0.40–0.60 Weiss geht weg; 0.58–0.80 Titel und Knöpfe kommen. */
+  function initEinblick() {
+    var sec = D.querySelector('[data-eb]');
+    if (!sec) return;
+    var buehne = sec.querySelector('.eb__buehne'), worte = sec.querySelector('.eb__worte'), anker = sec.querySelector('.eb__anker');
+    var maske = sec.querySelector('.eb__maske'), foto = sec.querySelector('.eb__foto img'), rand = sec.querySelector('.eb__rand');
+    var karte = sec.querySelector('.eb__karte'), unter = sec.querySelector('.eb__unterschrift');
+    function ruhig() { return REDUCED || PREVIEW || (RUHIG && RUHIG.matches); }
+    var ax = 0, ay = 0, smax = 40, raf = 0, aktiv = false;
+    function sanft(t) { return t <= 0 ? 0 : t >= 1 ? 1 : t * t * (3 - 2 * t); }
+    function teil(k, a, b) { return clamp((k - a) / (b - a), 0, 1); }
+    function passen() {
+      /* Schriftgrösse: breiteste Zeile füllt die Breite, alle Zeilen passen in die Höhe */
+      worte.style.fontSize = '100px';
+      var spans = worte.children, breit = 0;
+      for (var i = 0; i < spans.length; i++) breit = Math.max(breit, spans[i].getBoundingClientRect().width);
+      var cs = W.getComputedStyle(maske), frei = maske.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
+      var hoch = maske.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom);
+      var lh = parseFloat(W.getComputedStyle(worte).lineHeight) / 100 || 0.84;
+      var fs = Math.min(frei / Math.max(breit, 1) * 100 * 0.985, hoch / (spans.length * lh) * 0.96);
+      worte.style.fontSize = Math.max(32, Math.floor(fs)) + 'px';
+    }
+    function messen() {
+      worte.style.transform = 'none';
+      passen();
+      var wr = worte.getBoundingClientRect(), ar = anker.getBoundingClientRect();
+      /* gerader Strich des Buchstabens: linkes Fünftel, auf halber Höhe der Grossbuchstaben */
+      ax = ar.left - wr.left + ar.width * (parseFloat(anker.getAttribute('data-st')) || 0.5); ay = ar.top - wr.top + ar.height * 0.56;
+      worte.style.transformOrigin = ax.toFixed(1) + 'px ' + ay.toFixed(1) + 'px';
+      var strich = Math.max(8, ar.width * 0.22);
+      smax = clamp(Math.max(W.innerWidth, W.innerHeight) / strich * 1.25, 18, 90);
+    }
+    function zeichnen() {
+      raf = 0;
+      var r = sec.getBoundingClientRect(), total = r.height - W.innerHeight;
+      var k = total > 0 ? clamp(-r.top / total, 0, 1) : 1;
+      var z = sanft(teil(k, 0, 0.56));
+      var s = Math.exp(Math.log(smax) * z * z);
+      /* Anker wandert dabei zur Mitte, damit der Strich den Bildschirm sicher füllt */
+      var br = buehne.getBoundingClientRect(), wr0x = worte.offsetLeft, wr0y = worte.offsetTop;
+      var dx = (br.width / 2 - (wr0x + ax)) * z, dy = (br.height / 2 - (wr0y + ay)) * z;
+      worte.style.transform = 'translate3d(' + dx.toFixed(1) + 'px,' + dy.toFixed(1) + 'px,0) scale(' + s.toFixed(4) + ')';
+      maske.style.opacity = (1 - sanft(teil(k, 0.4, 0.6))).toFixed(3);
+      maske.style.visibility = k >= 0.6 ? 'hidden' : '';
+      rand.style.opacity = (1 - teil(k, 0, 0.12)).toFixed(3);
+      foto.style.transform = 'scale(' + (1.16 - 0.16 * sanft(teil(k, 0, 0.72))).toFixed(4) + ')';
+      var c = sanft(teil(k, 0.58, 0.8));
+      karte.style.opacity = c.toFixed(3);
+      karte.style.transform = 'translate3d(0,' + ((1 - c) * 48).toFixed(1) + 'px,0)';
+      karte.style.visibility = c <= 0 ? 'hidden' : 'visible';
+      if (unter) unter.style.opacity = c.toFixed(3);
+    }
+    function an() {
+      var r = ruhig();
+      sec.classList.toggle('eb--ruhig', r);
+      if (r) {
+        aktiv = false;
+        [worte, maske, rand, foto, karte, unter].forEach(function (el) { if (el) el.removeAttribute('style'); });
+        return;
+      }
+      aktiv = true; messen(); zeichnen();
+    }
+    on(W, 'scroll', function () { if (aktiv && !raf) raf = requestAnimationFrame(zeichnen); }, { passive: true });
+    on(W, 'resize', function () { if (aktiv) { messen(); zeichnen(); } else an(); });
+    ruhigAn(an);
+    if (D.fonts && D.fonts.ready) D.fonts.ready.then(function () { if (aktiv) { messen(); zeichnen(); } });
+    /* Fokus auf Titel oder Knöpfe (Tastatur): gleich zum Ende der Fahrt */
+    on(karte, 'focusin', function () {
+      if (!aktiv) return;
+      var r = sec.getBoundingClientRect(), total = r.height - W.innerHeight;
+      if (-r.top < total * 0.8) W.scrollTo({ top: r.top + W.scrollY + total * 0.82, behavior: 'instant' });
+    });
+    an();
+  }
+
+  /* Rohbau-Strecke: am PC klebt der Abschnitt, die Fotos fahren seitwärts; Zähler und Leitung laufen mit.
+     Die Fotos verschieben sich im Rahmen leicht gegen die Fahrt (Tiefe). Am Handy und ohne Bewegung: wischen. */
+  function initRohbau() {
+    var sec = D.querySelector('.rb');
+    if (!sec) return;
+    var bahn = sec.querySelector('.rb__bahn'), pin = sec.querySelector('.rb__pin'), nr = sec.querySelector('[data-rb-nr]');
+    var lauf = sec.querySelector('.rb__linie i'), bilder = [].slice.call(sec.querySelectorAll('.rb__bild')), dist = 0, raf = 0;
+    function kleben() { return W.innerWidth >= 960 && W.innerHeight >= 560 && !REDUCED && !PREVIEW && !(RUHIG && RUHIG.matches); }
+    function layout() {
+      var p = kleben();
+      sec.classList.toggle('is-pinned', p);
+      bahn.style.transform = '';
+      if (p) {
+        var last = bahn.lastElementChild, br = bahn.getBoundingClientRect();
+        var pad = parseFloat(W.getComputedStyle(bahn).paddingRight) || 0;
+        dist = last ? Math.max(0, Math.round(last.getBoundingClientRect().right + pad - br.right)) : 0;
+        if (dist < 48) { p = false; sec.classList.remove('is-pinned'); }
+      }
+      sec.style.height = p ? Math.round(W.innerHeight + dist * 1.15) + 'px' : '';
+      upd();
+    }
+    function upd() {
+      raf = 0;
+      var k;
+      if (sec.classList.contains('is-pinned')) {
+        var r = sec.getBoundingClientRect(), total = r.height - W.innerHeight;
+        k = total > 0 ? clamp(-r.top / total, 0, 1) : 0;
+        bahn.style.transform = 'translate3d(' + (-k * dist).toFixed(1) + 'px,0,0)';
+      } else {
+        var max = bahn.scrollWidth - bahn.clientWidth;
+        k = max > 0 ? bahn.scrollLeft / max : 0;
+      }
+      if (lauf) lauf.style.transform = 'scaleX(' + k.toFixed(4) + ')';
+      /* Zähler wie die Striche auf der Linie: am Anfang 01, am Schluss die letzte Nummer */
+      var mitte = W.innerWidth / 2, best = Math.round(k * (bilder.length - 1));
+      bilder.forEach(function (b, i) {
+        var r = b.getBoundingClientRect(), c = r.left + r.width / 2, d = c - mitte;
+        var im = b.querySelector('img');
+        if (im && sec.classList.contains('is-pinned')) im.style.transform = 'translate3d(' + clamp(-d / W.innerWidth * 7, -7, 7).toFixed(2) + '%,0,0) scale(1.16)';
+        else if (im) im.style.transform = '';
+      });
+      if (nr) nr.textContent = pad(best + 1);
+    }
+    on(W, 'scroll', function () { if (sec.classList.contains('is-pinned') && !raf) raf = requestAnimationFrame(upd); }, { passive: true });
+    on(bahn, 'scroll', function () { if (!raf) raf = requestAnimationFrame(upd); }, { passive: true });
+    on(W, 'resize', layout);
+    ruhigAn(layout);
+    bilder.forEach(function (b) { var im = b.querySelector('img'); if (im && !im.complete) on(im, 'load', layout); });
+    /* Tastatur in der klebenden Strecke: Seite so scrollen, dass das Foto mit dem Fokus in der Mitte steht */
+    on(bahn, 'keydown', function (e) {
+      if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
+      e.preventDefault();
+      if (!sec.classList.contains('is-pinned')) { bahn.scrollBy({ left: (e.key === 'ArrowRight' ? 1 : -1) * bahn.clientWidth * 0.7, behavior: REDUCED ? 'auto' : 'smooth' }); return; }
+      var total = sec.offsetHeight - W.innerHeight, schritt = total / Math.max(1, bilder.length - 1);
+      W.scrollBy({ top: (e.key === 'ArrowRight' ? 1 : -1) * schritt, behavior: REDUCED ? 'auto' : 'smooth' });
+    });
+    on(pin, 'scroll', function () { if (pin.scrollLeft) pin.scrollLeft = 0; });
+    layout();
+  }
+
   function initGallery() {
     var sec = D.querySelector('.hs');
     if (!sec) return;
@@ -4800,7 +5032,7 @@
   function docLinks(el) { return el.getBoundingClientRect().left + W.scrollX; }
   /* Lage im Dokument, auch wenn der Bezugspunkt gerade in einem klebenden Teil (Projekte) steht */
   function ruheOben(el, sec) {
-    var st = el.closest('.hs__sticky');
+    var st = el.closest('.hs__sticky, .rb__pin');
     if (!st) return docOben(el);
     return docOben(sec) + (el.getBoundingClientRect().top - st.getBoundingClientRect().top);
   }
@@ -4808,7 +5040,7 @@
     if (PAGE !== 'haustechnik' || PREVIEW) return;
     var main = D.getElementById('inhalt');
     if (!main) return;
-    var A = abschnitte(main), startK = main.querySelector('#start .kicker');
+    var A = abschnitte(main), eb = main.querySelector('[data-eb]'), startK = eb ? null : main.querySelector('#start .kicker');
     if (!A.length) return;
     var svg = svgEl('svg', { 'class': 'strang', 'aria-hidden': 'true', focusable: 'false' });
     BODY.appendChild(svg);
@@ -4828,7 +5060,8 @@
       var rand = Math.round(docLinks(anker[0].el)), klein = rand < 76;
       var x1 = klein ? Math.max(4, Math.round(rand * 0.22)) : rand - 58, x2 = x1 + (klein ? 5 : 11);
       var nx = rand - (klein ? 6 : 15), r = klein ? 2.5 : 5;
-      var y0 = startK ? docOben(startK) + startK.offsetHeight / 2 - oben : 24;
+      /* Einblick: die Leitungen beginnen erst unter dem Startbereich */
+      var y0 = startK ? docOben(startK) + startK.offsetHeight / 2 - oben : eb ? docOben(eb) + eb.offsetHeight - oben + 24 : 24;
       var ys = anker.map(function (a) { return Math.round(ruheOben(a.el, a.sec) + a.el.offsetHeight / 2 - oben); });
       var yEnde = ys[ys.length - 1];
       if (!(yEnde > y0)) return;
@@ -5009,6 +5242,8 @@
     initTropfen();
     initHaus3D();
     initStills();
+    initEinblick();
+    initRohbau();
     initZahlen();
     initGallery();
     initBauschritte();

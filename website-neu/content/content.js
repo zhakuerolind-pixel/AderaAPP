@@ -81,7 +81,7 @@ window.ADERA_CONTENT = {
         "alt": "Visualisierung: fertiges Bad mit Waschtisch aus Eiche, rundem Spiegel mit Licht und Wand-WC",
         "hinweis": "Visualisierung"
       },
-      "effekt": "",
+      "effekt": "einblick",
       "tropfen": { "bild": "assets/img/armatur-spuele.webp", "alt": "Armatur und Spüle aus Chromstahl", "x": 49.3, "y": 38.7, "boden": 80, "groesse": 1.55 },
       "bild1": "assets/img/bad-marmor-schwarz-v2-900.jpg",
       "bild2": "assets/img/heizraum-v3-900.jpg",
@@ -92,6 +92,14 @@ window.ADERA_CONTENT = {
       "alt": {
         "assets/img/bad-marmor-schwarz-v2-900.jpg": "Bad mit dunklen Wandplatten in Marmoroptik, Waschtisch mit langem Becken, schwarzem Wand-WC und Glasdusche",
         "assets/img/heizraum-v3-900.jpg": "Heizungsraum mit zwei Speichern, blauem Ausdehnungsgefäss und gedämmten Leitungen"
+      },
+      "einblick": {
+        "worte": "Heizung\nLüftung\nSanitär",
+        "bild": "assets/img/rohbau-decke-verteiler-1200.jpg",
+        "bildGross": "assets/img/rohbau-decke-verteiler-1600.jpg",
+        "bildHandy": "assets/img/rohbau-decke-linien-1200.jpg",
+        "alt": "Betondecke vor dem Betonieren mit Leitungen für die Lüftung",
+        "unterschrift": "Decke vor dem Betonieren, eigenes Foto"
       }
     },
     "laufband": "",
@@ -177,6 +185,70 @@ window.ADERA_CONTENT = {
         { "titel": "Druckprüfung", "text": "Bevor Wände und Böden geschlossen werden, prüfen wir die Leitungen auf Dichtheit." },
         { "titel": "Ausbau", "text": "Unterlagsboden, Vorwand, Platten. Wenn Sie möchten, koordinieren wir den ganzen Umbau mit Plattenleger, Elektriker und Maler." },
         { "titel": "Fertigmontage", "text": "WC, Lavabo, Dusche, Badewanne und Armaturen. Vor der Übergabe kontrollieren wir unsere Arbeit selbst: Dichtheit und Funktion." }
+      ]
+    },
+    "rohbau": {
+      "aktiv": true,
+      "kicker": "Rohbau",
+      "titel": "Was später niemand mehr sieht.",
+      "text": "Leitungen in Decken und Wänden verschwinden im Beton. Darum legen wir sie nach Plan und kontrollieren sie, bevor betoniert wird. Alle Fotos stammen von unseren Baustellen.",
+      "liste": [
+        {
+          "bild": "assets/img/rohbau-decke-fruehling-1200.jpg",
+          "format": "quer",
+          "titel": "Decke vor dem Betonieren",
+          "text": "Armierung, Leitungen und Einlagen liegen, danach kommt der Beton.",
+          "alt": "Betondecke mit Armierung und vielen blauen Leitungen vor dem Betonieren",
+          "hinweis": ""
+        },
+        {
+          "bild": "assets/img/rohbau-lueftung-verteiler-1200.jpg",
+          "format": "hoch",
+          "titel": "Lüftung in der Decke",
+          "text": "Verteiler und Leitungen der Lüftung, eingelegt vor dem Betonieren.",
+          "alt": "Zwei Lüftungsverteiler aus Blech mit blauen Lüftungsleitungen auf der Schalung",
+          "hinweis": ""
+        },
+        {
+          "bild": "assets/img/rohbau-decke-rot-blau-1200.jpg",
+          "format": "hoch",
+          "titel": "Leitungen nach Plan",
+          "text": "Jede Leitung hat ihren Platz, bevor die Decke zu ist.",
+          "alt": "Rote und blaue Leitungen auf der Armierung einer Betondecke",
+          "hinweis": ""
+        },
+        {
+          "bild": "assets/img/rohbau-decke-linien-1200.jpg",
+          "format": "hoch",
+          "titel": "Leitungsführung",
+          "text": "Bögen und Abstände so, dass später alles dicht und leise läuft.",
+          "alt": "Blaue Leitungen in parallelen Bögen zwischen den Armierungseisen",
+          "hinweis": ""
+        },
+        {
+          "bild": "assets/img/rohbau-steigzone-1200.jpg",
+          "format": "hoch",
+          "titel": "Steigzone",
+          "text": "Hier gehen die Leitungen von Geschoss zu Geschoss.",
+          "alt": "Senkrechte blaue Leitungen in der Armierung einer Steigzone im Rohbau",
+          "hinweis": ""
+        },
+        {
+          "bild": "assets/img/heizraum-v3-1200.jpg",
+          "format": "hoch",
+          "titel": "Heizungsraum",
+          "text": "Speicher, Ausdehnungsgefäss und gedämmte Leitungen.",
+          "alt": "Heizungsraum mit zwei Speichern, blauem Ausdehnungsgefäss und gedämmten Leitungen",
+          "hinweis": ""
+        },
+        {
+          "bild": "assets/img/bad-marmor-schwarz-v2-1200.jpg",
+          "format": "hoch",
+          "titel": "Fertig",
+          "text": "Am Schluss sieht man nur noch Armaturen, Apparate und Platten.",
+          "alt": "Bad mit dunklen Wandplatten in Marmoroptik, Waschtisch mit langem Becken und Glasdusche",
+          "hinweis": ""
+        }
       ]
     },
     "zahlen": {
@@ -309,6 +381,16 @@ window.ADERA_CONTENT = {
       "startfilmHandy": "assets/clips/immobilien-start-handy.mp4",
       "startfilmHinweis": "Visualisierung auf Basis eigener Fotos",
       "startfilmSchleife": true,
+      "effekt": "einblick",
+      "einblick": {
+        "worte": "Ankauf\nNeubau\nVerkauf",
+        "bild": "assets/wuerenlingen/04-abend-ecke.webp",
+        "bildGross": "",
+        "bildHandy": "",
+        "alt": "Mehrfamilienhaus in Würenlingen am Abend, in einigen Wohnungen brennt Licht",
+        "unterschrift": "",
+        "hinweis": "Visualisierung auf Basis eigener Fotos"
+      },
       "flug": {
         "aktiv": false,
         "pfad": "assets/flug/haus",

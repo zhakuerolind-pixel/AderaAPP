@@ -1,0 +1,174 @@
+/* ==========================================================================
+   ADERA – Auftritt (lädt nach gestaltung.css)
+   Einblick: Startbereich mit sehr grossen Wörtern, durch die man ein eigenes Foto sieht; beim Scrollen geht es durch
+   einen Buchstaben ins Foto. Rohbau: eigene Baustellenfotos quer, klebend. Dazu grössere Schrift. Hell bleibt hell.
+   ========================================================================== */
+
+/* ---------- Einblick ---------- */
+.eb { position: relative; height: 270vh; height: 270svh; padding: 0; overflow: clip; background: #fff; }   /* .hero hat overflow: hidden, das hält sticky auf; clip nicht */
+.eb::before { content: none; }   /* heller Kreis von .hero: ragte rechts hinaus (seitlicher Überlauf) */
+.eb__buehne { position: sticky; top: 0; height: 100vh; height: 100svh; overflow: hidden; isolation: isolate; background: #fff; }
+.eb__foto { position: absolute; inset: 0; z-index: 0; overflow: hidden; background: #dfe6ea; }
+.eb__foto picture, .eb__foto img { display: block; width: 100%; height: 100%; }
+.eb__foto img { object-fit: cover; object-position: 50% 58%; transform: scale(1.16); transform-origin: 50% 60%; will-change: transform; }
+.eb__maske { position: absolute; inset: 0; z-index: 1; display: flex; align-items: center; padding: calc(var(--header-h) + 3vh) var(--gutter) 9vh; background: #fff; mix-blend-mode: screen; pointer-events: none; will-change: opacity; }
+.eb__worte { margin: 0; color: #000; font-family: var(--font); font-weight: 800; font-size: 100px; line-height: .84; letter-spacing: -.062em; white-space: nowrap; transform-origin: 0 0; will-change: transform; }
+.eb__worte span { display: block; width: max-content; }
+.eb__worte b { font-weight: inherit; }
+.eb__rand { position: absolute; inset: 0; z-index: 2; pointer-events: none; font: 500 12.5px/1.3 var(--mono); letter-spacing: .14em; text-transform: uppercase; color: var(--ink); }
+.eb__ecke { position: absolute; }
+.eb__ecke--ro { top: calc(var(--header-h) + 22px); right: var(--gutter); color: var(--muted); }
+.eb__ecke--lu { left: var(--gutter); bottom: 26px; }
+.eb__ecke--ru { right: var(--gutter); bottom: 26px; display: inline-flex; align-items: center; gap: 12px; }
+.eb__ecke--ru i { width: 1px; height: 34px; background: currentColor; animation: eb-lauf 2.4s var(--ease-aus) infinite; }
+@keyframes eb-lauf { 0% { transform: scaleY(0); transform-origin: 50% 0; } 45% { transform: scaleY(1); transform-origin: 50% 0; }
+  55% { transform: scaleY(1); transform-origin: 50% 100%; } 100% { transform: scaleY(0); transform-origin: 50% 100%; } }
+.eb__legende { position: absolute; right: var(--gutter); top: 50%; transform: translateY(-50%); margin: 0; padding: 0; list-style: none; font: 500 12px/1 var(--mono); letter-spacing: .1em; text-transform: uppercase; color: var(--muted); }
+.eb__legende li { display: flex; gap: 14px; align-items: baseline; padding: 11px 0 11px; border-top: 1px solid var(--line); min-width: 220px; }
+.eb__legende li:last-child { border-bottom: 1px solid var(--line); }
+.eb__legende b { font-weight: 600; color: var(--brand-ink); }
+@media (max-width: 1180px) { .eb__legende { display: none; } }
+.eb__karte { position: absolute; z-index: 3; left: 0; right: 0; bottom: clamp(20px, 5vh, 56px); opacity: 0; visibility: hidden; will-change: transform, opacity; }
+.eb__box { max-width: 660px; padding: clamp(24px, 2.8vw, 42px); border-radius: var(--radius-l); background: #fff; box-shadow: 0 30px 70px rgba(8, 24, 34, .22); }
+.eb__box .kicker { margin-bottom: 16px; }
+.eb__box h1 { margin: 0 0 16px; font-size: clamp(32px, 3.7vw, 58px); line-height: 1; letter-spacing: -.045em; }
+.eb__box .lead { margin: 0 0 24px; font-size: clamp(16px, 1.15vw, 18.5px); }
+.eb__punkte { display: flex; flex-wrap: wrap; gap: 8px 22px; margin: 22px 0 0; padding: 16px 0 0; border-top: 1px solid var(--line); list-style: none;
+  font: 500 11.5px/1.3 var(--mono); letter-spacing: .1em; text-transform: uppercase; color: var(--muted); }
+.eb__unterschrift { position: absolute; z-index: 3; right: var(--gutter); bottom: clamp(20px, 5vh, 56px); margin: 0; padding: 6px 12px; border-radius: 999px;
+  background: rgba(255, 255, 255, .92); font: 500 12px/1.2 var(--mono); letter-spacing: .04em; color: var(--ink); opacity: 0; }
+@media (max-width: 1100px) { .eb__unterschrift { top: calc(var(--header-h) + 14px); bottom: auto; } }
+@media (max-width: 760px) {
+  .eb { height: 230vh; height: 230svh; }
+  .eb__maske { padding-top: calc(var(--header-h) + 2vh); padding-bottom: 6vh; }
+  .eb__ecke--ro, .eb__ecke--ru { display: none; }
+  .eb__karte { bottom: 14px; }
+  .eb__box { padding: 22px 20px; }
+  .eb__box .lead { margin-bottom: 18px; }
+  .eb__punkte { gap: 6px 16px; margin-top: 16px; padding-top: 12px; }
+}
+/* fester Hinweis im Bild (z.B. «Visualisierung auf Basis eigener Fotos») */
+.eb__hinweis { position: absolute; z-index: 3; top: calc(var(--header-h) + 16px); right: var(--gutter); margin: 0; padding: 5px 10px; border-radius: 999px;
+  background: rgba(255, 255, 255, .92); box-shadow: 0 1px 6px rgba(10, 20, 28, .14); font: 600 13px/1.2 var(--font); letter-spacing: .02em; color: var(--ink); pointer-events: none; }
+/* Einblick im Startbereich mit dem Bau über die ganze Seite (Immobilien): liegt über der festen Bühne, klebt trotzdem */
+.hero--eb { overflow: clip; padding: 0; }
+.hero--eb > .eb { z-index: 2; }
+/* ohne Bewegung und im Admin: Foto mit Titel, ohne Fahrt */
+.eb--ruhig { height: auto; }
+.eb--ruhig .eb__buehne { position: relative; height: min(100vh, 940px); height: min(100svh, 940px); min-height: 620px; }
+.eb--ruhig .eb__maske, .eb--ruhig .eb__rand { display: none; }
+.eb--ruhig .eb__foto img { transform: none; }
+.eb--ruhig .eb__karte, .eb--ruhig .eb__unterschrift { opacity: 1; visibility: visible; transform: none; }
+
+/* ---------- Rohbau ---------- */
+.rb { position: relative; padding: var(--section) 0; overflow: clip; }
+.rb.is-pinned { padding: 0; }
+.rb.is-pinned .rb__pin { position: sticky; top: 0; height: 100vh; height: 100svh; display: flex; flex-direction: column; justify-content: center; gap: clamp(18px, 3.2vh, 40px); overflow: hidden; }
+.rb__kopf { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); gap: 18px clamp(32px, 6vw, 112px); align-items: end; }
+.rb__kopf .kicker { margin-bottom: 14px; }
+.rb__kopf h2 { margin: 0; max-width: 13ch; }
+.rb__seite .lead { margin: 0 0 16px; max-width: 46ch; }
+.rb__zaehler { display: flex; align-items: baseline; gap: 10px; margin: 0; font: 500 13px/1 var(--mono); letter-spacing: .08em; color: var(--muted); }
+.rb__zaehler b { font: 300 clamp(44px, 4.6vw, 76px)/.9 var(--font); letter-spacing: -.06em; color: var(--brand-ink); font-variant-numeric: tabular-nums; }
+.rb__bahn { display: flex; align-items: flex-start; gap: clamp(14px, 1.6vw, 28px); padding: 0 var(--rand); will-change: transform; }
+.rb__bahn:focus-visible { outline: 2px solid var(--brand); outline-offset: 6px; }
+.rb__bild { flex: none; margin: 0; }
+.rb__rahmen { position: relative; overflow: hidden; height: min(52vh, 600px); aspect-ratio: 4 / 5; border-radius: var(--radius); background: var(--soft); }
+.rb__bild--quer .rb__rahmen { aspect-ratio: 3 / 2; }
+.rb__rahmen picture, .rb__rahmen img { display: block; width: 100%; height: 100%; }
+.rb__rahmen img { object-fit: cover; transform: scale(1.16); will-change: transform; }
+.rb__hinweis { position: absolute; z-index: 1; left: 12px; top: 12px; padding: 5px 9px; border-radius: 999px; background: rgba(255, 255, 255, .92);
+  font: 500 11px/1 var(--mono); letter-spacing: .06em; text-transform: uppercase; color: var(--ink); }
+.rb__bild figcaption { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 3px 12px; width: 0; min-width: 100%; margin-top: 14px; }
+.rb__nr { grid-row: span 2; font: 500 12.5px/1.45 var(--mono); letter-spacing: .06em; color: var(--brand-ink); }
+.rb__bild figcaption b { font-size: 17px; font-weight: 600; line-height: 1.3; letter-spacing: -.015em; color: var(--ink); }
+.rb__bild figcaption span:not(.rb__nr) { font-size: 14.5px; line-height: 1.45; color: var(--muted); }
+.rb__leitung { margin-top: 2px; }
+.rb__linie { position: relative; height: 10px; }
+.rb__linie::before, .rb__linie i { content: ""; position: absolute; left: 0; right: 0; top: 4px; height: 2px; background: var(--line); }
+.rb__linie i { background: var(--brand); transform-origin: 0 50%; transform: scaleX(0); }
+.rb__linie b { position: absolute; top: 0; width: 2px; height: 10px; margin-left: -1px; background: var(--line-2); }
+.rb:not(.is-pinned) .rb__kopf { margin-bottom: clamp(24px, 4vw, 44px); }
+.rb:not(.is-pinned) .rb__bahn { overflow-x: auto; scroll-snap-type: x mandatory; scroll-padding: 0 var(--gutter); padding-bottom: 6px; scrollbar-width: none; overscroll-behavior-x: contain; }
+.rb:not(.is-pinned) .rb__bahn::-webkit-scrollbar { display: none; }
+.rb:not(.is-pinned) .rb__bild { scroll-snap-align: start; }
+.rb:not(.is-pinned) .rb__rahmen img { transform: none; }
+.rb:not(.is-pinned) .rb__leitung { margin-top: 18px; }
+@media (max-width: 959px) {
+  .rb__kopf { grid-template-columns: minmax(0, 1fr); }
+  .rb__rahmen { height: min(60vh, 480px); }
+  .rb__bild--quer .rb__rahmen { height: min(46vh, 340px); }
+}
+@media (max-width: 760px) { .rb__bahn { padding: 0 var(--gutter); } .rb__rahmen { height: min(58vh, 430px); } .rb__bild--quer .rb__rahmen { height: auto; width: 84vw; } }
+
+/* ---------- grössere Schrift (beide Firmen; nicht in den Karten vom Bau) ---------- */
+:is([data-page="haustechnik"], [data-page="immobilien"]) h2:where(:not(.bau h2)) { font-size: clamp(40px, 6.2vw, 108px); line-height: .94; letter-spacing: -.055em; }
+:is([data-page="haustechnik"], [data-page="immobilien"]) .sec-head h2 { max-width: 13ch; }
+
+/* Galerie über den Leitungen links (initStrang), die Leitungen laufen hinter den Fotos durch */
+.rb.is-pinned .rb__pin { z-index: 4; }
+
+/* ---------- Zahlen: sehr gross, mit Masslinie wie auf dem Plan ---------- */
+.zahlen__liste { gap: clamp(44px, 5.5vw, 88px) clamp(28px, 5vw, 96px); }
+.zahlen__liste[data-n="4"] { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.zahl { position: relative; padding-top: 38px; border-top: 0; }
+/* Masslinie: Linie, kurze Hilfslinien und Schrägstriche an beiden Enden */
+.zahl::before { content: ""; position: absolute; left: 0; right: 0; top: 6px; height: 15px;
+  background:
+    linear-gradient(var(--ink), var(--ink)) 0 7px / 100% 1px no-repeat,
+    linear-gradient(var(--ink), var(--ink)) 0 0 / 1px 100% no-repeat,
+    linear-gradient(var(--ink), var(--ink)) 100% 0 / 1px 100% no-repeat,
+    linear-gradient(135deg, transparent 46%, var(--ink) 46%, var(--ink) 54%, transparent 54%) -5px 2px / 11px 11px no-repeat,
+    linear-gradient(135deg, transparent 46%, var(--ink) 46%, var(--ink) 54%, transparent 54%) calc(100% + 5px) 2px / 11px 11px no-repeat;
+  transform-origin: 0 50%; }
+.zahl__wert, .zahlen__liste[data-n="4"] .zahl__wert { margin: 0 0 22px; font-size: clamp(78px, 15vw, 232px); font-weight: 700; line-height: .8; letter-spacing: -.07em; color: var(--ink); }
+.zahlen__liste[data-n="3"] .zahl__wert { font-size: clamp(78px, 13vw, 210px); }
+.zahl__titel { font-size: clamp(18px, 1.5vw, 23px); }
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .zahl::before { animation: auf-linie linear both; animation-timeline: view(); animation-range: entry 10% cover 40%; }
+  }
+}
+@keyframes auf-linie { from { transform: scaleX(0); } to { transform: none; } }
+@media (max-width: 760px) {
+  .zahlen__liste, .zahlen__liste[data-n="4"], .zahlen__liste[data-n="3"] { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 40px 20px; }
+  .zahl__wert, .zahlen__liste[data-n="4"] .zahl__wert, .zahlen__liste[data-n="3"] .zahl__wert { font-size: clamp(52px, 16.5vw, 96px); margin-bottom: 14px; }
+  .zahl { padding-top: 30px; }
+}
+
+/* ---------- Band: über die ganze Breite, Telefonnummer sehr gross ---------- */
+.band { padding: 0; }
+.band > .wrap { max-width: none; padding: 0; }
+.band__box { border-radius: 0; padding: clamp(64px, 9vw, 150px) var(--rand); }
+.band__box h2 { max-width: 14ch; font-size: clamp(40px, 6.2vw, 108px); line-height: .94; letter-spacing: -.055em; }
+.band__box p { font-size: clamp(16px, 1.3vw, 19px); }
+.band__act { padding-top: clamp(28px, 3.4vw, 48px); }
+.band__tel { font-size: clamp(44px, 10.6vw, 176px); font-weight: 700; letter-spacing: -.065em; line-height: .86; }
+.band__tel .i { width: clamp(28px, 4vw, 64px); height: clamp(28px, 4vw, 64px); stroke-width: 1.6; }
+@media (max-width: 760px) { .band__tel { font-size: clamp(40px, 12.4vw, 64px); } }
+
+/* ---------- So arbeiten wir: eine Leitung mit Anschlüssen ---------- */
+.values { position: relative; padding-top: 46px; }
+.values::before { content: ""; position: absolute; left: 0; right: 0; top: 6px; height: 2px; background: linear-gradient(90deg, var(--brand), var(--brand) 60%, var(--warm)); transform-origin: 0 50%; }
+.value { position: relative; padding-top: 0; border-top: 0; }
+.value::after { content: ""; position: absolute; left: 0; top: -46px; width: 14px; height: 14px; border: 2px solid var(--brand); border-radius: 50%; background: #fff; }
+.value:last-child::after { border-color: var(--warm); }
+.value::before { margin-bottom: 18px; font: 700 clamp(64px, 7.6vw, 124px)/.82 var(--font); letter-spacing: -.07em; color: var(--ink); }
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .values::before { animation: auf-linie linear both; animation-timeline: view(); animation-range: entry 15% cover 45%; }
+  }
+}
+@media (max-width: 760px) {
+  .values { padding-top: 0; padding-left: 34px; }
+  .values::before { left: 6px; right: auto; top: 0; bottom: 0; width: 2px; height: auto; background: linear-gradient(180deg, var(--brand), var(--brand) 60%, var(--warm)); transform-origin: 50% 0; }
+  .value::after { left: -34px; top: 4px; }
+  @supports (animation-timeline: view()) { @media (prefers-reduced-motion: no-preference) { .values::before { animation-name: auf-linie-y; } } }
+}
+@keyframes auf-linie-y { from { transform: scaleY(0); } to { transform: none; } }
+
+/* ---------- Angebot: grosse Titel ---------- */
+.leist__text h3 { font-size: clamp(30px, 3.6vw, 60px); font-weight: 700; line-height: .98; letter-spacing: -.05em; }
+
+/* Titel neben einem Bild oder Formular: etwas kleiner, damit sie nicht einzelne Wörter umbrechen */
+[data-page] .team h2, [data-page] #kontakt h2 { font-size: clamp(36px, 4.4vw, 72px); line-height: .96; letter-spacing: -.05em; }

@@ -154,6 +154,12 @@
     ['haustechnik', 'immobilien'].forEach(function (key) {
       if (c[key] && c[key].zahlen === undefined && def && def[key] && def[key].zahlen) c[key].zahlen = clone(def[key].zahlen);
     });
+    /* neuer Bereich «Rohbau» und Startbereich «Grosse Wörter» (Einblick), solange sie noch nie gespeichert wurden */
+    ['haustechnik', 'immobilien'].forEach(function (key) {
+      if (c[key] && c[key].rohbau === undefined && def && def[key] && def[key].rohbau) c[key].rohbau = clone(def[key].rohbau);
+      var hh = c[key] && c[key].hero, dh = def && def[key] && def[key].hero;
+      if (hh && dh && hh.einblick === undefined && dh.einblick) { hh.einblick = clone(dh.einblick); if (dh.effekt === 'einblick') hh.effekt = 'einblick'; }
+    });
     /* neuer Bereich «Referenzen» Immobilien (gleich wie in site.js) */
     if (c.immobilien && c.immobilien.projekte === undefined && def && def.immobilien && def.immobilien.projekte) c.immobilien.projekte = clone(def.immobilien.projekte);
     /* neuer Bereich «Bauschritte» Immobilien, Bauablauf in Fotos (gleich wie in site.js) */
@@ -472,6 +478,7 @@
       def(k + '-firma', g, 'Firma & Farben', k, 'fuss', function () { return buildFirma(k); });
       def(k + '-oben', g, 'Startbereich', k, 'top', function () { return buildHero(k); });
       def(k + '-ablauf', g, 'Bauablauf', k, 'ablauf', function () { return buildStory(k); }, { flag: 'story' });
+      if (k === 'haustechnik') def(k + '-rohbau', g, 'Rohbau-Fotos', k, 'rohbau', function () { return buildRohbau(k); }, { flag: 'rohbau' });
       def(k + '-zahlen', g, 'Zahlen', k, 'zahlen', function () { return buildZahlen(k); }, { flag: 'zahlen' });
       if (k === 'immobilien') def(k + '-referenzen', g, 'Referenzen', k, 'projekte', function () { return buildReferenzen(k); }, { flag: 'projekte' });
       if (k === 'immobilien') def(k + '-bauschritte', g, 'Bauschritte', k, 'bauablauf', function () { return buildBauschritte(k); }, { flag: 'bauablauf' });
@@ -751,6 +758,15 @@
       media(x, 'startfilmHandy', 'Startfilm (Handy)', 'video', { maxMb: 30, path: true, none: 'Kein eigener Film für Handys, dort läuft der Film für den Computer', hint: 'Optional. Hochformat, passend zum Startbild Handy.' }),
       txt(x, 'startfilmHinweis', 'Hinweis zum Film', { ph: 'Visualisierung', hint: 'Steht im Bild, solange der Film läuft. Leer: «Visualisierung». Das Startbild behält seinen eigenen Hinweis.' }),
       sw(x, 'startfilmSchleife', 'Film wiederholen', { def: false, hint: 'Aus: Der Film läuft einmal und bleibt auf dem letzten Bild stehen. Für die Schleife müssen erstes und letztes Bild gleich sein.' })]);
+    var eb = obj(x, 'einblick');
+    var einblick = grp('Grosse Wörter am Anfang', 'Ganz oben stehen grosse Wörter, durch die man ein eigenes Foto sieht. Beim Scrollen geht es durch einen Buchstaben ins Foto, danach kommen Titel, Text und Buttons. Mit dem Bauablauf über die ganze Seite steht der Bau danach wie gewohnt dahinter. Bei «Bewegung reduzieren» steht das Foto mit dem Titel.', [
+      pick(x, 'effekt', 'Anfang der Seite', [['', 'Wie unten eingestellt (Startbild, Bauablauf oder Bilder)'], ['einblick', 'Grosse Wörter mit Foto']].concat(k === 'haustechnik' ? [['tropfen', 'Foto mit Wassertropfen']] : []), { redo: true }),
+      linesF(eb, 'worte', 'Wörter', 'Ein Wort pro Zeile, am besten drei kurze. Die Fahrt geht durch einen Buchstaben im mittleren Wort.', 3),
+      media(eb, 'bild', 'Foto', 'image', { none: 'Kein Foto, der Anfang bleibt wie unten eingestellt', hint: 'Querformat mit kräftigen Farben. Eine weisse Fassade oder viel Himmel verschwindet in den Buchstaben.' }),
+      media(eb, 'bildHandy', 'Foto Handy (Hochformat)', 'image', { none: 'Kein eigenes Foto für Handys, dort steht das Foto oben', hint: 'Optional, z.B. Leitungen von oben fotografiert.' }),
+      txt(eb, 'alt', 'Bildbeschreibung', { ph: k === 'haustechnik' ? 'z.B. Decke vor dem Betonieren mit Leitungen' : 'z.B. Mehrfamilienhaus am Abend' }),
+      txt(eb, 'hinweis', 'Hinweis im Bild', { ph: 'z.B. Visualisierung auf Basis eigener Fotos', hint: 'Steht immer im Bild. Bei Bildern, die mit KI bearbeitet wurden, immer ausfüllen. Bei eigenen Fotos leer lassen.' }),
+      txt(eb, 'unterschrift', 'Bildunterschrift am Schluss', { ph: 'z.B. Decke vor dem Betonieren, eigenes Foto' })]);
     var fl = obj(x, 'flug');
     var flug = grp('Kamerafahrt am Anfang', 'Ganz oben läuft beim Scrollen ein Film über den ganzen Bildschirm, Titel und Buttons stehen auf dem ersten Bild. Die Filmbilder liegen in einem Ordner mit flug.json (gemacht mit werkzeuge/ki-medien.js).', [
       sw(fl, 'aktiv', 'Seite mit der Kamerafahrt beginnen', { def: false }),
@@ -761,7 +777,7 @@
       sw(fl, 'hell', 'Helles Bild (dunkle Schrift)', { def: false, hint: 'Für helle Räume wie ein Bad. Aus: weisse Schrift auf dunklerem Bild.' }),
       txt(fl, 'alt', 'Bildbeschreibung', { ph: 'z.B. Visualisierung: neues Mehrfamilienhaus am Abend' }),
       txt(fl, 'hinweis', 'Hinweis im Bild', { ph: 'Visualisierung', hint: 'Bei KI-Filmen und Renderings immer «Visualisierung» stehen lassen.' })]);
-    return [grp('Text', null, kids), flug, start, film, pics, grp('Laufband', 'Läuft unter dem Startbereich durch.', [linesF(co, 'laufband', 'Wörter', 'Ein Wort pro Zeile.', 5)])];
+    return [grp('Text', null, kids), einblick, flug, start, film, pics, grp('Laufband', 'Läuft unter dem Startbereich durch.', [linesF(co, 'laufband', 'Wörter', 'Ein Wort pro Zeile.', 5)])];
   }
 
   /* ---------- Bauablauf ---------- */
@@ -1143,6 +1159,23 @@
             area(it, 'text', 'Text', { rows: 2, hint: 'Ein kurzer Satz.' }),
             txt(it, 'alt', 'Bildbeschrieb', { hint: 'Was auf dem Foto zu sehen ist. Für Suchmaschinen und Screenreader.' }),
             txt(it, 'hinweis', 'Hinweis im Bild', { list: ['Foto', 'Visualisierung'], hint: 'Echte Fotos: «Foto». Mit KI erstellte oder bearbeitete Bilder: «Visualisierung».' })];
+        }
+      })];
+  }
+  function buildRohbau(k) {
+    var R = obj(S.c[k], 'rohbau');
+    return [aktiv(R), grp('Text', null, [txt(R, 'kicker', 'Kleine Zeile'), area(R, 'titel', 'Titel', { rows: 2 }), area(R, 'text', 'Text')]),
+      listEd(R, 'liste', 'Fotos', {
+        item: 'Foto', open: false, thumb: function (it) { return it.bild; },
+        hint: 'Nur eigene Fotos von der Baustelle, ohne Personen, fremde Logos und Autokennzeichen. Am PC fahren die Fotos beim Scrollen seitwärts, am Handy wischt man.',
+        title: function (it) { return val(it.titel).trim(); },
+        make: function () { return { bild: '', format: 'hoch', titel: '', text: '', alt: '', hinweis: '' }; },
+        fields: function (it, i, re) {
+          return [media(it, 'bild', 'Foto', 'image', { on: re }),
+            pick(it, 'format', 'Format', [['hoch', 'Hochformat'], ['quer', 'Querformat']]),
+            txt(it, 'titel', 'Titel', { ph: 'z.B. Lüftung in der Decke' }), area(it, 'text', 'Text', { rows: 2 }),
+            txt(it, 'alt', 'Bildbeschreibung', { ph: 'z.B. Leitungen in der Decke vor dem Betonieren' }),
+            txt(it, 'hinweis', 'Hinweis im Bild', { ph: 'z.B. Visualisierung', hint: 'Bei Bildern, die mit KI bearbeitet wurden, «Visualisierung» eintragen. Bei eigenen Fotos leer lassen.' })];
         }
       })];
   }
