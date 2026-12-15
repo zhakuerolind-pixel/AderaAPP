@@ -128,3 +128,43 @@
 #band + .sec { padding-top: var(--section); }
 /* Kicker im Band wie alle Kicker (die Regel für den Text im Band traf auch ihn: 18.7 statt 12.5 px) */
 .band__box p.kicker { font-size: 12.5px; max-width: none; margin-bottom: 18px; }
+
+/* ---------- Eine Schriftskala (Punkt 8) ----------
+   Wenige Grössen: Titel 600, Zahlen 700, Kicker 12.5 px Mono. Der Starttitel steht oben (siehe «Start»). */
+:root {
+  --t-display: clamp(40px, 5.4vw, 100px);     /* Abschnittstitel: 78 px bei 1440, höchstens 100 */
+  --t-display-s: clamp(34px, 3.9vw, 64px);    /* Titel neben Bild oder Formular */
+  --t-h3-gross: clamp(28px, 2.8vw, 46px);     /* Angebot */
+  --t-h3: clamp(21px, 1.7vw, 28px);           /* So arbeiten wir, Stellen */
+  --t-lead: clamp(17px, 1.3vw, 20px);         /* alle Leads */
+}
+[data-page="haustechnik"] h2:where(:not(.bau h2)), [data-page="haustechnik"] .band__box h2 { font-size: var(--t-display); }
+[data-page="haustechnik"] .team h2, [data-page="haustechnik"] #kontakt h2, [data-page="haustechnik"] .hw h2 { font-size: var(--t-display-s); }
+.leist__text h3 { font-size: var(--t-h3-gross); font-weight: 600; }
+.values--bild .value h3, .value h3, .job h3 { font-size: var(--t-h3); }
+.lead, .band__box p:not(.kicker) { font-size: var(--t-lead); }
+
+/* ---------- Flächen (Punkt 16) ----------
+   Die Zahlen stehen auf einer hellen Fläche über die ganze Breite: der erste Wechsel nach dem langen Weiss. */
+#zahlen { padding: var(--section) 0; background: var(--soft); }
+#zahlen + .sec { padding-top: var(--section); }
+.ftr { border-top-color: var(--line-2); padding-top: calc(clamp(48px, 6vw, 80px) + 24px); }
+
+/* ---------- Hover mit Handschrift (Punkt 19, nur mit Maus) ---------- */
+@media (hover: hover) and (pointer: fine) {
+  .btn { position: relative; isolation: isolate; overflow: hidden; }
+  .btn::before { content: ""; position: absolute; inset: -2px; z-index: -1; border-radius: inherit; background: #005b7c; background: color-mix(in srgb, var(--brand-ink) 78%, #000);
+    transform: scaleX(0); transform-origin: 0 50%; transition: transform .28s var(--ease-aus); }
+  .btn:hover { background-color: var(--brand-ink); }
+  .btn:hover::before { transform: none; }
+  .btn:hover .i:last-child { transform: translateX(6px); }
+  .btn--ghost::before { background: var(--soft); }
+  .btn--ghost:hover { background: transparent; }
+  .hs__cap { transition: transform .45s var(--ease-aus); }
+  .hs__item::after { transition: opacity .45s var(--ease-aus); opacity: .82; }
+  .hs__item:hover .hs__cap { transform: translateY(-6px); }
+  .hs__item:hover::after { opacity: 1; }
+}
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: reduce) {
+  .btn::before, .hs__cap, .hs__item::after { transition: none; }
+}
