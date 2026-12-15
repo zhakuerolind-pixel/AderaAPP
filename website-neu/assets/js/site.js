@@ -1053,7 +1053,9 @@
      nummerierte Liste. Am Handy steht das Foto bei jeder Leistung. Ohne Foto stehen dort vier Planblätter im Stil der
      eigenen Pläne (planBlaetter, initPlanBlaetter).
      Ohne Fotos (Immobilien): Legende wie auf einem Plan, Felder mit Nummer. Mit Film in einer Karte: die Karten wie bisher. */
-  var LEIST_SIZES = '(max-width: 900px) 92vw, (max-width: 1400px) 46vw, 640px';
+  /* Der Rahmen ist am PC quadratisch, Querformate füllen ihn in der Höhe und sind dann 1.5-mal so breit wie der Rahmen
+     (Rahmen etwa 40 % der Fensterbreite, also rund 60vw Bildbreite) */
+  var LEIST_SIZES = '(max-width: 900px) 92vw, 60vw';
   /* Vier Planblätter für die Karte «Planung» (Haustechnik), gezeichnet wie die Pläne von Adera Partner.
      Blatt A1 quer: 840 × 594 Einheiten, 1 Einheit = 1 mm, Grundriss im Massstab 1:50 (1 Einheit = 5 cm).
      Plankopf, «HAUSTECHNIK LEGENDE», Kennzeichnung und Symbole nach SIA 410, Belastungswerte (LU) nach SVGW W3.
@@ -2720,10 +2722,12 @@
       '<span class="pzb__gross-t">Vergrössern</span></button></div>' +
       '<div class="pzb__blatt">' + BL.map(function (b, i) { return blatt(i, b[3], b[4], i === 0); }).join('') + '</div></div>';
   }
+  /* Bildtext (bildtext): kurze Zeile unten links im Foto, wie bei den Projekten. Hinweis (z.B. «Visualisierung») oben rechts. */
   function leistMedia(x, i, sizes, cls) {
-    var note = String(x.hinweis || '').trim();
+    var note = String(x.hinweis || '').trim(), zeile = x.bild ? String(x.bildtext || '').trim() : '';
     var inhalt = x.bild ? pic(x.bild, x.alt || '', sizes) : planBlaetter();
     return '<figure class="' + cls + (x.bild ? '' : ' ' + cls + '--plan') + '" data-i="' + i + '">' + inhalt +
+      (zeile ? '<figcaption class="leist__pille">' + esc(zeile) + '</figcaption>' : '') +
       (note ? '<span class="hero__tag">' + esc(note) + '</span>' : '') + '</figure>';
   }
   /* ---------- Angebot als Grundriss (Immobilien, leistungen.darstellung = 'grundriss', genau 6 Angebote) ---------- */
@@ -5697,6 +5701,20 @@
       if (fein) on(x, 'mouseenter', function () { setze(k); });
       on(x, 'focusin', function () { setze(k); });
     });
+    /* PC: der quadratische Rahmen steht senkrecht in der Mitte (CSS braucht seine Höhe) */
+    var media = sec.querySelector('.leist__media');
+    function hoehe() { if (media && media.offsetHeight) media.style.setProperty('--lm-h', media.offsetHeight + 'px'); }
+    hoehe();
+    on(W, 'resize', hoehe);
+    /* Handy und Tablet: das Planblatt zeichnet sich, sobald die Karte ins Bild kommt (nicht erst in der Mitte) */
+    var plaene = [].slice.call(sec.querySelectorAll('.leist__bild-m--plan'));
+    if (plaene.length && 'IntersectionObserver' in W) {
+      var io2 = new IntersectionObserver(function (en) {
+        en.forEach(function (e) { if (e.isIntersecting) { e.target.classList.add('is-zu-sehen'); io2.unobserve(e.target); } });
+      }, { threshold: 0.2 });
+      plaene.forEach(function (f) { io2.observe(f); });
+      offs.push(function () { io2.disconnect(); });
+    } else plaene.forEach(function (f) { f.classList.add('is-zu-sehen'); });
   }
 
   /* ---------- Planblätter (Karte «Planung», Haustechnik) ----------

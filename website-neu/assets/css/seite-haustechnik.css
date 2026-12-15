@@ -75,3 +75,32 @@
   .values--bild .value__anschluss { display: none; }
   .values--bild .value__bild { order: 0; aspect-ratio: 4 / 3; margin-bottom: 22px; }
 }
+
+/* ---------- Angebot: quadratischer Rahmen, Bildtext statt Zähler ----------
+   Querformate zeigen im Quadrat zwei Drittel der Bildbreite (im Hochformat war es die Hälfte). Der Rahmen steht
+   senkrecht in der Mitte des Fensters (initLeist setzt --lm-h). */
+@media (min-width: 901px) {
+  .leist__media { height: auto; aspect-ratio: 1 / 1; min-height: 0; max-height: calc(100svh - var(--header-h) - 8vh);
+    top: calc(var(--header-h) + (100svh - var(--header-h) - var(--lm-h, 570px)) / 2); }
+}
+.leist__pille { position: absolute; z-index: 3; left: 16px; bottom: 16px; max-width: calc(100% - 32px); padding: 8px 12px; border-radius: 999px;
+  background: rgba(255, 255, 255, .94); font: 500 11.5px/1.2 var(--mono); letter-spacing: .08em; text-transform: uppercase; color: var(--ink); }
+.leist__media:has(.leist__pille) .leist__zahl { display: none; }
+@media (max-width: 900px) { .leist__pille { left: 12px; bottom: 12px; padding: 7px 10px; font-size: 11px; } }
+/* Planblatt im Quadrat: die Planliste wird zur Reiterzeile, damit das Blatt gross bleibt */
+.leist__media .pzb { padding: 56px 22px 22px; gap: 14px; }   /* oben Platz für den Hinweis «Beispielprojekt» */
+.leist__media .pzb__kopf { grid-template-columns: minmax(0, 1fr) auto; }
+.leist__media .pzb__tabs { display: flex; flex-wrap: wrap; gap: 6px; border: 0; }
+.leist__media .pzb__tab { display: inline-grid; grid-template-columns: auto auto; gap: 8px; width: auto; min-height: 30px; padding: 0 12px;
+  border: 1px solid var(--line); border-radius: 999px; background: #fff; }
+.leist__media .pzb__tab:hover { background: #fff; border-color: var(--ink); }
+.leist__media .pzb__tab[aria-pressed="true"] { border-color: var(--ink); box-shadow: inset 0 0 0 1px var(--ink); }
+.leist__media .pzb__tab::after { left: 12px; right: 12px; bottom: 3px; height: 1.5px; }
+.leist__media .pzb__tab-info { display: none; }
+.leist__media .pzb__blatt { max-height: calc(100% - 96px); }
+.leist .leist__bild--plan .hero__tag { top: 16px; right: 22px; }
+/* Handy und Tablet: Planblatt zeichnen, sobald die Karte zu sehen ist */
+@media (max-width: 900px) {
+  .leist__bild-m.is-zu-sehen .pz.is-sicht .z { stroke-dashoffset: 0; }
+  .leist__bild-m.is-zu-sehen .pz.is-sicht .s, .leist__bild-m.is-zu-sehen .pz.is-sicht .f { opacity: 1; }
+}
