@@ -2892,16 +2892,44 @@
   }
 
   /* ---------- Band ---------- */
+  /* Situationsplan, Beispiel (band.zeichnung "situationsplan", Immobilien): Parzelle mit Strasse, Grenzabstand, Baufeld,
+     Gebäude und Baugespann. Zeichnet sich Schritt für Schritt, wenn der Band erscheint (initRein, seite-immobilien.css).
+     viewBox 600 × 420, ohne IDs, Muster und clipPaths. */
+  function situationsSvg() {
+    var L = function (d, k) { return '<path class="sp-l ' + k + '" pathLength="1" d="' + d + '"/>'; };
+    var T = function (x, y, t, k, a) { return '<text class="sp-t ' + k + '" x="' + x + '" y="' + y + '"' + (a ? ' text-anchor="' + a + '"' : '') + '>' + t + '</text>'; };
+    var innen = 'M106 102L468 78L508 300L128 316Z', haus = [[180, 130], [420, 130], [420, 280], [180, 280]];
+    return '<svg class="sp" viewBox="0 0 600 420" aria-hidden="true" focusable="false">' +
+      /* 1 Parzelle, Strasse, Nordpfeil, Massstab */
+      L('M0 372H600M0 408H600', 'sp1') + T(300, 394, 'Strasse', 'sp1 sp-t--leise', 'middle') +
+      L('M70 70L500 40L548 332L96 350Z', 'sp1') +
+      '<g class="sp1 sp-nord"><circle cx="556" cy="78" r="15"/><path d="M556 64l7 22l-7-5l-7 5z"/>' + T(556, 54, 'N', '', 'middle') + '</g>' +
+      L('M24 26H184M24 20V32M64 20V32M104 20V32M184 20V32', 'sp1') +
+      T(24, 46, '0', 'sp1', 'middle') + T(64, 46, '5', 'sp1', 'middle') + T(104, 46, '10', 'sp1', 'middle') + T(184, 46, '20 m', 'sp1', 'middle') +
+      /* 2 Grenzabstand mit Mass */
+      '<path class="sp2 sp-grenze" d="' + innen + '"/>' + L('M83 214H117M83 208V220M117 208V220', 'sp2') + T(100, 204, '4.00', 'sp2', 'middle') +
+      /* 3 Baufeld */
+      '<path class="sp3 sp-feld" d="' + innen + '"/>' +
+      /* 4 Gebäude */
+      L('M180 130H420V280H180Z', 'sp4 sp-haus') + T(300, 210, 'Neubau · 3 Geschosse', 'sp4', 'middle') +
+      /* 5 Baugespann: Profilstangen an den Ecken */
+      '<g class="sp5 sp-gespann">' + haus.map(function (q, i) {
+        var dx = i === 1 || i === 2 ? 12 : -12, dy = i < 2 ? -12 : 12;
+        return '<circle cx="' + q[0] + '" cy="' + q[1] + '" r="5"/><path d="M' + q[0] + ' ' + q[1] + 'l' + dx + ' ' + dy + '"/>';
+      }).join('') + '</g>' + T(194, 121, 'Baugespann', 'sp5', 'start') +
+      T(24, 356, 'Beispiel', 'sp1 sp-t--leise') + '</svg>';
+  }
   function band(co) {
     var b = co.band || {}, f = co.firma;
     if (!b.aktiv) return '';
-    var tel = b.ziel === 'telefon', thema = tel ? '' : String(b.thema || '').trim();
-    return '<section class="sec band" id="band" aria-label="' + esc(b.kicker || b.titel) + '"><div class="wrap"><div class="band__box">' +
+    var tel = b.ziel === 'telefon', thema = tel ? '' : String(b.thema || '').trim(), plan = b.zeichnung === 'situationsplan';
+    return '<section class="sec band' + (plan ? ' band--plan' : '') + '" id="band" aria-label="' + esc(b.kicker || b.titel) + '"><div class="wrap"><div class="band__box">' +
       '<div>' + (b.kicker ? '<p class="kicker">' + (tel ? '<span class="pulse" aria-hidden="true"></span>' : '') + esc(b.kicker) + '</p>' : '') +
       '<h2>' + esc(b.titel) + '</h2>' + (b.text ? '<p>' + esc(b.text) + '</p>' : '') + '</div>' +
       '<div class="band__act">' + (tel ? '<a class="band__tel" href="' + telHref(f.telefon) + '">' + icon('phone') + esc(f.telefon) + '</a>' : '') +
       /* Mit Thema direkt ins Formular, das Thema ist dort gewählt (wie «Anfrage stellen» im Angebot) */
       '<a class="btn" href="' + (tel ? telHref(f.telefon) : thema ? '#formular' : '#kontakt') + '"' + (thema ? ' data-thema="' + esc(thema) + '"' : '') + '>' + esc(b.button || 'Kontakt') + icon('arrow') + '</a></div>' +
+      (plan ? '<figure class="band__plan">' + situationsSvg() + '<figcaption>Situationsplan, Beispiel</figcaption></figure>' : '') +
       '</div></div></section>';
   }
 

@@ -681,7 +681,8 @@ window.ADERA_CONTENT = {
       "text": "Wir schauen es uns an. Möglich sind Verkauf, Zusammenarbeit oder Neubau.",
       "button": "Kontakt aufnehmen",
       "ziel": "kontakt",
-      "thema": "Grundstück oder Liegenschaft verkaufen"
+      "thema": "Grundstück oder Liegenschaft verkaufen",
+      "zeichnung": "situationsplan"
     },
     "werte": {
       "aktiv": true,

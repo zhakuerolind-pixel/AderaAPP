@@ -1110,7 +1110,8 @@
       txt(b, 'kicker', 'Kleine Zeile'), area(b, 'titel', 'Titel', { rows: 2 }), area(b, 'text', 'Text'), txt(b, 'button', 'Button'),
       pick(b, 'ziel', 'Der Button', [['telefon', 'ruft an (Telefonnummer der Firma)'], ['kontakt', 'führt zum Kontaktformular']])
     ].concat(k === 'haustechnik' ? [] : [pick(b, 'thema', 'Thema im Formular', [['', '(kein Thema)']].concat(lines(S.c[k].kontakt && S.c[k].kontakt.themen).map(function (t) { return [t, t]; })),
-      { hint: 'Führt der Button zum Kontaktformular, ist dort dieses Thema schon gewählt.' })]))];
+      { hint: 'Führt der Button zum Kontaktformular, ist dort dieses Thema schon gewählt.' }),
+      pick(b, 'zeichnung', 'Zeichnung', [['', 'keine'], ['situationsplan', 'Situationsplan (Beispiel), zeichnet sich beim Scrollen']], { redo: true })]))];
   }
   function buildProjekte(k) {
     var P = obj(S.c[k], 'projekte');
