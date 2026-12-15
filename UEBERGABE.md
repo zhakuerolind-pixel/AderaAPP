@@ -1,6 +1,6 @@
 # Übergabe Website Adera
 
-Stand: 14.12.2026. Für den Informatiker, der die zwei Websites online bringt und betreut.
+Stand: 15.12.2026. Für den Informatiker, der die zwei Websites online bringt und betreut.
 
 ## Was es ist
 
@@ -14,6 +14,7 @@ Stand: 14.12.2026. Für den Informatiker, der die zwei Websites online bringt un
   - Online geht nur der Zweig `live`. Den baut `werkzeuge/live/veroeffentlichen.sh --push`.
   - Ausgeschaltete KI-Bilder und KI-Filme kommen nicht in den Zweig `live` (Liste `NICHT_LIVE` im Skript). Das spart rund 90 MB auf dem Server. Wird ein solcher Ablauf im Admin wieder eingeschaltet, muss sein Ordner aus der Liste.
 - Die genaue Anleitung steht in `website-neu/README.md` im Abschnitt «Live schalten».
+- Impressum und Datenschutz zeigen auf jeder Domain nur die eigene Firma. Die Dateien dafür liegen in `website-neu/domains/<domain>/` (`.htaccess`, Abschnitt 4). Auf anderen Adressen, z.B. der Vorschau-Adresse von Plesk, stehen beide Firmen.
 
 ## Ändern vor dem Livegang
 
@@ -35,6 +36,8 @@ Stand: 14.12.2026. Für den Informatiker, der die zwei Websites online bringt un
 | 7 | Website auf das neue Hosting zeigen lassen: `dns-hosttech.py --web-ip <IP> --spf-hoster` | Informatiker |
 | 8 | Für beide Firmen eine Testanfrage über das Formular senden, auch im Spam-Ordner nachsehen. | Informatiker |
 | 9 | Beide Domains in der Google Search Console eintragen und das Google-Unternehmensprofil kontrollieren. | Informatiker |
+| 10 | Datenschutz nachführen: (a) Im Microsoft 365 Admin Center nachsehen, wo die Daten gespeichert sind (Einstellungen, Organisationsprofil, Datenspeicherort). Bleiben sie in der Schweiz und der EU, im Abschnitt «Daten im Ausland» «und in den USA» und den letzten Satz streichen. (b) Bei hosttech fragen, wie lange die Logfiles bleiben, und die Zahl statt «nach einer kurzen Frist» einsetzen. Beides im Admin unter «Rechtliches». | Informatiker und Firma |
+| 11 | `api/daten/` muss für PHP beschreibbar sein. Dort legt der Server beim ersten Gebrauch den Schlüssel für die Prüfwerte der IP-Adressen an (`geheim.php`, nicht im Git). Ohne den Ordner läuft alles, aber die Prüfwerte sind schwächer. | Informatiker |
 
 ## Programme
 
