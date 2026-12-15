@@ -1,0 +1,173 @@
+/* ==========================================================================
+   ADERA – Feinschliff (lädt zuletzt, nach seite-*.css). Gehört zu assets/js/feinschliff.js.
+   Alles hängt an Klassen, die feinschliff.js setzt: html.fs (Skript läuft), html.fs-glatt (glattes Scrollen),
+   html.fs-zeiger (eigener Zeiger), .fs-k (vorbereiteter Kopf). Versteckt wird nur zusammen mit .rein aus site.js
+   (initRein): ohne JavaScript, ohne IntersectionObserver und bei «Bewegung reduzieren» ist alles sofort da.
+   ========================================================================== */
+
+/* ---------- 1. Glattes Scrollen ----------
+   feinschliff.js scrollt selbst Bild für Bild. Würde der Browser jedes scrollTo noch einmal weich machen
+   (site.css: scroll-behavior: smooth), käme die Seite nie an. */
+html.fs-glatt { scroll-behavior: auto !important; }
+
+/* ---------- 2. Zeiger (nur Maus, nur mit Bewegung) ----------
+   Haustechnik: CAD-Fadenkreuz mit Pickbox, daneben das Planfeld (A–H, 1–4 wie der Planrahmen im Startbereich).
+   Immobilien und Startseite: feiner Ring, der Punkt folgt genau, der Ring weich. In Textfeldern der Zeiger des Browsers. */
+html.fs-zeiger, html.fs-zeiger * { cursor: none !important; }
+html.fs-zeiger :is(input:not([type="checkbox"], [type="radio"], [type="submit"], [type="button"], [type="reset"], [type="range"], [type="file"], [type="color"], [type="image"]), textarea, select, [contenteditable]:not([contenteditable="false"])) { cursor: auto !important; }
+.fz { position: fixed; left: 0; top: 0; z-index: 2147483647; width: 0; height: 0; pointer-events: none; color: var(--ink); opacity: 0; transition: opacity .25s ease; }
+.fz.is-da { opacity: 1; }
+.fz__mitte, .fz__nach { position: absolute; left: 0; top: 0; width: 0; height: 0; will-change: transform; }
+.fz i, .fz b, .fz__text { position: absolute; display: block; }
+/* feiner weisser Rand um jede Linie: auf hellem Grund unsichtbar, auf dunklen Fotos und Knöpfen scharf zu sehen */
+.fz { --hell: rgba(255, 255, 255, .9); }
+.fz__text { left: 0; top: 0; translate: -50% -50%; font: 500 10.5px/1 var(--mono); letter-spacing: .12em; text-transform: uppercase; color: var(--ink); white-space: nowrap;
+  opacity: 0; scale: .5; transition: opacity .2s ease, scale .5s var(--ease-aus); }
+.fz.is-ziehen .fz__text::before { content: "\2190\2002"; }
+.fz.is-ziehen .fz__text::after { content: "\2002\2192"; }
+.fz:is(.is-foto, .is-ziehen) .fz__text { opacity: 1; scale: 1; transition-delay: .06s; }
+
+/* Haustechnik: vier Arme, Lücke --g, Armlänge --l, Pickbox mit halber Seite --r (alles ganze Pixel, scharf) */
+.fz--cad { --g: 8px; --l: 12px; --r: 5px; }
+.fz__arm { background: currentColor; box-shadow: 0 0 0 1px var(--hell); transition: left .45s var(--ease-aus), top .45s var(--ease-aus), width .45s var(--ease-aus), height .45s var(--ease-aus), opacity .25s; }
+.fz__arm--w { top: 0; height: 1px; left: calc(-1 * (var(--g) + var(--l))); width: var(--l); }
+.fz__arm--o { top: 0; height: 1px; left: calc(var(--g) + 1px); width: var(--l); }
+.fz__arm--n { left: 0; width: 1px; top: calc(-1 * (var(--g) + var(--l))); height: var(--l); }
+.fz__arm--s { left: 0; width: 1px; top: calc(var(--g) + 1px); height: var(--l); }
+.fz__box { left: calc(-1 * var(--r)); top: calc(-1 * var(--r)); width: calc(2 * var(--r) + 1px); height: calc(2 * var(--r) + 1px); box-sizing: border-box;
+  border: 1px solid currentColor; border-radius: 0; background: transparent; box-shadow: 0 0 0 1px var(--hell), inset 0 0 0 1px var(--hell);
+  transition: left .45s var(--ease-aus), top .45s var(--ease-aus), width .45s var(--ease-aus), height .45s var(--ease-aus), border-radius .45s var(--ease-aus),
+    background-color .3s, border-color .3s, box-shadow .3s, scale .25s var(--ease-aus); }
+.fz__feld { left: 12px; top: 10px; padding: 2px 3px 1px; border-radius: 2px; background: var(--hell); font: 500 10px/1 var(--mono); letter-spacing: .08em; color: var(--brand-ink); white-space: nowrap; transition: opacity .2s; }
+.fz--cad.is-link { --g: 24px; --l: 6px; --r: 18px; }
+.fz--cad.is-link .fz__box { border-radius: 50%; }
+.fz--cad:is(.is-foto, .is-ziehen) { --g: 50px; --l: 8px; --r: 44px; }
+.fz--cad:is(.is-foto, .is-ziehen) .fz__box { border-radius: 50%; border-color: var(--ink); background: rgba(255, 255, 255, .96); box-shadow: 0 0 0 1px var(--hell), 0 14px 36px rgba(20, 40, 55, .22); }
+.fz--cad:not(.is-basis) .fz__feld { opacity: 0; }
+.fz--cad.is-druck .fz__box { scale: .82; }
+
+/* Immobilien, Startseite: Punkt und Ring */
+.fz__punkt { left: -3px; top: -3px; width: 6px; height: 6px; border-radius: 50%; background: currentColor; box-shadow: 0 0 0 1px var(--hell); transition: scale .35s var(--ease-aus), opacity .2s; }
+.fz__ring { --d: 34px; left: calc(var(--d) / -2); top: calc(var(--d) / -2); width: var(--d); height: var(--d); box-sizing: border-box; border: 1px solid currentColor; border-radius: 50%; opacity: .5;
+  box-shadow: 0 0 0 1px rgba(255, 255, 255, .6), inset 0 0 0 1px rgba(255, 255, 255, .6);
+  transition: left .5s var(--ease-aus), top .5s var(--ease-aus), width .5s var(--ease-aus), height .5s var(--ease-aus), opacity .3s, background-color .3s, border-color .3s, box-shadow .3s, scale .25s var(--ease-aus); }
+.fz--ring.is-link .fz__ring { --d: 56px; opacity: 1; border-color: var(--ink); background: rgba(47, 48, 46, .04); }
+.fz--ring.is-link .fz__punkt { scale: .6; }
+.fz--ring:is(.is-foto, .is-ziehen) .fz__ring { --d: 94px; opacity: 1; border-color: transparent; background: rgba(255, 255, 255, .96); box-shadow: 0 14px 36px rgba(30, 26, 20, .22); }
+.fz--ring:is(.is-foto, .is-ziehen) .fz__punkt { scale: 0; }
+.fz--ring.is-druck .fz__ring { scale: .84; }
+/* Der eigene Zeiger zeigt «Ansehen»: das Schild im Foto (seite-immobilien.css) wäre doppelt */
+html.fs-zeiger [data-page="immobilien"] :is(.hs__item, .bauschritt__zoom)::before { content: none; }
+
+/* Fotoreihe mit der Maus ziehen (feinschliff.js): kein Markieren, keine Bilder ziehen */
+.fs-zug { -webkit-user-select: none; user-select: none; }
+.fs-zug img { -webkit-user-drag: none; }
+
+/* ---------- 3. Einblenden (zu initRein in site.js) ----------
+   Ein Kopf (Kicker, Titel, Text) steht als Ganzes; seine Teile kommen einzeln: der Kicker mit seiner Linie, der Titel
+   Zeile für Zeile aus einer Maske, dann Text und Knöpfe. Gleiche Zeiten wie initRein (fertig nach 1.25 s). */
+@media (prefers-reduced-motion: no-preference) {
+  html.fs .rein.fs-k { opacity: 1; transform: none; }
+  /* Maske je Zeile: oben Platz für Umlaute, unten für Unterlängen */
+  .fs-h .fs-z { display: block; clip-path: inset(-.26em -.5em -.3em -.5em); }
+  .fs-h .fs-zi { display: block; }
+  html.fs :is(.rein.fs-k .fs-h, .rein.fs-h) .fs-zi { transform: translate3d(0, 150%, 0); }
+  html.fs :is(.rein--da.fs-k .fs-h, .rein--da.fs-h) .fs-zi { transform: none;
+    transition: transform .95s var(--ease-aus) calc(var(--rein-d, 0ms) + 40ms + min(var(--z, 0), 4) * 75ms); }
+
+  html.fs :is(.rein.fs-k .fs-kick, .rein.fs-kick) { opacity: 0; translate: -10px 0; }
+  html.fs :is(.rein--da.fs-k .fs-kick, .rein--da.fs-kick) { opacity: 1; translate: none;
+    transition: opacity .6s ease var(--rein-d, 0ms), translate .9s var(--ease-aus) var(--rein-d, 0ms); }
+  /* Linie des Kickers zeichnet sich von links */
+  html.fs :is(.rein.fs-k .fs-kick, .rein.fs-kick):not([data-nr])::before { scale: 0 1; transform-origin: 0 50%; }
+  html.fs :is(.rein--da.fs-k .fs-kick, .rein--da.fs-kick):not([data-nr])::before { scale: 1 1; transition: scale .8s var(--ease-aus) calc(var(--rein-d, 0ms) + 120ms); }
+  /* mit Nummer: die Linie ist ein Hintergrund rechts im ::before (gestaltung.css); Grösse und Lage zusammen ändern,
+     dann bleibt ihr linkes Ende stehen und sie wächst nach rechts */
+  html.fs :is(.rein.fs-k .fs-kick, .rein.fs-kick)[data-nr]::before { background-size: 0 1px; background-position: calc(100% - 22px) 50%; }
+  html.fs :is(.rein--da.fs-k .fs-kick, .rein--da.fs-kick)[data-nr]::before { background-size: 22px 1px; background-position: 100% 50%;
+    transition: background-size .8s var(--ease-aus) calc(var(--rein-d, 0ms) + 160ms), background-position .8s var(--ease-aus) calc(var(--rein-d, 0ms) + 160ms); }
+
+  html.fs .rein.fs-k .fs-t { opacity: 0; translate: 0 16px; }
+  html.fs .rein--da.fs-k .fs-t { opacity: 1; translate: none;
+    transition: opacity .75s ease calc(var(--rein-d, 0ms) + 120ms + var(--fs-n, 1) * 60ms + min(var(--fs-i, 0), 2) * 70ms),
+      translate .85s var(--ease-aus) calc(var(--rein-d, 0ms) + 120ms + var(--fs-n, 1) * 60ms + min(var(--fs-i, 0), 2) * 70ms); }
+
+  /* Fotos der Projekte (Haustechnik): öffnen sich von unten, das Bild setzt sich */
+  html.fs [data-page="haustechnik"] .hs__item.rein-foto { clip-path: inset(100% 0 0 0 round var(--radius)); }
+  html.fs [data-page="haustechnik"] .hs__item.rein-foto img { transform: scale(1.14); }
+  html.fs [data-page="haustechnik"] .hs__item.rein-foto.rein--da { clip-path: inset(0 0 0 0 round var(--radius)); transition: clip-path 1.05s var(--ease-wisch) var(--rein-d, 0ms); }
+  html.fs [data-page="haustechnik"] .hs__item.rein-foto.rein--da img { transform: none; transition: transform 1.2s var(--ease-aus) var(--rein-d, 0ms); }
+  /* Startseite: die zwei Türen ebenso */
+  html.fs .split > .door.rein .door__scene--foto { clip-path: inset(100% 0 0 0 round var(--radius-s)); }
+  html.fs .split > .door.rein.rein--da .door__scene--foto { clip-path: inset(0 round var(--radius-s)); transition: clip-path 1.05s var(--ease-wisch) var(--rein-d, 0ms); }
+}
+
+/* Handy: kürzer und leichter */
+@media (prefers-reduced-motion: no-preference) and (max-width: 760px) {
+  html.fs :is(.rein--da.fs-k .fs-h, .rein--da.fs-h) .fs-zi { transition-duration: .8s; transition-delay: calc(var(--rein-d, 0ms) + 30ms + min(var(--z, 0), 4) * 55ms); }
+  html.fs .rein.fs-k .fs-t { translate: 0 10px; }
+  html.fs [data-page="haustechnik"] .hs__item.rein-foto img { transform: scale(1.08); }
+}
+
+/* ---------- 4. Knöpfe und Fotos unter der Maus ---------- */
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  /* magnetisch: feinschliff.js setzt translate (höchstens 6 px quer, 4 px hoch) */
+  html.fs .btn { transition: background-color .2s, border-color .2s, color .2s, translate .7s var(--ease-aus); }
+  html.fs .hdr__call { transition: background-color .2s, translate .7s var(--ease-aus); }
+  html.fs .btn.fs-zieht { transition: background-color .2s, border-color .2s, color .2s, translate .25s var(--ease-aus); }
+  html.fs .hdr__call.fs-zieht { transition: background-color .2s, translate .25s var(--ease-aus); }
+  /* Fotos langsam näher, Bildzeile steigt (Haustechnik; Immobilien hat das schon in seite-immobilien.css) */
+  html.fs [data-page="haustechnik"] .hs__item img { transition: transform 1.1s cubic-bezier(.25, .6, .3, 1) var(--rein-d, 0ms), scale 1.4s var(--ease-aus); }
+  html.fs [data-page="haustechnik"] .hs__item:hover img { transform: none; scale: 1.06; }
+  html.fs [data-page="haustechnik"] .hs__cap { transition: transform .6s var(--ease-aus), box-shadow .6s var(--ease-aus); }
+  html.fs [data-page="haustechnik"] .hs__item:hover .hs__cap { transform: translateY(-8px); box-shadow: 0 10px 24px rgba(20, 40, 55, .14); }
+  html.fs .door__scene--foto img { transition: transform 1.6s var(--ease-aus); }
+  html.fs .door:hover .door__scene--foto img { transform: scale(1.06); }
+}
+
+/* ---------- 5. Fortschrittslinie im Kopf ----------
+   Hängt unten am Kopf. Ist der Kopf beim Scrollen weg (translateY(-100%)), steht sie oben am Fensterrand. */
+.fs-fort { position: absolute; left: 0; right: 0; top: 100%; pointer-events: none; opacity: 0; transition: opacity .35s; }
+.hdr.is-scrolled .fs-fort { opacity: 1; }
+.nav-open .fs-fort { opacity: 0; }
+.fs-fort i, .fs-fort span { position: absolute; display: block; }
+/* Haustechnik: eine Leitung, blau, gegen Ende warm (wie die Leitung über «So arbeiten wir»). Der Verlauf steht fest,
+   feinschliff.js gibt nur frei, wie weit sie gefüllt ist (clip-path). */
+.fs-fort--rohr { height: 2px; }
+.fs-fort__leitung { left: 0; top: 0; width: 100%; height: 2px; background: linear-gradient(90deg, var(--brand), var(--brand) 58%, var(--warm)); clip-path: inset(0 100% 0 0); }
+/* Immobilien: Masslinie über die Breite, Schrägstrich an den Enden und an der Spitze, ein Strich pro Abschnitt */
+.fs-fort--mass { left: var(--gutter); right: var(--gutter); height: 11px; }
+.fs-fort__spur { left: 0; right: 0; top: 5px; height: 1px; background: var(--line-2); }
+.fs-fort__spur::before, .fs-fort__spur::after { content: ""; position: absolute; top: -5px; width: 1px; height: 11px; background: var(--ink); }
+.fs-fort__spur::before { left: 0; } .fs-fort__spur::after { right: 0; }
+.fs-fort__striche { left: 0; right: 0; top: 0; height: 11px; }
+.fs-fort__striche i { top: 3px; width: 1px; height: 5px; background: var(--line-2); transition: background-color .3s; }
+.fs-fort__striche i.is-durch { background: var(--ink); }
+.fs-fort__voll { left: 0; top: 5px; width: 100%; height: 1px; background: var(--ink); transform-origin: 0 50%; transform: scaleX(0); will-change: transform; }
+.fs-fort__kopf { left: -5px; top: 0; width: 11px; height: 11px; will-change: transform;
+  background: linear-gradient(135deg, transparent 45%, var(--ink) 45%, var(--ink) 55%, transparent 55%); }
+
+/* ---------- 6. Laufband vor dem Kontakt ----------
+   Die Leistungen der Seite, sehr gross, nur als Umriss (die Füllung in Weiss deckt die inneren Linien der Schrift). */
+.fs-band { position: relative; z-index: 1; overflow: hidden; padding: clamp(40px, 5.5vw, 96px) 0; background: #fff; border-top: 1px solid var(--line); -webkit-user-select: none; user-select: none; }
+.fs-band__spur { display: flex; width: max-content; will-change: transform; }
+.fs-band__satz { display: flex; align-items: center; flex: none; }
+.fs-band__wort { padding: 0 .3em; font: 600 clamp(64px, 10.5vw, 188px)/1.02 var(--font); letter-spacing: -.045em; white-space: nowrap;
+  color: #fff; -webkit-text-stroke: 2px var(--ink); paint-order: stroke fill; }
+.fs-band__zeichen { flex: none; display: block; }
+.fs-band--haustechnik .fs-band__zeichen { width: 22px; height: 22px; box-sizing: border-box; border: 2px solid var(--brand); border-radius: 50%; }
+.fs-band--haustechnik .fs-band__zeichen:nth-of-type(2n) { border-color: var(--warm); }
+.fs-band--immobilien .fs-band__zeichen { width: 26px; height: 26px; background: linear-gradient(135deg, transparent 46%, var(--ink) 46%, var(--ink) 54%, transparent 54%); }
+@media (max-width: 760px) {
+  .fs-band { padding: 36px 0; }
+  .fs-band__wort { -webkit-text-stroke-width: 1.6px; }
+  .fs-band--haustechnik .fs-band__zeichen { width: 14px; height: 14px; }
+  .fs-band--immobilien .fs-band__zeichen { width: 18px; height: 18px; }
+}
+
+/* ---------- 7. Handy ----------
+   Druck beim Antippen macht feinschliff.js mit Web Animations (ohne die Übergänge der Seite zu ändern).
+   Bodenaufbau als Liste: Beschreibungen, die umbrechen, in der eigenen Zeilenhöhe (sonst gilt die des Absatzes, 27 px). */
+.sch--stapel .sch__marke > span { line-height: 18px; }
+
+@media print { .fz, .fs-fort, .fs-band { display: none !important; } }
