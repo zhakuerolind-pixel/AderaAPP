@@ -1040,9 +1040,10 @@
     if (!Z || !Z.aktiv || !String(Z.bild || '').trim() || !L.length) return '';
     var st = clamp(parseInt(Z.start, 10) || 0, 0, L.length - 1), b = String(Z.bild).trim(), fest = /\.(webp|jpe?g|png|avif)$/i.test(b);
     var monat = function (x, i, heute) {
-      var t = zlTeile(x.monat), inner = '<span>' + esc(t[0]) + '</span><small>' + esc(t[1]) + '</small>';
+      var t = zlTeile(x.monat), inner = '<span>' + esc(t[0]) + '</span> <small>' + esc(t[1]) + '</small>';
       if (heute) return '<span class="zl__m zl__m--heute" title="' + esc(x.monat || '') + '">' + inner + '</span>';
-      return '<button type="button" class="zl__m' + (i === st ? ' is-an' : '') + '" aria-pressed="' + (i === st ? 'true' : 'false') + '" aria-label="' + esc(x.monat || '') + '"' +
+      /* Name aus dem sichtbaren Text («Jul 25», WCAG 2.5.3), der ganze Monat als title */
+      return '<button type="button" class="zl__m' + (i === st ? ' is-an' : '') + '" aria-pressed="' + (i === st ? 'true' : 'false') + '" title="' + esc(x.monat || '') + '"' +
         ' data-bild="' + esc(String(x.bild).trim()) + '" data-monat="' + esc(x.monat || '') + '" data-text="' + esc(x.text || '') + '">' + inner + '</button>';
     };
     return '<section class="sec zl" id="zeitlinse" aria-labelledby="zl-titel"><div class="wrap">' +

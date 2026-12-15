@@ -102,3 +102,12 @@
   [data-page="immobilien"] .value__bild img { aspect-ratio: 3 / 2; }
 }
 @media (min-width: 700px) and (max-width: 860px) { [data-page="immobilien"] .values--bild .value h3 { font-size: 21px; } }
+
+/* ==========================================================================
+   Zugänglichkeit (Technikprüfung)
+   ========================================================================== */
+/* Zeitlinse: Jahreszahl unter dem Monat mit genug Kontrast (vorher 3.09:1) */
+[data-page="immobilien"] .zl__m small { color: var(--muted); }
+/* Bauablauf: sichtbarer Fokus auf dem Foto (der Knopf liegt über dem Bild) */
+[data-page="immobilien"] .bauschritt__bild:has(.bauschritt__zoom:focus-visible)::after { content: ""; position: absolute; z-index: 3; inset: 0; border: 3px solid var(--brand-ink);
+  border-radius: inherit; box-shadow: inset 0 0 0 2px #fff; pointer-events: none; }
