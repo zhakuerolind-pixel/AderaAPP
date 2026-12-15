@@ -99,6 +99,8 @@
 .leist__media .pzb__tab-info { display: none; }
 .leist__media .pzb__blatt { max-height: calc(100% - 96px); }
 .leist .leist__bild--plan .hero__tag { top: 16px; right: 22px; }
+/* Handy und Tablet: der Hinweis steht unter dem Blatt (oben liegen die Reiter und «Vergrössern») */
+.leist .leist__bild-m--plan .hero__tag { position: static; display: block; width: max-content; max-width: calc(100% - 24px); margin: 0 12px 12px auto; box-shadow: none; }
 /* Handy und Tablet: Planblatt zeichnen, sobald die Karte zu sehen ist */
 @media (max-width: 900px) {
   .leist__bild-m.is-zu-sehen .pz.is-sicht .z { stroke-dashoffset: 0; }
