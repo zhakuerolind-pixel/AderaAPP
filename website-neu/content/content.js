@@ -679,10 +679,12 @@ window.ADERA_CONTENT = {
     },
     "werte": {
       "aktiv": true,
+      "kicker": "Arbeitsweise",
       "titel": "So arbeiten wir.",
       "liste": [
-        { "titel": "Ehrliche Einschätzung", "text": "Wir sagen Ihnen, was ein Grundstück oder eine Liegenschaft hergibt, auch wenn die Antwort nicht die erhoffte ist." },
-        { "titel": "Eigene Bauprojekte", "text": "Wir entwickeln und bauen auch selbst, zuletzt in Würenlingen und Klingnau." }
+        { "titel": "Ehrliche Einschätzung", "text": "Wir sagen Ihnen, was ein Grundstück oder eine Liegenschaft hergibt, auch wenn die Antwort nicht die erhoffte ist.", "bild": "assets/wuerenlingen-bau/01-aushub.webp", "klein": "assets/wuerenlingen-bau/01-aushub-600.webp", "fokus": "100% 50%", "bildtext": "Würenlingen · Aushub", "alt": "Ausgehobene Baugrube mit Holzpfählen am Boden, hinter dem Bauzaun Nachbarhäuser" },
+        { "titel": "Eigene Bauprojekte", "text": "Wir entwickeln und bauen auch selbst, zuletzt in Würenlingen und Klingnau.", "bild": "assets/wuerenlingen-bau/05-geruest.webp", "klein": "assets/wuerenlingen-bau/05-geruest-600.webp", "fokus": "50% 50%", "bildtext": "Würenlingen · Rohbau", "alt": "Rohbau aus Beton und Backstein mit Gerüst, die Fensteröffnungen sind noch leer" },
+        { "titel": "Kurze Bauzeit", "text": "In Würenlingen war das Mehrfamilienhaus ab der Bodenplatte in 12 Monaten fertig.", "bild": "assets/wuerenlingen-bau/03-bodenplatte.webp", "klein": "assets/wuerenlingen-bau/03-bodenplatte-600.webp", "fokus": "60% 50%", "bildtext": "Würenlingen · Bodenplatte", "alt": "Verlegte Armierung der Bodenplatte, links stehen Anschlusseisen" }
       ]
     },
     "team": {
