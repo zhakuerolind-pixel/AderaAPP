@@ -5202,7 +5202,8 @@
       qsvg.appendChild(p); qsvg.appendChild(t); qWeg.push(p); qText.push(t);
     });
     var n = lagen.length, NS = 'http://www.w3.org/2000/svg';
-    var Wp = 300, T = [], basis = [], zGes = 0, gap = 0, stapel = false, ruhigAktiv = false;
+    var Wp = 300, T = [], basis = [], zGes = 0, gap = 0, stapel = false, quer = false, ruhigAktiv = false;
+    var sk0 = 1, sk1 = 1, ruheHandy = false, untenR = 0, untenO = 0, hinweis = sec.querySelector('.sch__hinweis');
     var X0 = 0, Y0 = 0, Y1 = 0, raf = 0, t0 = 0, intro = 1, ruhe = 1, mx = 0, my = 0, zx = 0, zy = 0;
     var linien = lagen.map(function () {
       var g = D.createElementNS(NS, 'g'), p = D.createElementNS(NS, 'path'), c = D.createElementNS(NS, 'circle');
@@ -5217,9 +5218,14 @@
     function messen() {
       ruhigAktiv = ruhig();
       sec.classList.toggle('sch--ruhig', ruhigAktiv);
+      sk0 = sk1 = 1; ruheHandy = false;
       var vw = W.innerWidth, vh = W.innerHeight;
       stapel = vw < 1100 || vh > vw * 1.05;
+      /* Handy quer: Text links, Boden rechts, Tabelle beim Öffnen links (seite-haustechnik.css) */
+      quer = stapel && !ruhigAktiv && vh < 560 && vw > vh * 1.3;
       sec.classList.toggle('sch--stapel', stapel);
+      sec.classList.toggle('sch--quer', quer);
+      sec.classList.remove('sch--knapp', 'sch--kurz');
       var hh = parseFloat(W.getComputedStyle(D.documentElement).getPropertyValue('--header-h')) || 70;
       var bh = buehne.clientHeight;
       if (stapel) {
@@ -5228,14 +5234,41 @@
         var g0 = parseFloat(W.getComputedStyle(text).left) || 20;
         /* Handy: der Hinweis steht über dem Text, also gleich unter dem Boden (auftritt.css), oben bleibt frei */
         var oben = hh + 14;
+        /* reicht die Höhe nicht, fällt der Lead weg (Text) bzw. die Beschreibung in der Tabelle */
+        if (quer && text.offsetTop < hh + 6) sec.classList.add('sch--knapp');
+        if (quer && legende.offsetTop < hh + 6) sec.classList.add('sch--kurz');
         var tTop = text.offsetTop, lTop = legende.offsetTop;
-        if (ruhigAktiv) {
-          Wp = Math.round(Math.min((vw - 2 * g0 - 44) / 1.44, 380));
+        if (quer) {
+          var bq = buehne.getBoundingClientRect(), qa = text.getBoundingClientRect().right - bq.left + 28, qb = vw - g0, ob = hh + 12, un = bh - 14;
+          var hwT = hinweis && hinweis.offsetParent ? hinweis.getBoundingClientRect().top - bq.top : un;
+          var wq = Math.min((qb - qa - 44) / 1.44, 380), q2 = Math.min(wq, (un - ob) / 2.05), q1 = Math.min(wq, (hwT - 12 - ob) / 1.29);
+          ruheHandy = q1 >= 110;
+          if (!ruheHandy) q1 = Math.min(wq, (hwT - 12 - ob) / 1.16);
+          q1 = Math.max(q1, 40); q2 = Math.max(q2, 40);
+          Wp = Math.round(Math.max(q1, q2));
+          sk0 = q1 / Wp; sk1 = q2 / Wp;
+          X0 = (qa + qb) / 2 - 14;
+          Y0 = (ob + hwT - 12) / 2 - 0.0001 * q1 * q1; Y1 = (ob + un) / 2;
+          untenR = hwT - 8; untenO = un;
+        } else if (ruhigAktiv) {
+          /* quer: der geöffnete Boden passt in die Fensterhöhe */
+          Wp = Math.round(Math.min((vw - 2 * g0 - 44) / 1.44, Math.max(140, (vh - hh - 30) / 2.1), 380));
           X0 = vw / 2 - 14; Y0 = Y1 = oben + Wp * 1.04;
         } else {
-          Wp = Math.round(Math.min((vw - 2 * g0 - 44) / 1.44, (lTop - oben - 12) / 2.05, (tTop - oben - 12) / 1.16, 380));
+          /* Erster Bildschirm: Boden so gross, wie es über dem Text Platz hat, leicht geöffnet und mit Nummern, wenn es
+             reicht. Beim Öffnen wird er kleiner (sk0 bis sk1), damit er geöffnet über der Tabelle Platz hat. Gezeichnet wird
+             in der grösseren Grösse und nur verkleinert, so bleiben die Fotos scharf. */
+          var wMax = Math.min((vw - 2 * g0 - 44) / 1.44, 380), w2 = Math.min(wMax, (lTop - oben - 12) / 2.05);
+          var w1 = Math.min(wMax, (tTop - oben - 16) / 1.29);
+          ruheHandy = w1 >= 120;
+          if (!ruheHandy) w1 = Math.min(wMax, (tTop - oben - 16) / 1.16);
+          w1 = Math.max(w1, 40); w2 = Math.max(w2, 40);
+          Wp = Math.round(Math.max(w1, w2));
+          sk0 = w1 / Wp; sk1 = w2 / Wp;
           X0 = vw / 2 - 14;
-          Y0 = (oben + tTop) / 2; Y1 = (oben + lTop) / 2;
+          /* mit der Perspektive reicht der Boden unten etwas weiter als oben */
+          Y0 = (oben + tTop) / 2 - 0.0001 * w1 * w1; Y1 = (oben + lTop) / 2;
+          untenR = tTop - 8; untenO = lTop - 8;
         }
       } else {
         /* Boden zwischen Kopfzeile und Plankopf, Beschriftung bis an den rechten Rand */
@@ -5279,7 +5312,7 @@
       /* Ruhezustand am PC: nach dem Einfallen öffnet sich der Boden leicht und die Beschriftungen erscheinen (70 %),
          damit schon der erste Bildschirm sagt, was der Block zeigt. Beim Scrollen geht es von dort aus weiter. */
       if (ruhe < 1) ruhe = clamp((tn - t0 - 1700) / 1100, 0, 1);
-      var rr = stapel || ruhigAktiv ? 0 : sanft(ruhe);
+      var rr = ruhigAktiv || (stapel && !ruheHandy) ? 0 : sanft(ruhe);
       var e = ruhigAktiv ? 1 : Math.max(sanft(teil(k, stapel ? 0.14 : 0.04, stapel ? 0.66 : 0.6)), 0.14 * rr);
       /* Schichten: unten zuerst, jede fällt von oben auf die darunter */
       lagen.forEach(function (el, i) {
@@ -5291,7 +5324,9 @@
       var zTop = zGes + e * gap * (n - 1);
       zx += (mx - zx) * 0.08; zy += (my - zy) * 0.08;
       var rx = 57 + 5 * e - zy * 3, rz = -45 + 8 * e + zx * 5;
-      kam.style.transform = 'rotateX(' + rx.toFixed(2) + 'deg) rotateZ(' + rz.toFixed(2) + 'deg) translateZ(' + (-zTop / 2).toFixed(1) + 'px)';
+      var sk = sk0 + (sk1 - sk0) * tf;
+      kam.style.transform = (sk < 0.999 ? 'scale3d(' + sk.toFixed(4) + ',' + sk.toFixed(4) + ',' + sk.toFixed(4) + ') ' : '') +
+        'rotateX(' + rx.toFixed(2) + 'deg) rotateZ(' + rz.toFixed(2) + 'deg) translateZ(' + (-zTop / 2).toFixed(1) + 'px)';
       var y = Y0 + (Y1 - Y0) * tf;
       szene.style.transform = 'translate3d(' + X0.toFixed(1) + 'px,' + y.toFixed(1) + 'px,0)';
       if (stapel && !ruhigAktiv) {
@@ -5300,7 +5335,7 @@
         text.style.visibility = tf >= 1 ? 'hidden' : '';
       }
       if (scroll) scroll.style.opacity = (1 - teil(k, 0, 0.06)).toFixed(3);
-      beschriften(e, rr);
+      beschriften(e, rr, tf);
       quelleZeichnen(k, y);
       if (intro < 1 || ruhe < 1 || Math.abs(mx - zx) > 0.002 || Math.abs(my - zy) > 0.002) raf = requestAnimationFrame(zeichnen);
     }
@@ -5324,7 +5359,7 @@
       qText[0].setAttribute('x', L.x2 + 18); qText[0].setAttribute('y', (yr - 8).toFixed(1));
       qText[1].setAttribute('x', L.x2 + 18); qText[1].setAttribute('y', (yr + 6 + 18).toFixed(1));
     }
-    function beschriften(e, rr) {
+    function beschriften(e, rr, tf) {
       var br = buehne.getBoundingClientRect(), rechts = -1e9, P = [];
       lagen.forEach(function (el, i) {
         var a = el.querySelector('.sch__anker').getBoundingClientRect();
@@ -5343,7 +5378,9 @@
       for (var i = 1; i < n; i++) tp[i] = Math.max(tp[i], tp[i - 1] + hs[i - 1] + abst);
       var unten = br.height - 24;
       if (!stapel && kopf && kopf.offsetParent) unten = Math.min(unten, kopf.offsetTop - 14);
-      if (stapel) unten = Math.min(unten, legende.offsetTop - 8);
+      /* Handy: über dem Hinweis (erster Bildschirm), geöffnet über der Tabelle */
+      if (stapel && !ruhigAktiv) unten = Math.min(unten, untenR + (untenO - untenR) * (tf || 0));
+      else if (stapel) unten = Math.min(unten, legende.offsetTop - 8);
       if (n && tp[n - 1] + hs[n - 1] > unten) {
         var zu = tp[n - 1] + hs[n - 1] - unten;
         for (i = 0; i < n; i++) tp[i] -= zu;
@@ -5356,8 +5393,9 @@
         var top = tp[i];
         m.style.transform = 'translate3d(' + lx.toFixed(1) + 'px,' + top.toFixed(1) + 'px,0)';
         m.style.opacity = o.toFixed(3);
-        if (stapel && marken[i]) marken[i].style.opacity = o.toFixed(3);
-        if (i === n - 1) legende.style.setProperty('--hw-o', o.toFixed(3));
+        /* Handy: in Ruhe nur die Nummern; die Tabelle und der Hinweis darunter kommen erst beim Öffnen */
+        if (stapel && marken[i]) marken[i].style.opacity = oS.toFixed(3);
+        if (i === n - 1) legende.style.setProperty('--hw-o', (stapel ? oS : o).toFixed(3));
         var L = linien[i], ly = ys[i];
         L.p.setAttribute('d', 'M' + P[i].x.toFixed(1) + ' ' + P[i].y.toFixed(1) + 'L' + (lx - (stapel ? 8 : 16)).toFixed(1) + ' ' + ly.toFixed(1) + 'L' + (lx - 4).toFixed(1) + ' ' + ly.toFixed(1));
         L.p.style.strokeDashoffset = (1 - oL).toFixed(3);
