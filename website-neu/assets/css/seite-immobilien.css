@@ -202,3 +202,27 @@
   .seite-ganz [data-page="immobilien"] .bau--seite[data-scroll] .bau__info .bau__phasen { padding-right: 10px; }
   .seite-ganz [data-page="immobilien"] .bau--seite[data-scroll] .bau__info .bau__phase .btn { padding: 8px 12px; font-size: 13.5px; }
 }
+
+/* ---------- Einblenden nach Art des Inhalts (Punkt 14) ----------
+   initRein() setzt die Klassen wie bisher (Haustechnik unverändert). Hier nur für Immobilien:
+   Titel ohne Hub, nur Deckkraft und Laufweite. Fotos öffnen sich von unten und setzen sich.
+   Listen und Karten wie bisher, versetzt um je 70 ms. Die Masslinie über «So arbeiten wir» zeichnet sich. */
+@media (prefers-reduced-motion: no-preference) {
+  [data-page="immobilien"] :is(.sec-head, .story__intro).rein { transform: none; }
+  [data-page="immobilien"] :is(.sec-head, .story__intro).rein h2 { letter-spacing: -.035em; }
+  [data-page="immobilien"] :is(#projekte .sec-head, #ablauf .story__intro).rein h2 { letter-spacing: -.045em; }
+  [data-page="immobilien"] :is(.sec-head, .story__intro).rein.rein--da h2 { letter-spacing: -.045em; transition: letter-spacing .6s var(--ease-aus) var(--rein-d, 0ms); }
+  [data-page="immobilien"] :is(#projekte .sec-head, #ablauf .story__intro).rein.rein--da h2 { letter-spacing: -.055em; }
+
+  [data-page="immobilien"] .hs__item.rein-foto { clip-path: inset(10% 0 0 0 round var(--im-r-bild)); }
+  [data-page="immobilien"] .hs__item.rein-foto img,
+  [data-page="immobilien"] .bauschritte__liste > li.rein .bauschritt__bild img { transform: scale(1.06); }
+  [data-page="immobilien"] .hs__item.rein-foto.rein--da { clip-path: inset(0 round var(--im-r-bild)); transition: clip-path .9s var(--ease-aus) var(--rein-d, 0ms); }
+  [data-page="immobilien"] .bauschritte__liste > li.rein .bauschritt__bild { clip-path: inset(10% 0 0 0 round var(--im-r-bild)); }
+  [data-page="immobilien"] .bauschritte__liste > li.rein.rein--da .bauschritt__bild { clip-path: inset(0 round var(--im-r-bild)); transition: clip-path .9s var(--ease-aus) var(--rein-d, 0ms); }
+  [data-page="immobilien"] .bauschritte__liste > li.rein.rein--da .bauschritt__bild img,
+  [data-page="immobilien"] .hs__item.rein-foto.rein--da img { transform: none; }
+
+  [data-page="immobilien"] .values--bild::before { transform-origin: 0 50%; transition: scale 1.1s var(--ease-aus) .1s; }
+  [data-page="immobilien"] .values--bild:has(> .value:first-child.rein:not(.rein--da))::before { scale: 0 1; transition: none; }
+}
