@@ -4672,7 +4672,7 @@
     var kopf = sec.querySelector('.sch__kopf');
     var n = lagen.length, NS = 'http://www.w3.org/2000/svg';
     var Wp = 300, T = [], basis = [], zGes = 0, gap = 0, stapel = false, ruhigAktiv = false;
-    var X0 = 0, Y0 = 0, Y1 = 0, raf = 0, t0 = 0, intro = 1, mx = 0, my = 0, zx = 0, zy = 0;
+    var X0 = 0, Y0 = 0, Y1 = 0, raf = 0, t0 = 0, intro = 1, ruhe = 1, mx = 0, my = 0, zx = 0, zy = 0;
     var linien = lagen.map(function () {
       var g = D.createElementNS(NS, 'g'), p = D.createElementNS(NS, 'path'), c = D.createElementNS(NS, 'circle');
       p.setAttribute('pathLength', '1'); c.setAttribute('r', '2.6');
@@ -4735,9 +4735,13 @@
       var r = sec.getBoundingClientRect(), total = r.height - W.innerHeight;
       var k = ruhigAktiv ? 1 : total > 0 ? clamp(-r.top / total, 0, 1) : 1;
       var tf = stapel && !ruhigAktiv ? sanft(teil(k, 0.02, 0.26)) : 0;
-      var e = ruhigAktiv ? 1 : sanft(teil(k, stapel ? 0.14 : 0.04, stapel ? 0.66 : 0.6));
-      var it = 1;
-      if (intro < 1) { it = intro = clamp(((now || performance.now()) - t0) / 2000, 0, 1); }
+      var it = 1, tn = now || performance.now();
+      if (intro < 1) { it = intro = clamp((tn - t0) / 2000, 0, 1); }
+      /* Ruhezustand am PC: nach dem Einfallen öffnet sich der Boden leicht und die Beschriftungen erscheinen (70 %),
+         damit schon der erste Bildschirm sagt, was der Block zeigt. Beim Scrollen geht es von dort aus weiter. */
+      if (ruhe < 1) ruhe = clamp((tn - t0 - 1700) / 1100, 0, 1);
+      var rr = stapel || ruhigAktiv ? 0 : sanft(ruhe);
+      var e = ruhigAktiv ? 1 : Math.max(sanft(teil(k, stapel ? 0.14 : 0.04, stapel ? 0.66 : 0.6)), 0.14 * rr);
       /* Schichten: unten zuerst, jede fällt von oben auf die darunter */
       lagen.forEach(function (el, i) {
         var j = n - 1 - i, d = aus((it * (n + 1.4) - j) / 1.7);
@@ -4757,10 +4761,10 @@
         text.style.visibility = tf >= 1 ? 'hidden' : '';
       }
       if (scroll) scroll.style.opacity = (1 - teil(k, 0, 0.06)).toFixed(3);
-      beschriften(e);
-      if (intro < 1 || Math.abs(mx - zx) > 0.002 || Math.abs(my - zy) > 0.002) raf = requestAnimationFrame(zeichnen);
+      beschriften(e, rr);
+      if (intro < 1 || ruhe < 1 || Math.abs(mx - zx) > 0.002 || Math.abs(my - zy) > 0.002) raf = requestAnimationFrame(zeichnen);
     }
-    function beschriften(e) {
+    function beschriften(e, rr) {
       var br = buehne.getBoundingClientRect(), rechts = -1e9, P = [];
       lagen.forEach(function (el, i) {
         var a = el.querySelector('.sch__anker').getBoundingClientRect();
@@ -4784,7 +4788,9 @@
       }
       var ys = tp.map(function (t, i) { return t + off[i]; });
       ziel.forEach(function (m, i) {
-        var o = sanft(teil(e, 0.22 + i * 0.1, 0.42 + i * 0.1));
+        /* oS: beim Scrollen, oR: Ruhezustand (eine Beschriftung nach der anderen, Linie ganz, Text 70 %) */
+        var oS = sanft(teil(e, 0.22 + i * 0.1, 0.42 + i * 0.1)), oR = 0.7 * sanft(clamp((rr || 0) * 1.6 - i * 0.15, 0, 1));
+        var o = Math.max(oS, oR), oL = Math.max(oS, oR / 0.7);
         var top = tp[i];
         m.style.transform = 'translate3d(' + lx.toFixed(1) + 'px,' + top.toFixed(1) + 'px,0)';
         m.style.opacity = o.toFixed(3);
@@ -4792,9 +4798,9 @@
         if (i === n - 1) legende.style.setProperty('--hw-o', o.toFixed(3));
         var L = linien[i], ly = ys[i];
         L.p.setAttribute('d', 'M' + P[i].x.toFixed(1) + ' ' + P[i].y.toFixed(1) + 'L' + (lx - (stapel ? 8 : 16)).toFixed(1) + ' ' + ly.toFixed(1) + 'L' + (lx - 4).toFixed(1) + ' ' + ly.toFixed(1));
-        L.p.style.strokeDashoffset = (1 - o).toFixed(3);
+        L.p.style.strokeDashoffset = (1 - oL).toFixed(3);
         L.c.setAttribute('cx', P[i].x.toFixed(1)); L.c.setAttribute('cy', P[i].y.toFixed(1));
-        L.c.style.opacity = o.toFixed(3);
+        L.c.style.opacity = oL.toFixed(3);
       });
     }
     function los() { if (!raf) raf = requestAnimationFrame(zeichnen); }
@@ -4820,7 +4826,7 @@
     /* Tastatur: Fokus im Text, solange er am Handy weggescrollt ist: zurück an den Anfang */
     on(text, 'focusin', function () { if (stapel && !ruhigAktiv && text.style.visibility === 'hidden') W.scrollTo({ top: sec.getBoundingClientRect().top + W.scrollY, behavior: 'instant' }); });
     messen();
-    if (!ruhigAktiv && sec.getBoundingClientRect().top > -20) { intro = 0; t0 = performance.now(); }
+    if (!ruhigAktiv && sec.getBoundingClientRect().top > -20) { intro = 0; ruhe = 0; t0 = performance.now(); }
     zeichnen();
   }
 

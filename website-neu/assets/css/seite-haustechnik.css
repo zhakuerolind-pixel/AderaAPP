@@ -104,3 +104,21 @@
   .leist__bild-m.is-zu-sehen .pz.is-sicht .z { stroke-dashoffset: 0; }
   .leist__bild-m.is-zu-sehen .pz.is-sicht .s, .leist__bild-m.is-zu-sehen .pz.is-sicht .f { opacity: 1; }
 }
+
+/* ---------- Start: Bodenaufbau in 3D ----------
+   Der Starttitel ist der grösste Titel der Seite (vorher kleiner als jeder Abschnittstitel). Höchstens drei Zeilen. */
+.sch { --sch-h1: clamp(40px, min(4.5vw, 8.4svh), 74px); }
+.sch__text { width: min(calc(var(--sch-h1) * 8.3), 44vw); }   /* so breit, dass der Titel in drei Zeilen steht */
+.sch__box h1 { font-size: var(--sch-h1); line-height: .96; letter-spacing: -.05em; }
+.sch__box .lead { font-size: clamp(17px, 1.3vw, 20px); }
+.sch--stapel .sch__box h1 { font-size: clamp(32px, 9vw, 42px); }
+/* Handy: beide Knöpfe gleich breit */
+@media (max-width: 480px) {
+  .sch__box .btns, .sch__box .hero__btns { display: grid; grid-template-columns: minmax(0, 1fr); }
+  .sch__box .btn { width: 100%; justify-content: center; }
+}
+/* kleine Handys (wenig Höhe): ohne die Zeilen «Mitglied bei suissetec …» und ohne Hinweis über dem Text, damit der Boden
+   gross genug bleibt. Der Hinweis steht weiter unter der Tabelle, sobald sich der Boden öffnet. */
+@media (max-height: 700px) and (max-width: 760px) {
+  .sch--stapel:not(.sch--ruhig) .sch__punkte, .sch--stapel:not(.sch--ruhig) .sch__hinweis { display: none; }
+}
