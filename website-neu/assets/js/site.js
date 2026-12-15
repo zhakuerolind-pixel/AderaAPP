@@ -2977,8 +2977,9 @@
     'Modell, Schritt 4: Der Rohbau mit Untergeschoss, drei Geschossen und Attika, dahinter ein Baukran.',
     'Modell, Schritt 5: Das fertige Haus mit Fenstern, verglastem Treppenhaus, Rasen und Bäumen im Licht am späten Nachmittag.'
   ];
-  /* Haltepunkte im Modell (0 bis 6): dort steht die Kamera still. Beim Scrollen läuft das Modell von PH_VON bis PH_BIS. */
-  var PH_HALT = [0.84, 1.86, 2.86, 3.86, 4.86, 6], PH_VON = 0.08, PH_BIS = 6;
+  /* Haltepunkte im Modell (0 bis 6): dort steht die Kamera still. Beim Scrollen läuft das Modell von PH_VON bis PH_BIS.
+     Der Situationsplan zeichnet sich schon, während der Bereich hereinkommt (0 bis PH_VON), damit die Bühne beim Anhalten nicht leer ist. */
+  var PH_HALT = [0.84, 1.86, 2.86, 3.86, 4.86, 6], PH_VON = 0.6, PH_BIS = 6;
   /* Bereich fehlt in älteren gespeicherten Inhalten: dann gilt, was content.js mitbringt */
   function planhausOf(co) {
     var P = co && co.planhaus;
