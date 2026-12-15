@@ -81,7 +81,7 @@ Seit 13.12.2026 zeigen beide Seiten nur noch eigene Fotos. KI wird nur noch gebr
   - Sanitär: `foto-sanitaer-vorwand-retusche`, der Stuhl im Bild ist mit KI entfernt.
 - Ausgeschaltet, reine KI: Bauabläufe `assets/adera-haustechnik/`, `assets/adera-bauablauf/`, `assets/rohinstallation/` (Stufen 01–03), Filme `neubau`, `bad`, `rohinstallation`, Flug `assets/flug/`.
 - Logo suissetec und Vignette «Lehrbetrieb» (Seite Haustechnik, Teil Unternehmen): offizielle Dateien. Nur zeigen, solange Mitgliedschaft und Bildungsbewilligung bestehen.
-- Bäder und Innenausbau (auch Foto 06 im Bauablauf Würenlingen): Laut Inhaber (15.12.2026) sind die Fotos vor der Schlüsselübergabe entstanden. Ohne Personen, persönliche Sachen und Adresse braucht es dafür kein Einverständnis der Käufer. Fotos von Dritten (Architekt, Fotograf) nur mit deren Erlaubnis. Bei Umbauten in bewohnten Wohnungen vorher das Einverständnis der Kunden einholen.
+- Bäder und Innenausbau (auch Foto 06 im Bauablauf Würenlingen): Laut Inhaber (15.12.2026) sind die Fotos vor der Schlüsselübergabe entstanden. Alle Fotos hat Adera selber gemacht. Ohne Personen, persönliche Sachen und Adresse braucht es dafür kein Einverständnis der Käufer. Neue Fotos von Dritten (Architekt, Fotograf) nur mit deren Erlaubnis. Bei Umbauten in bewohnten Wohnungen vorher das Einverständnis der Kunden einholen.
 
 ## Filme und Bewegung
 
