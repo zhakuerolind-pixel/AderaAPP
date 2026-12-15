@@ -2837,7 +2837,7 @@
     }).join('');
     var knoepfe = items.map(function (x, i) {
       return '<button type="button" class="gr__knopf' + (i ? '' : ' is-an') + '" data-i="' + i + '" aria-pressed="' + (i ? 'false' : 'true') + '" aria-controls="gr-text-' + i + '">' +
-        '<b>' + pad(i + 1) + '</b><span>' + esc(x.titel) + '</span></button>';
+        '<b>' + pad(i + 1) + '</b><span>' + trennWeich(x.titel) + '</span></button>';
     }).join('');
     return '<section class="sec gr-sec" id="angebot"><div class="wrap">' + head(L) +
       '<div class="gr" data-gr><figure class="gr__plan"><div class="gr__blatt">' + grundrissSvg() +
