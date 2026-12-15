@@ -1345,7 +1345,7 @@
       d += 'M' + x + ' ' + R(y1) + 'H' + R(x + w) + 'M' + x + ' ' + R(y2) + 'H' + R(x + w);
       for (var k = 0; k < 3; k++) s += T(x + k * cw + 2 * g, y2 - 2.6 * g, 'Abkürzung', gt * 0.9) + T(x + k * cw + 24 * g, y2 - 2.6 * g, 'Bezeichnung', gt * 0.9);
       var KZ = [['WKR', 'pwc', 'Kaltwasser red. Druck'], ['WKN', 'pwcn', 'Kaltwasser Netzdruck'], ['WWV', 'pwh', 'Warmwasser VL'],
-        ['WWR', 'pwhc', 'Warmwasser RL'], ['WAS', 'was', 'Schmutzabwasser'], ['WAO', 'was', 'Oelhaltiges Abwasser'],
+        ['WWR', 'pwhc', 'Warmwasser RL'], ['WAS', 'was', 'Schmutzabwasser'], ['WAO', 'was', 'Ölhaltiges Abwasser'],
         ['WAS-R', 'was', 'Verschm. Regenabwasser'], ['WAR', 'war', 'Regenabwasser'], ['GER', 'ger', 'Erdgas']];
       var zh = 9 * g;
       KZ.forEach(function (e, i) {
@@ -1360,8 +1360,8 @@
       s += T(x + 2 * g, y4 - 2.2 * g, 'Abkürzung', gt * 0.9) + T(x + 19 * g, y4 - 2.2 * g, 'Werkstoffbezeichnung', gt * 0.9) +
         T(x + w * 0.36 + 2 * g, y4 - 2.2 * g, 'Dämmungen', gt * 0.9) + T(x + w * 0.36 + 31 * g, y4 - 2.2 * g, 'Dämmstärke', gt * 0.9) +
         T(x + w * 0.72 + 2 * g, y4 - 2.2 * g, 'Abkürzung', gt * 0.9) + T(x + w * 0.72 + 18 * g, y4 - 2.2 * g, 'Bezeichnung', gt * 0.9);
-      var WS = [['PE', 'Polyethylen PN10', 'PIR-Schalen (KW)', 'bis ø42 (30mm)', 'DU', 'Schmutzwasserwert'],
-        ['PE-S', 'Polyethylen schallgedämmt', 'Mineralwolle (WW)', 'bis ø42 (40mm)', 'LU', 'Belastungswert'],
+      var WS = [['PE', 'Polyethylen PN10', 'PIR-Schalen (KW)', 'bis Ø 42 (30 mm)', 'DU', 'Schmutzwasserwert'],
+        ['PE-S', 'Polyethylen schallgedämmt', 'Mineralwolle (WW)', 'bis Ø 42 (40 mm)', 'LU', 'Belastungswert'],
         ['CNS', 'Chrom-Nickel-Stahl 1.4401', 'Kautschuk', 'nach Vorschrift', 'b.n.o', 'Bogen nach oben'],
         ['PE-X', 'Polyethylen vernetzt', '', '', 'b.n.u', 'Bogen nach unten']];
       var zh2 = (y + h - y4) / 4;
@@ -1421,15 +1421,15 @@
       var ls = rp(gx(280), gy(1400), 37, 21) + rp(gx(520), gy(1400), 37, 21);
       s += G(0.05, P('w-linie', ls) + P('wd', rp(gx(300), gy(1370), 25, 6) + rp(gx(535), gy(1370), 25, 6)) +
         P('pfeil-u', 'M' + gx(362) + ' ' + gy(1495) + 'v-11h-4l7 -7l7 7h-4v11z M' + gx(597) + ' ' + gy(1405) + 'v11h-4l7 7l7 -7h-4v-11z') +
-        P('rot-l', 'M' + gx(482) + ' ' + gy(1400) + 'V' + gy(1500)) + T(gx(482), gy(1560), 'Wand im EG um Luftkurzschluss zu vermeiden', 3.2, { c: 'tr', a: 'm', k: 0.9 }) +
+        P('rot-l', 'M' + gx(482) + ' ' + gy(1400) + 'V' + gy(1500)) + T(gx(482), gy(1560), 'Wand im EG, um Luftkurzschluss zu vermeiden', 3.2, { c: 'tr', a: 'm', k: 0.9 }) +
         masskette([+gx(280), +gx(465)], +gy(1535), ['185'], 'tb', 4.2) + masskette([+gx(520), +gx(705)], +gy(1535), ['185'], 'tb', 4.2) +
         masskette_v([+gy(1400), +gy(1505)], +gx(736), ['105'], 'tb', 4.2));
       /* Technik: Wärmepumpe innen aufgestellt auf Sockel mit Luftkanälen, Wartungsbereich */
       var sockel = 'M' + gx(290) + ' ' + gy(1370) + 'V' + gy(1265) + 'a5 5 0 0 1 5 -5H' + R(+gx(670) - 5) + 'a5 5 0 0 1 5 5V' + gy(1370) + 'Z';
       s += G(0.1, P('sockel', sockel) + P('w-netz', schraffur(+gx(290), +gy(1240), +gx(670), +gy(1370), 2.4, true)) +
         P('geraet', rp(gx(410), gy(1150), 30, 20)) + T(gx(485), gy(1188), 'WP', 5, { b: 1, a: 'm' }) + T(gx(485), gy(1222), 'innen aufgestellt', 2.8, { a: 'm' }) +
-        T(gx(572), gy(1170), '80cm für', 2.6, { c: 'tr' }) + T(gx(572), gy(1188), 'Wartungsarbeiten', 2.6, { c: 'tr' }) +
-        T(gx(400), gy(1190), '50cm für', 2.6, { c: 'tr', a: 'e' }) + T(gx(400), gy(1208), 'Wartungsarbeiten', 2.6, { c: 'tr', a: 'e' }), 'clip-sockel');
+        T(gx(572), gy(1170), '80 cm für', 2.6, { c: 'tr' }) + T(gx(572), gy(1188), 'Wartungsarbeiten', 2.6, { c: 'tr' }) +
+        T(gx(400), gy(1190), '50 cm für', 2.6, { c: 'tr', a: 'e' }) + T(gx(400), gy(1208), 'Wartungsarbeiten', 2.6, { c: 'tr', a: 'e' }), 'clip-sockel');
       /* Speicher in der Draufsicht: Wassererwärmer und Pufferspeicher mit Dämmung (strichpunktiert) */
       s += G(0.15, C('geraet', gx(300), gy(990), 8) + C('iso', gx(300), gy(990), 10) + C('geraet', gx(520), gy(990), 7) + C('iso', gx(520), gy(990), 9) +
         steig('pwc', +gx(285), +gy(1020), 1.3) + steig('pwh', +gx(300), +gy(965), 1.3) + steig('pwhc', +gx(318), +gy(975), 1.3) + steig('hvl', +gx(312), +gy(1008), 1.3) + steig('hrl', +gx(290), +gy(1005), 1.3) +
@@ -1487,18 +1487,18 @@
          links und rechts Spalten ausserhalb der Massketten. Keine Linie schneidet einen Text oder einen anderen Kasten. */
       var b = '', xL = 16, xR = 592, yo = 46, g5 = 5.4;
       var fl1 = [+gx(710), +gy(540)], fl2 = [+gx(1290), +gy(540)], szO = +gy(560) - 3.6, rd = function (dx) { return R(Math.sqrt(2.2 * 2.2 - dx * dx)); };
-      b += schild(xL, yo - sh(1, g5), ['Einrohrventilator mit Verzögerung 60 m3/h'], { l: ['r', [+gx(120) - 2.2, +gy(80) - 1]] });
+      b += schild(xL, yo - sh(1, g5), ['Einrohrventilator mit Verzögerung 60 m³/h'], { l: ['r', [+gx(120) - 2.2, +gy(80) - 1]] });
       b += schild(114, yo - sh(1, g5), ['AUL 180Ø Frischluftzufuhr'], { c: 'g', lx: +gx(330), l: ['b', [+gx(330), +gy(60) - 2.6]] });
-      b += schild(188, yo - sh(2, g5), ['FL 1 110Ø auf 125Ø GLA', '20.3DU'], { c: 'r', lx: fl1[0] - 1.5, l: ['b', [fl1[0] - 1.5, fl1[1] - rd(1.5)]] });
+      b += schild(188, yo - sh(2, g5), ['FL 1 110Ø auf 125Ø GLA', '18.3DU'], { c: 'r', lx: fl1[0] - 1.5, l: ['b', [fl1[0] - 1.5, fl1[1] - rd(1.5)]] });
       b += schild(248, yo - sh(3, g5), ['Steigzone Heizung', 'VL: 28Ø', 'RL: 28Ø'], { kopf: 1, lx: 250, l: ['b', [250, szO]] });
       b += schild(313, yo - sh(4, g5), ['Steigzone Sanitär', 'KW: 28Ø', 'WW: 28Ø', 'Zirk: 20Ø'], { kopf: 1, lx: 354, l: ['b', [354, szO]] });
-      b += schild(359, yo - sh(2, g5), ['FL 2 110Ø auf 125Ø GLA', '24.1DU'], { c: 'r', lx: fl2[0] + 1.5, l: ['b', [fl2[0] + 1.5, fl2[1] - rd(1.5)]] });
-      b += schild(xR, yo - sh(1, g5), ['Einrohrventilator mit Verzögerung 60 m3/h'], { re: 1, l: ['l', [+gx(1880) + 2.2, +gy(80) - 1]] });
+      b += schild(359, yo - sh(2, g5), ['FL 2 110Ø auf 125Ø GLA', '21.6DU'], { c: 'r', lx: fl2[0] + 1.5, l: ['b', [fl2[0] + 1.5, fl2[1] - rd(1.5)]] });
+      b += schild(xR, yo - sh(1, g5), ['Einrohrventilator mit Verzögerung 60 m³/h'], { re: 1, l: ['l', [+gx(1880) + 2.2, +gy(80) - 1]] });
       /* zweiter Kasten der Steigzonen im Keller, Linie mit Knick */
       b += schild(190, 120, ['Steigzone Sanitär', 'KW: 28Ø', 'WW: 28Ø', 'Zirk: 20Ø'], { kopf: 1, ly: 124.4, l: ['r', [238.5, 124.4], [238.5, szO]] });
       b += schild(372, 120, ['Steigzone Heizung', 'VL: 28Ø', 'RL: 28Ø'], { kopf: 1, ly: 124.4, l: ['l', [365.5, 124.4], [365.5, szO]] });
       /* linke Spalte */
-      b += schild(xL, 170, ['Einrohrventilator mit', 'Verzögerung 60 m3/h'], { l: ['r', [+gx(60) - 2.2, +gy(700)]] });
+      b += schild(xL, 170, ['Einrohrventilator mit', 'Verzögerung 60 m³/h'], { l: ['r', [+gx(60) - 2.2, +gy(700)]] });
       b += schild(xL, 200, ['WZ Wasserversorgung'], { l: ['r', [+gx(135), +gy(850) - 1.56]] });
       b += schild(xL, 213, ['Wasserzuleitung PE 50 / DN 40', 'Kernbohrung 120 mm, 1.2 m', 'unter Terrain'], { c: 'b', g: 4.6, l: ['r', [96, +gy(850)]] });
       b += schild(xL, 237, ['Gartenleitung Netzdruck'], { ly: 241.4, l: ['r', [+gx(190), 241.4], [+gx(190), +gy(850) + 1.4]] });
@@ -1524,16 +1524,16 @@
       b += schild(306, 263, ['Einbau DRV'], { c: 'b', ly: +gy(1050), l: ['r', [+gx(1262) - 1.04, +gy(1050)]] });
       /* unter dem Grundriss */
       b += schild(255, 344, ['GLA 125Ø / Kondensat', 'WP 0.1DU'], { g: 4.4, lx: 258, l: ['t', [+gx(700) + 0.78, +gy(1335) + 0.78]] });
-      b += schild(304, 344, ['Einrohrventilator mit Verzögerung 60 m3/h'], { g: 4.6, l: ['t', [+gx(1050), +gy(1335) + 2.2]] });
+      b += schild(304, 344, ['Einrohrventilator mit Verzögerung 60 m³/h'], { g: 4.6, l: ['t', [+gx(1050), +gy(1335) + 2.2]] });
       /* rechte Spalte */
       b += schild(xR, 186, ['AUL 180Ø Frischluftzufuhr'], { c: 'g', re: 1, l: ['l', [+gx(1940) + 2.6, +gy(700)]] });
-      b += schild(xR, 206, ['Pex Verteiler Waschraum UG mit Zähler'], { re: 1, l: ['l', [+gx(1253), +gy(990)]] });
+      b += schild(xR, 206, ['PEX-Verteiler Waschraum UG mit Zähler'], { re: 1, l: ['l', [+gx(1253), +gy(990)]] });
       b += schild(xR, 222, ['GLA 125Ø / WM 0.8DU'], { g: 4.6, re: 1, l: ['l', [+gx(1900) + 1.1, +gy(845)]] });
       b += schild(xR, 238, ['PEX 20Ø KW'], { g: 4.6, re: 1, l: ['l', [+gx(1850), +gy(940)]] });
       b += schild(xR, 248, ['GLA 125Ø / WM 0.8DU'], { g: 4.6, re: 1, l: ['l', [+gx(1900) + 1.1, +gy(965)]] });
       b += schild(xR, 266, ['GLA 125Ø / BA 2.0DU'], { g: 4.6, re: 1, l: ['l', [+gx(1500) + 2, +gy(1200)]] });
       b += schild(xR, 280, ['PEX 20Ø KW / PEX 20Ø WW'], { g: 4.6, re: 1, l: ['l', [+gx(1625), +gy(1210)]] });
-      b += schild(xR, 296, ['Einrohrventilator mit Verzögerung 60 m3/h'], { g: 4.6, re: 1, l: ['l', [+gx(1940) + 2.2, +gy(1250)]] });
+      b += schild(xR, 296, ['Einrohrventilator mit Verzögerung 60 m³/h'], { g: 4.6, re: 1, l: ['l', [+gx(1940) + 2.2, +gy(1250)]] });
       b += schild(xR, 312, ['GLA 125Ø / Waschtrog 0.8DU'], { g: 4.6, re: 1, l: ['l', [+gx(1640) + 1.1, +gy(1310)]] });
       s += G(1.4, b);
       /* Massketten */
@@ -1631,7 +1631,7 @@
       function wc(x, F) {
         return P('vwe', rp(x - 8, F - 44, 16, 44) + rp(x - 5.5, F - 40, 11, 13)) + P('vwe-l', 'M' + R(x - 5.5) + ' ' + R(F - 33) + 'h11M' + R(x - 3) + ' ' + R(F - 30) + 'h6') +
           P('sani', 'M' + R(x - 7) + ' ' + R(F - 19) + 'h14v4q0 6 -7 6q-7 0 -7 -6z') + C('kw-rot', x, F - 14, 1.6) + P('kw-rot-l', 'M' + R(x - 1.6) + ' ' + R(F - 14) + 'h3.2M' + x + ' ' + R(F - 15.6) + 'v3.2') +
-          P('ab-f', rp(x - 2.4, F - 1.6, 4.8, 3)) + L('pwc d', 'M' + R(x + 5.5) + ' ' + F + 'V' + R(F - 28), 0.8) + txt2(x - 14, F - 34, '1 LU', '2.5 DU');
+          P('ab-f', rp(x - 2.4, F - 1.6, 4.8, 3)) + L('pwc d', 'M' + R(x + 5.5) + ' ' + F + 'V' + R(F - 28), 0.8) + txt2(x - 14, F - 34, '1 LU', '2.0 DU');
       }
       function lavabo(x, F, vt) {
         var s2 = P('sani', 'M' + R(x - 10) + ' ' + R(F - 41) + 'h20v3h-20z M' + R(x - 8) + ' ' + R(F - 38) + 'q8 7 16 0') +
@@ -1763,7 +1763,7 @@
       lb += schild(540, 300.5, ['6 LU / 22Ø'], { c: 'g', g: 4.2, l: ['l', [537, 296]] });
       lb += schild(600, 312, ['2 LU / 22Ø'], { c: 'r', g: 4.2, l: ['r', [621, 316]] });
       lb += schild(348, 344, ['Wassererwärmer', 'Nenninhalt: 800 Liter'], { kopf: 1, g: 4.4, l: ['l', [344, 352]] });
-      lb += schild(440, 314.5, ['Pex Zirkulation 20Ø'], { c: 'o', g: 4.2, l: ['l', [431, 304]] });
+      lb += schild(440, 314.5, ['PEX-Zirkulation 20Ø'], { c: 'o', g: 4.2, l: ['l', [431, 304]] });
       lb += schild(680, 296, ['Bezeichnungen Verteilbatterie', '1. Hausanschlussleitung', '2. Gartenleitung', '3. Anschlussgarnitur Enthärtungsanlage', '4. Kaltwasserzuleitung',
         '5. Wassererwärmerzuleitung', '6. Warmwasserzuleitung', '7. Zirkulation'], { kopf: 1, g: 4.2 });
       s += G(1.4, lb);
@@ -2452,8 +2452,8 @@
       /* Koten, Dimensionen, Durchflüsse */
       t += schild(781.5, 141, ['409.15'], { g: 3, l: ['l', [770.8, 148.5]] });
       t += schild(583.5, 170.6, ['408.71'], { g: 3, l: ['b', [586, 183]], lx: 586 });
-      t += schild(596, 187.4, ['125Ø'], { g: 3 }) + schild(608.6, 187.4, ['3.57 l/s'], { g: 3, c: 'r' });
-      t += schild(491.2, 186.6, ['160Ø'], { g: 3 }) + schild(458, 172.6, ['Total 7.79 l/s'], { g: 3, c: 'r', l: ['r', [480.4, 182.2]], ly: 175.6 });
+      t += schild(596, 187.4, ['125Ø'], { g: 3 }) + schild(608.6, 187.4, ['3.41 l/s'], { g: 3, c: 'r' });
+      t += schild(491.2, 186.6, ['160Ø'], { g: 3 }) + schild(458, 172.6, ['Total 7.63 l/s'], { g: 3, c: 'r', l: ['r', [480.4, 182.2]], ly: 175.6 });
       t += schild(534, 64, ['2.40 l/s'], { g: 3, c: 'r' }) + schild(645, 56.2, ['125Ø'], { g: 3 });
       t += schild(521.6, 148, ['1.50 l/s'], { g: 3, c: 'r' });
       t += schild(482.4, 176.2, ['1.92 l/s'], { g: 3, c: 'r', l: ['r', [513.2, 178.0]], ly: 178.65 });
@@ -2596,7 +2596,7 @@
       var Z = [['Entwässerung'], ['WAR-B', 'Brunnenwasser'], ['WAR-G', 'Grund- und Quellwasser'], ['WAR-K', 'Kühlwasser aus Durchlaufsystemen'],
         ['WAR-R', 'Nicht verschmutztes Regenwasser'], ['WAR-S', 'Sickerwasser'], ['WAS-H', 'Häusliches Abwasser'], ['WAS-I', 'Industrielles Abwasser'],
         ['WAS-K', 'Kühlwasser aus Kreislaufsystemen'], ['WAS-R', 'Verschmutztes Regenwasser'],
-        ['Apparate'], ['WC', 'Klosettanlage', '2.5 DU'], ['BA', 'Bodenablauf', '2.0 DU'], ['BW', 'Badewanne', '0.8 DU'], ['DU', 'Dusche', '0.8 DU'], ['WT', 'Waschtisch', '0.5 DU'],
+        ['Apparate'], ['WC', 'Klosett, Spülkasten 6 l', '2.0 DU'], ['BA', 'Bodenablauf', '2.0 DU'], ['BW', 'Badewanne', '0.8 DU'], ['DU', 'Dusche', '0.8 DU'], ['WT', 'Waschtisch', '0.5 DU'],
         ['SP', 'Spülbecken', '0.8 DU'], ['GWA', 'Geschirrwaschmaschine', '0.8 DU'], ['AG', 'Ausguss, Waschtrog', '0.8 DU'], ['WM', 'Waschmaschine', '0.8 DU'],
         ['TW', 'Tropfwasser, Kondensat', '0.1 DU'],
         ['Rohre'], ['WAS-H', '#h'], ['WAS-R', '#v'], ['WAR-R', '#r'], ['WAR-S', '#s'],
@@ -2639,8 +2639,8 @@
       };
       var text = function (t) { s += T(x + 2.4, yy + bl, t, g, { k: 0.9 }); yy += zh; li(); };
       var f1 = function (v) { return (Math.round(v * 10) / 10).toFixed(1); };
-      [['FL 1 WAS-H', 'Wohnungen 1, 3, 5', [[4, 'WC', 2.5], [4, 'WT', 0.5], [1, 'BW', 0.8], [3, 'DU', 0.8], [3, 'SP', 0.8], [3, 'GWA', 0.8], [3, 'TW', 0.1]], 'Fallleitung 110Ø, Grundleitung 125Ø'],
-        ['FL 2 WAS-H', 'Wohnungen 2, 4, 6', [[5, 'WC', 2.5], [5, 'WT', 0.5], [2, 'BW', 0.8], [3, 'DU', 0.8], [3, 'SP', 0.8], [3, 'GWA', 0.8], [3, 'TW', 0.1]], 'Fallleitung 110Ø, Grundleitung 125Ø'],
+      [['FL 1 WAS-H', 'Wohnungen 1, 3, 5', [[4, 'WC', 2.0], [4, 'WT', 0.5], [1, 'BW', 0.8], [3, 'DU', 0.8], [3, 'SP', 0.8], [3, 'GWA', 0.8], [3, 'TW', 0.1]], 'Fallleitung 110Ø, Grundleitung 125Ø'],
+        ['FL 2 WAS-H', 'Wohnungen 2, 4, 6', [[5, 'WC', 2.0], [5, 'WT', 0.5], [2, 'BW', 0.8], [3, 'DU', 0.8], [3, 'SP', 0.8], [3, 'GWA', 0.8], [3, 'TW', 0.1]], 'Fallleitung 110Ø, Grundleitung 125Ø'],
         ['UG WAS-H', 'Waschraum, Technik', [[2, 'WM', 0.8], [1, 'AG', 0.8], [2, 'BA', 2.0], [1, 'TW', 0.1]], 'Unter der Rückstauebene: Rückstauverschluss']].forEach(function (b) {
         var sum = 0;
         kopf(b[0], b[1]);
@@ -2664,13 +2664,13 @@
       var titel = function (t, c) { s += T(x + 2.4, yy + 6, t, 5, { b: 1, k: 0.86, c: c }); yy += 8; };
       var z2 = function (t, fett) { s += T(x + 2.4, yy + 4.2, t, g, { k: 0.9, b: fett }); yy += gz; };
       titel('Gesamtdurchfluss WAS-H', 'tr');
-      z2('FL 1 (20.3 DU) + FL 2 (24.1 DU) + UG (6.5 DU) = 50.9 DU'); z2('Qww = K x √ΣDU = 0.5 x √50.9 = 3.57 l/s'); z2('Total Durchfluss WAS-H = 3.57 l/s', 1);
+      z2('FL 1 (18.3 DU) + FL 2 (21.6 DU) + UG (6.5 DU) = 46.4 DU'); z2('Qww = K x √ΣDU = 0.5 x √46.4 = 3.41 l/s'); z2('Total Durchfluss WAS-H = 3.41 l/s', 1);
       yy += 2; titel('Gesamtdurchfluss WAR-R', 'tb');
       z2('FL 1 (1.20 l/s) + FL 2 (1.20 l/s) = 2.40 l/s'); z2('Total in Retention = 2.40 l/s'); z2('Auslauf nach Drosselung = 1.50 l/s', 1);
       yy += 2; titel('Gesamtdurchfluss WAS-R', 'tv');
       z2('FL 3 (0.40 l/s) + FL 4 (0.40 l/s) + Rinne 1 (1.92 l/s) = 2.72 l/s'); z2('Total Durchfluss WAS-R = 2.72 l/s', 1);
       yy += 2; titel('Total Abfluss in Kanalisation', 'tr');
-      z2('WAS-H (3.57 l/s) + WAS-R (2.72 l/s)'); z2('+ Regenwasser nach Drosselung (1.50 l/s) = 7.79 l/s'); z2('Max. Abfluss in die Kanalisation = 7.79 l/s', 1);
+      z2('WAS-H (3.41 l/s) + WAS-R (2.72 l/s)'); z2('+ Regenwasser nach Drosselung (1.50 l/s) = 7.63 l/s'); z2('Max. Abfluss in die Kanalisation = 7.63 l/s', 1);
       z2('Anschlussleitung PE 160Ø, Gefälle 3 %');
       return { s: P('tab', d) + s, y: yy };
     }
