@@ -185,3 +185,20 @@
     opacity: 0; translate: 0 -4px; transition: opacity .35s ease, translate .5s var(--ease-aus); pointer-events: none; }
   [data-page="immobilien"] :is(.hs__item, .bauschritt__zoom):hover::before { opacity: 1; translate: none; }
 }
+
+/* ---------- Handy: Fensterkarte klein (Punkt 10) ----------
+   Nur Nummer, Titel und (in der letzten Phase) der Knopf. Der Satz fällt weg, damit das Haus zu sehen ist.
+   Die Pille steht schon oben im offenen Fenster (initPhasen), nicht über der Karte. */
+@media (max-width: 760px) {
+  .seite-ganz [data-page="immobilien"] .bau--seite[data-scroll] .bau__info .bau__nr { padding: 12px 14px 10px; gap: 4px; }
+  .seite-ganz [data-page="immobilien"] .bau--seite[data-scroll] .bau__info .bau__ziffer { font-size: 36px; }
+  .seite-ganz [data-page="immobilien"] .bau--seite[data-scroll] .bau__info .bau__phasen { align-self: center; padding: 12px 14px 10px 16px; }
+  .seite-ganz [data-page="immobilien"] .bau--seite[data-scroll] .bau__info .bau__phase :is(h2, h3) { margin: 0; font-size: 24px; }
+  .seite-ganz [data-page="immobilien"] .bau--seite[data-scroll] .bau__info .bau__phase p { display: none; }
+  .seite-ganz [data-page="immobilien"] .bau--seite[data-scroll] .bau__info .bau__phase .btn { margin-top: 8px; min-height: 44px; padding: 9px 16px; font-size: 14.5px; }
+  .seite-ganz [data-page="immobilien"] .bau--seite[data-scroll] .bau__info .bau__leiste { padding: 0 14px 2px; }
+}
+@media (max-width: 360px) {
+  .seite-ganz [data-page="immobilien"] .bau--seite[data-scroll] .bau__info .bau__phasen { padding-right: 10px; }
+  .seite-ganz [data-page="immobilien"] .bau--seite[data-scroll] .bau__info .bau__phase .btn { padding: 8px 12px; font-size: 13.5px; }
+}
