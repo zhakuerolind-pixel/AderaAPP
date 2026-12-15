@@ -36,8 +36,9 @@
 /* Der Startbereich beginnt oben unter dem Kopf (wie der Bodenaufbau bei Haustechnik): Ortszeile und «Scrollen» stehen
    beim Laden im Bild, die Wörter sitzen in der Mitte der Fläche. */
 [data-page="immobilien"] .hero--eb { margin-top: calc(-1 * var(--header-h)); }
-[data-page="immobilien"] .eb { height: 240vh; height: 240svh; }
-@media (max-width: 760px) { [data-page="immobilien"] .eb { height: 220vh; height: 220svh; } }
+/* nur mit Bewegung: ohne Bewegung (eb--ruhig) bleibt die Höhe auto aus auftritt.css */
+[data-page="immobilien"] .eb:not(.eb--ruhig) { height: 240vh; height: 240svh; }
+@media (max-width: 760px) { [data-page="immobilien"] .eb:not(.eb--ruhig) { height: 220vh; height: 220svh; } }
 /* Bis das Foto da ist: seine Grundfarbe statt Hellgrau, dann blendet es weich ein */
 [data-page="immobilien"] .eb__foto { background: linear-gradient(#556d91, #3c4a60 55%, #24282f); }
 [data-page="immobilien"] .eb__foto img { transition: opacity .7s var(--ease-aus); }
