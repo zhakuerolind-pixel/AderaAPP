@@ -159,6 +159,8 @@
       if (c[key] && c[key].rohbau === undefined && def && def[key] && def[key].rohbau) c[key].rohbau = clone(def[key].rohbau);
       /* neuer Bereich «Hinter der Wand» (Haustechnik) */
       if (c[key] && c[key].wand === undefined && def && def[key] && def[key].wand) c[key].wand = clone(def[key].wand);
+      /* neuer Bereich «Haus in 3D» (Haustechnik) */
+      if (c[key] && c[key].durchblick === undefined && def && def[key] && def[key].durchblick) c[key].durchblick = clone(def[key].durchblick);
       var hh = c[key] && c[key].hero, dh = def && def[key] && def[key].hero;
       if (hh && dh && hh.einblick === undefined && dh.einblick) { hh.einblick = clone(dh.einblick); if (dh.effekt === 'einblick') hh.effekt = 'einblick'; }
       /* Startbereich «Bodenaufbau in 3D» (Haustechnik) */
@@ -491,6 +493,7 @@
       if (k === 'immobilien') def(k + '-bauschritte', g, 'Bauschritte', k, 'bauablauf', function () { return buildBauschritte(k); }, { flag: 'bauablauf' });
       def(k + '-angebot', g, 'Angebot', k, 'angebot', function () { return buildAngebot(k); });
       def(k + '-band', g, k === 'haustechnik' ? 'Störungsdienst' : 'Hinweis-Band', k, 'band', function () { return buildBand(k); }, { flag: 'band' });
+      if (k === 'haustechnik') def(k + '-haus3d', g, 'Haus in 3D', k, 'haus3d', function () { return buildDurchblick(k); }, { flag: 'durchblick' });
       if (k === 'haustechnik') def(k + '-wand', g, 'Hinter der Wand', k, 'wand', function () { return buildWand(k); }, { flag: 'wand' });
       if (k === 'haustechnik') def(k + '-projekte', g, 'Projektfotos', k, 'projekte', function () { return buildProjekte(k); }, { flag: 'projekte' });
       else def(k + '-objekte', g, 'Objekte', k, 'objekte', function () { return buildObjekte(k); }, { flag: 'objekte' });
@@ -1220,6 +1223,17 @@
       txt(Wd, 'knopf', 'Knopf', { ph: 'Wand öffnen' }), txt(Wd, 'knopfZu', 'Knopf, wenn die Wand offen ist', { ph: 'Wand schliessen' }),
       txt(Wd, 'alt', 'Bildbeschreibung', { hint: 'Was auf dem Foto zu sehen ist. Für Suchmaschinen und Screenreader.' }),
       txt(Wd, 'hinweis', 'Hinweis unter dem Bild', { ph: 'Zeichnung: Beispiel, schematisch.' })])];
+  }
+  function buildDurchblick(k) {
+    var Db = obj(S.c[k], 'durchblick');
+    return [aktiv(Db), grp('Text', 'Das Modell (Haus, Heizung, Lüftung und Sanitär) ist fest gezeichnet und lässt sich hier nicht ändern. Die sechs Stufen gehören zum Modell, ihre Reihenfolge bleibt.', [
+      txt(Db, 'kicker', 'Kleine Zeile', { ph: 'Haus in 3D' }), area(Db, 'titel', 'Titel', { rows: 2 }), area(Db, 'text', 'Text'),
+      txt(Db, 'knopf', 'Knopf bei der letzten Stufe', { ph: 'Offerte anfragen', hint: 'Führt zum Kontakt. Leer lassen, wenn kein Knopf erscheinen soll.' }),
+      txt(Db, 'hinweis', 'Hinweis zum Modell', { ph: 'Modell: Beispiel, schematisch. Leitungsführung vereinfacht.' })]),
+      listEd(Db, 'stufen', 'Stufen', {
+        item: 'Stufe', fixed: true, num: true, hint: 'Beim Scrollen erscheint eine Stufe nach der anderen: 1 Haus, 2 durchleuchtet, 3 Heizung, 4 Lüftung, 5 Sanitär, 6 alles zusammen.',
+        fields: function (it) { return [txt(it, 'titel', 'Titel'), area(it, 'text', 'Text', { rows: 3 })]; }
+      })];
   }
   function buildZeitlinse(k) {
     var Z = obj(S.c[k], 'zeitlinse');

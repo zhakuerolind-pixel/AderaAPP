@@ -183,3 +183,197 @@
 .sch__quelle text.strang--kalt { fill: var(--brand-ink); }
 .sch__quelle text.strang--warm { fill: var(--warm); }
 @media print { .sch__quelle { display: none; } }
+
+/* ---------- Haus in 3D: «Ein Haus, durchleuchtet» (haustechnik.durchblick, initDurchblick) ----------
+   Klebende Bühne mit dem WebGL-Modell (assets/js/durchblick3d.js). Am PC Text links, Modell rechts im Planrahmen mit
+   Plankopf. Hochformat: Modell oben, Text unten auf weissem Verlauf. Modi: db--pin (Scrollen), db--knopf (niedrige
+   Fenster, Knöpfe), db--ruhig (ohne Bewegung), db--bild (ohne WebGL und im Admin: Bild und Liste). */
+.db { position: relative; overflow: clip; background: #fff; }
+.db--pin { height: 560vh; height: 560svh; }
+.db--pin.db--hoch { height: 470vh; height: 470svh; }
+.db__buehne { position: relative; height: 100vh; height: 100svh; overflow: hidden; isolation: isolate; background: #fff; }
+.db--pin .db__buehne { position: sticky; top: 0; }
+.db--ruhig .db__buehne, .db--knopf .db__buehne { min-height: 360px; }
+.db--ruhig:not(.db--hoch) .db__buehne { min-height: 620px; max-height: 1000px; }
+/* Planrahmen mit Zonen (wie im Startbereich) */
+.db__raster { position: absolute; z-index: 2; left: calc(var(--gutter) / 2); right: calc(var(--gutter) / 2); top: calc(var(--header-h) + 10px); bottom: 12px;
+  border: 1px solid var(--line-2); pointer-events: none; }
+.db__zonen { position: absolute; display: flex; font: 500 10px/1 var(--mono); letter-spacing: .1em; color: var(--muted); }
+.db__zonen span { flex: 1; display: flex; align-items: center; justify-content: center; }
+.db__zonen--o { left: 0; right: 0; top: 0; height: 18px; border-bottom: 1px solid var(--line); }
+.db__zonen--o span + span { border-left: 1px solid var(--line); }
+.db__zonen--l { top: 18px; bottom: 0; left: 0; width: 18px; flex-direction: column; border-right: 1px solid var(--line); }
+.db__zonen--l span + span { border-top: 1px solid var(--line); }
+/* Modell, Hinweislinien, Beschriftungen */
+.db__szene { position: absolute; z-index: 1; inset: 0; opacity: 0; transition: opacity 1s var(--ease-aus); }
+.db--bereit .db__szene { opacity: 1; }
+.db__canvas { display: block; width: 100%; height: 100%; }
+.db__linien { position: absolute; z-index: 2; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
+.db__leit { fill: none; stroke: var(--ink); stroke-width: 1; stroke-dasharray: 1; stroke-dashoffset: 1; }
+.db__punkt { fill: var(--ink); stroke: #fff; stroke-width: 1.5; paint-order: stroke; opacity: 0; }
+.db__niveau { fill: none; stroke: var(--ink); stroke-width: .8; stroke-dasharray: 5 3; opacity: 0; }
+.db__dreieck { fill: #fff; stroke: var(--ink); stroke-width: 1; opacity: 0; }
+.db__marken { position: absolute; z-index: 3; inset: 0; pointer-events: none; }
+.db__marke { position: absolute; left: 0; top: 0; display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 0 10px; width: max-content; max-width: 236px;
+  padding: 0 8px 3px 6px; border-radius: 3px; background: rgba(255, 255, 255, .9); visibility: hidden; opacity: 0; will-change: transform, opacity; }
+.db__marke b { font: 500 11.5px/22px var(--mono); letter-spacing: .06em; color: var(--brand-ink); }
+.db__marke strong { display: block; font-size: 16px; font-weight: 650; line-height: 22px; letter-spacing: -.01em; color: var(--ink); white-space: nowrap; }
+.db__marke em { display: block; font-style: normal; font-size: 13px; line-height: 1.35; color: var(--muted); }
+.db__kote { position: absolute; left: 0; top: 0; display: flex; align-items: baseline; gap: 7px; width: max-content; padding: 0 2px; background: rgba(255, 255, 255, .86);
+  font: 500 11px/15px var(--mono); letter-spacing: .04em; color: var(--ink); visibility: hidden; opacity: 0; will-change: transform, opacity; }
+.db__kote b { font-weight: 600; }
+.db__kote span { color: var(--muted); }
+.db--wenig .db__marke { gap: 0 7px; padding: 0 6px 1px 4px; }
+.db--wenig .db__marke b { font-size: 10.5px; line-height: 18px; }
+.db--wenig .db__marke strong { font-size: 13.5px; line-height: 18px; }
+.db--wenig .db__marke em { display: none; }
+.db--wenig .db__kote { font-size: 10px; line-height: 13px; }
+/* Text am PC: links, Titel oben, Stufe unten */
+.db__text { position: absolute; z-index: 4; left: var(--rand); top: calc(var(--header-h) + clamp(22px, 4.6vh, 58px)); bottom: clamp(20px, 4vh, 44px);
+  width: min(31vw, 450px); display: flex; flex-direction: column; }
+.db__hinweis { display: none; }
+.db__kopfzeile .kicker { margin-bottom: clamp(12px, 2vh, 20px); }
+[data-page] .db__kopfzeile h2 { margin: 0 0 clamp(12px, 2.2vh, 20px); font-size: clamp(34px, min(3.7vw, 6.6vh), 66px); line-height: .95; letter-spacing: -.05em; }
+.db__kopfzeile .lead { margin: 0; max-width: 40ch; font-size: clamp(16px, 1.15vw, 18px); line-height: 1.5; }
+.db__karten { display: grid; margin: auto 0 0; padding: clamp(16px, 2.6vh, 24px) 0 0; border-top: 1px solid var(--line-2); list-style: none; }
+.db__karte { grid-area: 1 / 1; align-self: start; min-width: 0; opacity: 0; pointer-events: none; transition: opacity .28s; }
+.db__karte.is-an { opacity: 1; pointer-events: auto; transition: opacity .4s .08s; }
+.db__nr { margin: 0 0 clamp(6px, 1.2vh, 12px); font: 500 12px/1.3 var(--mono); letter-spacing: .08em; color: var(--muted); }
+.db__nr b { font-weight: 600; color: var(--brand-ink); }
+[data-page] .db__karte h3 { overflow: hidden; margin: 0 0 clamp(8px, 1.4vh, 14px); padding-bottom: .08em; font-size: clamp(26px, min(2.5vw, 4.6vh), 44px); line-height: 1.02; letter-spacing: -.04em; }
+.db__karte h3 span { display: inline-block; transform: translate3d(0, 110%, 0); transition: transform .45s var(--ease-aus); }
+.db__karte.is-vorher h3 span { transform: translate3d(0, -110%, 0); }
+.db__karte.is-an h3 span { transform: none; transition: transform .8s var(--ease-aus) .06s; }
+.db__satz, .db__legende, .db__knopf { transform: translate3d(0, 12px, 0); transition: transform .45s var(--ease-aus); }
+.db__karte.is-vorher .db__satz, .db__karte.is-vorher .db__legende, .db__karte.is-vorher .db__knopf { transform: translate3d(0, -12px, 0); }
+.db__karte.is-an .db__satz, .db__karte.is-an .db__legende, .db__karte.is-an .db__knopf { transform: none; transition: transform .8s var(--ease-aus) .12s; }
+.db__satz { margin: 0; max-width: 44ch; font-size: clamp(15px, min(1.15vw, 2.1vh), 17.5px); line-height: 1.5; color: var(--ink); }
+.db__knopf { margin-top: clamp(14px, 2.4vh, 22px); }
+/* Legende in den Farben der Pläne */
+.db__legende { list-style: none; display: grid; grid-template-columns: repeat(2, minmax(0, max-content)); gap: 8px 24px; margin: clamp(12px, 2vh, 18px) 0 0; padding: 0; }
+.db__legende li { display: grid; grid-template-columns: 30px auto minmax(0, 1fr); align-items: center; column-gap: 9px; }
+.db__legende b { min-width: 5.4ch; font: 600 11.5px/1.2 var(--mono); letter-spacing: .04em; color: var(--ink); }
+.db__legende span { font-size: 13.5px; line-height: 1.25; color: var(--muted); }
+.db__kurz, .db--hoch .db__lang { display: none; }
+.db--hoch .db__kurz { display: inline; }
+.db-l { display: block; width: 30px; height: 0; border-top: 3px solid; }
+.db-l--hvl { border-color: #e2001a; }
+.db-l--hrl { height: 3px; border: 0; background: repeating-linear-gradient(90deg, #1d3fdc 0 7px, transparent 7px 10px); }
+.db-l--fbh { height: 10px; border: 0; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 30 10'%3E%3ClinearGradient id='g'%3E%3Cstop offset='0' stop-color='%23e2001a'/%3E%3Cstop offset='1' stop-color='%231d3fdc'/%3E%3C/linearGradient%3E%3Cpath d='M1 9V1h5.6v8h5.6V1h5.6v8h5.6V1H29v8' fill='none' stroke='url(%23g)' stroke-width='1.6'/%3E%3C/svg%3E") center / 100% 100% no-repeat; }
+.db-l--aul, .db-l--zul, .db-l--abl, .db-l--fol { height: 8px; border-top: 2px solid; border-bottom: 2px solid; }
+.db-l--aul { border-color: #2fbf3b; background: rgba(47, 191, 59, .16); }
+.db-l--zul { border-color: #e2001a; background: rgba(226, 0, 26, .12); }
+.db-l--abl { border-color: #f0b400; background: rgba(240, 180, 0, .18); }
+.db-l--fol { border-color: #1d3fdc; background: rgba(29, 63, 220, .12); }
+.db-l--pwc { border-color: #00933a; }
+.db-l--pwh, .db-l--pwhc { height: 3px; border: 0; background: repeating-linear-gradient(90deg, var(--c) 0 11px, transparent 11px 14px, var(--c) 14px 16px, transparent 16px 19px); }
+.db-l--pwh { --c: #e2001a; } .db-l--pwhc { --c: #f08a00; }
+.db-l--was { border-top-width: 5px; border-color: #8f4420; }
+/* Massstab: sechs Stufen, gefüllt bis zur aktuellen */
+.db__fuss { display: flex; align-items: center; gap: 18px; margin-top: clamp(14px, 2.6vh, 26px); }
+.db__mass { position: relative; flex: 1 1 auto; min-width: 0; display: flex; justify-content: space-between; height: 42px; }
+.db__lauf { position: absolute; left: 14px; right: 14px; top: 0; height: 7px; border: 1px solid var(--ink);
+  background: repeating-linear-gradient(90deg, #fff 0 20%, #e8ecee 20% 40%); overflow: hidden; pointer-events: none; }
+.db__lauf i { position: absolute; inset: 0; background: var(--ink); transform-origin: 0 50%; transform: scaleX(0); }
+.db__schritt { position: relative; z-index: 1; width: 28px; height: 42px; padding: 15px 0 0; border: 0; background: none; color: var(--muted); cursor: pointer;
+  font: 500 11.5px/1 var(--mono); letter-spacing: .04em; text-align: center; }
+.db__schritt::before { content: ""; position: absolute; left: 50%; top: -3px; width: 1px; height: 13px; background: var(--ink); }
+.db__schritt b { font-weight: inherit; }
+.db__schritt.is-fertig { color: var(--ink); }
+.db__schritt.is-an { color: var(--brand-ink); font-weight: 700; }
+.db__schritt:hover { color: var(--ink); }
+.db__schritt:focus-visible { outline: 2px solid var(--brand-ink); outline-offset: 2px; border-radius: 3px; }
+.db__weiter { flex: none; display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 16px 0 12px; border: 1px solid var(--ink); border-radius: 999px;
+  background: #fff; color: var(--ink); font: 600 14px/1 var(--font); cursor: pointer; }
+.db__weiter .i { width: 18px; height: 18px; }
+.db__weiter:hover { background: var(--ink); color: #fff; }
+.db__weiter[hidden] { display: none; }
+/* Plankopf */
+.db__kopf { position: absolute; z-index: 4; right: calc(var(--gutter) / 2); bottom: 12px; display: grid; grid-template-columns: auto auto; max-width: 440px;
+  border-left: 1px solid var(--line-2); border-top: 1px solid var(--line-2); background: #fff; font: 500 10.5px/1.35 var(--mono); letter-spacing: .06em;
+  text-transform: uppercase; color: var(--muted); pointer-events: none; }
+.db__kopf > * { padding: 7px 12px; border-right: 1px solid var(--line-2); border-bottom: 1px solid var(--line-2); }
+.db__kopf b { grid-column: 1 / -1; font-weight: 600; color: var(--ink); }
+.db__kopf-hw { grid-column: 1 / -1; text-transform: none; letter-spacing: .02em; }
+/* niedrige Fenster am PC: weniger Abstand, Einleitung weg */
+@media (min-width: 761px) and (max-height: 760px) {
+  .db:not(.db--bild) .db__kopfzeile .lead { display: none; }
+}
+/* niedrige Fenster (Handy quer): kleiner, Legende nur mit Kürzeln */
+@media (max-height: 519px) {
+  .db:not(.db--bild) .db__text { top: calc(var(--header-h) + 10px); bottom: 8px; width: min(42vw, 360px); }
+  .db:not(.db--bild) .db__kopfzeile .kicker { margin-bottom: 6px; font-size: 11px; }
+  [data-page] .db:not(.db--bild) .db__kopfzeile h2 { max-width: none; margin-bottom: 0; font-size: 22px; }
+  .db:not(.db--bild) .db__karten { padding-top: 10px; }
+  .db:not(.db--bild) .db__nr { margin-bottom: 4px; font-size: 10.5px; }
+  [data-page] .db:not(.db--bild) .db__karte h3 { margin-bottom: 4px; font-size: 21px; }
+  .db:not(.db--bild) .db__satz { font-size: 13.5px; line-height: 1.4; }
+  .db:not(.db--bild) .db__legende { display: flex; flex-wrap: wrap; gap: 4px 14px; margin-top: 8px; }
+  .db:not(.db--bild) .db__legende li { grid-template-columns: 22px auto; column-gap: 6px; }
+  .db:not(.db--bild) .db__legende span { display: none; }
+  .db:not(.db--bild) .db-l { width: 22px; }
+  .db:not(.db--bild) .db__knopf { min-height: 40px; margin-top: 8px; padding: 0 18px; font-size: 14px; }
+  .db:not(.db--bild) .db__fuss { margin-top: 8px; gap: 12px; }
+  .db:not(.db--bild) .db__weiter { min-height: 40px; }
+  .db:not(.db--bild) .db__kopf, .db:not(.db--bild) .db__raster { display: none; }
+}
+/* Hochformat (Handy, Tablet hoch): Modell oben, Text unten auf weissem Verlauf */
+.db--hoch .db__raster, .db--hoch .db__kopf { display: none; }
+.db--hoch .db__text { left: var(--gutter); right: var(--gutter); top: auto; bottom: max(10px, env(safe-area-inset-bottom)); width: auto; display: grid; grid-template-columns: minmax(0, 1fr); }
+.db--hoch .db__text::before { content: ""; position: absolute; z-index: -1; left: calc(-1 * var(--gutter)); right: calc(-1 * var(--gutter)); top: -46px; bottom: -14px;
+  background: linear-gradient(rgba(255, 255, 255, 0), rgba(255, 255, 255, .92) 34px, #fff 46px); pointer-events: none; }
+.db--hoch .db__hinweis { display: block; margin: 0 0 10px; font: 500 10px/1.4 var(--mono); letter-spacing: .03em; color: var(--muted); }
+.db--hoch.db--pin .db__kopfzeile, .db--hoch.db--pin .db__karten { grid-area: 2 / 1; }
+.db--hoch.db--pin .db__fuss { grid-area: 3 / 1; }
+.db--hoch .db__kopfzeile .kicker { margin-bottom: 10px; }
+[data-page] .db--hoch .db__kopfzeile h2 { max-width: 12ch; margin-bottom: 10px; font-size: clamp(28px, 8.4vw, 40px); }
+.db--hoch .db__kopfzeile .lead { font-size: 15px; line-height: 1.45; }
+.db--hoch .db__karten { margin: 0; padding: 0; border: 0; }
+.db--hoch.db--pin .db__kopfzeile { align-self: start; opacity: 0; transform: translate3d(0, 10px, 0); transition: opacity .3s, transform .45s var(--ease-aus); pointer-events: none; }
+.db--hoch.db--pin.db--intro .db__kopfzeile { opacity: 1; transform: none; transition: opacity .45s, transform .7s var(--ease-aus); }
+.db--hoch.db--pin.db--intro .db__karte.is-an { opacity: 0; pointer-events: none; }
+.db--hoch .db__nr { margin-bottom: 6px; font-size: 11px; }
+[data-page] .db--hoch .db__karte h3 { margin-bottom: 8px; font-size: clamp(24px, 7vw, 30px); }
+.db--hoch .db__satz { font-size: 15px; line-height: 1.45; }
+.db--hoch .db__legende { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px 14px; margin-top: 10px; }
+.db--hoch .db__legende li { grid-template-columns: 24px auto minmax(0, 1fr); column-gap: 7px; }
+.db--hoch .db__legende b { min-width: 0; font-size: 10.5px; }
+.db--hoch .db__legende span { overflow: hidden; font-size: 12.5px; white-space: nowrap; text-overflow: ellipsis; }
+.db--hoch .db-l { width: 24px; }
+.db--hoch .db__knopf { min-height: 46px; margin-top: 12px; }
+.db--hoch .db__fuss { margin-top: 12px; }
+@media (max-height: 700px) and (max-width: 760px) {
+  .db--hoch .db__hinweis { margin-bottom: 6px; font-size: 9.5px; }
+  [data-page] .db--hoch .db__karte h3 { font-size: 23px; margin-bottom: 5px; }
+  .db--hoch .db__satz { font-size: 14px; line-height: 1.4; }
+  .db--hoch .db__kopfzeile .lead { font-size: 14px; }
+  .db--hoch .db__legende { margin-top: 7px; gap: 4px 12px; }
+  .db--hoch .db__fuss { margin-top: 8px; }
+  .db--hoch .db__mass, .db--hoch .db__schritt { height: 38px; }
+  .db--hoch .db__schritt { padding-top: 13px; }
+}
+/* ohne Bewegung, Hochformat: Modell oben, Text darunter im Fluss */
+.db--ruhig.db--hoch .db__buehne { height: auto; min-height: 0; padding: calc(var(--header-h) + min(112vw, 64svh)) 0 32px; }
+.db--ruhig.db--hoch .db__szene, .db--ruhig.db--hoch .db__linien, .db--ruhig.db--hoch .db__marken { bottom: auto; height: calc(var(--header-h) + min(112vw, 64svh)); }
+.db--ruhig.db--hoch .db__text { position: relative; left: auto; right: auto; bottom: auto; padding: 0 var(--gutter); }
+.db--ruhig.db--hoch .db__text::before { display: none; }
+.db--ruhig.db--hoch .db__kopfzeile { margin-bottom: 22px; }
+/* ohne Bewegung: nichts gleitet */
+.db--ruhig .db__karte, .db--ruhig .db__karte *, .db--ruhig .db__szene { transition: none !important; }
+.db--ruhig .db__karte h3 span, .db--ruhig .db__satz, .db--ruhig .db__legende, .db--ruhig .db__knopf { transform: none !important; }
+/* ohne WebGL und im Admin: Bild des Modells, alle Stufen als Liste */
+.db--bild .db__buehne { height: auto; overflow: visible; padding: clamp(72px, 9vw, 128px) 0; }
+.db--bild .db__raster, .db--bild .db__szene, .db--bild .db__linien, .db--bild .db__marken, .db--bild .db__kopf, .db--bild .db__fuss, .db--bild .db__hinweis { display: none; }
+.db--bild .db__text { position: relative; inset: auto; width: auto; max-width: calc(var(--container) + 2 * var(--gutter)); margin: 0 auto; padding: 0 var(--gutter); display: block; }
+.db--bild .db__text::before { display: none; }
+[data-page] .db--bild .db__kopfzeile h2 { max-width: 14ch; font-size: clamp(36px, 4.4vw, 72px); }
+.db__bild { margin: clamp(28px, 4vw, 48px) 0 0; }
+.db__bild img { display: block; width: 100%; height: auto; border: 1px solid var(--line); border-radius: var(--radius); background: #fff; }
+.db__bild figcaption { margin-top: 10px; font: 500 11px/1.45 var(--mono); letter-spacing: .03em; color: var(--muted); }
+.db--bild .db__karten { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(28px, 3vw, 44px) clamp(24px, 3vw, 48px); margin-top: clamp(32px, 4vw, 56px); padding-top: 0; border-top: 0; }
+.db--bild .db__karte { grid-area: auto; padding-top: 18px; border-top: 1px solid var(--line-2); opacity: 1; pointer-events: auto; }
+.db--bild .db__karte h3 span, .db--bild .db__satz, .db--bild .db__legende, .db--bild .db__knopf { transform: none !important; }
+[data-page] .db--bild .db__karte h3 { font-size: clamp(24px, 2vw, 32px); }
+.db--bild .db__legende { column-gap: 16px; }
+.db--bild .db__legende b { min-width: 0; }
+@media (max-width: 900px) { .db--bild .db__karten { grid-template-columns: minmax(0, 1fr); } }
