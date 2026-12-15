@@ -23,9 +23,8 @@
 <link rel="icon" href="assets/icons/haustechnik/icon-192.png" type="image/png" sizes="192x192">
 <link rel="apple-touch-icon" href="assets/icons/haustechnik/apple-touch-icon.png">
 <link rel="manifest" href="assets/icons/haustechnik/site.webmanifest">
-<!-- Erstes Bild im Startbereich vorladen (hero.bild1). Wird im Admin ein anderes Bild gewählt, diese Zeile anpassen. -->
-<link rel="preload" as="image" type="image/avif" imagesrcset="assets/img/rohbau-decke-verteiler-600.avif 600w, assets/img/rohbau-decke-verteiler-900.avif 900w, assets/img/rohbau-decke-verteiler-1200.avif 1200w, assets/img/rohbau-decke-verteiler-1600.avif 1600w" imagesizes="100vw" media="(min-width: 761px), (orientation: landscape)" fetchpriority="high">
-<link rel="preload" as="image" type="image/avif" imagesrcset="assets/img/rohbau-decke-linien-600.avif 600w, assets/img/rohbau-decke-linien-900.avif 900w, assets/img/rohbau-decke-linien-1200.avif 1200w" imagesizes="100vw" media="(max-width: 760px) and (orientation: portrait)" fetchpriority="high">
+<!-- Startbereich (Bodenaufbau): unterste Schicht vorladen, sie ist das grösste Bild beim Start (LCP). Gleiche srcset und sizes wie schichtBild() in site.js. Wird im Admin eine andere Rohdecke gewählt, diese Zeile anpassen. -->
+<link rel="preload" as="image" imagesrcset="assets/schichten/rohdecke-400.jpg 400w, assets/schichten/rohdecke-600.jpg 600w, assets/schichten/rohdecke-1000.jpg 1000w" imagesizes="(max-width: 760px) 55vw, (max-width: 1099px) 46vw, 22vw" fetchpriority="high">
 <link rel="preload" href="assets/fonts/geist.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="assets/fonts/geist-mono.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="assets/css/site.css">
@@ -63,12 +62,12 @@
   },
   "vatID": "CHE-190.687.776 MWST",
   "knowsAbout": [
-    "Heizung & Wärmepumpen",
+    "Heizung und Wärmepumpen",
     "Lüftung",
     "Sanitär",
     "Badumbau",
     "Planung",
-    "Service & Wartung"
+    "Service und Wartung"
   ]
 }
 </script>

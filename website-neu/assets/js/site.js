@@ -630,11 +630,14 @@
     return L.length > 1 ? { s: s, liste: L.slice(0, 7) } : null;
   }
   function schichtArt(x) { var a = String(x.art || '').trim(); return SCHNITT[a] ? a : 'andere'; }
+  /* Breite wie in initSchichten: Handy etwa 55vw, Tablet (Stapel) bis 46vw, PC 22vw. Die Fassung in 400 px gibt es für die
+     eigenen Flächen in assets/schichten (Handy: kleinere Dateien, schnellerer Start). Gleiche Angaben im Preload in haustechnik.html. */
+  var SCH_SIZES = '(max-width: 760px) 55vw, (max-width: 1099px) 46vw, 22vw';
   function schichtBild(src) {
     var m = /^(.+)-(600|1000)\.jpg$/.exec(src || ''), a = ' alt="" decoding="async" draggable="false"';
     if (!m) return '<img src="' + esc(src) + '"' + a + '>';
-    var b = esc(m[1]);
-    return '<img src="' + b + '-1000.jpg" srcset="' + b + '-600.jpg 600w, ' + b + '-1000.jpg 1000w" sizes="(max-width: 760px) 50vw, 28vw"' + a + '>';
+    var b = esc(m[1]), klein = /^assets\/schichten\//.test(m[1]) ? b + '-400.jpg 400w, ' : '';
+    return '<img src="' + b + '-1000.jpg" srcset="' + klein + b + '-600.jpg 600w, ' + b + '-1000.jpg 1000w" sizes="' + SCH_SIZES + '"' + a + '>';
   }
   /* Rohre im Schnitt der Rohdecke (eingelegte Lüftungsrohre) */
   function schnittRohre(a, vorn) {
@@ -660,6 +663,7 @@
       '<div class="sch__buehne">' +
         '<div class="sch__raster" aria-hidden="true"><div class="sch__zonen sch__zonen--o">' + zonen('ABCDEFGH') + '</div>' +
           '<div class="sch__zonen sch__zonen--l">' + zonen('1234') + '</div></div>' +
+        '<svg class="sch__quelle" aria-hidden="true" focusable="false"></svg>' +
         '<div class="sch__text">' + (hw ? '<p class="sch__hinweis">' + esc(hw) + '</p>' : '') + '<div class="sch__box">' + kicker(h.kicker) +
           '<h1 id="sch-titel">' + esc(h.titel) + '</h1>' + (h.text ? '<p class="lead">' + esc(h.text) + '</p>' : '') + heroBtns(h, f) +
           (pts.length ? '<ul class="sch__punkte">' + pts.map(function (p) { return '<li>' + esc(p) + '</li>'; }).join('') + '</ul>' : '') +
@@ -927,7 +931,7 @@
       '<div class="wrap rb__kopf"><div class="rb__titel">' + kicker(R.kicker) + '<h2 id="rohbau-titel">' + esc(R.titel) + '</h2></div>' +
       '<div class="rb__seite">' + (R.text ? '<p class="lead">' + esc(R.text) + '</p>' : '') +
       '<p class="rb__zaehler" aria-hidden="true"><b data-rb-nr>01</b><span>/ ' + pad(n) + '</span></p></div></div>' +
-      '<div class="rb__bahn" tabindex="0" role="region" aria-label="' + esc(R.titel || 'Fotos') + '">' + L.map(function (x, i) {
+      '<div class="rb__bahn" tabindex="0" role="region" aria-label="' + esc(R.titel ? 'Fotos: ' + R.titel : 'Fotos') + '">' + L.map(function (x, i) {
         var quer = x.format === 'quer';
         return '<figure class="rb__bild' + (quer ? ' rb__bild--quer' : '') + '"><div class="rb__rahmen">' +
           pic(x.bild, x.alt || x.titel || '', quer ? '(max-width: 760px) 86vw, 52vw' : '(max-width: 760px) 66vw, 30vw', false, true) +
@@ -1069,7 +1073,9 @@
      nummerierte Liste. Am Handy steht das Foto bei jeder Leistung. Ohne Foto stehen dort vier Planblätter im Stil der
      eigenen Pläne (planBlaetter, initPlanBlaetter).
      Ohne Fotos (Immobilien): Legende wie auf einem Plan, Felder mit Nummer. Mit Film in einer Karte: die Karten wie bisher. */
-  var LEIST_SIZES = '(max-width: 900px) 92vw, (max-width: 1400px) 46vw, 640px';
+  /* Der Rahmen ist am PC quadratisch, Querformate füllen ihn in der Höhe und sind dann 1.5-mal so breit wie der Rahmen
+     (Rahmen etwa 40 % der Fensterbreite, also rund 60vw Bildbreite) */
+  var LEIST_SIZES = '(max-width: 900px) 92vw, 60vw';
   /* Vier Planblätter für die Karte «Planung» (Haustechnik), gezeichnet wie die Pläne von Adera Partner.
      Blatt A1 quer: 840 × 594 Einheiten, 1 Einheit = 1 mm, Grundriss im Massstab 1:50 (1 Einheit = 5 cm).
      Plankopf, «HAUSTECHNIK LEGENDE», Kennzeichnung und Symbole nach SIA 410, Belastungswerte (LU) nach SVGW W3.
@@ -2736,10 +2742,12 @@
       '<span class="pzb__gross-t">Vergrössern</span></button></div>' +
       '<div class="pzb__blatt">' + BL.map(function (b, i) { return blatt(i, b[3], b[4], i === 0); }).join('') + '</div></div>';
   }
+  /* Bildtext (bildtext): kurze Zeile unten links im Foto, wie bei den Projekten. Hinweis (z.B. «Visualisierung») oben rechts. */
   function leistMedia(x, i, sizes, cls) {
-    var note = String(x.hinweis || '').trim();
+    var note = String(x.hinweis || '').trim(), zeile = x.bild ? String(x.bildtext || '').trim() : '';
     var inhalt = x.bild ? pic(x.bild, x.alt || '', sizes) : planBlaetter();
     return '<figure class="' + cls + (x.bild ? '' : ' ' + cls + '--plan') + '" data-i="' + i + '">' + inhalt +
+      (zeile ? '<figcaption class="leist__pille">' + esc(zeile) + '</figcaption>' : '') +
       (note ? '<span class="hero__tag">' + esc(note) + '</span>' : '') + '</figure>';
   }
   /* ---------- Angebot als Grundriss (Immobilien, leistungen.darstellung = 'grundriss', genau 6 Angebote) ---------- */
@@ -3093,13 +3101,15 @@
   }
 
   /* ---------- Jobs ---------- */
+  /* Telefonnummern im Fliesstext nicht umbrechen («056 402 10 00» mit geschützten Leerzeichen) */
+  function nummerZusammen(html) { return String(html).replace(/(0\d{2}) (\d{3}) (\d{2}) (\d{2})/g, '$1\u00a0$2\u00a0$3\u00a0$4'); }
   function jobs(co) {
     var J = co.jobs || {};
     if (!J.aktiv) return '';
-    return '<section class="sec" id="jobs"><div class="wrap">' + head(J) + '<div class="jobs">' +
+    return '<section class="sec" id="jobs"><div class="wrap">' + nummerZusammen(head(J)) + '<div class="jobs">' +
       list(J.liste).map(function (x) {
         return '<article class="job">' + (x.art ? '<span class="tag">' + esc(x.art) + '</span>' : '') + '<h3>' + esc(x.titel) + '</h3>' +
-          (x.text ? '<p>' + esc(x.text) + '</p>' : '') +
+          (x.text ? '<p>' + nummerZusammen(esc(x.text)) + '</p>' : '') +
           '<a class="btn btn--ghost" href="' + esc(mailHref(co.firma.email, 'Bewerbung: ' + x.titel)) + '">' + icon('mail') + 'Bewerbung per E-Mail</a></article>';
       }).join('') + '</div></div></section>';
   }
@@ -4681,10 +4691,19 @@
     var text = sec.querySelector('.sch__text'), svg = sec.querySelector('.sch__linien'), scroll = sec.querySelector('.sch__scroll');
     var lagen = [].slice.call(sec.querySelectorAll('.sch__lage')), marken = [].slice.call(sec.querySelectorAll('.sch__marke'));
     var nummern = [].slice.call(sec.querySelectorAll('.sch__nummern span')), legende = sec.querySelector('.sch__legende');
-    var kopf = sec.querySelector('.sch__kopf');
+    var kopf = sec.querySelector('.sch__kopf'), raster = sec.querySelector('.sch__raster'), rahmenR = 0;
+    /* Signature «Die Leitung beginnt im Boden» (nur PC): Vor- und Rücklauf kommen unter dem Boden hervor, laufen unter dem
+       Text nach links und gehen am Rand in den Strang über (initStrang beginnt dann an der Unterkante des Starts). */
+    var qsvg = sec.querySelector('.sch__quelle'), qWeg = [], qText = [], qOk = false, buehneH = 0, textUnten = 0, kopfQ = null, blockUnten = 0;
+    if (qsvg) ['kalt', 'warm'].forEach(function (a) {
+      var p = D.createElementNS('http://www.w3.org/2000/svg', 'path'), t = D.createElementNS('http://www.w3.org/2000/svg', 'text');
+      p.setAttribute('pathLength', '1'); p.setAttribute('class', 'strang--' + a);
+      t.setAttribute('class', 'strang--' + a); t.textContent = a === 'warm' ? 'VORLAUF' : 'RÜCKLAUF';
+      qsvg.appendChild(p); qsvg.appendChild(t); qWeg.push(p); qText.push(t);
+    });
     var n = lagen.length, NS = 'http://www.w3.org/2000/svg';
     var Wp = 300, T = [], basis = [], zGes = 0, gap = 0, stapel = false, ruhigAktiv = false;
-    var X0 = 0, Y0 = 0, Y1 = 0, raf = 0, t0 = 0, intro = 1, mx = 0, my = 0, zx = 0, zy = 0;
+    var X0 = 0, Y0 = 0, Y1 = 0, raf = 0, t0 = 0, intro = 1, ruhe = 1, mx = 0, my = 0, zx = 0, zy = 0;
     var linien = lagen.map(function () {
       var g = D.createElementNS(NS, 'g'), p = D.createElementNS(NS, 'path'), c = D.createElementNS(NS, 'circle');
       p.setAttribute('pathLength', '1'); c.setAttribute('r', '2.6');
@@ -4729,6 +4748,14 @@
         Y0 = Y1 = (obenD + untenD) / 2;
         marken.forEach(function (m) { m.style.width = lw + 'px'; });
       }
+      /* rechter Rand des Planrahmens (nur PC), damit die Beschriftungen nicht über die Linie laufen */
+      var rq = !stapel && raster && raster.offsetParent ? raster.getBoundingClientRect() : null;
+      rahmenR = rq ? rq.right - buehne.getBoundingClientRect().left : 0;
+      buehneH = bh;
+      textUnten = text.getBoundingClientRect().bottom - buehne.getBoundingClientRect().top;
+      kopfQ = !stapel && kopf && kopf.offsetParent ? { l: kopf.offsetLeft, t: kopf.offsetTop } : null;
+      qOk = !!qsvg && !stapel && textUnten + 30 <= bh - 40;
+      sec.classList.toggle('sch--quelle', qOk);
       sec.style.setProperty('--w', Wp + 'px');
       lagen.forEach(function (el, i) {
         var t = Math.max(3, Math.round((SCHNITT[el.getAttribute('data-art')] || 0.06) * Wp));
@@ -4747,9 +4774,13 @@
       var r = sec.getBoundingClientRect(), total = r.height - W.innerHeight;
       var k = ruhigAktiv ? 1 : total > 0 ? clamp(-r.top / total, 0, 1) : 1;
       var tf = stapel && !ruhigAktiv ? sanft(teil(k, 0.02, 0.26)) : 0;
-      var e = ruhigAktiv ? 1 : sanft(teil(k, stapel ? 0.14 : 0.04, stapel ? 0.66 : 0.6));
-      var it = 1;
-      if (intro < 1) { it = intro = clamp(((now || performance.now()) - t0) / 2000, 0, 1); }
+      var it = 1, tn = now || performance.now();
+      if (intro < 1) { it = intro = clamp((tn - t0) / 2000, 0, 1); }
+      /* Ruhezustand am PC: nach dem Einfallen öffnet sich der Boden leicht und die Beschriftungen erscheinen (70 %),
+         damit schon der erste Bildschirm sagt, was der Block zeigt. Beim Scrollen geht es von dort aus weiter. */
+      if (ruhe < 1) ruhe = clamp((tn - t0 - 1700) / 1100, 0, 1);
+      var rr = stapel || ruhigAktiv ? 0 : sanft(ruhe);
+      var e = ruhigAktiv ? 1 : Math.max(sanft(teil(k, stapel ? 0.14 : 0.04, stapel ? 0.66 : 0.6)), 0.14 * rr);
       /* Schichten: unten zuerst, jede fällt von oben auf die darunter */
       lagen.forEach(function (el, i) {
         var j = n - 1 - i, d = aus((it * (n + 1.4) - j) / 1.7);
@@ -4769,22 +4800,45 @@
         text.style.visibility = tf >= 1 ? 'hidden' : '';
       }
       if (scroll) scroll.style.opacity = (1 - teil(k, 0, 0.06)).toFixed(3);
-      beschriften(e);
-      if (intro < 1 || Math.abs(mx - zx) > 0.002 || Math.abs(my - zy) > 0.002) raf = requestAnimationFrame(zeichnen);
+      beschriften(e, rr);
+      quelleZeichnen(k, y);
+      if (intro < 1 || ruhe < 1 || Math.abs(mx - zx) > 0.002 || Math.abs(my - zy) > 0.002) raf = requestAnimationFrame(zeichnen);
     }
-    function beschriften(e) {
+    function quelleZeichnen(k, sy) {
+      if (!qOk) return;
+      var L = strangLage, pr = ruhigAktiv ? 1 : sanft(teil(k, 0.5, 0.88));
+      if (!L || L.klein) pr = 0;
+      /* Höhe der Leitung: unter dem Boden, mit Abstand zum Text, über dem Planrahmen und nicht durch den Plankopf */
+      var yr = clamp(blockUnten + 34, textUnten + 30, buehneH - 40), r = 7, xs = [X0 - 3, X0 + 3], xe = [L ? L.x1 : 0, L ? L.x2 : 0];
+      if (kopfQ && X0 + 12 > kopfQ.l) yr = Math.min(yr, kopfQ.t - 22);
+      /* Vorlauf und Rücklauf nur anschreiben, wenn zwischen Text und Planrahmen genug Luft ist */
+      var schrift = yr - textUnten >= 40 && yr + 30 <= buehneH - 12 ? sanft(teil(pr, 0.8, 1)) : 0;
+      qText.forEach(function (t) { t.style.opacity = schrift.toFixed(3); });
+      qWeg.forEach(function (p) { p.style.strokeDashoffset = (1 - pr).toFixed(4); });
+      if (!pr) return;
+      qWeg.forEach(function (p, i) {
+        var x = xs[i], y = yr + i * 6, z = xe[i];
+        p.setAttribute('d', 'M' + x.toFixed(1) + ' ' + sy.toFixed(1) + 'V' + (y - r).toFixed(1) + 'Q' + x.toFixed(1) + ' ' + y.toFixed(1) + ' ' + (x - r).toFixed(1) + ' ' + y.toFixed(1) +
+          'H' + (z + r) + 'Q' + z + ' ' + y.toFixed(1) + ' ' + z + ' ' + (y + r).toFixed(1) + 'V' + buehneH);
+      });
+      qText[0].setAttribute('x', L.x2 + 18); qText[0].setAttribute('y', (yr - 8).toFixed(1));
+      qText[1].setAttribute('x', L.x2 + 18); qText[1].setAttribute('y', (yr + 6 + 18).toFixed(1));
+    }
+    function beschriften(e, rr) {
       var br = buehne.getBoundingClientRect(), rechts = -1e9, P = [];
       lagen.forEach(function (el, i) {
         var a = el.querySelector('.sch__anker').getBoundingClientRect();
         P[i] = { x: a.left + a.width / 2 - br.left, y: a.top + a.height / 2 - br.top };
         var o = el.children[0].getBoundingClientRect();
         rechts = Math.max(rechts, o.right - br.left);
+        if (i === n - 1 && qOk) blockUnten = Math.max(el.children[1].getBoundingClientRect().bottom, el.children[2].getBoundingClientRect().bottom) - br.top;
       });
       /* PC: Titel und Text neben dem Boden. Handy: nur die Nummer am Boden, Titel und Text in der Tabelle unten */
       var ziel = stapel ? nummern : marken, vw = br.width, lx = rechts + (stapel ? 12 : 44), tp = [], hs = [], off = [], lw = 0;
       /* tp: Oberkante jeder Beschriftung; die Linie trifft beim PC die Titelzeile, am Handy die Mitte der Nummer */
       ziel.forEach(function (m, i) { hs[i] = m.offsetHeight; off[i] = stapel ? hs[i] / 2 : 11; tp[i] = P[i].y - off[i]; lw = Math.max(lw, m.offsetWidth); });
       if (lx + lw > vw - 8) lx = Math.max(rechts - 24, vw - 8 - lw);
+      if (!stapel && rahmenR && lx + lw > rahmenR - 10) lx = Math.max(rechts + 16, rahmenR - 10 - lw);
       var abst = stapel ? 4 : 16;
       for (var i = 1; i < n; i++) tp[i] = Math.max(tp[i], tp[i - 1] + hs[i - 1] + abst);
       var unten = br.height - 24;
@@ -4796,7 +4850,9 @@
       }
       var ys = tp.map(function (t, i) { return t + off[i]; });
       ziel.forEach(function (m, i) {
-        var o = sanft(teil(e, 0.22 + i * 0.1, 0.42 + i * 0.1));
+        /* oS: beim Scrollen, oR: Ruhezustand (eine Beschriftung nach der anderen, Linie ganz, Text 70 %) */
+        var oS = sanft(teil(e, 0.22 + i * 0.1, 0.42 + i * 0.1)), oR = 0.7 * sanft(clamp((rr || 0) * 1.6 - i * 0.15, 0, 1));
+        var o = Math.max(oS, oR), oL = Math.max(oS, oR / 0.7);
         var top = tp[i];
         m.style.transform = 'translate3d(' + lx.toFixed(1) + 'px,' + top.toFixed(1) + 'px,0)';
         m.style.opacity = o.toFixed(3);
@@ -4804,9 +4860,9 @@
         if (i === n - 1) legende.style.setProperty('--hw-o', o.toFixed(3));
         var L = linien[i], ly = ys[i];
         L.p.setAttribute('d', 'M' + P[i].x.toFixed(1) + ' ' + P[i].y.toFixed(1) + 'L' + (lx - (stapel ? 8 : 16)).toFixed(1) + ' ' + ly.toFixed(1) + 'L' + (lx - 4).toFixed(1) + ' ' + ly.toFixed(1));
-        L.p.style.strokeDashoffset = (1 - o).toFixed(3);
+        L.p.style.strokeDashoffset = (1 - oL).toFixed(3);
         L.c.setAttribute('cx', P[i].x.toFixed(1)); L.c.setAttribute('cy', P[i].y.toFixed(1));
-        L.c.style.opacity = o.toFixed(3);
+        L.c.style.opacity = oL.toFixed(3);
       });
     }
     function los() { if (!raf) raf = requestAnimationFrame(zeichnen); }
@@ -4818,6 +4874,7 @@
     }
     on(W, 'scroll', function () { if (!ruhigAktiv) los(); }, { passive: true });
     on(W, 'resize', an);
+    on(W, 'adera:strang', los);
     ruhigAn(an);
     if (W.matchMedia && W.matchMedia('(pointer: fine)').matches) {
       on(buehne, 'pointermove', function (ev) {
@@ -4832,7 +4889,7 @@
     /* Tastatur: Fokus im Text, solange er am Handy weggescrollt ist: zurück an den Anfang */
     on(text, 'focusin', function () { if (stapel && !ruhigAktiv && text.style.visibility === 'hidden') W.scrollTo({ top: sec.getBoundingClientRect().top + W.scrollY, behavior: 'instant' }); });
     messen();
-    if (!ruhigAktiv && sec.getBoundingClientRect().top > -20) { intro = 0; t0 = performance.now(); }
+    if (!ruhigAktiv && sec.getBoundingClientRect().top > -20) { intro = 0; ruhe = 0; t0 = performance.now(); }
     zeichnen();
   }
 
@@ -5713,6 +5770,20 @@
       if (fein) on(x, 'mouseenter', function () { setze(k); });
       on(x, 'focusin', function () { setze(k); });
     });
+    /* PC: der quadratische Rahmen steht senkrecht in der Mitte (CSS braucht seine Höhe) */
+    var media = sec.querySelector('.leist__media');
+    function hoehe() { if (media && media.offsetHeight) media.style.setProperty('--lm-h', media.offsetHeight + 'px'); }
+    hoehe();
+    on(W, 'resize', hoehe);
+    /* Handy und Tablet: das Planblatt zeichnet sich, sobald die Karte ins Bild kommt (nicht erst in der Mitte) */
+    var plaene = [].slice.call(sec.querySelectorAll('.leist__bild-m--plan'));
+    if (plaene.length && 'IntersectionObserver' in W) {
+      var io2 = new IntersectionObserver(function (en) {
+        en.forEach(function (e) { if (e.isIntersecting) { e.target.classList.add('is-zu-sehen'); io2.unobserve(e.target); } });
+      }, { threshold: 0.2 });
+      plaene.forEach(function (f) { io2.observe(f); });
+      offs.push(function () { io2.disconnect(); });
+    } else plaene.forEach(function (f) { f.classList.add('is-zu-sehen'); });
   }
 
   /* ---------- Planblätter (Karte «Planung», Haustechnik) ----------
@@ -5860,6 +5931,8 @@
     if (!st) return docOben(el);
     return docOben(sec) + (el.getBoundingClientRect().top - st.getBoundingClientRect().top);
   }
+  /* Lage der zwei Leitungen (x), für die Leitungen im Startbereich (initSchichten) */
+  var strangLage = null;
   function initStrang() {
     if (PAGE !== 'haustechnik' || PREVIEW) return;
     var main = D.getElementById('inhalt');
@@ -5884,8 +5957,11 @@
       var rand = Math.round(docLinks(anker[0].el)), klein = rand < 76;
       var x1 = klein ? Math.max(4, Math.round(rand * 0.22)) : rand - 58, x2 = x1 + (klein ? 5 : 11);
       var nx = rand - (klein ? 6 : 15), r = klein ? 2.5 : 5;
+      strangLage = { x1: x1, x2: x2, klein: klein };
+      /* Bodenaufbau am PC: die Leitungen kommen aus dem Startbereich, der Strang beginnt nahtlos an dessen Unterkante */
+      var ausBoden = !!eb && !klein && eb.classList.contains('sch--quelle');
       /* Einblick: die Leitungen beginnen erst unter dem Startbereich */
-      var y0 = startK ? docOben(startK) + startK.offsetHeight / 2 - oben : eb ? docOben(eb) + eb.offsetHeight - oben + 24 : 24;
+      var y0 = startK ? docOben(startK) + startK.offsetHeight / 2 - oben : eb ? docOben(eb) + eb.offsetHeight - oben + (ausBoden ? 0 : 24) : 24;
       var ys = anker.map(function (a) { return Math.round(ruheOben(a.el, a.sec) + a.el.offsetHeight / 2 - oben); });
       var yEnde = ys[ys.length - 1];
       if (!(yEnde > y0)) return;
@@ -5902,7 +5978,7 @@
       });
       svg.appendChild(basis); svg.appendChild(voll);
       /* Anfang: zwei Punkte auf der Höhe des Titels oben */
-      [[x1, 'kalt'], [x2, 'warm']].forEach(function (p) { svg.appendChild(svgEl('circle', { 'class': 'strang__anfang strang--' + p[1], cx: p[0], cy: y0, r: klein ? 1.8 : 2.6 })); });
+      if (!ausBoden) [[x1, 'kalt'], [x2, 'warm']].forEach(function (p) { svg.appendChild(svgEl('circle', { 'class': 'strang__anfang strang--' + p[1], cx: p[0], cy: y0, r: klein ? 1.8 : 2.6 })); });
       ys.forEach(function (y, k) {
         var warm = k % 2 === 0, xs = warm ? x2 : x1, art = warm ? 'warm' : 'kalt';
         var d = warm ? 'M' + x2 + ' ' + y + 'H' + nx : 'M' + x1 + ' ' + y + 'H' + (x2 - r) + 'a' + r + ' ' + r + ' 0 0 1 ' + (2 * r) + ' 0H' + nx;
@@ -5920,6 +5996,7 @@
       front = REDUCED ? H : Math.min(front, H);
       zielSetzen();
       zeichnen(true);
+      W.dispatchEvent(new Event('adera:strang'));
     }
     function zielSetzen() { ziel = REDUCED ? H : Math.max(0, Math.min(H, W.scrollY + (W.innerHeight || 800) * 0.62 - oben)); }
     function zeichnen(sofort) {
@@ -5949,6 +6026,7 @@
       offs.push(function () { ro.disconnect(); });
     }
     offs.push(function () {
+      strangLage = null;
       clearTimeout(warte); if (raf) cancelAnimationFrame(raf);
       punkte.forEach(function (p) { p.sec.classList.remove('is-angeschlossen'); });
     });

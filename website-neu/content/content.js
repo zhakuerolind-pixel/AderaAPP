@@ -103,7 +103,7 @@ window.ADERA_CONTENT = {
       },
       "schichten": {
         "planname": "Bodenaufbau mit Bodenheizung",
-        "hinweis": "Beispiel, nicht massstäblich. Rohdecke, Bodenheizung und Belag aus eigenen Fotos.",
+        "hinweis": "Beispiel, nicht massstäblich. Rohdecke, Bodenheizung und Belag aus eigenen Fotos, Unterlagsboden und Dämmung gezeichnet.",
         "liste": [
           { "titel": "Belag", "text": "Platten, verklebt", "bild": "assets/schichten/belag-1000.jpg", "art": "belag" },
           { "titel": "Unterlagsboden", "text": "Zement, ca. 70 mm, mit Dehnfugen", "bild": "assets/schichten/unterlagsboden-1000.jpg", "art": "unterlagsboden" },
@@ -205,19 +205,11 @@ window.ADERA_CONTENT = {
       "text": "Leitungen in Decken und Wänden verschwinden im Beton. Darum legen wir sie nach Plan und kontrollieren sie, bevor betoniert wird. Alle Fotos stammen von unseren Baustellen.",
       "liste": [
         {
-          "bild": "assets/img/rohbau-decke-fruehling-1200.jpg",
+          "bild": "assets/img/rohbau-decke-verteiler-1200.jpg",
           "format": "quer",
           "titel": "Decke vor dem Betonieren",
           "text": "Armierung, Leitungen und Einlagen liegen, danach kommt der Beton.",
-          "alt": "Betondecke mit Armierung und vielen blauen Leitungen vor dem Betonieren",
-          "hinweis": ""
-        },
-        {
-          "bild": "assets/img/rohbau-lueftung-verteiler-1200.jpg",
-          "format": "hoch",
-          "titel": "Lüftung in der Decke",
-          "text": "Verteiler und Leitungen der Lüftung, eingelegt vor dem Betonieren.",
-          "alt": "Zwei Lüftungsverteiler aus Blech mit blauen Lüftungsleitungen auf der Schalung",
+          "alt": "Decke vor dem Betonieren mit Armierung, zwei Lüftungsverteilern aus Blech und vielen blauen Lüftungsleitungen",
           "hinweis": ""
         },
         {
@@ -245,14 +237,6 @@ window.ADERA_CONTENT = {
           "hinweis": ""
         },
         {
-          "bild": "assets/img/heizraum-v3-1200.jpg",
-          "format": "hoch",
-          "titel": "Heizungsraum",
-          "text": "Speicher, Ausdehnungsgefäss und gedämmte Leitungen.",
-          "alt": "Heizungsraum mit zwei Speichern, blauem Ausdehnungsgefäss und gedämmten Leitungen",
-          "hinweis": ""
-        },
-        {
           "bild": "assets/img/bad-marmor-schwarz-v2-1200.jpg",
           "format": "hoch",
           "titel": "Fertig",
@@ -265,8 +249,8 @@ window.ADERA_CONTENT = {
     "wand": {
       "aktiv": true,
       "kicker": "Hinter der Wand",
-      "titel": "Was man im Bad nicht sieht.",
-      "text": "Ein fertiges Bad aus einem unserer Projekte. Unter der Lupe sehen Sie, was hinter den Platten steckt: Kalt- und Warmwasser, Abwasser, Spülkasten und Lüftung. Genau das planen und montieren wir.",
+      "titel": "Was in der Wand steckt.",
+      "text": "Ein fertiges Bad aus einem unserer Projekte. Unter der Lupe sehen Sie schematisch, was hinter den Platten liegt: Kalt- und Warmwasser, Abwasser, Spülkasten und Lüftung. Das planen und montieren wir.",
       "knopf": "Wand öffnen",
       "knopfZu": "Wand schliessen",
       "alt": "Fertiges Bad mit Lavabo, Wand-WC und bodenebener Dusche",
@@ -289,12 +273,12 @@ window.ADERA_CONTENT = {
       "titel": "Drei Gewerke aus einem Betrieb.",
       "text": "Sie können Heizung, Lüftung und Sanitär zusammen bei uns in Auftrag geben. Die Arbeiten stimmen wir aufeinander ab.",
       "liste": [
-        { "icon": "heizung", "titel": "Heizung und Wärmepumpen", "text": "Bevor wir eine Öl- oder Gasheizung durch eine Wärmepumpe ersetzen, bestimmen wir die nötige Heizleistung. In Neubauten installieren wir die ganze Heizung.", "thema": "Heizung oder Wärmepumpe", "bild": "assets/img/karte-heizung-waermepumpen-900.jpg", "alt": "Zwei Wärmepumpen-Aussengeräte auf einem Betonsockel vor der Hausfassade", "hinweis": "" },
-        { "icon": "lueftung", "titel": "Lüftung", "text": "Wir installieren Komfortlüftungen in Wohnungen und Einfamilienhäusern und planen Lüftungsanlagen für Gewerbebauten. Bestehende Anlagen warten wir ebenfalls.", "thema": "Lüftung", "bild": "assets/img/karte-lueftung-gitter-900.jpg", "alt": "Weisses Lüftungsgitter an einer hellen Wand", "hinweis": "" },
-        { "icon": "sanitaer", "titel": "Sanitär", "text": "Wir verlegen im Neubau Trinkwasser- und Abwasserleitungen und montieren WC, Lavabo und Dusche. Alte Leitungen ersetzen wir auch in bewohnten Häusern.", "thema": "Sanitär", "bild": "assets/img/karte-sanitaer-wc-900.jpg", "alt": "Schwarzes Dusch-WC vor einer Wand in Travertinoptik, darüber eine schwarze Betätigungsplatte", "hinweis": "" },
-        { "icon": "bad", "titel": "Badumbau", "text": "Wir übernehmen die Sanitärarbeiten beim Umbau Ihres Bads. Auf Wunsch koordinieren wir den ganzen Umbau mit Plattenleger, Elektriker und Maler.", "thema": "Badumbau", "bild": "assets/img/karte-badumbau-eiche-900.jpg", "alt": "Helles Bad mit bodenebener Dusche, Wand-WC und Waschtisch aus hellem Holz", "hinweis": "" },
-        { "icon": "planung", "titel": "Planung", "text": "Wir planen Heizung, Lüftung und Sanitär für Neu- und Umbauten: Ausführungspläne, Schemas, Kanalisationspläne und das Sanitärschema für die Bewilligung. Die Arbeiten können wir danach selbst ausführen.", "thema": "Planung", "bild": "", "alt": "", "hinweis": "" },
-        { "icon": "service", "titel": "Service und Wartung", "text": "Wir warten Heizungen und Lüftungsanlagen und beheben Störungen. Zudem reparieren wir Armaturen und Spülkästen.", "thema": "Störung oder Reparatur", "bild": "assets/img/karte-service-technikraum-900.jpg", "alt": "Technikraum mit Speicher, Ausdehnungsgefäss, gedämmten Leitungen und Wärmeerzeuger", "hinweis": "" }
+        { "icon": "heizung", "titel": "Heizung und Wärmepumpen", "text": "Bevor wir eine Öl- oder Gasheizung durch eine Wärmepumpe ersetzen, bestimmen wir die nötige Heizleistung. In Neubauten installieren wir die ganze Heizung.", "thema": "Heizung oder Wärmepumpe", "bild": "assets/img/karte-heizung-waermepumpen-900.jpg", "alt": "Zwei Wärmepumpen-Aussengeräte auf einem Betonsockel vor der Hausfassade", "bildtext": "Wärmepumpen vor dem Haus", "hinweis": "" },
+        { "icon": "lueftung", "titel": "Lüftung", "text": "Wir installieren Komfortlüftungen in Wohnungen und Einfamilienhäusern und planen Lüftungsanlagen für Gewerbebauten. Bestehende Anlagen warten wir ebenfalls.", "thema": "Lüftung", "bild": "assets/img/rohbau-lueftung-verteiler-900.jpg", "alt": "Zwei Lüftungsverteiler aus Blech mit blauen Lüftungsleitungen auf der Schalung, vor dem Betonieren", "bildtext": "Lüftungsverteiler im Rohbau", "hinweis": "" },
+        { "icon": "sanitaer", "titel": "Sanitär", "text": "Wir verlegen im Neubau Trinkwasser- und Abwasserleitungen und montieren WC, Lavabo und Dusche. Alte Leitungen ersetzen wir auch in bewohnten Häusern.", "thema": "Sanitär", "bild": "assets/img/karte-sanitaer-wc-900.jpg", "alt": "Schwarzes Dusch-WC vor einer Wand in Travertinoptik, darüber eine schwarze Betätigungsplatte", "bildtext": "Dusch-WC in Schwarz", "hinweis": "" },
+        { "icon": "bad", "titel": "Badumbau", "text": "Wir übernehmen die Sanitärarbeiten beim Umbau Ihres Bads. Auf Wunsch koordinieren wir den ganzen Umbau mit Plattenleger, Elektriker und Maler.", "thema": "Badumbau", "bild": "assets/img/karte-badumbau-eiche-900.jpg", "alt": "Helles Bad mit bodenebener Dusche, Wand-WC und Waschtisch aus hellem Holz", "bildtext": "Bad mit bodenebener Dusche", "hinweis": "" },
+        { "icon": "planung", "titel": "Planung", "text": "Wir planen Heizung, Lüftung und Sanitär für Neu- und Umbauten: Ausführungspläne, Schemas, Kanalisationspläne und das Sanitärschema für die Bewilligung. Die Arbeiten können wir danach selbst ausführen.", "thema": "Planung", "bild": "", "alt": "", "bildtext": "", "hinweis": "Beispielprojekt" },
+        { "icon": "service", "titel": "Service und Wartung", "text": "Wir warten Heizungen und Lüftungsanlagen und beheben Störungen. Zudem reparieren wir Armaturen und Spülkästen.", "thema": "Störung oder Reparatur", "bild": "assets/img/karte-service-technikraum-900.jpg", "alt": "Technikraum mit Speicher, Ausdehnungsgefäss, gedämmten Leitungen und Wärmeerzeuger", "bildtext": "Technikraum", "hinweis": "" }
       ]
     },
     "band": {
@@ -322,11 +306,12 @@ window.ADERA_CONTENT = {
     },
     "werte": {
       "aktiv": true,
+      "kicker": "Arbeitsweise",
       "titel": "So arbeiten wir.",
       "liste": [
-        { "titel": "Klare Offerten", "text": "In der Offerte steht, was wir machen und was es kostet. Was Sie nicht brauchen, bieten wir nicht an." },
-        { "titel": "Vor der Übergabe kontrolliert", "text": "Bevor wir eine Anlage übergeben, prüfen wir Dichtheit, Funktion und Einstellungen." },
-        { "titel": "Service nach dem Einbau", "text": "Was wir einbauen, warten wir auch. Bei einer Störung kennen wir die Anlage bereits." }
+        { "titel": "Klare Offerten", "text": "In der Offerte steht, was wir machen und was es kostet. Was Sie nicht brauchen, bieten wir nicht an.", "bild": "assets/img/rohbau-decke-fruehling-1200.jpg", "alt": "Decke vor dem Betonieren mit Armierung und vielen blauen Leitungen, dahinter eine Wiese mit blühenden Bäumen", "bildtext": "Leitungen in der Decke", "fokus": "38% 60%" },
+        { "titel": "Vor der Übergabe kontrolliert", "text": "Bevor wir eine Anlage übergeben, prüfen wir Dichtheit, Funktion und Einstellungen.", "bild": "assets/img/wanne-ecke-hell-v2-1200.jpg", "alt": "Freistehende Wanne mit Standarmatur in der Ecke eines Bads unter der Dachschräge, vorne ein Waschtisch aus Holz", "bildtext": "Bad vor der Übergabe", "fokus": "50% 66%" },
+        { "titel": "Service nach dem Einbau", "text": "Was wir einbauen, warten wir auch. Bei einer Störung kennen wir die Anlage bereits.", "bild": "assets/img/heizraum-v3-1200.jpg", "alt": "Heizungsraum mit zwei Speichern, blauem Ausdehnungsgefäss und gedämmten Leitungen", "bildtext": "Heizungsraum", "fokus": "50% 42%" }
       ]
     },
     "team": {
@@ -347,8 +332,8 @@ window.ADERA_CONTENT = {
         "zeilen": [
           { "titel": "Firma", "wert": "Adera Partner GmbH" },
           { "titel": "Gegründet", "wert": "Januar 2022" },
-          { "titel": "Sitz", "wert": "Industriestrasse 107, 8957 Spreitenbach" },
-          { "titel": "Gewerke", "wert": "Heizung, Lüftung, Sanitär, Planung, Service" },
+          { "titel": "Adresse", "wert": "Industriestrasse 107, 8957 Spreitenbach" },
+          { "titel": "Leistungen", "wert": "Heizung, Lüftung, Sanitär, Planung, Service" },
           { "titel": "Verband", "wert": "Mitglied bei suissetec" },
           { "titel": "Ausbildung", "wert": "Lehrbetrieb" }
         ]
