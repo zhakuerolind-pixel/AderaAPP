@@ -1,1 +1,36 @@
 /* Adera Immobilien AG: Feinschliff nur für immobilien.html. Lädt nach auftritt.css. */
+
+/* ==========================================================================
+   Die ersten Sekunden (Startbereich «Einblick»)
+   ========================================================================== */
+/* Ein Raster: Vollbild-Elemente (Kopf, Wörter, Hinweise auf Vollbildern) stehen am Seitenrand (--gutter),
+   Inhalte im Container (--rand). Der Kopf geht darum über die ganze Breite. */
+[data-page="immobilien"] .hdr__in { max-width: none; }
+/* Der Startbereich beginnt oben unter dem Kopf (wie der Bodenaufbau bei Haustechnik): Ortszeile und «Scrollen» stehen
+   beim Laden im Bild, die Wörter sitzen in der Mitte der Fläche. */
+[data-page="immobilien"] .hero--eb { margin-top: calc(-1 * var(--header-h)); }
+[data-page="immobilien"] .eb { height: 240vh; height: 240svh; }
+@media (max-width: 760px) { [data-page="immobilien"] .eb { height: 220vh; height: 220svh; } }
+/* Bis das Foto da ist: seine Grundfarbe statt Hellgrau, dann blendet es weich ein */
+[data-page="immobilien"] .eb__foto { background: linear-gradient(#556d91, #3c4a60 55%, #24282f); }
+[data-page="immobilien"] .eb__foto img { transition: opacity .7s var(--ease-aus); }
+[data-page="immobilien"] .eb--laedt .eb__foto img { opacity: 0; }
+/* Auftritt beim Laden: die Wörter laufen zeilenweise ein, das Foto setzt sich, dann Legende und «Scrollen» */
+@media (prefers-reduced-motion: no-preference) {
+  [data-page="immobilien"] .eb:not(.eb--ruhig) .eb__worte > span { animation: im-zeile .9s var(--ease-aus) both; }
+  [data-page="immobilien"] .eb:not(.eb--ruhig) .eb__worte > span:nth-child(2) { animation-delay: 90ms; }
+  [data-page="immobilien"] .eb:not(.eb--ruhig) .eb__worte > span:nth-child(3) { animation-delay: 180ms; }
+  [data-page="immobilien"] .eb:not(.eb--ruhig) .eb__worte > span:nth-child(4) { animation-delay: 270ms; }
+  [data-page="immobilien"] .eb:not(.eb--ruhig) .eb__foto img { animation: im-setzen 1.8s var(--ease-aus) both; }
+  [data-page="immobilien"] .eb:not(.eb--ruhig) .eb__legende li { animation: im-zeile .7s var(--ease-aus) .5s both; }
+  [data-page="immobilien"] .eb:not(.eb--ruhig) .eb__legende li:nth-child(2) { animation-delay: .56s; }
+  [data-page="immobilien"] .eb:not(.eb--ruhig) .eb__legende li:nth-child(3) { animation-delay: .62s; }
+  [data-page="immobilien"] .eb:not(.eb--ruhig) .eb__legende li:nth-child(4) { animation-delay: .68s; }
+  [data-page="immobilien"] .eb:not(.eb--ruhig) .eb__legende li:nth-child(5) { animation-delay: .74s; }
+  [data-page="immobilien"] .eb:not(.eb--ruhig) .eb__legende li:nth-child(6) { animation-delay: .8s; }
+  [data-page="immobilien"] .eb:not(.eb--ruhig) .eb__legende li:nth-child(n+7) { animation-delay: .86s; }
+  [data-page="immobilien"] .eb:not(.eb--ruhig) .eb__ecke { animation: im-auf .8s var(--ease-aus) 1.2s both; }
+}
+@keyframes im-zeile { from { opacity: 0; translate: 0 18%; } }
+@keyframes im-setzen { from { scale: 1.06; } }
+@keyframes im-auf { from { opacity: 0; } }

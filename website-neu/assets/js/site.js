@@ -388,7 +388,7 @@
     /* Einblick (hero.effekt): grosse Wörter statt Startbild und Titel. Der Bau steht wie mit Startbild fest dahinter
        und beginnt im ersten Fenster. */
     if (seite && !fl && einblickOf(h)) return '<section class="hero hero--buehne hero--seite hero--startbild hero--eb" id="start" aria-labelledby="eb-titel">' +
-      heroEinblick(co, true) + phasen(co, k, co.story || {}, null, null, true, true) + '</section>';
+      heroEinblick(co, true) + phasen(co, k, co.story || {}, null, null, true, true, true) + '</section>';
     /* ganze Seite: Titel im Startbereich, der Bau steht fest dahinter (site.css «Ganze Seite») */
     if (seite) return vor + '<section class="hero hero--buehne hero--seite' + (sb ? ' hero--startbild' : '') + '" id="start">' + sb + auftakt +
       phasen(co, k, co.story || {}, null, null, true, !!sb) + '</section>';
@@ -747,7 +747,7 @@
     if (!g || g.indexOf(b.replace(/\.[a-z0-9]+$/i, '') + '-') !== 0) return '';
     return ' srcset="' + esc(b) + ' 1920w, ' + esc(g) + ' 2448w" sizes="(max-width: 819px) 100vw, (max-aspect-ratio: 3/2) 150vh, 100vw"';
   }
-  function phasen(co, s, story, nav, auftakt, seite, startbild) {
+  function phasen(co, s, story, nav, auftakt, seite, startbild, einblick) {
     story = story || s;
     /* Film zwischen den Bildern (Ordner mit film.json: aus werkzeuge/ki-medien.js filmteile oder Bilder einer Zeitraffer-Kamera) */
     var film = String(s.film || '').trim().replace(/\/+$/, '');
@@ -770,7 +770,7 @@
         /* Im Startbereich nur das erste Bild sofort (mit eigenem Startbild hat dieses den Vorrang), ohne Startbild die
            ersten zwei. Alle anderen lädt initPhasen erst nach der Seite und wenn der Ablauf in die Nähe kommt (data-src):
            in der festen Bühne gelten sonst alle Bilder als sichtbar und laden sofort mit. */
-        var spaeter = !((auftakt || seite) && (startbild ? i === 0 : i < 2));
+        var spaeter = !((auftakt || seite) && (startbild ? i === 0 && !einblick : i < 2));
         var laden = spaeter ? 'lazy' : (startbild ? 'eager" fetchpriority="low' : (i ? 'eager' : 'eager" fetchpriority="high'));
         var gf = grossFassung(p);
         /* Bild, das im Ablauf wiederkommt (z.B. «Verkauft» = Bild 1): im Raster ohne Bewegung nur einmal (site.css) */
@@ -4134,7 +4134,8 @@
             io2.disconnect();
             los();
           }, { rootMargin: '150% 0px' });
-          io2.observe(seite ? buehne : bereich);
+          /* ganze Seite: ab dem ersten Fenster (davor deckt der Startbereich die Bühne zu), sonst die Bühne */
+          io2.observe(seite ? (fenster[0] || buehne) : bereich);
           offs.push(function () { io2.disconnect(); });
         };
         if (D.readyState === 'complete') nachladen(); else on(W, 'load', nachladen);
@@ -4645,9 +4646,13 @@
     function messen() {
       worte.style.transform = 'none';
       passen();
-      var wr = worte.getBoundingClientRect(), ar = anker.getBoundingClientRect();
+      /* Lage des Ankers in der Zeile plus Lage der Zeile im Block (offsetLeft/-Top): stimmt auch, solange die Zeilen beim
+         Laden noch einlaufen (seite-immobilien.css, translate) */
+      var zeile = anker.parentNode; while (zeile.parentNode !== worte) zeile = zeile.parentNode;
+      var zr = zeile.getBoundingClientRect(), ar = anker.getBoundingClientRect();
       /* gerader Strich des Buchstabens: linkes Fünftel, auf halber Höhe der Grossbuchstaben */
-      ax = ar.left - wr.left + ar.width * (parseFloat(anker.getAttribute('data-st')) || 0.5); ay = ar.top - wr.top + ar.height * 0.56;
+      ax = zeile.offsetLeft - worte.offsetLeft + ar.left - zr.left + ar.width * (parseFloat(anker.getAttribute('data-st')) || 0.5);
+      ay = zeile.offsetTop - worte.offsetTop + ar.top - zr.top + ar.height * 0.56;
       worte.style.transformOrigin = ax.toFixed(1) + 'px ' + ay.toFixed(1) + 'px';
       var strich = Math.max(8, ar.width * 0.22);
       smax = clamp(Math.max(W.innerWidth, W.innerHeight) / strich * 1.25, 18, 90);
@@ -4656,17 +4661,17 @@
       raf = 0;
       var r = sec.getBoundingClientRect(), total = r.height - W.innerHeight;
       var k = total > 0 ? clamp(-r.top / total, 0, 1) : 1;
-      var z = sanft(teil(k, 0, 0.56));
+      var z = sanft(teil(k, 0.04, 0.5));
       var s = Math.exp(Math.log(smax) * z * z);
       /* Anker wandert dabei zur Mitte, damit der Strich den Bildschirm sicher füllt */
       var br = buehne.getBoundingClientRect(), wr0x = worte.offsetLeft, wr0y = worte.offsetTop;
       var dx = (br.width / 2 - (wr0x + ax)) * z, dy = (br.height / 2 - (wr0y + ay)) * z;
       worte.style.transform = 'translate3d(' + dx.toFixed(1) + 'px,' + dy.toFixed(1) + 'px,0) scale(' + s.toFixed(4) + ')';
-      maske.style.opacity = (1 - sanft(teil(k, 0.4, 0.6))).toFixed(3);
-      maske.style.visibility = k >= 0.6 ? 'hidden' : '';
+      maske.style.opacity = (1 - sanft(teil(k, 0.28, 0.46))).toFixed(3);
+      maske.style.visibility = k >= 0.46 ? 'hidden' : '';
       rand.style.opacity = (1 - teil(k, 0, 0.12)).toFixed(3);
       foto.style.transform = 'scale(' + (1.16 - 0.16 * sanft(teil(k, 0, 0.72))).toFixed(4) + ')';
-      var c = sanft(teil(k, 0.58, 0.8));
+      var c = sanft(teil(k, 0.5, 0.72));
       karte.style.opacity = c.toFixed(3);
       karte.style.transform = 'translate3d(0,' + ((1 - c) * 48).toFixed(1) + 'px,0)';
       karte.style.visibility = c <= 0 ? 'hidden' : 'visible';
@@ -4684,6 +4689,12 @@
         return;
       }
       aktiv = true; messen(); hinweisMessen(); zeichnen();
+    }
+    /* Foto weich einblenden, sobald es geladen ist; bis dahin die Grundfarbe des Fotos (seite-immobilien.css) */
+    if (foto && !(foto.complete && foto.naturalWidth)) {
+      sec.classList.add('eb--laedt');
+      var geladen = function () { sec.classList.remove('eb--laedt'); };
+      on(foto, 'load', geladen); on(foto, 'error', geladen);
     }
     on(W, 'scroll', function () {
       if (raf) return;
