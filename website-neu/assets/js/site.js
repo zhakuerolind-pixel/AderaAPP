@@ -2957,6 +2957,232 @@
       '</div></div></section>';
   }
 
+  /* ---------- Vom Plan zum Haus (immobilien.planhaus) ----------
+     Ein Modell in three.js (assets/js/planhaus3d.js, Quelle werkzeuge/haus3d/planhaus.js) zeigt beim Scrollen sechs Schritte:
+     Grundstück, Projektentwicklung, Bewilligung, Bau, fertig, verkauft. Am Schluss geht das Modell in das eigene Foto des Hauses
+     in Würenlingen über: Die Kamera steht dort, wo das Foto aufgenommen wurde. Das Modell ist ein Beispiel (Hinweis im Bild).
+     Ohne WebGL, mit «Bewegung reduzieren», wenn das Laden scheitert und in der Vorschau im Admin: dieselben Schritte als Knöpfe,
+     mit Bildern aus dem Modell (assets/planhaus/stufe-<n>-960.webp am Handy, -1600.webp am PC). */
+  var PH_BILDER = [
+    ['assets/planhaus/stufe-1-960.webp', 'assets/planhaus/stufe-1-1600.webp'],
+    ['assets/planhaus/stufe-2-960.webp', 'assets/planhaus/stufe-2-1600.webp'],
+    ['assets/planhaus/stufe-3-960.webp', 'assets/planhaus/stufe-3-1600.webp'],
+    ['assets/planhaus/stufe-4-960.webp', 'assets/planhaus/stufe-4-1600.webp'],
+    ['assets/planhaus/stufe-5-960.webp', 'assets/planhaus/stufe-5-1600.webp']
+  ];
+  var PH_ALT = [
+    'Modell, Schritt 1: Situationsplan von oben mit dem Grundstück, seinen Massen, der Strasse und den Umrissen der Nachbarhäuser.',
+    'Modell, Schritt 2: Das Grundstück schräg von oben, darauf der Grenzabstand, das Baufeld und der Umriss des geplanten Hauses.',
+    'Modell, Schritt 3: Stangen und Latten des Baugespanns zeigen die Umrisse und die Höhe des Hauses.',
+    'Modell, Schritt 4: Der Rohbau mit Untergeschoss, drei Geschossen und Attika, dahinter ein Baukran.',
+    'Modell, Schritt 5: Das fertige Haus mit Fenstern, verglastem Treppenhaus, Rasen und Bäumen im Licht am späten Nachmittag.'
+  ];
+  /* Haltepunkte im Modell (0 bis 6): dort steht die Kamera still. Beim Scrollen läuft das Modell von PH_VON bis PH_BIS. */
+  var PH_HALT = [0.84, 1.86, 2.86, 3.86, 4.86, 6], PH_VON = 0.08, PH_BIS = 6;
+  /* Bereich fehlt in älteren gespeicherten Inhalten: dann gilt, was content.js mitbringt */
+  function planhausOf(co) {
+    var P = co && co.planhaus;
+    if (P === undefined) { var d = W.ADERA_CONTENT && W.ADERA_CONTENT.immobilien; P = d && d.planhaus; }
+    return P && typeof P === 'object' ? P : null;
+  }
+  function planhaus(co) {
+    var P = planhausOf(co), S = P ? list(P.stufen).filter(function (x) { return String(x.titel || '').trim(); }) : [];
+    if (!P || !P.aktiv || S.length !== 6) return '';
+    var n = S.length, foto = String(P.foto || '').trim();
+    return '<section class="sec ph ph--3d" id="vom-plan-zum-haus" data-ph data-eigene-bewegung aria-labelledby="ph-titel">' +
+      '<div class="wrap">' + head(P, 'ph-titel') + '</div>' +
+      '<div class="ph__bahn"><div class="ph__buehne">' +
+        '<div class="ph__bild">' +
+          '<div class="ph__gl" aria-hidden="true"></div>' +
+          '<div class="ph__ersatz">' + PH_BILDER.map(function (b, i) {
+            return '<picture class="ph__eb' + (i ? '' : ' is-an') + '" data-ph-bild="' + i + '"><source media="(max-width: 760px)" srcset="' + b[0] + '" width="960" height="1200">' +
+              '<img src="' + b[1] + '" width="1600" height="1067" alt="' + esc(PH_ALT[i]) + '" loading="lazy" decoding="async"></picture>';
+          }).join('') + '</div>' +
+          (foto ? '<figure class="ph__foto" data-ph-foto><div class="ph__fotobox"><img src="' + esc(foto) + '" alt="' + esc(P.fotoAlt || '') + '" loading="lazy" decoding="async"></div>' +
+            (P.fotoHinweis ? '<span class="ph__tag">' + esc(P.fotoHinweis) + '</span>' : '') +
+            (P.fotoText ? '<figcaption>' + fakten(P.fotoText) + '</figcaption>' : '') + '</figure>' : '') +
+          (P.hinweis ? '<p class="ph__hinweis">' + esc(P.hinweis) + '</p>' : '') +
+        '</div>' +
+        '<div class="ph__unten">' +
+          '<ol class="ph__texte">' + S.map(function (x, i) {
+            return '<li class="ph__text' + (i ? '' : ' is-an') + '" data-ph-text="' + i + '"><p class="ph__kz"><b>' + pad(i + 1) + '</b><span> / ' + pad(n) + '</span></p>' +
+              '<h3>' + esc(x.titel) + '</h3>' + (x.text ? '<p>' + esc(x.text) + '</p>' : '') +
+              (i === n - 1 && P.knopf ? '<a class="btn ph__knopf" href="#kontakt" tabindex="-1">' + esc(P.knopf) + icon('arrow') + '</a>' : '') + '</li>';
+          }).join('') + '</ol>' +
+          '<div class="ph__leiste" role="group" aria-label="' + esc(P.leisteLabel || 'Schritte') + '">' + S.map(function (x, i) {
+            return '<button type="button" class="ph__schritt" data-ph-i="' + i + '" aria-pressed="' + (i ? 'false' : 'true') + '" aria-label="' + esc(pad(i + 1) + ' ' + x.titel) + '">' +
+              '<i class="ph__lauf" aria-hidden="true"><i></i></i><span aria-hidden="true">' + pad(i + 1) + '</span><b aria-hidden="true">' + esc(x.titel).replace(/\B(entwicklung|bewilligung|vermietung|verwaltung)/gi, '&shy;$1') + '</b></button>';
+          }).join('') + '</div>' +
+        '</div>' +
+      '</div></div>' +
+    '</section>';
+  }
+
+  /* Vom Plan zum Haus: three.js wird erst geladen, wenn der Bereich etwa anderthalb Bildschirme entfernt ist */
+  var phLaden = null;
+  function ladePlanHaus() {
+    if (W.AderaPlanHaus) return Promise.resolve();
+    if (!phLaden) {
+      phLaden = new Promise(function (ok, nein) {
+        var s = D.createElement('script');
+        s.src = 'assets/js/planhaus3d.js';
+        s.async = true;
+        s.onload = function () { if (W.AderaPlanHaus) ok(); else { phLaden = null; nein(); } };
+        s.onerror = function () { phLaden = null; nein(); };
+        D.head.appendChild(s);
+      });
+    }
+    return phLaden;
+  }
+  /* WebGL 2 vorhanden? Der Prüf-Kontext wird gleich wieder freigegeben. */
+  function webgl2() {
+    if (!W.WebGL2RenderingContext) return false;
+    try {
+      var g = D.createElement('canvas').getContext('webgl2');
+      if (!g) return false;
+      var x = g.getExtension('WEBGL_lose_context');
+      if (x) x.loseContext();
+      return true;
+    } catch (e) { return false; }
+  }
+  function initPlanHaus() {
+    var sec = D.querySelector('[data-ph]');
+    if (!sec) return;
+    var bahn = sec.querySelector('.ph__bahn'), bild = sec.querySelector('.ph__bild'), gl = sec.querySelector('.ph__gl');
+    var foto = sec.querySelector('[data-ph-foto]'), unten = sec.querySelector('.ph__unten'), knopf = sec.querySelector('.ph__knopf');
+    var texte = [].slice.call(sec.querySelectorAll('[data-ph-text]')), schritte = [].slice.call(sec.querySelectorAll('[data-ph-i]'));
+    var laeufe = schritte.map(function (b) { return b.querySelector('.ph__lauf i'); }), ebs = [].slice.call(sec.querySelectorAll('[data-ph-bild]'));
+    var n = texte.length, api = null, tot = false, io = null, raf = 0, tLetzt = 0;
+    var modus = '3d', akt = -1, gewaehlt = 0, ziel = 0, t = 0, fr = null, alt = { w: -1, l: [] };
+    function ruhig() { return REDUCED || PREVIEW || !!(RUHIG && RUHIG.matches) || W.innerHeight < 300; }
+    function hdr() { return parseFloat(W.getComputedStyle(D.documentElement).getPropertyValue('--header-h')) || 70; }
+    /* Text, Knöpfe und (ohne Modell) Bild des Schritts */
+    function zeige(i) {
+      if (i === akt) return;
+      akt = i;
+      texte.forEach(function (li, j) { li.classList.toggle('is-an', j === i); });
+      schritte.forEach(function (b, j) { b.setAttribute('aria-pressed', String(j === i)); b.classList.toggle('is-vorbei', j < i); });
+      if (knopf) knopf.tabIndex = i === n - 1 ? 0 : -1;
+      if (modus === 'stufen') {
+        ebs.forEach(function (e, j) { e.classList.toggle('is-an', j === i); });
+        sec.classList.toggle('is-foto', i === n - 1);
+      }
+    }
+    /* Fläche fürs Modell: was die Texte unten (Handy quer: links) frei lassen */
+    function sicht() {
+      var b = bild.getBoundingClientRect(), u = unten.getBoundingClientRect(), o = Math.min(hdr() + 10, b.height * 0.18);
+      if (u.width < b.width * 0.6 && u.left - b.left < b.width * 0.2) {
+        var x = u.right - b.left + 8;
+        return { x: x, y: 10, w: Math.max(80, b.width - x - 10), h: Math.max(80, b.height - 20) };
+      }
+      return { x: 0, y: o, w: b.width, h: Math.max(80, u.top - b.top - o - 6) };
+    }
+    /* Rahmen fürs Foto am Schluss: quer 4:3, hoch 4:5 (dann mit dem Treppenhaus in der Mitte) */
+    function fotoRahmen() {
+      var s = sicht(), hoch = s.w < s.h * 0.95, ar = hoch ? 4 / 5 : 4 / 3;
+      var h = s.h * (hoch ? 0.96 : 0.92), w = h * ar;
+      if (w > s.w * (hoch ? 0.92 : 0.74)) { w = s.w * (hoch ? 0.92 : 0.74); h = w / ar; }
+      return { x: s.x + (s.w - w) / 2, y: s.y + (s.h - h) / 2, w: w, h: h, px: hoch ? 0.69 : 0.5, py: 0.5 };
+    }
+    function rahmenSetzen() {
+      if (!foto || modus !== '3d') return;
+      fr = fotoRahmen();
+      foto.style.cssText = 'left:' + fr.x.toFixed(1) + 'px;top:' + fr.y.toFixed(1) + 'px;width:' + fr.w.toFixed(1) + 'px;height:' + fr.h.toFixed(1) + 'px;';
+      var im = foto.querySelector('img');
+      if (im) im.style.objectPosition = (fr.px * 100) + '% ' + (fr.py * 100) + '%';
+      alt.w = -1;
+    }
+    /* Scrollen -> Stand im Modell: beim Hereinkommen zeichnet sich das Grundstück, dann klebt die Bühne */
+    function ausScroll() {
+      var r = bahn.getBoundingClientRect(), vh = W.innerHeight, total = r.height - vh;
+      if (r.top > 0) return PH_VON * clamp(1 - r.top / vh, 0, 1);
+      return PH_VON + (total > 0 ? clamp(-r.top / total, 0, 1) : 1) * (PH_BIS - PH_VON);
+    }
+    function zeichnen() {
+      if (api) api.setProgress(t);
+      zeige(clamp(Math.floor(t + 0.04), 0, n - 1));
+      laeufe.forEach(function (el, i) {
+        var k = Math.round(clamp(i === 0 ? (t - PH_VON) / (1 - PH_VON) : t - i, 0, 1) * 1000) / 1000;
+        if (el && alt.l[i] !== k) { el.style.transform = 'scaleX(' + k + ')'; alt.l[i] = k; }
+      });
+      if (foto) {
+        var w = clamp((t - 5.4) / 0.36, 0, 1);
+        w = Math.round(w * w * (3 - 2 * w) * 1000) / 1000;
+        if (w !== alt.w) {
+          alt.w = w;
+          foto.style.clipPath = w >= 1 ? 'none' : 'inset(0 ' + ((1 - w) * 100).toFixed(2) + '% 0 0)';
+          bild.style.setProperty('--ph-w', w);
+          sec.classList.toggle('is-foto', w > 0.001);
+          sec.classList.toggle('is-foto-da', w > 0.92);
+        }
+      }
+    }
+    function schritt(now) {
+      raf = 0;
+      var dt = Math.min(64, now - (tLetzt || now));
+      tLetzt = now;
+      var d = ziel - t;
+      t = Math.abs(d) < 0.0008 ? ziel : t + d * (1 - Math.exp(-dt / 110));
+      zeichnen();
+      if (t !== ziel) raf = requestAnimationFrame(schritt); else tLetzt = 0;
+    }
+    function scrollen() {
+      if (modus !== '3d') return;
+      ziel = ausScroll();
+      if (!raf) raf = requestAnimationFrame(schritt);
+    }
+    /* Ohne Modell: Schritte als Knöpfe, Bilder aus dem Modell, am Schluss das Foto */
+    function stufen() {
+      if (raf) { cancelAnimationFrame(raf); raf = 0; }
+      if (api) { api.destroy(); api = null; }
+      modus = 'stufen';
+      sec.classList.remove('ph--3d', 'is-bereit', 'is-foto-da');
+      sec.classList.add('ph--stufen');
+      if (foto) { foto.style.cssText = ''; var im = foto.querySelector('img'); if (im) im.style.objectPosition = ''; }
+      akt = -1;
+      zeige(gewaehlt);
+    }
+    function fehler() { if (!tot && modus === '3d') stufen(); }
+    function los() {
+      if (tot || modus !== '3d') return;
+      ladePlanHaus().then(function () {
+        if (tot || modus !== '3d') return;
+        try {
+          api = W.AderaPlanHaus.start(gl, { klein: W.innerWidth < 760 || W.innerHeight < 500, sicht: sicht, foto: function () { return fr || fotoRahmen(); }, onFehler: fehler });
+        } catch (e) { api = null; }
+        if (!api) return fehler();
+        api.setProgress(t);
+        sec.classList.add('is-bereit');
+      }, fehler);
+    }
+    on(sec, 'click', function (e) {
+      var b = e.target.closest('[data-ph-i]');
+      if (!b) return;
+      var i = +b.getAttribute('data-ph-i');
+      gewaehlt = i;
+      if (modus === 'stufen') { zeige(i); return; }
+      var r = bahn.getBoundingClientRect(), total = r.height - W.innerHeight;
+      var k = clamp((PH_HALT[i] - PH_VON) / (PH_BIS - PH_VON), 0, 1);
+      W.scrollTo({ top: Math.round(W.scrollY + r.top + k * total), behavior: 'smooth' });
+    });
+    /* ohne WebGL gleich die Schritte, damit die Seite später nicht springt */
+    if (ruhig() || !webgl2()) { stufen(); return; }
+    on(W, 'scroll', scrollen, { passive: true });
+    on(W, 'resize', function () { if (modus !== '3d') return; rahmenSetzen(); if (api) api.resize(); scrollen(); });
+    ruhigAn(function () { if (modus === '3d') stufen(); });
+    rahmenSetzen();
+    t = ziel = ausScroll();
+    zeichnen();
+    io = 'IntersectionObserver' in W ? new IntersectionObserver(function (en) {
+      if (!en.some(function (x) { return x.isIntersecting; })) return;
+      io.disconnect();
+      io = null;
+      los();
+    }, { rootMargin: '150% 0px' }) : null;
+    if (io) io.observe(sec); else los();
+    running.push({ destroy: function () { tot = true; if (io) io.disconnect(); if (raf) cancelAnimationFrame(raf); raf = 0; if (api) api.destroy(); api = null; } });
+  }
+
   /* ---------- Projekte (horizontal) ---------- */
   /* Haustechnik: Projektfotos. Immobilien: Referenzen. Pro Foto freiwillig ein Bildbeschrieb (alt), ein Hinweis
      im Bild (z.B. «Foto» oder «Visualisierung») und eine grosse Fassung für die Grossansicht (gross, gleicher
@@ -3247,7 +3473,7 @@
     /* Immobilien: zuerst das Ergebnis (Referenzen), dann die Zahlen, Klingnau im Zeitraffer mit der Zeitlinse, im ersten
        Fenster das Haus in Würenlingen und gleich danach sein Bauablauf in Fotos, dann Angebot, Werte, Band und Kontakt.
        Das Menü folgt derselben Reihenfolge (navItems). Haustechnik: Projektfotos nach dem Band. */
-    if (key === 'immobilien') return header(key, co) + '<main id="inhalt">' + hero(key, co) + ticker(co) + projects(co) + zahlen(co) + story(key, co) + zeitlinse(co) +
+    if (key === 'immobilien') return header(key, co) + '<main id="inhalt">' + hero(key, co) + ticker(co) + projects(co) + zahlen(co) + planhaus(co) + story(key, co) + zeitlinse(co) +
       objekt3d(co) + bauschritte(co) + services(co) + objects(co) + values(co) + band(co) + team(co) + jobs(co) + contact(key, co) + '</main>' + footer(key, co);
     return header(key, co) + '<main id="inhalt">' + hero(key, co) + ticker(co) + story(key, co) + rohbau(co) + zahlen(co) + services(co) + band(co) +
       wand(co) + projects(co) + values(co) + team(co) + jobs(co) + contact(key, co) + '</main>' + footer(key, co);
@@ -6262,6 +6488,7 @@
     initSchichten();
     initWand();
     initGrundriss();
+    initPlanHaus();
     initZeitlinse();
     initRohbau();
     initZahlen();
