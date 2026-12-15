@@ -294,8 +294,23 @@
         { href: PAGE === 'start' ? '#kontakt' : startOf('#kontakt'), t: 'Kontakt' }
       ];
     }
+    var ablauf = co.story && co.story.aktiv && (!heroKapitel(co) || restKapitel(co).length) ?
+      { href: '#ablauf', t: String(co.story.menu || '').trim() || (heroKapitel(co) && restKapitel(co).length === 1 ? kapitelName(restKapitel(co)[0], 0) : 'Ablauf') } : null;
+    /* Immobilien: in der Reihenfolge der Seite (companyPage) */
+    if (key === 'immobilien') {
+      var m = [];
+      if (co.projekte && co.projekte.aktiv && list(co.projekte.liste).length) m.push({ href: '#projekte', t: 'Referenzen' });
+      if (ablauf) m.push(ablauf);
+      if (co.objekt3d && co.objekt3d.aktiv && list(co.objekt3d.wohnungen).length) m.push({ href: '#wohnungen', t: 'Wohnungen' });
+      m.push({ href: '#angebot', t: 'Angebot' });
+      if (hatObjekte(co)) m.push({ href: '#objekte', t: 'Objekte' });
+      if (co.team && co.team.aktiv) m.push({ href: '#unternehmen', t: 'Unternehmen' });
+      if (co.jobs && co.jobs.aktiv) m.push({ href: '#jobs', t: 'Stellen' });
+      m.push({ href: '#kontakt', t: 'Kontakt' });
+      return m;
+    }
     var n = [{ href: '#angebot', t: 'Angebot' }];
-    if (co.story && co.story.aktiv && (!heroKapitel(co) || restKapitel(co).length)) n.push({ href: '#ablauf', t: String(co.story.menu || '').trim() || (heroKapitel(co) && restKapitel(co).length === 1 ? kapitelName(restKapitel(co)[0], 0) : 'Ablauf') });
+    if (ablauf) n.push(ablauf);
     if (key === 'immobilien' && co.objekt3d && co.objekt3d.aktiv && list(co.objekt3d.wohnungen).length) n.push({ href: '#wohnungen', t: 'Wohnungen' });
     if (co.projekte && co.projekte.aktiv && list(co.projekte.liste).length) n.push({ href: '#projekte', t: key === 'immobilien' ? 'Referenzen' : 'Projekte' });
     if (key === 'immobilien' && hatObjekte(co)) n.push({ href: '#objekte', t: 'Objekte' });
@@ -389,7 +404,7 @@
     /* Einblick (hero.effekt): grosse Wörter statt Startbild und Titel. Der Bau steht wie mit Startbild fest dahinter
        und beginnt im ersten Fenster. */
     if (seite && !fl && einblickOf(h)) return '<section class="hero hero--buehne hero--seite hero--startbild hero--eb" id="start" aria-labelledby="eb-titel">' +
-      heroEinblick(co, true) + phasen(co, k, co.story || {}, null, null, true, true) + '</section>';
+      heroEinblick(co, true) + phasen(co, k, co.story || {}, null, null, true, true, true) + '</section>';
     /* ganze Seite: Titel im Startbereich, der Bau steht fest dahinter (site.css «Ganze Seite») */
     if (seite) return vor + '<section class="hero hero--buehne hero--seite' + (sb ? ' hero--startbild' : '') + '" id="start">' + sb + auftakt +
       phasen(co, k, co.story || {}, null, null, true, !!sb) + '</section>';
@@ -752,7 +767,7 @@
     if (!g || g.indexOf(b.replace(/\.[a-z0-9]+$/i, '') + '-') !== 0) return '';
     return ' srcset="' + esc(b) + ' 1920w, ' + esc(g) + ' 2448w" sizes="(max-width: 819px) 100vw, (max-aspect-ratio: 3/2) 150vh, 100vw"';
   }
-  function phasen(co, s, story, nav, auftakt, seite, startbild) {
+  function phasen(co, s, story, nav, auftakt, seite, startbild, einblick) {
     story = story || s;
     /* Film zwischen den Bildern (Ordner mit film.json: aus werkzeuge/ki-medien.js filmteile oder Bilder einer Zeitraffer-Kamera) */
     var film = String(s.film || '').trim().replace(/\/+$/, '');
@@ -766,14 +781,16 @@
     var wahl = nav && nav.K.length > 1 ? '<div class="bau__kap" role="navigation" aria-label="Abläufe">' + nav.K.map(function (k, j) {
       return '<a href="#' + kapitelId(j) + '"' + (j === nav.i ? ' class="is-on" aria-current="true"' : '') + '>' + esc(kapitelName(k, j)) + '</a>';
     }).join('') + '</div>' : '';
+    /* Ganze Seite: Fenster nur vor diesen Abschnitten (kapitel.fenster, IDs wie «bauablauf»), sonst verteilt */
+    var vor = seite && Array.isArray(s.fenster) ? s.fenster.map(function (x) { return String(x || '').trim(); }).filter(function (x) { return /^[a-z][\w-]*$/i.test(x); }) : [];
     return '<div class="bau' + (auftakt ? ' bau--auftakt' : '') + (seite ? ' bau--seite' : '') + '" data-adera-bauablauf role="group" aria-label="' + esc((name ? 'Ablauf ' + name : String(s.name || '').trim() || 'Bauablauf') + ' in ' + n + ' Bildern') + '" style="--n:' + n + '"' +
-      (film ? ' data-film="' + esc(film) + '"' : '') + '>' +
+      (film ? ' data-film="' + esc(film) + '"' : '') + (vor.length ? ' data-fenster="' + esc(vor.join(' ')) + '"' : '') + '>' +
       '<div class="bau__buehne">' + wahl + '<div class="bau__kamera">' +
       items.map(function (p, i) {
         /* Im Startbereich nur das erste Bild sofort (mit eigenem Startbild hat dieses den Vorrang), ohne Startbild die
            ersten zwei. Alle anderen lädt initPhasen erst nach der Seite und wenn der Ablauf in die Nähe kommt (data-src):
            in der festen Bühne gelten sonst alle Bilder als sichtbar und laden sofort mit. */
-        var spaeter = !((auftakt || seite) && (startbild ? i === 0 : i < 2));
+        var spaeter = !((auftakt || seite) && (startbild ? i === 0 && !einblick : i < 2));
         var laden = spaeter ? 'lazy' : (startbild ? 'eager" fetchpriority="low' : (i ? 'eager' : 'eager" fetchpriority="high'));
         var gf = grossFassung(p);
         /* Bild, das im Ablauf wiederkommt (z.B. «Verkauft» = Bild 1): im Raster ohne Bewegung nur einmal (site.css) */
@@ -806,6 +823,11 @@
     var s = co.story || {};
     if (!s.aktiv) return '';
     var intro = '<div class="wrap story__intro">' + kicker(s.kicker) + '<h2>' + esc(s.titel) + '</h2>' + (s.text ? '<p class="lead">' + esc(s.text) + '</p>' : '') + '</div>';
+    /* Immobilien: zuerst das Ergebnis (titelbild, Standbild 4:3 neben dem Titel), dann der Zeitraffer. titelzeile in Mono darunter. */
+    var tb = String(s.titelbild || '').trim();
+    if (tb) intro = '<div class="wrap story__intro story__intro--bild"><div>' + kicker(s.kicker) + '<h2>' + esc(s.titel) + '</h2>' + (s.text ? '<p class="lead">' + esc(s.text) + '</p>' : '') +
+      (s.titelzeile ? '<p class="story__zeile">' + fakten(s.titelzeile) + '</p>' : '') + '</div>' +
+      '<figure class="story__titelbild"><img src="' + esc(tb) + '" alt="' + esc(s.titelbildAlt || '') + '" width="1600" height="1200" loading="lazy" decoding="async"></figure></div>';
     var hk = heroKapitel(co);
     var K = s.medium === 'phasen' ? kapitelOf(s).filter(function (k) { return k !== hk; }) : [];
     if (hk && !K.length) return '';
@@ -1043,9 +1065,10 @@
     if (!Z || !Z.aktiv || !String(Z.bild || '').trim() || !L.length) return '';
     var st = clamp(parseInt(Z.start, 10) || 0, 0, L.length - 1), b = String(Z.bild).trim(), fest = /\.(webp|jpe?g|png|avif)$/i.test(b);
     var monat = function (x, i, heute) {
-      var t = zlTeile(x.monat), inner = '<span>' + esc(t[0]) + '</span><small>' + esc(t[1]) + '</small>';
+      var t = zlTeile(x.monat), inner = '<span>' + esc(t[0]) + '</span> <small>' + esc(t[1]) + '</small>';
       if (heute) return '<span class="zl__m zl__m--heute" title="' + esc(x.monat || '') + '">' + inner + '</span>';
-      return '<button type="button" class="zl__m' + (i === st ? ' is-an' : '') + '" aria-pressed="' + (i === st ? 'true' : 'false') + '" aria-label="' + esc(x.monat || '') + '"' +
+      /* Name aus dem sichtbaren Text («Jul 25», WCAG 2.5.3), der ganze Monat als title */
+      return '<button type="button" class="zl__m' + (i === st ? ' is-an' : '') + '" aria-pressed="' + (i === st ? 'true' : 'false') + '" title="' + esc(x.monat || '') + '"' +
         ' data-bild="' + esc(String(x.bild).trim()) + '" data-monat="' + esc(x.monat || '') + '" data-text="' + esc(x.text || '') + '">' + inner + '</button>';
     };
     return '<section class="sec zl" id="zeitlinse" aria-labelledby="zl-titel"><div class="wrap">' +
@@ -2843,7 +2866,7 @@
     }).join('');
     var knoepfe = items.map(function (x, i) {
       return '<button type="button" class="gr__knopf' + (i ? '' : ' is-an') + '" data-i="' + i + '" aria-pressed="' + (i ? 'false' : 'true') + '" aria-controls="gr-text-' + i + '">' +
-        '<b>' + pad(i + 1) + '</b><span>' + esc(x.titel) + '</span></button>';
+        '<b>' + pad(i + 1) + '</b><span>' + trennWeich(x.titel) + '</span></button>';
     }).join('');
     return '<section class="sec gr-sec" id="angebot"><div class="wrap">' + head(L) +
       '<div class="gr" data-gr><figure class="gr__plan"><div class="gr__blatt">' + grundrissSvg() +
@@ -2893,15 +2916,44 @@
   }
 
   /* ---------- Band ---------- */
+  /* Situationsplan, Beispiel (band.zeichnung "situationsplan", Immobilien): Parzelle mit Strasse, Grenzabstand, Baufeld,
+     Gebäude und Baugespann. Zeichnet sich Schritt für Schritt, wenn der Band erscheint (initRein, seite-immobilien.css).
+     viewBox 600 × 420, ohne IDs, Muster und clipPaths. */
+  function situationsSvg() {
+    var L = function (d, k) { return '<path class="sp-l ' + k + '" pathLength="1" d="' + d + '"/>'; };
+    var T = function (x, y, t, k, a) { return '<text class="sp-t ' + k + '" x="' + x + '" y="' + y + '"' + (a ? ' text-anchor="' + a + '"' : '') + '>' + t + '</text>'; };
+    var innen = 'M106 102L468 78L508 300L128 316Z', haus = [[180, 130], [420, 130], [420, 280], [180, 280]];
+    return '<svg class="sp" viewBox="0 0 600 420" aria-hidden="true" focusable="false">' +
+      /* 1 Parzelle, Strasse, Nordpfeil, Massstab */
+      L('M0 372H600M0 408H600', 'sp1') + T(300, 394, 'Strasse', 'sp1 sp-t--leise', 'middle') +
+      L('M70 70L500 40L548 332L96 350Z', 'sp1') +
+      '<g class="sp1 sp-nord"><circle cx="556" cy="78" r="15"/><path d="M556 64l7 22l-7-5l-7 5z"/>' + T(556, 54, 'N', '', 'middle') + '</g>' +
+      L('M24 26H184M24 20V32M64 20V32M104 20V32M184 20V32', 'sp1') +
+      T(24, 46, '0', 'sp1', 'middle') + T(64, 46, '5', 'sp1', 'middle') + T(104, 46, '10', 'sp1', 'middle') + T(184, 46, '20 m', 'sp1', 'middle') +
+      /* 2 Grenzabstand mit Mass */
+      '<path class="sp2 sp-grenze" d="' + innen + '"/>' + L('M83 214H117M83 208V220M117 208V220', 'sp2') + T(100, 204, '4.00', 'sp2', 'middle') +
+      /* 3 Baufeld */
+      '<path class="sp3 sp-feld" d="' + innen + '"/>' +
+      /* 4 Gebäude */
+      L('M180 130H420V280H180Z', 'sp4 sp-haus') + T(300, 210, 'Neubau · 3 Geschosse', 'sp4', 'middle') +
+      /* 5 Baugespann: Profilstangen an den Ecken */
+      '<g class="sp5 sp-gespann">' + haus.map(function (q, i) {
+        var dx = i === 1 || i === 2 ? 12 : -12, dy = i < 2 ? -12 : 12;
+        return '<circle cx="' + q[0] + '" cy="' + q[1] + '" r="5"/><path d="M' + q[0] + ' ' + q[1] + 'l' + dx + ' ' + dy + '"/>';
+      }).join('') + '</g>' + T(194, 121, 'Baugespann', 'sp5', 'start') +
+      T(24, 356, 'Beispiel', 'sp1 sp-t--leise') + '</svg>';
+  }
   function band(co) {
     var b = co.band || {}, f = co.firma;
     if (!b.aktiv) return '';
-    var tel = b.ziel === 'telefon';
-    return '<section class="sec band" id="band" aria-label="' + esc(b.kicker || b.titel) + '"><div class="wrap"><div class="band__box">' +
+    var tel = b.ziel === 'telefon', thema = tel ? '' : String(b.thema || '').trim(), plan = b.zeichnung === 'situationsplan';
+    return '<section class="sec band' + (plan ? ' band--plan' : '') + '" id="band" aria-label="' + esc(b.kicker || b.titel) + '"><div class="wrap"><div class="band__box">' +
       '<div>' + (b.kicker ? '<p class="kicker">' + (tel ? '<span class="pulse" aria-hidden="true"></span>' : '') + esc(b.kicker) + '</p>' : '') +
       '<h2>' + esc(b.titel) + '</h2>' + (b.text ? '<p>' + esc(b.text) + '</p>' : '') + '</div>' +
       '<div class="band__act">' + (tel ? '<a class="band__tel" href="' + telHref(f.telefon) + '">' + icon('phone') + esc(f.telefon) + '</a>' : '') +
-      '<a class="btn" href="' + (tel ? telHref(f.telefon) : '#kontakt') + '">' + esc(b.button || 'Kontakt') + icon('arrow') + '</a></div>' +
+      /* Mit Thema direkt ins Formular, das Thema ist dort gewählt (wie «Anfrage stellen» im Angebot) */
+      '<a class="btn" href="' + (tel ? telHref(f.telefon) : thema ? '#formular' : '#kontakt') + '"' + (thema ? ' data-thema="' + esc(thema) + '"' : '') + '>' + esc(b.button || 'Kontakt') + icon('arrow') + '</a></div>' +
+      (plan ? '<figure class="band__plan">' + situationsSvg() + '<figcaption>Situationsplan, Beispiel</figcaption></figure>' : '') +
       '</div></div></section>';
   }
 
@@ -2924,18 +2976,31 @@
      Die Karte ist kein Knopf und hat kein data-lb, die Nummern der Grossansicht bleiben gleich. */
   function projektKarten(P) {
     var offen = list(P.gruppen).filter(function (g) { return String(g.name || '').trim(); }), nr = 0;
-    return function (x) {
+    var karte = function (g, ohne) {
+      var n = String(g.name).trim(), teile = String(g.fakten || '').split(/\s+·\s+/).filter(function (s) { return s.trim(); });
+      nr++;
+      return '<div class="hs__kapitel' + (ohne ? ' hs__kapitel--ohne' : '') + '" role="group" aria-label="' + esc(n) + '"><span class="hs__nr" aria-hidden="true">' + (nr < 10 ? '0' : '') + nr + '</span>' +
+        '<h3>' + esc(n) + '</h3>' + (teile.length ? '<ul class="hs__fakten">' + teile.map(function (s) { return '<li>' + esc(s.trim()) + '</li>'; }).join('') + '</ul>' : '') + '</div>';
+    };
+    var f = function (x) {
       var t = String(x.titel || '').trim();
       for (var k = 0; k < offen.length; k++) {
         var n = String(offen[k].name).trim();
         if (t !== n && t.indexOf(n + ' ') !== 0) continue;
-        var g = offen.splice(k, 1)[0], teile = String(g.fakten || '').split(/\s+·\s+/).filter(function (s) { return s.trim(); });
-        nr++;
-        return '<div class="hs__kapitel" role="group" aria-label="' + esc(n) + '"><span class="hs__nr" aria-hidden="true">' + (nr < 10 ? '0' : '') + nr + '</span>' +
-          '<h3>' + esc(n) + '</h3>' + (teile.length ? '<ul class="hs__fakten">' + teile.map(function (s) { return '<li>' + esc(s.trim()) + '</li>'; }).join('') + '</ul>' : '') + '</div>';
+        return karte(offen.splice(k, 1)[0]);
       }
       return '';
     };
+    /* Projekte ohne Foto (z.B. bewilligt und verkauft) stehen als Karte am Schluss der Reihe */
+    f.rest = function () { return offen.splice(0).map(function (g) { return karte(g, true); }).join(''); };
+    return f;
+  }
+  /* Text über den Referenzen: eine Zeile pro Projekt ergibt eine Faktenliste («Ort · Art · fertig 2024 · verkauft»),
+     ein Absatz bleibt ein Absatz. Dazu freiwillig ein Hinweis zu den Bildern (hinweis). */
+  function projektText(P) {
+    var z = String(P.text || '').split('\n').map(function (s) { return s.trim(); }).filter(Boolean), h = String(P.hinweis || '').trim();
+    return (z.length > 1 ? '<ul class="hs__liste">' + z.map(function (s) { return '<li>' + fakten(s) + '</li>'; }).join('') + '</ul>' :
+      z.length ? '<p class="lead">' + esc(z[0]) + '</p>' : '') + (h ? '<p class="hs__hinweis">' + esc(h) + '</p>' : '');
   }
   function projects(co) {
     var P = co.projekte || {}, items = list(P.liste).filter(function (x) { return x.bild; });
@@ -2944,7 +3009,7 @@
     var sizes = quer ? '(max-width: 700px) 88vw, (max-width: 1500px) 60vw, 960px' : '(max-width: 700px) 78vw, 30vw';
     return '<section class="hs' + (quer ? ' hs--quer' : '') + '" id="projekte"><div class="hs__sticky">' +
       '<div class="wrap"><div class="sec-head"><div>' + kicker(P.kicker) + '<h2>' + esc(P.titel) + '</h2></div>' +
-      '<div>' + (P.text ? '<p class="lead">' + esc(P.text) + '</p>' : '') +
+      '<div>' + projektText(P) +
       '<div class="hs__nav"><button type="button" data-hs="-1" aria-label="Zurück">' + icon('left') + '</button><button type="button" data-hs="1" aria-label="Weiter">' + icon('right') + '</button></div></div></div></div>' +
       '<div class="hs__row" tabindex="0" role="region" aria-label="' + esc(P.kicker || 'Projektfotos') + '">' + items.map(function (x, i) {
         var note = String(x.hinweis || '').trim();
@@ -2953,7 +3018,7 @@
         return karte(x) + '<button type="button" class="hs__item" data-lb="' + i + '">' + pic(x.bild, alt, sizes) +
           (note ? '<span class="hero__tag">' + esc(note) + '</span>' : '') +
           '<span class="hs__cap">' + fakten(x.titel) + '</span></button>';
-      }).join('') + '</div>' +
+      }).join('') + karte.rest() + '</div>' +
       '<div class="hs__bar" aria-hidden="true"><span></span></div>' +
       '</div></section>';
   }
@@ -3179,10 +3244,13 @@
      ====================================================================== */
   function companyPage(key) {
     var co = C[key];
-    /* Immobilien: Referenzen gleich nach den Zahlen, danach der Bauablauf in Fotos. Haustechnik: Projektfotos nach dem Band */
-    return header(key, co) + '<main id="inhalt">' + hero(key, co) + ticker(co) + story(key, co) + (key === 'immobilien' ? objekt3d(co) : '') + rohbau(co) + zahlen(co) +
-      (key === 'immobilien' ? projects(co) + zeitlinse(co) + bauschritte(co) : '') + services(co) + band(co) +
-      (key === 'haustechnik' ? wand(co) + projects(co) : objects(co)) + values(co) + team(co) + jobs(co) + contact(key, co) + '</main>' + footer(key, co);
+    /* Immobilien: zuerst das Ergebnis (Referenzen), dann die Zahlen, Klingnau im Zeitraffer mit der Zeitlinse, im ersten
+       Fenster das Haus in Würenlingen und gleich danach sein Bauablauf in Fotos, dann Angebot, Werte, Band und Kontakt.
+       Das Menü folgt derselben Reihenfolge (navItems). Haustechnik: Projektfotos nach dem Band. */
+    if (key === 'immobilien') return header(key, co) + '<main id="inhalt">' + hero(key, co) + ticker(co) + projects(co) + zahlen(co) + story(key, co) + zeitlinse(co) +
+      objekt3d(co) + bauschritte(co) + services(co) + objects(co) + values(co) + band(co) + team(co) + jobs(co) + contact(key, co) + '</main>' + footer(key, co);
+    return header(key, co) + '<main id="inhalt">' + hero(key, co) + ticker(co) + story(key, co) + rohbau(co) + zahlen(co) + services(co) + band(co) +
+      wand(co) + projects(co) + values(co) + team(co) + jobs(co) + contact(key, co) + '</main>' + footer(key, co);
   }
 
   function startPage() {
@@ -3966,15 +4034,20 @@
       /* So viele Schritte wie Bilder minus eins, verteilt auf die Lücken zwischen den Abschnitten.
          Vor dem ersten Abschnitt (Laufband) und vor der Fusszeile bleibt es zu. */
       function fensterSetzen(an) {
-        fenster.forEach(function (el) { el.style.marginTop = ''; });
+        fenster.forEach(function (el) { el.style.marginTop = ''; el.style.removeProperty('--fenster'); el.classList.remove('ist-fenster'); });
         fenster = [];
         if (!an) return;
         /* die Kamerafahrt am Anfang (#flug) deckt zwar zu, bekommt aber kein Fenster */
-        var L = deckel().filter(function (el) { return !el.classList.contains('ftr') && el.id !== 'flug'; }).slice(1), T = n - 1, S = L.length, k = [], i;
+        var L = deckel().filter(function (el) { return !el.classList.contains('ftr') && el.id !== 'flug'; }).slice(1), T = n - 1, S, k = [], i;
+        /* feste Stellen (data-fenster): nur vor diesen Abschnitten, die übrigen bleiben zu */
+        var vor = (bereich.getAttribute('data-fenster') || '').split(/\s+/).filter(Boolean);
+        if (vor.length) { var fest = L.filter(function (el) { return vor.indexOf(el.id) >= 0; }); if (fest.length) L = fest; }
+        S = L.length;
         if (!S || T < 1) return;
         for (i = 0; i < S; i++) k.push(T >= S ? Math.floor(T / S) + (i < T % S ? 1 : 0) : 0);
         if (T < S) for (i = 0; i < T; i++) k[Math.round((i + 1) * S / T) - 1] = 1;
-        L.forEach(function (el, j) { if (k[j]) { el.style.marginTop = (k[j] * FENSTER) + SVH; fenster.push(el); } });
+        /* ist-fenster und --fenster: für die Kante oben am Fenster (seite-immobilien.css) */
+        L.forEach(function (el, j) { if (k[j]) { el.style.marginTop = (k[j] * FENSTER) + SVH; el.style.setProperty('--fenster', (k[j] * FENSTER) + SVH); el.classList.add('ist-fenster'); fenster.push(el); } });
       }
       /* Tabelle: wie weit ist der Bau bei welcher Scroll-Position? Gezählt wird nur, was man vom Bau sieht
          (die Fenster). Im Startbereich steht der erste Schritt still. */
@@ -4136,7 +4209,8 @@
             io2.disconnect();
             los();
           }, { rootMargin: '150% 0px' });
-          io2.observe(seite ? buehne : bereich);
+          /* ganze Seite: ab dem ersten Fenster (davor deckt der Startbereich die Bühne zu), sonst die Bühne */
+          io2.observe(seite ? (fenster[0] || buehne) : bereich);
           offs.push(function () { io2.disconnect(); });
         };
         if (D.readyState === 'complete') nachladen(); else on(W, 'load', nachladen);
@@ -4597,8 +4671,25 @@
     var buehne = sec.querySelector('.eb__buehne'), worte = sec.querySelector('.eb__worte'), anker = sec.querySelector('.eb__anker');
     var maske = sec.querySelector('.eb__maske'), foto = sec.querySelector('.eb__foto img'), rand = sec.querySelector('.eb__rand');
     var karte = sec.querySelector('.eb__karte'), unter = sec.querySelector('.eb__unterschrift');
+    var hinweis = sec.querySelector('.eb__hinweis'), box = sec.querySelector('.eb__box'), h0 = 0, hh = 0, hx0 = 0, hx1 = 0;
     function ruhig() { return REDUCED || PREVIEW || (RUHIG && RUHIG.matches); }
     var ax = 0, ay = 0, smax = 40, raf = 0, aktiv = false;
+    /* Hinweis «Visualisierung» (UWG): bleibt im sichtbaren Teil des Fotos, solange davon etwas zu sehen ist. Beim
+       Wegscrollen wandert er mit dem unteren Rand des Fotos mit und steht nie auf der Karte. */
+    function hinweisMessen() {
+      if (!hinweis) return;
+      hinweis.style.transform = '';
+      h0 = hinweis.offsetTop; hh = hinweis.offsetHeight; hx0 = hinweis.offsetLeft; hx1 = hx0 + hinweis.offsetWidth;
+    }
+    function hinweisHalten() {
+      if (!hinweis || !hh) return;
+      var br = buehne.getBoundingClientRect(), y = br.top + h0, ziel = Math.min(Math.max(y, h0), br.bottom - hh - 10);
+      if (box && karte.style.visibility !== 'hidden') {
+        var kr = box.getBoundingClientRect();
+        if (kr.height && kr.left < br.left + hx1 + 8 && kr.right > br.left + hx0 - 8) ziel = Math.min(ziel, kr.top - hh - 10);
+      }
+      hinweis.style.transform = Math.abs(ziel - y) > 0.5 ? 'translate3d(0,' + (ziel - y).toFixed(1) + 'px,0)' : '';
+    }
     function sanft(t) { return t <= 0 ? 0 : t >= 1 ? 1 : t * t * (3 - 2 * t); }
     function teil(k, a, b) { return clamp((k - a) / (b - a), 0, 1); }
     var trennbar = !!worte.querySelector('.eb__teil');
@@ -4630,9 +4721,13 @@
     function messen() {
       worte.style.transform = 'none';
       passen();
-      var wr = worte.getBoundingClientRect(), ar = anker.getBoundingClientRect();
+      /* Lage des Ankers in der Zeile plus Lage der Zeile im Block (offsetLeft/-Top): stimmt auch, solange die Zeilen beim
+         Laden noch einlaufen (seite-immobilien.css, translate) */
+      var zeile = anker.parentNode; while (zeile.parentNode !== worte) zeile = zeile.parentNode;
+      var zr = zeile.getBoundingClientRect(), ar = anker.getBoundingClientRect();
       /* gerader Strich des Buchstabens: linkes Fünftel, auf halber Höhe der Grossbuchstaben */
-      ax = ar.left - wr.left + ar.width * (parseFloat(anker.getAttribute('data-st')) || 0.5); ay = ar.top - wr.top + ar.height * 0.56;
+      ax = zeile.offsetLeft - worte.offsetLeft + ar.left - zr.left + ar.width * (parseFloat(anker.getAttribute('data-st')) || 0.5);
+      ay = zeile.offsetTop - worte.offsetTop + ar.top - zr.top + ar.height * 0.56;
       worte.style.transformOrigin = ax.toFixed(1) + 'px ' + ay.toFixed(1) + 'px';
       var strich = Math.max(8, ar.width * 0.22);
       smax = clamp(Math.max(W.innerWidth, W.innerHeight) / strich * 1.25, 18, 90);
@@ -4641,21 +4736,22 @@
       raf = 0;
       var r = sec.getBoundingClientRect(), total = r.height - W.innerHeight;
       var k = total > 0 ? clamp(-r.top / total, 0, 1) : 1;
-      var z = sanft(teil(k, 0, 0.56));
+      var z = sanft(teil(k, 0.04, 0.5));
       var s = Math.exp(Math.log(smax) * z * z);
       /* Anker wandert dabei zur Mitte, damit der Strich den Bildschirm sicher füllt */
       var br = buehne.getBoundingClientRect(), wr0x = worte.offsetLeft, wr0y = worte.offsetTop;
       var dx = (br.width / 2 - (wr0x + ax)) * z, dy = (br.height / 2 - (wr0y + ay)) * z;
       worte.style.transform = 'translate3d(' + dx.toFixed(1) + 'px,' + dy.toFixed(1) + 'px,0) scale(' + s.toFixed(4) + ')';
-      maske.style.opacity = (1 - sanft(teil(k, 0.4, 0.6))).toFixed(3);
-      maske.style.visibility = k >= 0.6 ? 'hidden' : '';
+      maske.style.opacity = (1 - sanft(teil(k, 0.28, 0.46))).toFixed(3);
+      maske.style.visibility = k >= 0.46 ? 'hidden' : '';
       rand.style.opacity = (1 - teil(k, 0, 0.12)).toFixed(3);
       foto.style.transform = 'scale(' + (1.16 - 0.16 * sanft(teil(k, 0, 0.72))).toFixed(4) + ')';
-      var c = sanft(teil(k, 0.58, 0.8));
+      var c = sanft(teil(k, 0.5, 0.72));
       karte.style.opacity = c.toFixed(3);
       karte.style.transform = 'translate3d(0,' + ((1 - c) * 48).toFixed(1) + 'px,0)';
       karte.style.visibility = c <= 0 ? 'hidden' : 'visible';
       if (unter) unter.style.opacity = c.toFixed(3);
+      hinweisHalten();
     }
     function an() {
       var r = ruhig();
@@ -4664,14 +4760,24 @@
         aktiv = false;
         sec.classList.remove('eb--zwei');
         [worte, maske, rand, foto, karte, unter].forEach(function (el) { if (el) el.removeAttribute('style'); });
+        hinweisMessen(); hinweisHalten();
         return;
       }
-      aktiv = true; messen(); zeichnen();
+      aktiv = true; messen(); hinweisMessen(); zeichnen();
     }
-    on(W, 'scroll', function () { if (aktiv && !raf) raf = requestAnimationFrame(zeichnen); }, { passive: true });
-    on(W, 'resize', function () { if (aktiv) { messen(); zeichnen(); } else an(); });
+    /* Foto weich einblenden, sobald es geladen ist; bis dahin die Grundfarbe des Fotos (seite-immobilien.css) */
+    if (foto && !(foto.complete && foto.naturalWidth)) {
+      sec.classList.add('eb--laedt');
+      var geladen = function () { sec.classList.remove('eb--laedt'); };
+      on(foto, 'load', geladen); on(foto, 'error', geladen);
+    }
+    on(W, 'scroll', function () {
+      if (raf) return;
+      raf = requestAnimationFrame(aktiv ? zeichnen : function () { raf = 0; hinweisHalten(); });
+    }, { passive: true });
+    on(W, 'resize', function () { if (aktiv) { messen(); hinweisMessen(); zeichnen(); } else an(); });
     ruhigAn(an);
-    if (D.fonts && D.fonts.ready) D.fonts.ready.then(function () { if (aktiv) { messen(); zeichnen(); } });
+    if (D.fonts && D.fonts.ready) D.fonts.ready.then(function () { hinweisMessen(); if (aktiv) { messen(); zeichnen(); } else hinweisHalten(); });
     /* Fokus auf Titel oder Knöpfe (Tastatur): gleich zum Ende der Fahrt */
     on(karte, 'focusin', function () {
       if (!aktiv) return;
@@ -4913,7 +5019,8 @@
     function schwebe(i) {
       if (i === hover) return;
       hover = i;
-      marken.forEach(function (el, j) { el.classList.toggle('is-hover', j === i); });
+      /* Raum, Marke und Eintrag in der Liste zeigen dasselbe an (Maus über dem Plan oder über der Liste) */
+      [marken, raeume, knoepfe].forEach(function (L) { L.forEach(function (el, j) { el.classList.toggle('is-hover', j === i); }); });
     }
     on(svg, 'click', function (e) {
       var r = e.target.closest && e.target.closest('.gr__raum');
@@ -4928,6 +5035,7 @@
     if (maus) {
       on(svg, 'pointermove', function (e) { var r = e.target.closest && e.target.closest('.gr__raum'); schwebe(r ? +r.getAttribute('data-i') : -1); });
       on(svg, 'pointerleave', function () { schwebe(-1); });
+      knoepfe.forEach(function (b) { on(b, 'pointerenter', function () { schwebe(+b.getAttribute('data-i')); }); on(b, 'pointerleave', function () { schwebe(-1); }); });
     }
     knoepfe.forEach(function (b) { on(b, 'click', function () { waehle(+b.getAttribute('data-i')); }); });
     gr.classList.add('gr--an');
@@ -5223,8 +5331,11 @@
       }
       if (bar) bar.style.transform = 'scaleX(' + k.toFixed(4) + ')';
     }
-    on(W, 'scroll', function () { if (sec.classList.contains('is-pinned')) requestAnimationFrame(upd); }, { passive: true });
-    on(row, 'scroll', upd, { passive: true });
+    /* höchstens einmal pro Bild rechnen, auch wenn beim schnellen Scrollen mehrere Ereignisse kommen */
+    var updRaf = 0;
+    function updBild() { if (updRaf) return; updRaf = requestAnimationFrame(function () { updRaf = 0; upd(); }); }
+    on(W, 'scroll', function () { if (sec.classList.contains('is-pinned')) updBild(); }, { passive: true });
+    on(row, 'scroll', updBild, { passive: true });
     on(W, 'resize', layout);
     [].forEach.call(row.querySelectorAll('img'), function (im) { if (!im.complete) on(im, 'load', layout); });
     [].forEach.call(sec.querySelectorAll('[data-hs]'), function (b) {

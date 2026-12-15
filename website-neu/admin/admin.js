@@ -1110,7 +1110,9 @@
     return [aktiv(b), grp(null, k === 'haustechnik' ? 'Auffälliger Streifen mit der Telefonnummer für Störungen.' : 'Auffälliger Streifen mit einem Hinweis und einem Button.', [
       txt(b, 'kicker', 'Kleine Zeile'), area(b, 'titel', 'Titel', { rows: 2 }), area(b, 'text', 'Text'), txt(b, 'button', 'Button'),
       pick(b, 'ziel', 'Der Button', [['telefon', 'ruft an (Telefonnummer der Firma)'], ['kontakt', 'führt zum Kontaktformular']])
-    ])];
+    ].concat(k === 'haustechnik' ? [] : [pick(b, 'thema', 'Thema im Formular', [['', '(kein Thema)']].concat(lines(S.c[k].kontakt && S.c[k].kontakt.themen).map(function (t) { return [t, t]; })),
+      { hint: 'Führt der Button zum Kontaktformular, ist dort dieses Thema schon gewählt.' }),
+      pick(b, 'zeichnung', 'Zeichnung', [['', 'keine'], ['situationsplan', 'Situationsplan (Beispiel), zeichnet sich beim Scrollen']], { redo: true })]))];
   }
   function buildProjekte(k) {
     var P = obj(S.c[k], 'projekte');
@@ -1152,7 +1154,9 @@
      «gross» (grosse Fassung für die Grossansicht) gilt nur, solange das Bild nicht ausgetauscht wird. */
   function buildReferenzen(k) {
     var P = obj(S.c[k], 'projekte');
-    return [aktiv(P), grp('Text', null, [txt(P, 'kicker', 'Kleine Zeile'), area(P, 'titel', 'Titel', { rows: 2 }), area(P, 'text', 'Text')]),
+    return [aktiv(P), grp('Text', null, [txt(P, 'kicker', 'Kleine Zeile'), area(P, 'titel', 'Titel', { rows: 2 }),
+      area(P, 'text', 'Text', { hint: 'Eine Zeile pro Projekt ergibt eine Liste, z.B. «Würenlingen · Mehrfamilienhaus · fertig 2024 · verkauft».' }),
+      txt(P, 'hinweis', 'Hinweis zu den Bildern', { hint: 'Kleine Zeile unter dem Text, z.B. dass alle Fotos eigene sind.' })]),
       grp('Darstellung', null, [pick(P, 'format', 'Format der Fotos', [['', 'Hochformat (3:4)'], ['quer', 'Querformat (3:2)']], { redo: true })]),
       listEd(P, 'gruppen', 'Projekte', {
         item: 'Projekt', open: false, num: true,
@@ -1167,11 +1171,11 @@
       listEd(P, 'liste', 'Bilder', {
         item: 'Bild', open: false, thumb: function (it) { return it.bild; },
         hint: 'Nur eigene Bauten. Keine Gesichter, keine Autokennzeichen, keine fremden Logos. Ortsnamen erst nach Freigabe.',
-        make: function () { return { bild: '', titel: '', alt: '', hinweis: 'Foto' }; },
+        make: function () { return { bild: '', titel: '', alt: '', hinweis: '' }; },
         fields: function (it, i, re) {
           return [media(it, 'bild', 'Bild', 'image', { on: re }), txt(it, 'titel', 'Titel', { ph: 'z.B. Mehrfamilienhaus, Neubau' }),
             txt(it, 'alt', 'Bildbeschrieb', { hint: 'Was auf dem Bild zu sehen ist. Für Suchmaschinen und Screenreader.' }),
-            txt(it, 'hinweis', 'Hinweis im Bild', { list: ['Foto', 'Visualisierung'], hint: 'Echte Fotos: «Foto». Mit KI erstellte oder bearbeitete Bilder: «Visualisierung».' })];
+            txt(it, 'hinweis', 'Hinweis im Bild', { list: ['Visualisierung auf Basis eigener Fotos'], hint: 'Eigene Fotos: leer lassen. Mit KI bearbeitete Bilder: «Visualisierung auf Basis eigener Fotos».' })];
         }
       })];
   }
@@ -1182,13 +1186,13 @@
       listEd(B, 'liste', 'Schritte', {
         item: 'Schritt', open: false, num: true, thumb: function (it) { return it.bild; },
         hint: 'In der Reihenfolge des Baus, die Nummern setzt die Website. Am besten Fotos im Querformat 4:3. Nur eigene Fotos, keine Gesichter, keine Autokennzeichen, keine fremden Logos und keine Schilder der Adera Partner GmbH.',
-        make: function () { return { bild: '', titel: '', datum: '', text: '', alt: '', hinweis: 'Foto' }; },
+        make: function () { return { bild: '', titel: '', datum: '', text: '', alt: '', hinweis: '' }; },
         fields: function (it, i, re) {
           return [media(it, 'bild', 'Foto', 'image', { on: re }), txt(it, 'titel', 'Titel', { ph: 'z.B. Rohbau' }),
             txt(it, 'datum', 'Datum', { ph: 'z.B. Februar 2024', hint: 'Nur wenn bekannt. Sonst leer lassen.' }),
             area(it, 'text', 'Text', { rows: 2, hint: 'Ein kurzer Satz.' }),
             txt(it, 'alt', 'Bildbeschrieb', { hint: 'Was auf dem Foto zu sehen ist. Für Suchmaschinen und Screenreader.' }),
-            txt(it, 'hinweis', 'Hinweis im Bild', { list: ['Foto', 'Visualisierung'], hint: 'Echte Fotos: «Foto». Mit KI erstellte oder bearbeitete Bilder: «Visualisierung».' })];
+            txt(it, 'hinweis', 'Hinweis im Bild', { list: ['Visualisierung auf Basis eigener Fotos'], hint: 'Eigene Fotos: leer lassen. Mit KI bearbeitete Bilder: «Visualisierung auf Basis eigener Fotos».' })];
         }
       })];
   }
