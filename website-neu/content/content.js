@@ -81,7 +81,7 @@ window.ADERA_CONTENT = {
         "alt": "Visualisierung: fertiges Bad mit Waschtisch aus Eiche, rundem Spiegel mit Licht und Wand-WC",
         "hinweis": "Visualisierung"
       },
-      "effekt": "einblick",
+      "effekt": "schichten",
       "tropfen": { "bild": "assets/img/armatur-spuele.webp", "alt": "Armatur und Spüle aus Chromstahl", "x": 49.3, "y": 38.7, "boden": 80, "groesse": 1.55 },
       "bild1": "assets/img/bad-marmor-schwarz-v2-900.jpg",
       "bild2": "assets/img/heizraum-v3-900.jpg",
@@ -100,6 +100,17 @@ window.ADERA_CONTENT = {
         "bildHandy": "assets/img/rohbau-decke-linien-1200.jpg",
         "alt": "Betondecke vor dem Betonieren mit Leitungen für die Lüftung",
         "unterschrift": "Decke vor dem Betonieren, eigenes Foto"
+      },
+      "schichten": {
+        "planname": "Bodenaufbau mit Bodenheizung",
+        "hinweis": "Beispiel, nicht massstäblich. Rohdecke, Bodenheizung und Belag aus eigenen Fotos.",
+        "liste": [
+          { "titel": "Belag", "text": "Platten, verklebt", "bild": "assets/schichten/belag-1000.jpg", "art": "belag" },
+          { "titel": "Unterlagsboden", "text": "Zement, ca. 70 mm, mit Dehnfugen", "bild": "assets/schichten/unterlagsboden-1000.jpg", "art": "unterlagsboden" },
+          { "titel": "Bodenheizung", "text": "Heizrohre im Abstand von 10 bis 15 cm, Vorlauf höchstens 35 °C", "bild": "assets/schichten/bodenheizung-1000.jpg", "art": "bodenheizung" },
+          { "titel": "Dämmung", "text": "Trittschall- und Wärmedämmung, Randdämmstreifen an der Wand", "bild": "assets/schichten/daemmung-1000.jpg", "art": "daemmung" },
+          { "titel": "Rohdecke", "text": "Stahlbeton mit eingelegten Lüftungsrohren", "bild": "assets/schichten/rohdecke-1000.jpg", "art": "rohdecke" }
+        ]
       }
     },
     "laufband": "",
@@ -251,6 +262,16 @@ window.ADERA_CONTENT = {
         }
       ]
     },
+    "wand": {
+      "aktiv": true,
+      "kicker": "Hinter der Wand",
+      "titel": "Was man im Bad nicht sieht.",
+      "text": "Ein fertiges Bad aus einem unserer Projekte. Unter der Lupe sehen Sie, was hinter den Platten steckt: Kalt- und Warmwasser, Abwasser, Spülkasten und Lüftung. Genau das planen und montieren wir.",
+      "knopf": "Wand öffnen",
+      "knopfZu": "Wand schliessen",
+      "alt": "Fertiges Bad mit Lavabo, Wand-WC und bodenebener Dusche",
+      "hinweis": "Zeichnung: Beispiel, schematisch. Leitungsführung vereinfacht."
+    },
     "zahlen": {
       "aktiv": true,
       "kicker": "Adera Partner GmbH",
@@ -296,7 +317,7 @@ window.ADERA_CONTENT = {
         { "bild": "assets/img/doppellavabo-rundspiegel-v2-900.jpg", "titel": "Doppelwaschtisch mit Lichtspiegeln" },
         { "bild": "assets/img/kueche-armatur-schwarz-v2-900.jpg", "titel": "Küchenarmaturen in Schwarz" },
         { "bild": "assets/img/wanne-marmor-v2-900.jpg", "titel": "Wanne vor Platten in Marmoroptik" },
-        { "bild": "assets/img/bad-rundspiegel-dusche-v3-900.jpg", "titel": "Bad mit Glasdusche" }
+        { "bild": "assets/img/wanne-armatur-schwarz-900.jpg", "titel": "Freistehende Wanne mit Standarmatur" }
       ]
     },
     "werte": {
@@ -574,6 +595,29 @@ window.ADERA_CONTENT = {
         { "bild": "assets/img/klingnau-zimmer-900.jpg", "titel": "Klingnau · Zimmer", "alt": "Leeres Zimmer mit Eichenparkett und weissen Wänden, im Fenster der Kirchturm.", "hinweis": "Foto" }
       ]
     },
+    "zeitlinse": {
+      "aktiv": true,
+      "kicker": "Zeitlinse Klingnau",
+      "titel": "Ein Standort, neun Monate.",
+      "text": "Die Reihenhäuser in Klingnau im März 2026. Unter der Linse sehen Sie denselben Ort einige Monate früher. Den Monat wählen Sie auf der Zeitleiste.",
+      "bild": "assets/zeitlinse/2026-03",
+      "monat": "März 2026",
+      "alt": "Fertige Reihenhäuser in Klingnau im März 2026 mit frisch angelegten Gärten",
+      "start": 2,
+      "knopf": "Ganzes Bild",
+      "knopfZu": "Zurück zur Linse",
+      "hinweis": "Echte Bilder aus dem Zeitraffer der Baustelle.",
+      "liste": [
+        { "bild": "assets/zeitlinse/2025-07", "monat": "Juli 2025", "text": "Der Rohbau wächst, rundherum das Gerüst." },
+        { "bild": "assets/zeitlinse/2025-08", "monat": "August 2025", "text": "Der Rohbau ist fast fertig." },
+        { "bild": "assets/zeitlinse/2025-09", "monat": "September 2025", "text": "Der Rohbau steht, rundherum das Gerüst." },
+        { "bild": "assets/zeitlinse/2025-10", "monat": "Oktober 2025", "text": "Die Fassade wird gedämmt." },
+        { "bild": "assets/zeitlinse/2025-11", "monat": "November 2025", "text": "Der Verputz ist drauf, das Gerüst kommt weg." },
+        { "bild": "assets/zeitlinse/2025-12", "monat": "Dezember 2025", "text": "Die Fassade ist fertig, jetzt folgt die Umgebung." },
+        { "bild": "assets/zeitlinse/2026-01", "monat": "Januar 2026", "text": "Arbeiten an der Umgebung." },
+        { "bild": "assets/zeitlinse/2026-02", "monat": "Februar 2026", "text": "Wege und Gärten entstehen." }
+      ]
+    },
     "bauablauf": {
       "aktiv": true,
       "kicker": "Bauablauf Würenlingen",
@@ -583,7 +627,6 @@ window.ADERA_CONTENT = {
         { "bild": "assets/wuerenlingen-bau/01-aushub.webp", "klein": "assets/wuerenlingen-bau/01-aushub-600.webp", "titel": "Aushub", "datum": "", "text": "Die Baugrube wird ausgehoben.", "alt": "Ausgehobene Baugrube an einem sonnigen Tag. Oben links ein gelber Raupenbagger, vorne liegen Holzpfähle und eine Baggerschaufel, hinter dem Bauzaun Nachbarhäuser.", "hinweis": "Foto" },
         { "bild": "assets/wuerenlingen-bau/02-fundamente.webp", "klein": "assets/wuerenlingen-bau/02-fundamente-600.webp", "titel": "Fundamente", "datum": "", "text": "Die Fundamente sind betoniert, die Armierung liegt bereit.", "alt": "Baugrube mit betonierten Fundamenten, darauf Bündel von Armierungseisen und gelbe Schalungsbretter, dazu Messgeräte auf Stativen. Die Böschung links ist mit Folie abgedeckt, oben hinter dem Bauzaun ein Nachbarhaus.", "hinweis": "Foto" },
         { "bild": "assets/wuerenlingen-bau/03-bodenplatte.webp", "klein": "assets/wuerenlingen-bau/03-bodenplatte-600.webp", "titel": "Bodenplatte", "datum": "", "text": "Die Armierung der Bodenplatte ist verlegt.", "alt": "Verlegte Armierung der Bodenplatte, links stehen Anschlusseisen, schräg durch das Bild läuft ein langes, helles Betonteil. Hinten die Wand der Baugrube.", "hinweis": "Foto" },
-        { "bild": "assets/wuerenlingen-bau/04-rohbau.webp", "klein": "assets/wuerenlingen-bau/04-rohbau-600.webp", "titel": "Rohbau", "datum": "", "text": "Das Erdgeschoss steht, die Decke darüber ist noch abgestützt.", "alt": "Rohbau des Erdgeschosses mit Wänden aus Beton und Backstein. Unter der Decke stehen gelbe Schalungsträger und Stützen, vorne liegt Baumaterial, hinten Nachbarhäuser unter blauem Himmel.", "hinweis": "Foto" },
         { "bild": "assets/wuerenlingen-bau/05-geruest.webp", "klein": "assets/wuerenlingen-bau/05-geruest-600.webp", "titel": "Gerüst", "datum": "", "text": "Die Wände aus Beton und Backstein stehen, das Haus ist eingerüstet.", "alt": "Rohbau mit Gerüst unter bedecktem Himmel. Die Wände sind aus Beton und Backstein, die Fensteröffnungen noch leer. Davor stehen mehrere Gerüstlagen mit Geländern.", "hinweis": "Foto" },
         { "bild": "assets/wuerenlingen-bau/06-innenausbau.webp", "klein": "assets/wuerenlingen-bau/06-innenausbau-600.webp", "titel": "Innenausbau", "datum": "", "text": "Als Nächstes werden Platten und Parkett verlegt.", "alt": "Wohnraum im Innenausbau: weisse Wände, in der Decke Aussparungen für Leuchten, auf dem Unterlagsboden liegt ein Kabel. Rechts eine grosse Schiebetür zum Balkon, über den Fenstern blaue Bänder, draussen steht noch das Gerüst.", "hinweis": "Foto" },
         { "bild": "assets/wuerenlingen-bau/07-fertig.webp", "klein": "assets/wuerenlingen-bau/07-fertig-600.webp", "titel": "Fertig", "datum": "2024", "text": "Das Mehrfamilienhaus ist fertig.", "alt": "Das fertige Mehrfamilienhaus mit weissem Verputz und einem verglasten Treppenhaus über alle Geschosse, unter blauem Himmel mit Wolken.", "hinweis": "Foto" }

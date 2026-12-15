@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
-"""Eigene Rohbau-Fotos (Decken vor dem Betonieren, Steigzone) für die Haustechnik-Seite, ohne KI.
-Zuschnitt, kleine Retuschen (Herstellerschrift auf der Schalung, Personen weit hinten, Kübel), Licht und Farbe.
+"""Eigene Fotos für die Haustechnik-Seite (Decken vor dem Betonieren, Steigzone, einzelne Projektfotos), ohne KI.
+Gerade richten, Zuschnitt, kleine Retuschen (Herstellerschrift auf der Schalung, Personen weit hinten, Kübel, Flaschen), Licht und Farbe.
 Die Originale bleiben ausserhalb des Repositorys. Ausgabe ohne EXIF und GPS.
 
 Aufruf: python3 -I rohbau.py <ordner-mit-originalen> <ausgabe-ordner> [name ...]
@@ -10,7 +10,9 @@ import sys, os, glob
 import numpy as np, cv2
 from PIL import Image, ImageOps
 
-# Name: (Nummer, Zuschnitt x0,y0,x1,y1 im Original, Retuschen, Breiten)
+# Name: (Nummer, Zuschnitt x0,y0,x1,y1 im Original, Retuschen, Breiten[, Geraderichten])
+#   Geraderichten: (Bereich x0,y0,x1,y1 für die Kanten, Brennweite in Pixel). Senkrechte Kanten werden senkrecht,
+#   wie mit einem Shift-Objektiv. Zuschnitt und Retuschen gelten dann im gerichteten Bild.
 #   ('schrift', [Rechtecke])  dunkle Schrift auf heller Fläche füllen, lange Linien (Armierung) bleiben
 #   ('flaeche', [Rechtecke], dx, dy)  Fläche aus einem versetzten Bereich übernehmen (wie Kopierstempel)
 #   ('fuellen', [Rechtecke])  kleine Fläche aus der Umgebung füllen
@@ -25,7 +27,10 @@ FOTOS = {
     'rohbau-decke-linien': ('093', (64, 180, 1200, 1600), [
         ('flaeche', [(890, 318, 1000, 462)], 0, 190),
     ], (1136, 900, 600)),
-    'rohbau-steigzone': ('100', (272, 0, 1200, 1160), [], (928, 900, 600)),
+    'rohbau-steigzone': ('100', (222, 80, 1118, 1200), [
+        ('flaeche', [(913, 751, 984, 784)], 82, 0),          # PET-Flasche zwischen den Schalbrettern
+    ], (928, 900, 600), ((0, 0, 1200, 1200), 1200)),
+    'wanne-armatur-schwarz': ('079', (0, 0, 1199, 1600), [], (1200, 900, 600)),
 }
 
 def original(ordner, nr):
@@ -34,6 +39,38 @@ def original(ordner, nr):
         raise SystemExit('Original fehlt: %s' % nr)
     im = ImageOps.exif_transpose(Image.open(f[0])).convert('RGB')   # Pixel ohne Metadaten weiter
     return cv2.cvtColor(np.asarray(im), cv2.COLOR_RGB2BGR)
+
+def gerade(img, bereich, f):
+    """Perspektive richten: Fluchtpunkt der fast senkrechten Kanten im Bereich schätzen und die Kamera so drehen,
+    dass er im Unendlichen liegt. Danach stehen Wände, Armierung und Schalung senkrecht."""
+    x0, y0, x1, y1 = bereich
+    g = cv2.cvtColor(img[y0:y1, x0:x1], cv2.COLOR_BGR2GRAY)
+    e = cv2.Canny(cv2.GaussianBlur(g, (3, 3), 0), 60, 160)
+    L = cv2.HoughLinesP(e, 1, np.pi / 720, 80, minLineLength=int(0.09 * max(g.shape)), maxLineGap=6)
+    A = []
+    for a, b, c, d in L.reshape(-1, 4):
+        if abs(np.degrees(np.arctan2(d - b, c - a)) % 180 - 90) < 14:
+            l = np.cross([a + x0, b + y0, 1.0], [c + x0, d + y0, 1.0])
+            A.append(l / np.hypot(l[0], l[1]) * np.hypot(c - a, d - b) ** 0.5)
+    V = np.linalg.svd(np.array(A))[2][-1]
+    h, w = img.shape[:2]
+    K = np.array([[f, 0, w / 2], [0, f, h / 2], [0, 0, 1.0]])
+    r = np.linalg.inv(K) @ V
+    r /= np.linalg.norm(r)
+    if r[1] < 0:
+        r = -r
+    ax = np.cross(r, [0, 1.0, 0])
+    s = np.linalg.norm(ax)
+    ang = np.arctan2(s, r[1])
+    ax /= s
+    X = np.array([[0, -ax[2], ax[1]], [ax[2], 0, -ax[0]], [-ax[1], ax[0], 0]])
+    R = np.eye(3) + np.sin(ang) * X + (1 - np.cos(ang)) * X @ X
+    H = K @ R @ np.linalg.inv(K)
+    p = cv2.perspectiveTransform(np.array([[[0, 0], [w, 0], [w, h], [0, h]]], np.float64), H)[0]
+    T = np.array([[1, 0, -p[:, 0].min()], [0, 1, -p[:, 1].min()], [0, 0, 1.0]])
+    gr = (int(np.ceil(np.ptp(p[:, 0]))), int(np.ceil(np.ptp(p[:, 1]))))
+    print('  gerade gerichtet: %.1f Grad' % np.degrees(ang))
+    return cv2.warpPerspective(img, T @ H, gr, flags=cv2.INTER_LANCZOS4)
 
 def lange_linien(img):
     """dunkle, lange gerade Linien (Armierungseisen, Bindedraht) als Maske, damit sie beim Füllen bleiben"""
@@ -134,8 +171,10 @@ def main():
     namen = sys.argv[3:] or list(FOTOS)
     os.makedirs(aus, exist_ok=True)
     for name in namen:
-        nr, box, ret, breiten = FOTOS[name]
+        nr, box, ret, breiten = FOTOS[name][:4]
         img = original(ordner, nr)
+        if len(FOTOS[name]) > 4:
+            img = gerade(img, *FOTOS[name][4])
         for r in ret:
             if r[0] == 'schrift':
                 img = schrift_weg(img, r[1])

@@ -19,7 +19,7 @@
   var FOTOS = ['karte-heizung-waermepumpen', 'karte-lueftung-gitter', 'karte-sanitaer-wc', 'karte-badumbau-eiche',
     'karte-service-technikraum', 'bad-marmor-schwarz-v2', 'bad-rundspiegel-dusche-v3',
     'doppellavabo-rundspiegel-v2', 'dusche-armatur-bronze-v2', 'heizraum-v3',
-    'kueche-armatur-schwarz-v2', 'kueche-spuele-v2', 'wanne-ecke-hell-v2', 'wanne-marmor-v2', 'waschtisch-blau-led-v2', 'baustelle-banner'];
+    'kueche-armatur-schwarz-v2', 'kueche-spuele-v2', 'wanne-ecke-hell-v2', 'wanne-marmor-v2', 'wanne-armatur-schwarz', 'waschtisch-blau-led-v2', 'baustelle-banner'];
   var ICONS = [['heizung', 'Heizung'], ['lueftung', 'Lüftung'], ['sanitaer', 'Sanitär'], ['bad', 'Bad'], ['planung', 'Planung'],
     ['service', 'Service'], ['grundstueck', 'Grundstück'], ['verkauf', 'Verkauf'], ['vermietung', 'Vermietung'],
     ['bewertung', 'Bewertung'], ['umbau', 'Umbau'], ['phone', 'Telefon'], ['doc', 'Dokument'], ['route', 'Route'], ['clock', 'Uhr'], ['check', 'Haken']];
@@ -157,11 +157,17 @@
     /* neuer Bereich «Rohbau» und Startbereich «Grosse Wörter» (Einblick), solange sie noch nie gespeichert wurden */
     ['haustechnik', 'immobilien'].forEach(function (key) {
       if (c[key] && c[key].rohbau === undefined && def && def[key] && def[key].rohbau) c[key].rohbau = clone(def[key].rohbau);
+      /* neuer Bereich «Hinter der Wand» (Haustechnik) */
+      if (c[key] && c[key].wand === undefined && def && def[key] && def[key].wand) c[key].wand = clone(def[key].wand);
       var hh = c[key] && c[key].hero, dh = def && def[key] && def[key].hero;
       if (hh && dh && hh.einblick === undefined && dh.einblick) { hh.einblick = clone(dh.einblick); if (dh.effekt === 'einblick') hh.effekt = 'einblick'; }
+      /* Startbereich «Bodenaufbau in 3D» (Haustechnik) */
+      if (hh && dh && hh.schichten === undefined && dh.schichten) { hh.schichten = clone(dh.schichten); if (dh.effekt === 'schichten') hh.effekt = 'schichten'; }
     });
     /* neuer Bereich «Referenzen» Immobilien (gleich wie in site.js) */
     if (c.immobilien && c.immobilien.projekte === undefined && def && def.immobilien && def.immobilien.projekte) c.immobilien.projekte = clone(def.immobilien.projekte);
+    /* neuer Bereich «Zeitlinse» Immobilien (gleich wie in site.js) */
+    if (c.immobilien && c.immobilien.zeitlinse === undefined && def && def.immobilien && def.immobilien.zeitlinse) c.immobilien.zeitlinse = clone(def.immobilien.zeitlinse);
     /* neuer Bereich «Bauschritte» Immobilien, Bauablauf in Fotos (gleich wie in site.js) */
     if (c.immobilien && c.immobilien.bauablauf === undefined && def && def.immobilien && def.immobilien.bauablauf) c.immobilien.bauablauf = clone(def.immobilien.bauablauf);
     return c;
@@ -481,9 +487,11 @@
       if (k === 'haustechnik') def(k + '-rohbau', g, 'Rohbau-Fotos', k, 'rohbau', function () { return buildRohbau(k); }, { flag: 'rohbau' });
       def(k + '-zahlen', g, 'Zahlen', k, 'zahlen', function () { return buildZahlen(k); }, { flag: 'zahlen' });
       if (k === 'immobilien') def(k + '-referenzen', g, 'Referenzen', k, 'projekte', function () { return buildReferenzen(k); }, { flag: 'projekte' });
+      if (k === 'immobilien') def(k + '-zeitlinse', g, 'Zeitlinse', k, 'zeitlinse', function () { return buildZeitlinse(k); }, { flag: 'zeitlinse' });
       if (k === 'immobilien') def(k + '-bauschritte', g, 'Bauschritte', k, 'bauablauf', function () { return buildBauschritte(k); }, { flag: 'bauablauf' });
       def(k + '-angebot', g, 'Angebot', k, 'angebot', function () { return buildAngebot(k); });
       def(k + '-band', g, k === 'haustechnik' ? 'Störungsdienst' : 'Hinweis-Band', k, 'band', function () { return buildBand(k); }, { flag: 'band' });
+      if (k === 'haustechnik') def(k + '-wand', g, 'Hinter der Wand', k, 'wand', function () { return buildWand(k); }, { flag: 'wand' });
       if (k === 'haustechnik') def(k + '-projekte', g, 'Projektfotos', k, 'projekte', function () { return buildProjekte(k); }, { flag: 'projekte' });
       else def(k + '-objekte', g, 'Objekte', k, 'objekte', function () { return buildObjekte(k); }, { flag: 'objekte' });
       def(k + '-werte', g, 'Werte', k, 'werte', function () { return buildWerte(k); }, { flag: 'werte' });
@@ -760,13 +768,32 @@
       sw(x, 'startfilmSchleife', 'Film wiederholen', { def: false, hint: 'Aus: Der Film läuft einmal und bleibt auf dem letzten Bild stehen. Für die Schleife müssen erstes und letztes Bild gleich sein.' })]);
     var eb = obj(x, 'einblick');
     var einblick = grp('Grosse Wörter am Anfang', 'Ganz oben stehen grosse Wörter, durch die man ein eigenes Foto sieht. Beim Scrollen geht es durch einen Buchstaben ins Foto, danach kommen Titel, Text und Buttons. Mit dem Bauablauf über die ganze Seite steht der Bau danach wie gewohnt dahinter. Bei «Bewegung reduzieren» steht das Foto mit dem Titel.', [
-      pick(x, 'effekt', 'Anfang der Seite', [['', 'Wie unten eingestellt (Startbild, Bauablauf oder Bilder)'], ['einblick', 'Grosse Wörter mit Foto']].concat(k === 'haustechnik' ? [['tropfen', 'Foto mit Wassertropfen']] : []), { redo: true }),
+      pick(x, 'effekt', 'Anfang der Seite', [['', 'Wie unten eingestellt (Startbild, Bauablauf oder Bilder)'], ['einblick', 'Grosse Wörter mit Foto']].concat(k === 'haustechnik' ? [['schichten', 'Bodenaufbau in 3D'], ['tropfen', 'Foto mit Wassertropfen']] : []), { redo: true }),
       linesF(eb, 'worte', 'Wörter', 'Ein Wort pro Zeile, am besten drei kurze. Die Fahrt geht durch einen Buchstaben im mittleren Wort.', 3),
       media(eb, 'bild', 'Foto', 'image', { none: 'Kein Foto, der Anfang bleibt wie unten eingestellt', hint: 'Querformat mit kräftigen Farben. Eine weisse Fassade oder viel Himmel verschwindet in den Buchstaben.' }),
       media(eb, 'bildHandy', 'Foto Handy (Hochformat)', 'image', { none: 'Kein eigenes Foto für Handys, dort steht das Foto oben', hint: 'Optional, z.B. Leitungen von oben fotografiert.' }),
       txt(eb, 'alt', 'Bildbeschreibung', { ph: k === 'haustechnik' ? 'z.B. Decke vor dem Betonieren mit Leitungen' : 'z.B. Mehrfamilienhaus am Abend' }),
       txt(eb, 'hinweis', 'Hinweis im Bild', { ph: 'z.B. Visualisierung auf Basis eigener Fotos', hint: 'Steht immer im Bild. Bei Bildern, die mit KI bearbeitet wurden, immer ausfüllen. Bei eigenen Fotos leer lassen.' }),
       txt(eb, 'unterschrift', 'Bildunterschrift am Schluss', { ph: 'z.B. Decke vor dem Betonieren, eigenes Foto' })]);
+    var schichten = null;
+    if (k === 'haustechnik') {
+      var sc = obj(x, 'schichten');
+      schichten = grp('Bodenaufbau in 3D', 'Gilt, wenn oben bei «Anfang der Seite» der Bodenaufbau gewählt ist. Ein Boden aus Schichten: oben die Oberfläche als Foto, an den Seiten der Schnitt wie auf dem Plan. Beim Scrollen gehen die Schichten auseinander und bekommen Nummer, Titel und Text. Bei «Bewegung reduzieren» steht der Boden geöffnet still.', [
+        txt(sc, 'planname', 'Name im Plankopf', { ph: 'z.B. Bodenaufbau mit Bodenheizung' }),
+        txt(sc, 'hinweis', 'Hinweis', { ph: 'z.B. Beispiel, nicht massstäblich. Rohdecke, Bodenheizung und Belag aus eigenen Fotos.', hint: 'Steht im Plankopf, am Handy oben. Bei Bildern, die mit KI bearbeitet wurden, «Visualisierung» dazuschreiben.' }),
+        listEd(sc, 'liste', 'Schichten (von oben nach unten)', {
+          item: 'Schicht', open: false, thumb: function (it) { return it.bild; },
+          hint: 'Zwei bis sieben Schichten, die oberste zuerst. Foto quadratisch, von oben fotografiert, ohne Personen, fremde Logos und Aufdrucke von Herstellern.',
+          title: function (it) { return val(it.titel).trim(); },
+          make: function () { return { titel: '', text: '', bild: '', art: '' }; },
+          fields: function (it, i, re) {
+            return [txt(it, 'titel', 'Titel', { ph: 'z.B. Unterlagsboden' }), area(it, 'text', 'Text', { rows: 2 }),
+              media(it, 'bild', 'Foto der Oberfläche', 'image', { on: re }),
+              pick(it, 'art', 'Schnitt an der Seite', [['', 'Schraffur (allgemein)'], ['belag', 'Belag mit Fugen'], ['unterlagsboden', 'Unterlagsboden (Punkte)'],
+                ['bodenheizung', 'Bodenheizung (Rohre rot und blau)'], ['daemmung', 'Dämmung (Zickzack)'], ['rohdecke', 'Rohdecke Beton mit Rohren']])];
+          }
+        })]);
+    }
     var fl = obj(x, 'flug');
     var flug = grp('Kamerafahrt am Anfang', 'Ganz oben läuft beim Scrollen ein Film über den ganzen Bildschirm, Titel und Buttons stehen auf dem ersten Bild. Die Filmbilder liegen in einem Ordner mit flug.json (gemacht mit werkzeuge/ki-medien.js).', [
       sw(fl, 'aktiv', 'Seite mit der Kamerafahrt beginnen', { def: false }),
@@ -777,7 +804,7 @@
       sw(fl, 'hell', 'Helles Bild (dunkle Schrift)', { def: false, hint: 'Für helle Räume wie ein Bad. Aus: weisse Schrift auf dunklerem Bild.' }),
       txt(fl, 'alt', 'Bildbeschreibung', { ph: 'z.B. Visualisierung: neues Mehrfamilienhaus am Abend' }),
       txt(fl, 'hinweis', 'Hinweis im Bild', { ph: 'Visualisierung', hint: 'Bei KI-Filmen und Renderings immer «Visualisierung» stehen lassen.' })]);
-    return [grp('Text', null, kids), einblick, flug, start, film, pics, grp('Laufband', 'Läuft unter dem Startbereich durch.', [linesF(co, 'laufband', 'Wörter', 'Ein Wort pro Zeile.', 5)])];
+    return [grp('Text', null, kids), einblick, schichten, flug, start, film, pics, grp('Laufband', 'Läuft unter dem Startbereich durch.', [linesF(co, 'laufband', 'Wörter', 'Ein Wort pro Zeile.', 5)])];
   }
 
   /* ---------- Bauablauf ---------- */
@@ -1177,6 +1204,29 @@
             txt(it, 'alt', 'Bildbeschreibung', { ph: 'z.B. Leitungen in der Decke vor dem Betonieren' }),
             txt(it, 'hinweis', 'Hinweis im Bild', { ph: 'z.B. Visualisierung', hint: 'Bei Bildern, die mit KI bearbeitet wurden, «Visualisierung» eintragen. Bei eigenen Fotos leer lassen.' })];
         }
+      })];
+  }
+  function buildWand(k) {
+    var Wd = obj(S.c[k], 'wand');
+    return [aktiv(Wd), grp('Text', 'Foto und Zeichnung der Leitungen gehören fest zusammen. Sie lassen sich hier nicht austauschen.', [
+      txt(Wd, 'kicker', 'Kleine Zeile'), area(Wd, 'titel', 'Titel', { rows: 2 }), area(Wd, 'text', 'Text'),
+      txt(Wd, 'knopf', 'Knopf', { ph: 'Wand öffnen' }), txt(Wd, 'knopfZu', 'Knopf, wenn die Wand offen ist', { ph: 'Wand schliessen' }),
+      txt(Wd, 'alt', 'Bildbeschreibung', { hint: 'Was auf dem Foto zu sehen ist. Für Suchmaschinen und Screenreader.' }),
+      txt(Wd, 'hinweis', 'Hinweis unter dem Bild', { ph: 'Zeichnung: Beispiel, schematisch.' })])];
+  }
+  function buildZeitlinse(k) {
+    var Z = obj(S.c[k], 'zeitlinse');
+    return [aktiv(Z), grp('Text', 'Die Monatsbilder stammen aus dem Zeitraffer der Baustelle und liegen genau übereinander. Sie lassen sich hier nicht austauschen.', [
+      txt(Z, 'kicker', 'Kleine Zeile'), area(Z, 'titel', 'Titel', { rows: 2 }), area(Z, 'text', 'Text'),
+      txt(Z, 'monat', 'Monat des grossen Bildes', { ph: 'z.B. März 2026' }),
+      txt(Z, 'alt', 'Bildbeschreibung', { hint: 'Was auf dem grossen Foto zu sehen ist. Für Suchmaschinen und Screenreader.' }),
+      txt(Z, 'knopf', 'Knopf', { ph: 'Ganzes Bild' }), txt(Z, 'knopfZu', 'Knopf, wenn das ganze Bild offen ist', { ph: 'Zurück zur Linse' }),
+      txt(Z, 'hinweis', 'Hinweis unter dem Bild', { ph: 'Echte Bilder aus dem Zeitraffer der Baustelle.' })]),
+      listEd(Z, 'liste', 'Monate unter der Linse', {
+        item: 'Monat', fixed: true, hint: 'Der Text erscheint unter dem Bild, sobald jemand den Monat auf der Zeitleiste wählt.',
+        title: function (it) { return val(it.monat).trim(); },
+        thumb: function (it) { var b = val(it.bild).trim(); return b ? (/\.(webp|jpe?g|png|avif)$/i.test(b) ? b : b + '-960.webp') : ''; },
+        fields: function (it) { return [txt(it, 'monat', 'Monat', { ph: 'z.B. Juli 2025' }), area(it, 'text', 'Text', { rows: 2 })]; }
       })];
   }
   function buildZahlen(k) {
