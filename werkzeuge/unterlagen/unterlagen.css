@@ -1,0 +1,214 @@
+/* Adera Unterlagen: Firmenprofile und Referenzblätter, A4 hoch.
+   Vorgabe Inhaber: heller Grund, keine dunklen Flächen, Arial 10 pt, Titel und Betreff grösser.
+   Raster: Rand links und rechts 16 mm, oben 14 mm, 12 Spalten mit 4 mm Abstand. */
+
+@font-face { font-family: "Arial"; src: url("../schrift/arial.ttf") format("truetype"); font-weight: 400; font-style: normal; }
+@font-face { font-family: "Arial"; src: url("../schrift/arialbd.ttf") format("truetype"); font-weight: 700; font-style: normal; }
+@font-face { font-family: "Arial"; src: url("../schrift/ariali.ttf") format("truetype"); font-weight: 400; font-style: italic; }
+
+:root {
+  --tinte: #1d1d1b;
+  --grau: #5b6166;
+  --netz: #c9ced1;
+  --blau: #009ee3;          /* Farbe aus dem Logo */
+  --blau-text: #00729b;     /* farbeDunkel, für Schrift auf Weiss */
+  --blau-flaeche: #eaf6fc;
+  --rot: #e2001a;           /* Planfarbe Vorlauf */
+  --rand-l: 16mm;
+  --rand-r: 16mm;
+  --rand-o: 14mm;
+}
+
+@page { size: 210mm 297mm; margin: 0; }
+* { box-sizing: border-box; }
+html, body { margin: 0; padding: 0; background: #fff; }
+body {
+  font-family: Arial, "Liberation Sans", Helvetica, sans-serif;
+  font-size: 10pt; line-height: 14pt; color: var(--tinte);
+  -webkit-print-color-adjust: exact; print-color-adjust: exact;
+  font-kerning: normal; font-variant-ligatures: none;
+}
+h1, h2, h3, p, figure, dl, dd, dt, ol, ul, li { margin: 0; padding: 0; }
+ol, ul { list-style: none; }
+b, strong { font-weight: 700; }
+a { color: inherit; text-decoration: none; }
+
+/* ---------- Seite ---------- */
+.seite {
+  position: relative; width: 210mm; height: 297mm; overflow: hidden; background: #fff;
+  padding: var(--rand-o) var(--rand-r) 0 var(--rand-l);
+  break-after: page; page-break-after: always;
+}
+.seite:last-child { break-after: auto; page-break-after: auto; }
+
+/* ---------- Kopf ---------- */
+.kopf { display: flex; justify-content: space-between; align-items: flex-start; }
+.kopf__logo { display: block; height: 14.5mm; width: auto; }
+.kopf--klein { padding-bottom: 3mm; border-bottom: 0.5pt solid var(--tinte); margin-bottom: 7mm; align-items: flex-end; }
+.kopf--klein .kopf__logo { height: 8mm; }
+.kopf__rechts { text-align: right; }
+.betreff { font-size: 14pt; line-height: 17pt; font-weight: 700; }
+.kopf__zusatz { color: var(--grau); }
+
+/* ---------- Fuss ---------- */
+.fuss {
+  position: absolute; left: var(--rand-l); right: var(--rand-r); bottom: 9mm;
+  display: flex; justify-content: space-between; gap: 6mm;
+  border-top: 0.5pt solid var(--tinte); padding-top: 2mm; color: var(--grau);
+}
+.fuss b { color: var(--tinte); }
+
+/* ---------- Schrift ---------- */
+.kicker { display: flex; align-items: center; gap: 2.4mm; font-weight: 700; color: var(--blau-text); margin-bottom: 2.6mm; }
+.kicker__strich { display: inline-block; width: 6mm; border-top: 0.75pt solid var(--blau); }
+.h1 { font-size: 30pt; line-height: 32pt; letter-spacing: -0.018em; font-weight: 700; text-wrap: balance; }
+.h2 { font-size: 20pt; line-height: 23pt; letter-spacing: -0.012em; font-weight: 700; text-wrap: balance; margin-bottom: 4mm; }
+.h3 { font-size: 12pt; line-height: 15pt; letter-spacing: -0.01em; font-weight: 700; margin-bottom: 1.2mm; }
+.h1, .h2, .h3 { hyphens: none; -webkit-hyphens: none; }  /* Titel nie trennen, auch nicht an weichen Trennstellen */
+.text p { text-wrap: pretty; }
+.text p + p { margin-top: 7pt; }
+.grau { color: var(--grau); }
+.nobr { white-space: nowrap; }
+
+/* ---------- Raster ---------- */
+.raster { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: 4mm; }
+.s2 { grid-column: span 2; } .s3 { grid-column: span 3; } .s4 { grid-column: span 4; } .s5 { grid-column: span 5; }
+.s6 { grid-column: span 6; } .s7 { grid-column: span 7; } .s8 { grid-column: span 8; } .s9 { grid-column: span 9; }
+.s12 { grid-column: span 12; }
+.abschnitt + .abschnitt { margin-top: 9mm; }
+
+/* ---------- Fotos ---------- */
+.bild { position: relative; }
+.foto { position: relative; overflow: hidden; background: #eef0f1; }
+.foto img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.foto__hinweis {
+  position: absolute; top: 2.4mm; right: 2.4mm; max-width: calc(100% - 4.8mm);
+  background: #fff; color: var(--tinte); padding: 0.9mm 2.2mm; border-radius: 0.8mm; line-height: 12pt;
+}
+.bild figcaption { margin-top: 2mm; text-wrap: pretty; }
+.bild figcaption b { display: block; }
+.bild figcaption .hw { display: block; color: var(--grau); }
+
+/* ---------- Punkte ---------- */
+.punkte li { padding: 1.05mm 0; border-top: 0.3pt solid var(--tinte); display: flex; gap: 2.4mm; align-items: baseline; }
+.punkte li:last-child { border-bottom: 0.3pt solid var(--tinte); }
+.punkte li::before { content: ""; flex: none; width: 1.8mm; height: 1.8mm; border-radius: 50%; background: var(--blau); transform: translateY(-0.2mm); }
+
+/* ---------- Zahlen mit Masslinie ---------- */
+.zahlen { display: grid; column-gap: 6mm; }
+.mass { position: relative; display: block; height: 3.2mm; }
+.mass::before { content: ""; position: absolute; left: 0; right: 0; top: 1.6mm; border-top: 0.5pt solid var(--tinte); }
+.mass i { position: absolute; top: 0; height: 3.2mm; border-left: 0.5pt solid var(--tinte); }
+.mass i:first-child { left: 0; }
+.mass i:last-child { right: 0; }
+.mass i::after { content: ""; position: absolute; left: -1.25mm; top: 1.6mm; width: 2.5mm; border-top: 1pt solid var(--tinte); transform: rotate(-45deg); }
+.zahl__wert { display: block; font-size: 42pt; line-height: 44pt; font-weight: 700; letter-spacing: -0.035em; margin: 3mm 0 1.6mm; }
+.zahl__titel { display: block; font-weight: 700; }
+.zahl__text { display: block; color: var(--grau); text-wrap: pretty; }
+.zahlen__hinweis { margin-top: 4mm; color: var(--grau); }
+.zahlen__hinweis--familie { color: var(--tinte); }
+
+/* ---------- Plankopf ---------- */
+.pk { border: 0.75pt solid var(--tinte); background: #fff; }
+.pk__kopf { display: flex; justify-content: space-between; align-items: center; gap: 4mm; padding: 2.6mm 2.8mm; border-bottom: 0.75pt solid var(--tinte); }
+.pk__logo { display: block; height: 7.5mm; width: auto; }
+.pk__inhalt { text-align: right; }
+.pk__inhalt span { display: block; color: var(--grau); }
+.pk__zeile { display: grid; grid-template-columns: 26mm minmax(0, 1fr); border-top: 0.3pt solid var(--tinte); }
+.pk__zeile:first-child { border-top: 0; }
+.pk__zeile dt { padding: 0.8mm 2.6mm; color: var(--grau); border-right: 0.3pt solid var(--tinte); }
+.pk__zeile dd { padding: 0.8mm 2.6mm; font-weight: 700; }
+.pk__fuss { border-top: 0.75pt solid var(--tinte); }
+.pk__logos { display: flex; align-items: center; gap: 4mm; padding: 2mm 2.6mm; border-bottom: 0.3pt solid var(--tinte); }
+.pk__logos img { display: block; width: auto; }
+.pk__felder { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.pk__felder > div { border-left: 0.3pt solid var(--tinte); padding: 1.1mm 2.6mm; }
+.pk__felder > div:first-child { border-left: 0; }
+.pk__felder dt { color: var(--grau); }
+.pk__felder dd { font-weight: 700; }
+.pk__felder .pk__nr dd { color: var(--blau-text); font-size: 12pt; line-height: 14pt; }
+
+/* ---------- Leistungen ---------- */
+.leistungen { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); column-gap: 6mm; row-gap: 6.5mm; }
+.leistung { border-top: 0.75pt solid var(--blau); padding-top: 2.6mm; }
+.leistung__kopf { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 1.2mm; }
+.leistung__nr { color: var(--blau-text); font-weight: 700; }
+.leistung svg { display: block; width: 5.2mm; height: 5.2mm; stroke: var(--blau); fill: none; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
+.leistung p { text-wrap: pretty; }
+
+/* ---------- Leitung (So arbeiten wir) ---------- */
+.leitung { position: relative; display: grid; column-gap: 6mm; padding-top: 7.5mm; }
+.leitung::before { content: ""; position: absolute; top: 1.5mm; left: 1.5mm; right: 0; height: 1.1pt; background: var(--blau); }
+.leitung--warm::before { background: linear-gradient(90deg, var(--blau) 0%, var(--blau) 55%, var(--rot) 100%); }
+.leitung > li { position: relative; }
+.leitung > li::before { content: ""; position: absolute; top: -7.5mm; left: 0; width: 3mm; height: 3mm; border-radius: 50%; background: #fff; border: 1.1pt solid var(--blau); }
+.leitung--warm > li:last-child::before { border-color: var(--rot); }
+.leitung__nr { display: block; font-size: 24pt; line-height: 26pt; font-weight: 700; letter-spacing: -0.02em; margin-bottom: 1.5mm; }
+.leitung p { text-wrap: pretty; }
+
+/* ---------- Ablauf mit Masslinie (Immobilien) ---------- */
+.ablauf { position: relative; display: grid; column-gap: 4mm; }
+.ablauf > li { position: relative; padding-top: 6.5mm; }
+.ablauf > li::before { content: ""; position: absolute; top: 0; left: 0; right: -4mm; height: 3.2mm; border-top: 0.5pt solid transparent; }
+.ablauf__linie { position: absolute; left: 0; right: 0; top: 0; }
+.ablauf__nr { display: block; color: var(--blau-text); font-weight: 700; margin-bottom: 0.8mm; }
+.ablauf p { text-wrap: pretty; }
+
+/* ---------- Kästen ---------- */
+.kasten { background: var(--blau-flaeche); padding: 6mm 7mm 6.5mm; }
+.kasten--linie { background: #fff; border: 0.75pt solid var(--blau); }
+.tel { font-size: 30pt; line-height: 32pt; font-weight: 700; letter-spacing: -0.02em; white-space: nowrap; }
+
+/* ---------- Kontakt ---------- */
+.adresse dt { color: var(--grau); }
+.adresse dd { font-weight: 700; margin-bottom: 2mm; }
+.adresse dd:last-child { margin-bottom: 0; }
+.qr { display: block; }
+.qr svg { display: block; width: 100%; height: auto; }
+.qr figcaption { margin-top: 1.5mm; color: var(--grau); }
+
+/* ---------- Fakten (Referenz) ---------- */
+.fakten { display: grid; border-top: 0.75pt solid var(--tinte); border-bottom: 0.75pt solid var(--tinte); }
+.fakten > div { padding: 1.6mm 2.6mm 1.8mm; border-left: 0.3pt solid var(--tinte); }
+.fakten > div:first-child { border-left: 0; padding-left: 0; }
+.fakten dt { color: var(--grau); }
+.fakten dd { font-weight: 700; }
+
+/* ---------- Zeitachse (Referenz) ---------- */
+.achse { position: relative; height: 22mm; }
+.achse__linie { position: absolute; left: 0; right: 0; top: 4mm; border-top: 1.1pt solid var(--blau); }
+.achse__punkt { position: absolute; top: 2.5mm; width: 3mm; height: 3mm; margin-left: -1.5mm; border-radius: 50%; background: #fff; border: 1.1pt solid var(--blau); }
+.achse__punkt--ende { background: var(--blau); }
+.achse__marke { position: absolute; top: 8mm; width: 34mm; }
+.achse__marke b { display: block; }
+.achse__marke span { display: block; color: var(--grau); }
+.achse__marke--rechts { text-align: right; }
+
+/* ---------- Planliste (Ablauf als Liste mit Linien) ---------- */
+.liste { border-top: 0.75pt solid var(--tinte); }
+.liste > li { display: grid; grid-template-columns: 10mm 42.67mm minmax(0, 1fr); column-gap: 4mm; padding: 1.7mm 0 1.9mm; border-bottom: 0.3pt solid var(--tinte); }
+.liste > li:last-child { border-bottom: 0.75pt solid var(--tinte); }
+.liste--weit > li { padding: 2.8mm 0 3mm; }
+.liste__nr { color: var(--blau-text); font-weight: 700; }
+.liste__titel { font-weight: 700; }
+.liste p { text-wrap: pretty; }
+
+/* ---------- Kontaktzeilen ---------- */
+.zeilen p { margin: 0; }
+.zeilen .leer { height: 7pt; }
+
+/* ---------- Referenzblatt ---------- */
+.fliste { border-top: 0.75pt solid var(--tinte); }
+.fliste > div { padding: 1.3mm 0 1.5mm; border-bottom: 0.3pt solid var(--tinte); }
+.fliste > div:last-child { border-bottom: 0.75pt solid var(--tinte); }
+.fliste dt { color: var(--grau); }
+.fliste dd { font-weight: 700; }
+.zeit__mass { margin-bottom: 1.2mm; text-align: center; }
+.zeit__masstext { display: block; margin-bottom: 0.4mm; }
+.leitung--zeit { padding-top: 6.5mm; }
+.leitung--zeit > li::before { top: -6.5mm; }
+.leitung--zeit > li:last-child::before { background: var(--blau); }
+.zeit__titel { display: block; font-weight: 700; }
+.leitung--zeit p { color: var(--grau); text-wrap: pretty; }
+.fuss--zwei { align-items: flex-end; }
+.fuss--zwei .rechts { text-align: right; }
