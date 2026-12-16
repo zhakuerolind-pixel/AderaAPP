@@ -306,6 +306,7 @@
       if (hatObjekte(co)) m.push({ href: '#objekte', t: 'Objekte' });
       if (co.team && co.team.aktiv) m.push({ href: '#unternehmen', t: 'Unternehmen' });
       if (co.jobs && co.jobs.aktiv) m.push({ href: '#jobs', t: 'Stellen' });
+      if (co.band && co.band.aktiv && co.band.ziel !== 'telefon' && (immoTeil(co, 'verkaufen') || {}).aktiv) m.push({ href: '#band', t: 'Verkaufen' });   /* R33 Immobilien */
       m.push({ href: '#kontakt', t: 'Kontakt' });
       return m;
     }
@@ -3402,7 +3403,7 @@
           '<ol class="ph__texte">' + S.map(function (x, i) {
             return '<li class="ph__text' + (i ? '' : ' is-an') + '" data-ph-text="' + i + '"><p class="ph__kz"><b>' + pad(i + 1) + '</b><span> / ' + pad(n) + '</span></p>' +
               '<h3>' + esc(x.titel) + '</h3>' + (x.text ? '<p>' + esc(x.text) + '</p>' : '') +
-              (i === n - 1 && P.knopf ? '<a class="btn ph__knopf" href="#kontakt" tabindex="-1">' + esc(P.knopf) + icon('arrow') + '</a>' : '') + '</li>';
+              (i === n - 1 && P.knopf ? '<a class="btn ph__knopf" href="' + ((immoTeil(co, 'interessenten') || {}).aktiv ? '#interessent' : '#kontakt') + '" tabindex="-1">' + esc(P.knopf) + icon('arrow') + '</a>' : '') + '</li>';
           }).join('') + '</ol>' +
           '<div class="ph__leiste" role="group" aria-label="' + esc(P.leisteLabel || 'Schritte') + '">' + S.map(function (x, i) {
             return '<button type="button" class="ph__schritt" data-ph-i="' + i + '" aria-pressed="' + (i ? 'false' : 'true') + '" aria-label="' + esc(pad(i + 1) + ' ' + x.titel) + '">' +
@@ -3869,7 +3870,7 @@
        Fenster das Haus in Würenlingen und gleich danach sein Bauablauf in Fotos, dann Angebot, Werte, Band und Kontakt.
        Das Menü folgt derselben Reihenfolge (navItems). Haustechnik: Projektfotos nach dem Band. */
     if (key === 'immobilien') return header(key, co) + '<main id="inhalt">' + hero(key, co) + ticker(co) + projects(co) + zahlen(co) + planhaus(co) + story(key, co) + zeitlinse(co) +
-      objekt3d(co) + bauschritte(co) + services(co) + objects(co) + values(co) + band(co) + team(co) + jobs(co) + contact(key, co) + '</main>' + footer(key, co);
+      objekt3d(co) + bauschritte(co) + services(co) + objects(co) + values(co) + bandImmobilien(co) + team(co) + jobs(co) + kontaktImmobilien(key, co) + '</main>' + footerImmobilien(key, co);
     return header(key, co) + '<main id="inhalt">' + hero(key, co) + ticker(co) + durchblick(co) + story(key, co) + rohbau(co) + zahlen(co) + services(co) + band(co) +
       wand(co) + projects(co) + values(co) + team(co) + jobs(co) + contact(key, co) + '</main>' + footer(key, co);
   }
@@ -5889,6 +5890,314 @@
     masse();
     var p0 = weg(0); x = zx = p0[0]; y = zy = p0[1];
     zeichnen(0);
+  }
+
+  /* === R33 Immobilien: Verkaufen, Interessentenliste und Kontakt mit drei Wegen ===
+     Nur auf der Seite der Adera Immobilien AG. Der Kontakt hat drei Wege als Reiter (Planregister): Grundstück oder
+     Liegenschaft anbieten (immobilien.verkaufen, art=grundstueck), Interessentenliste für neue Projekte
+     (immobilien.interessenten, art=interessent) und die allgemeine Anfrage (das bisherige Formular, unverändert).
+     Die zwei neuen Formulare samt Situationsplan liegen in assets/js/immo-kontakt.js und assets/css/immo-kontakt.css.
+     Sie kommen erst, wenn der Kontakt näher kommt oder ein Link dorthin führt. Gesendet wird an api/kontakt.php.
+     Links mit #formular und einem Thema (Angebot, Band, Objekte) gehen auf den passenden Weg.
+     Fehlt ein Bereich in älteren gespeicherten Inhalten, gilt content.js (wie planhausOf). */
+  function immoTeil(co, k) {
+    var v = co && co[k];
+    if (v === undefined) { var d = W.ADERA_CONTENT && W.ADERA_CONTENT.immobilien; v = d && d[k]; }
+    return v && typeof v === 'object' ? v : null;
+  }
+  var IK_STD = { verkaufen: ['Verkaufen', 'Grundstück oder Liegenschaft anbieten'], interessent: ['Kaufen oder mieten', 'Für neue Projekte vormerken lassen'],
+    anfrage: ['Allgemeine Anfrage', 'Bewertung, Umbau oder eine andere Frage'] };
+  function ikWege(co) {
+    var K = co.kontakt || {}, w = list(K.wege), V = immoTeil(co, 'verkaufen'), I = immoTeil(co, 'interessenten');
+    if (!w.length) { var d = immoTeil(W.ADERA_CONTENT && W.ADERA_CONTENT.immobilien, 'kontakt'); w = list(d && d.wege); }
+    return ['verkaufen', 'interessent', 'anfrage'].filter(function (id) {
+      return id === 'anfrage' || (id === 'verkaufen' ? V && V.aktiv : I && I.aktiv);
+    }).map(function (id) {
+      var x = w.filter(function (y) { return y && y.id === id; })[0] || {};
+      return { id: id, titel: String(x.titel || '').trim() || IK_STD[id][0], text: String(x.text || '').trim() || IK_STD[id][1] };
+    });
+  }
+  /* Thema eines Links (data-thema) -> Weg */
+  function ikThemaWeg(co, th) {
+    var V = immoTeil(co, 'verkaufen'), I = immoTeil(co, 'interessenten');
+    if (!th) return null;
+    if (V && V.aktiv && lines(V.themen).indexOf(th) > -1) return 'verkaufen';
+    if (I && I.aktiv && lines(I.themen).indexOf(th) > -1) return 'interessent';
+    return null;
+  }
+  var IK_SCHLOSS = '<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="10.5" width="14" height="10" rx="2"/><path d="M8.5 10.5V8a3.5 3.5 0 0 1 7 0v2.5"/></svg>';
+  /* Firmenprofil (firma.profilPdf): leer = kein Link */
+  function profilLink(co, cls) {
+    var p = String((co.firma || {}).profilPdf || '').trim();
+    return p ? '<a class="' + cls + '" href="' + esc(p) + '" target="_blank" rel="noopener">' + icon('doc') + '<span>Firmenprofil (PDF)<span class="sr"> (öffnet in neuem Fenster)</span></span></a>' : '';
+  }
+  function kontaktImmobilien(key, co) {
+    var wege = ikWege(co);
+    if (wege.length < 2) return contact(key, co);
+    var K = co.kontakt || {}, f = co.firma;
+    var h = String(location.hash || '').slice(1), wahl = h === 'formular' ? 'anfrage' : h;
+    if (!wege.some(function (x) { return x.id === wahl; })) wahl = wege[0].id;
+    /* das bisherige Formular unverändert (gleiche IDs, initForms, data-thema) */
+    var alt = contact(key, co), fm = alt.slice(alt.indexOf('<form'), alt.lastIndexOf('</form>') + 7);
+    /* dort zuerst die Themen, die zu keinem anderen Weg gehören (Bewertung, Umbau, Anderes) */
+    var th = themen(co), vorne = th.filter(function (t) { return !ikThemaWeg(co, t); });
+    fm = fm.replace('<label for="f-thema">Worum geht es?</label>', '<label for="f-thema">Thema</label>');
+    if (vorne.length && vorne.length < th.length) fm = fm.replace(/(<select id="f-thema" name="thema">)[\s\S]*?(<\/select>)/, function (m, a, b) {
+      return a + vorne.concat(th.filter(function (t) { return ikThemaWeg(co, t); })).map(function (t) { return '<option>' + esc(t) + '</option>'; }).join('') + b;
+    });
+    var direkt = '<p class="ik__laden-alt">Lieber direkt? <a href="' + telHref(f.telefon) + '">' + esc(f.telefon).replace(/ /g, '&nbsp;') + '</a> oder <a href="' + esc(mailHref(f.email)) + '">' + esc(f.email) + '</a></p>';
+    ikPlanen();
+    return '<section class="sec sec--soft ik" id="kontakt" data-ik aria-labelledby="ik-titel"><div class="wrap">' +
+      '<div class="sec-head"><div>' + kicker(K.kicker) + '<h2 id="ik-titel">' + esc(K.titel) + '</h2></div>' + (K.text ? '<p class="lead">' + esc(K.text) + '</p>' : '') + '</div>' +
+      '<div class="ik__wege" role="tablist" aria-label="' + esc(K.titel || 'Kontakt') + '" style="--n:' + wege.length + '">' + wege.map(function (x, i) {
+        var an = x.id === wahl;
+        return '<button type="button" class="ik__weg" role="tab" id="ik-tab-' + x.id + '" aria-controls="' + x.id + '" aria-selected="' + an + '"' + (an ? '' : ' tabindex="-1"') + ' data-ik-weg="' + x.id + '">' +
+          '<span class="ik__nr" aria-hidden="true">' + pad(i + 1) + '</span><b>' + esc(x.titel) + '</b><span class="ik__sub">' + esc(x.text) + '</span>' + icon('arrow') + '</button>';
+      }).join('') + '</div>' +
+      wege.map(function (x) {
+        var an = x.id === wahl;
+        return '<div class="ik__blatt ik__blatt--' + x.id + '" role="tabpanel" id="' + x.id + '" aria-labelledby="ik-tab-' + x.id + '" tabindex="0"' + (an ? '' : ' hidden') + '>' +
+          (x.id === 'anfrage' ? '<div class="ik__anfrage"><div class="ik__anfrage-text"><h3>' + esc(x.titel) + '</h3><p>' + esc(x.text) + '.</p></div>' + fm + '</div>' :
+            '<div class="ik__laden" data-ik-laden><p class="ik__laden-t">Formular wird geladen</p><p class="ik__laden-f">Das Formular lässt sich gerade nicht laden.</p>' + direkt + '</div>') + '</div>';
+      }).join('') +
+      '<div class="ik__direkt">' + contactList(f) + profilLink(co, 'ik__profil') + '</div>' +
+    '</div></section>';
+  }
+
+  /* Band «Sie möchten verkaufen?»: vier Objektarten zeichnen einen Situationsplan (Beispiel), der Knopf nimmt die
+     gewählte Art mit ins Formular. Ohne Verkaufen-Formular bleibt das bisherige Band. */
+  function ibPlanSvg() {
+    var L = function (d, k) { return '<path class="ib-l' + (k ? ' ' + k : '') + '" pathLength="1" d="' + d + '"/>'; };
+    var P = function (d, k) { return '<path class="' + k + '" d="' + d + '"/>'; };
+    var T = function (x, y, t, k, a) { return '<text class="ib-t' + (k ? ' ' + k : '') + '" x="' + x + '" y="' + y + '"' + (a ? ' text-anchor="' + a + '"' : '') + '>' + t + '</text>'; };
+    var feld = 'M132 112L484 92L514 322L150 336Z';
+    var stellen = function (x0, y, n) { var s = ''; for (var i = 0; i < n; i++) s += 'M' + (x0 + i * 26) + ' ' + y + 'v34'; return s + 'M' + x0 + ' ' + y + 'h' + (n - 1) * 26; };
+    var haus = function (d) { return P(d, 'ib-haus-f') + L(d, 'ib-haus'); };
+    return '<svg class="ib-svg" viewBox="0 0 640 440" aria-hidden="true" focusable="false">' +
+      /* Nachbarn, Strasse, Parzelle, Baufeld, Nordpfeil, Massstab, Grenzabstand */
+      P('M0 92L96 86M520 60L640 52M556 352L640 349M120 368L0 372M96 86L80 0M520 60L512 0', 'ib-nachbar') +
+      L('M0 392H640M0 428H640', 'ib-strasse') + T(320, 414, 'Strasse', 'ib-t--leise', 'middle') +
+      L('M96 86L520 60L556 352L120 368Z', 'ib-parzelle') +
+      P(feld, 'ib-feld') +
+      '<g class="ib-nord"><circle cx="596" cy="104" r="15"/><path d="M596 90l7 22l-7-5l-7 5z"/>' + T(596, 80, 'N', '', 'middle') + '</g>' +
+      L('M28 30H188M28 24V36M68 24V36M108 24V36M188 24V36') + T(28, 50, '0', '', 'middle') + T(68, 50, '5', '', 'middle') + T(108, 50, '10', '', 'middle') + T(188, 50, '20 m', '', 'middle') +
+      L('M107 228H141M107 222V234M141 222V234') + T(124, 216, '4.00', '', 'middle') +
+      /* noch nichts gewählt */
+      '<g class="ib-v ib-v--x">' + T(322, 214, 'Ihr Grundstück', 'ib-t--gross', 'middle') + T(322, 236, 'Wählen Sie die Objektart', 'ib-t--leise', 'middle') + '</g>' +
+      /* 0 Bauland: Baufeld */
+      '<g class="ib-v ib-v--0">' + P(feld, 'ib-feld ib-feld--an') + T(322, 214, 'Bauland', 'ib-t--gross', 'middle') + T(322, 236, 'Baufeld innerhalb der Grenzabstände', 'ib-t--leise', 'middle') + '</g>' +
+      /* 1 Einfamilienhaus: Haus mit First, Zufahrt, Bäume */
+      '<g class="ib-v ib-v--1">' + haus('M252 158H392V262H252Z') + P('M252 210H392', 'ib-first') + P('M402 262V392M442 262V392', 'ib-weg') +
+        '<circle class="ib-baum" cx="190" cy="292" r="16"/><circle class="ib-baum" cx="468" cy="142" r="20"/><circle class="ib-baum" cx="214" cy="150" r="12"/>' +
+        T(322, 292, 'Einfamilienhaus', 'ib-t--gross', 'middle') + '</g>' +
+      /* 2 Mehrfamilienhaus: Baukörper mit Treppenhaus, Balkone, Parkplätze */
+      '<g class="ib-v ib-v--2">' + haus('M192 134H456V286H192Z') + L('M306 184H346V236H306Z', 'ib-kern') +
+        L('M204 286v16h70v-16M290 286v16h70v-16M376 286v16h70v-16', 'ib-balkon') + L(stellen(176, 342, 9), 'ib-pp') +
+        T(324, 164, 'Mehrfamilienhaus', 'ib-t--gross', 'middle') + '</g>' +
+      /* 3 Gewerbe oder gemischt: Winkelbau, Vorplatz, Parkplätze */
+      '<g class="ib-v ib-v--3">' + haus('M170 126H474V222H334V304H170Z') + P('M334 222H474V304H334', 'ib-platz') +
+        P('M352 304l38-80M384 304l38-80M416 304l38-80M448 304l26-56', 'ib-schraff') + L(stellen(186, 338, 6), 'ib-pp') +
+        T(252, 180, 'Gewerbe oder gemischt', 'ib-t--gross', 'middle') + T(404, 270, 'Vorplatz', 'ib-t--leise', 'middle') + '</g>' +
+      T(30, 382, 'Beispiel', 'ib-t--leise') + '</svg>';
+  }
+  function bandImmobilien(co) {
+    var b = co.band || {}, f = co.firma, V = immoTeil(co, 'verkaufen');
+    if (!b.aktiv) return '';
+    if (!V || !V.aktiv || b.ziel === 'telefon') return band(co);
+    var arten = lines(V.objektarten).slice(0, 4), schritte = lines(V.schritte);
+    ikPlanen();
+    return '<section class="sec band band--plan ib" id="band" data-ib aria-labelledby="ib-titel"><div class="wrap"><div class="band__box ib__box">' +
+      '<div class="ib__text">' + kicker(b.kicker) + '<h2 id="ib-titel">' + esc(b.titel) + '</h2>' + (b.text ? '<p>' + esc(b.text) + '</p>' : '') +
+        (arten.length ? '<p class="ib__frage" id="ib-frage">' + esc(V.frage || 'Was möchten Sie verkaufen?') + '</p>' +
+          '<div class="ib__arten" role="group" aria-labelledby="ib-frage">' + arten.map(function (x, i) {
+            return '<button type="button" class="ib__art" aria-pressed="false" data-ib-art="' + esc(x) + '" data-ib-i="' + i + '"><i aria-hidden="true"></i>' + esc(x) + '</button>';
+          }).join('') + '</div>' : '') +
+        '<div class="band__act ib__act"><a class="btn" href="#verkaufen" data-ib-los>' + esc(b.button || 'Angaben erfassen') + icon('arrow') + '</a>' +
+          '<a class="ib__tel" href="' + telHref(f.telefon) + '">' + icon('phone') + '<span>' + esc(f.telefon) + '</span></a></div>' +
+      '</div>' +
+      '<figure class="band__plan ib__plan" data-art="">' + ibPlanSvg() + '<figcaption>Situationsplan, Beispiel</figcaption></figure>' +
+      (schritte.length ? '<ol class="ib__schritte">' + schritte.map(function (x, i) {
+        return '<li><span class="ib__nr" aria-hidden="true">' + pad(i + 1) + '</span>' + esc(x) + '</li>';
+      }).join('') + '</ol>' : '') +
+      (V.vertraulich ? '<p class="ib__vertraulich">' + IK_SCHLOSS + esc(V.vertraulich) + '</p>' : '') +
+      '</div></div></section>';
+  }
+
+  /* Fuss der Immobilien-Seite: oben die zwei Wege (Verkaufen, Interessentenliste), darunter ein Plankopf mit Firma,
+     Kontakt, Inhalt und, wenn gesetzt, dem Firmenprofil. Kein Verweis auf die andere Firma. */
+  function footerImmobilien(key, co) {
+    var f = co.firma, year = new Date().getFullYear();
+    var wege = ikWege(co).filter(function (x) { return x.id !== 'anfrage'; }), profil = profilLink(co, 'fim__profil');
+    if (wege.length) ikPlanen();
+    return '<footer class="ftr fim" id="fuss"><div class="wrap">' +
+      (wege.length ? '<nav class="fim__wege" aria-label="Direkt zum Formular">' + wege.map(function (x, i) {
+        return '<a class="fim__weg" href="#' + x.id + '"><span class="fim__nr" aria-hidden="true">' + pad(i + 1) + '</span><b>' + esc(x.text) + '</b>' + icon('arrow') + '</a>';
+      }).join('') + '</nav>' : '') +
+      '<div class="fim__kopf">' +
+        '<div class="fim__zelle fim__zelle--firma">' + brandLink(co, pageOf(key), f.name) + addr(f) + '</div>' +
+        '<div class="fim__zelle"><h2 class="ftr__titel">Kontakt</h2><ul class="ftr__links"><li><a href="' + telHref(f.telefon) + '">' + esc(f.telefon) + '</a></li>' +
+          '<li><a href="' + esc(mailHref(f.email)) + '">' + esc(f.email) + '</a></li>' + (profil ? '<li>' + profil + '</li>' : '') + '</ul></div>' +
+        '<div class="fim__zelle"><h2 class="ftr__titel">Inhalt</h2><ul class="ftr__links fim__inhalt">' + navItems(key, co).map(function (x) { return '<li><a href="' + x.href + '">' + esc(x.t) + '</a></li>'; }).join('') + '</ul></div>' +
+      '</div>' +
+      '<div class="ftr__bottom"><span>© ' + year + ' ' + esc(f.name) + '</span>' + legalLinks() +
+        '<a class="fim__hoch" href="#inhalt">Nach oben<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19.5v-15M6 10.5l6-6 6 6"/></svg></a></div>' +
+    '</div>' + ftrMarke() + '</footer>';
+  }
+
+  /* Formulare nachladen (wie ladePlanHaus): Stil und Skript, dann mount() */
+  var ikLaden = null, ikPlan = false;
+  function ladeImmoKontakt() {
+    if (W.AderaImmoKontakt) return Promise.resolve();
+    if (!ikLaden) {
+      ikLaden = new Promise(function (ok, nein) {
+        var n = 0, weiter = function () { if (++n === 2) { if (W.AderaImmoKontakt) ok(); else { ikLaden = null; nein(); } } };
+        var l = D.createElement('link');
+        l.rel = 'stylesheet'; l.href = 'assets/css/immo-kontakt.css';
+        l.onload = weiter; l.onerror = weiter;   /* ohne Stil trotzdem weiter */
+        var s = D.createElement('script');
+        s.src = 'assets/js/immo-kontakt.js'; s.async = true;
+        s.onload = weiter; s.onerror = function () { ikLaden = null; nein(); };
+        D.head.appendChild(l); D.head.appendChild(s);
+      });
+    }
+    return ikLaden;
+  }
+  /* Start nach dem Aufbau der Seite (render setzt erst danach innerHTML); Listener über on(), teardown räumt auf */
+  function ikPlanen() {
+    if (ikPlan) return;
+    ikPlan = true;
+    Promise.resolve().then(function () { ikPlan = false; initImmoKontakt(); });
+  }
+  function ikCtx(co, id) {
+    var cfg = immoTeil(co, id === 'verkaufen' ? 'verkaufen' : 'interessenten') || {};
+    return { id: id, art: id === 'verkaufen' ? 'grundstueck' : 'interessent', cfg: cfg, firma: co.firma, key: 'immobilien',
+      api: 'api/kontakt.php', vorschau: PREVIEW || DEMO, ruhig: REDUCED, datenschutz: 'datenschutz.html#kontaktformular',
+      esc: esc, icon: icon, lines: lines, pad: pad, pic: pic, telHref: telHref, mailHref: mailHref, schloss: IK_SCHLOSS };
+  }
+  function initImmoBand() {
+    var b = D.querySelector('[data-ib]');
+    if (!b || b._ib) return;
+    b._ib = true;
+    var fig = b.querySelector('.ib__plan'), los = b.querySelector('[data-ib-los]'), arten = [].slice.call(b.querySelectorAll('[data-ib-art]')), wahl = '';
+    var zeige = function (i) { if (fig) fig.setAttribute('data-art', i); };
+    arten.forEach(function (x) {
+      on(x, 'click', function () {
+        var an = x.getAttribute('aria-pressed') !== 'true';
+        arten.forEach(function (y) { y.setAttribute('aria-pressed', y === x && an ? 'true' : 'false'); });
+        wahl = an ? x.getAttribute('data-ib-i') : '';
+        zeige(wahl);
+        if (!los) return;
+        if (an) los.setAttribute('data-objektart', x.getAttribute('data-ib-art')); else los.removeAttribute('data-objektart');
+      });
+      /* mit der Maus: Vorschau der Zeichnung */
+      on(x, 'pointerenter', function (e) { if (e.pointerType === 'mouse') zeige(x.getAttribute('data-ib-i')); });
+      on(x, 'pointerleave', function (e) { if (e.pointerType === 'mouse') zeige(wahl); });
+    });
+  }
+  function initImmoKontakt() {
+    if (PAGE !== 'immobilien') return;
+    var co = C.immobilien;
+    initImmoBand();
+    var sec = D.querySelector('[data-ik]');
+    if (!sec || sec._ik) return;
+    sec._ik = true;
+    var tabs = [].slice.call(sec.querySelectorAll('[data-ik-weg]'));
+    var wege = tabs.map(function (t) { return t.getAttribute('data-ik-weg'); });
+    var reihe = sec.querySelector('.ik__wege');
+    function masse() {
+      if (reihe) sec.style.setProperty('--ik-wege-h', reihe.offsetHeight + 'px');
+      /* #formular steht im Blatt unter Titel und Text (am Handy darunter): Abstand messen, damit die Reiter sichtbar bleiben */
+      var bl = D.getElementById('anfrage'), fo = D.getElementById('formular');
+      if (bl && fo && !bl.hidden) sec.style.setProperty('--ik-form-off', Math.max(0, Math.round(fo.getBoundingClientRect().top - bl.getBoundingClientRect().top)) + 'px');
+    }
+    function mount(id, vor) {
+      var p = D.getElementById(id);
+      if (!p || id === 'anfrage') return;
+      if (p._ik) { if (vor) p._ik.setze(vor); return; }
+      if (vor) p._ikVor = vor;
+      if (p._ikLaedt) return;
+      p._ikLaedt = true;
+      ladeImmoKontakt().then(function () {
+        p._ikLaedt = false;
+        if (!p.isConnected || p._ik) return;
+        p._ik = W.AderaImmoKontakt.mount(p, ikCtx(co, id));
+        if (p._ikVor) { p._ik.setze(p._ikVor); p._ikVor = null; }
+      }, function () {
+        p._ikLaedt = false;
+        var l = p.querySelector('[data-ik-laden]');
+        if (l) l.classList.add('is-fehler');
+      });
+    }
+    function waehle(id, fokus) {
+      if (wege.indexOf(id) < 0) return;
+      tabs.forEach(function (t) {
+        var an = t.getAttribute('data-ik-weg') === id, p = D.getElementById(t.getAttribute('data-ik-weg'));
+        t.setAttribute('aria-selected', an ? 'true' : 'false');
+        if (an) t.removeAttribute('tabindex'); else t.setAttribute('tabindex', '-1');
+        if (p) p.hidden = !an;
+        if (an && fokus) t.focus();
+      });
+      sec.setAttribute('data-ik-wahl', id);
+      if (id === 'anfrage') masse();
+      mount(id);
+    }
+    sec.setAttribute('data-ik-wahl', (tabs.filter(function (t) { return t.getAttribute('aria-selected') === 'true'; })[0] || tabs[0]).getAttribute('data-ik-weg'));
+    on(sec, 'click', function (e) {
+      var t = e.target.closest && e.target.closest('[data-ik-weg]');
+      if (t) waehle(t.getAttribute('data-ik-weg'));
+    });
+    on(sec, 'keydown', function (e) {
+      var t = e.target.closest && e.target.closest('[data-ik-weg]');
+      if (!t) return;
+      var i = tabs.indexOf(t), n = tabs.length, j = -1;
+      if (e.key === 'ArrowRight') j = (i + 1) % n;
+      else if (e.key === 'ArrowLeft') j = (i - 1 + n) % n;
+      else if (e.key === 'Home') j = 0;
+      else if (e.key === 'End') j = n - 1;
+      if (j < 0) return;
+      e.preventDefault();
+      waehle(wege[j], true);
+    });
+    /* Links auf einen Weg (vor feinschliff.js und dem Browser): Reiter wählen, Formular laden, Ziel richtig setzen.
+       Zeigt ein Link auf #formular, das Thema aber auf einen anderen Weg, zeigt er für diesen Klick auf das Blatt. */
+    on(D, 'click', function (e) {
+      if (e.button) return;
+      var a = e.target.closest && e.target.closest('a[href^="#"]');
+      if (!a) return;
+      var href = a.getAttribute('href'), th = a.getAttribute('data-thema') || '', ziel = null, vor = null;
+      if (href === '#verkaufen' || href === '#interessent' || href === '#anfrage') ziel = href.slice(1);
+      else if (href === '#formular') ziel = a.hasAttribute('data-nachricht') ? 'anfrage' : ikThemaWeg(co, th) || 'anfrage';
+      if (!ziel) return;
+      if (wege.indexOf(ziel) < 0) ziel = 'anfrage';
+      if (ziel === 'verkaufen') vor = { objektart: a.getAttribute('data-objektart') || '' };
+      if (ziel === 'interessent') vor = { suche: /miet/i.test(th) ? 'mieten' : /kauf/i.test(th) ? 'kaufen' : '' };
+      waehle(ziel);
+      if (vor) mount(ziel, vor);
+      var neu = ziel === 'anfrage' ? (href === '#anfrage' ? href : '#formular') : '#' + ziel;
+      if (neu !== href) { a.setAttribute('href', neu); setTimeout(function () { a.setAttribute('href', href); }, 0); }
+    }, true);
+    /* zurück und vor im Browser */
+    on(W, 'popstate', function () {
+      var h = String(location.hash || '').slice(1);
+      if (h === 'formular') h = 'anfrage';
+      if (wege.indexOf(h) > -1) waehle(h);
+    });
+    on(W, 'resize', masse);
+    masse();
+    /* vorladen, wenn der Kontakt oder das Band näher kommen */
+    var los = function () { wege.forEach(function (id) { mount(id); }); };
+    if ('IntersectionObserver' in W) {
+      var io = new IntersectionObserver(function (en) {
+        if (en.some(function (x) { return x.isIntersecting; })) { io.disconnect(); los(); }
+      }, { rootMargin: '150% 0px' });
+      io.observe(sec);
+      var bd = D.querySelector('[data-ib]');
+      if (bd) io.observe(bd);
+      offs.push(function () { io.disconnect(); });
+    } else los();
+    /* sofort laden nur, wenn die Adresse direkt auf ein Blatt zeigt; sonst lädt der Beobachter oben (spart Bandbreite beim Start) */
+    var an = sec.getAttribute('data-ik-wahl');
+    if (an !== 'anfrage' && String(location.hash || '').slice(1) === an) mount(an);
   }
 
   /* Rohbau-Strecke: am PC klebt der Abschnitt, die Fotos fahren seitwärts; Zähler und Leitung laufen mit.
