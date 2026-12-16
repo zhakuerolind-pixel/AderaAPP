@@ -64,7 +64,7 @@ const KONTAKT_ARTEN = [
     'stoerung'       => 'Störung',
     'wartung'        => 'Wartung',
     'schnupperlehre' => 'Schnupperlehre',
-    'check'          => 'Check',
+    'check'          => 'Heizungsersatz-Check',
     'grundstueck'    => 'Grundstück',
     'interessent'    => 'Interessentenliste',
 ];
