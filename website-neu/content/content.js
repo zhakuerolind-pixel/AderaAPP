@@ -47,7 +47,8 @@ window.ADERA_CONTENT = {
       "ort": "Spreitenbach",
       "telefon": "056 402 10 00",
       "email": "info@aderapartner.ch",
-      "hinweis": "Störungsdienst rund um die Uhr"
+      "hinweis": "Störungsdienst rund um die Uhr",
+      "profilPdf": ""
     },
     "design": {
       "farbe": "#009ee3",
@@ -321,7 +322,104 @@ window.ADERA_CONTENT = {
       "titel": "Rund um die Uhr erreichbar.",
       "text": "Bei Störungen an Heizung, Lüftung oder Sanitär rufen Sie uns an.",
       "button": "Anrufen",
-      "ziel": "telefon"
+      "ziel": "telefon",
+      "jetzt": "Jetzt erreichbar",
+      "sofort": "Bei Wasser im Haus oder ohne Heizung sofort anrufen.",
+      "melden": "Störung melden",
+      "meldenText": "Kein Notfall? Melden Sie die Störung mit Fotos.",
+      "wartung": "Wartung anmelden"
+    },
+    "check": {
+      "aktiv": true,
+      "menu": "Heizungsersatz",
+      "kicker": "Heizungsersatz",
+      "titel": "Öl- oder Gasheizung ersetzen?",
+      "text": "Sechs Fragen, eine erste Einschätzung: welche Systeme in Frage kommen, wie viel Leistung es etwa braucht und was im Kanton Aargau gilt.",
+      "planname": "Heizungsersatz, Ersteinschätzung",
+      "hinweis": "Ersteinschätzung. Sie ersetzt die Beratung vor Ort nicht.",
+      "knopf": "Anfrage mit diesen Angaben",
+      "verbundPlz": "",
+      "stand": "Dezember 2026",
+      "quelle": "Kanton Aargau, Departement Bau, Verkehr und Umwelt, Abteilung Energie: Vorschriften und Vollzugshilfen zum Energiegesetz ab 1. April 2025",
+      "quelleLink": "https://www.ag.ch/de/themen/umwelt-natur/energie/planung-und-energienachweise/vorschriften-und-energievollzug",
+      "systeme": [
+        {
+          "id": "luft",
+          "titel": "Luft-Wasser-Wärmepumpe",
+          "text": "Nutzt die Wärme der Aussenluft. Das Gerät steht draussen oder im Keller, mit Luftkanälen nach aussen.",
+          "achten": "Platz für das Gerät, Abstände und Lärmschutz gegenüber den Nachbarn."
+        },
+        {
+          "id": "sonde",
+          "titel": "Sole-Wasser-Wärmepumpe mit Erdwärmesonde",
+          "text": "Nutzt die Wärme aus dem Untergrund. Die Sonde liegt in einer Bohrung auf dem Grundstück, die Wärmepumpe steht im Haus.",
+          "achten": "Ob gebohrt werden darf, zeigt die Eignungskarte Erdwärme des Kantons. Das Bohrgerät braucht eine Zufahrt."
+        },
+        {
+          "id": "verbund",
+          "titel": "Anschluss an einen Wärmeverbund",
+          "text": "Die Wärme kommt über Leitungen aus einer zentralen Anlage. Im Haus steht nur eine Übergabestation.",
+          "achten": "Nur möglich, wo ein Verbund liegt oder geplant ist. Auskunft gibt der Betreiber oder die Gemeinde."
+        }
+      ],
+      "regeln": [
+        {
+          "fall": "immer",
+          "titel": "Meldepflicht",
+          "text": "Der Ersatz eines Wärmeerzeugers ist meldepflichtig (§ 7a EnergieG). Die Meldung mit dem Nachweis EN-103-AG geht vor Baubeginn an die Gemeinde, über die Plattform EVEN (energievollzug.ch/ag)."
+        },
+        {
+          "fall": "erneuerbar",
+          "titel": "Wärmepumpe, Holz oder Wärmenetz",
+          "text": "Damit sind die Anforderungen beim Ersatz ohne weitere Auflagen erfüllt. Beim Wärmenetz müssen mindestens 70 % der Wärme ohne fossile Brennstoffe erzeugt werden."
+        },
+        {
+          "fall": "luft",
+          "titel": "Luft-Wasser-Wärmepumpe",
+          "text": "In der Bauzone ohne Schutzstatus genügt ein Meldeverfahren. Nötig sind ein Lärmschutznachweis und die vorgeschriebenen Abstände (§ 49b BauV). Erhebt die Gemeinde innert 30 Tagen keine Einwände, kann mit dem Bau begonnen werden."
+        },
+        {
+          "fall": "sonde",
+          "titel": "Erdwärmesonde",
+          "text": "Die Bohrung braucht eine Bewilligung. Das Gesuch wird online erstellt und bei der Gemeinde eingereicht. Die Bohrfirma braucht das FWS-Gütesiegel."
+        },
+        {
+          "fall": "kaeltemittel",
+          "titel": "Kältemittel",
+          "text": "Ab dem 1. Januar 2027 sind bei kleineren Standardanlagen nur noch natürliche Kältemittel zugelassen, zuerst bei Splitgeräten sowie kleinen und mittleren aussen aufgestellten Anlagen. Für innen aufgestellte Anlagen gilt das ab dem 1. Januar 2029."
+        },
+        {
+          "fall": "fossil",
+          "titel": "Wieder Öl oder Gas",
+          "text": "Das ist nur mit einem Kostennachweis möglich: Er vergleicht die Jahreskosten (Energie, Betrieb und Investition) mit einem Faktor von 1.1. Bei Wohnbauten müssen dann zusätzlich 10 % des Energieverbrauchs eingespart oder erneuerbar gedeckt werden, zum Beispiel mit Minergie, GEAK Klasse D oder einer Standardlösung. Für Härtefälle sind Ausnahmen möglich."
+        },
+        {
+          "fall": "elektro",
+          "titel": "Elektroheizung",
+          "text": "Neue ortsfeste Elektroheizungen sind nicht zulässig, auch nicht als Ersatz einer zentralen Elektroheizung mit Wasserverteilung. Wer heute elektrisch heizt, muss innert fünf Jahren nach Inkrafttreten des neuen Energiegesetzes (1. April 2025) einen GEAK Plus erstellen lassen."
+        },
+        {
+          "fall": "warmwasser",
+          "titel": "Elektroboiler",
+          "text": "Auch der Ersatz eines Elektroboilers ist meldepflichtig. In Wohnbauten darf das Warmwasser danach nicht mehr nur direkt elektrisch erwärmt werden: in der Heizperiode mit der Heizung oder zu mindestens 50 % mit erneuerbarer Energie oder Abwärme."
+        }
+      ]
+    },
+    "formulare": {
+      "stoerung": {
+        "titel": "Störung melden",
+        "text": "Beschreiben Sie die Störung, am besten mit Fotos. Wir melden uns so bald wie möglich.",
+        "sofort": "Bei Wasser im Haus oder ohne Heizung sofort anrufen."
+      },
+      "wartung": {
+        "titel": "Wartung anmelden",
+        "text": "Sagen Sie uns, welche Anlage wir warten sollen und wann es Ihnen passt. Wir melden uns mit einem Terminvorschlag.",
+        "anlagen": "Wärmepumpe\nHeizung\nKomfortlüftung mit Filterwechsel"
+      },
+      "schnupperlehre": {
+        "titel": "Schnupperlehre anfragen",
+        "text": "Sag uns, welcher Beruf dich interessiert und wann du Zeit hast. Wir melden uns bei dir."
+      }
     },
     "projekte": {
       "aktiv": true,
@@ -381,7 +479,9 @@ window.ADERA_CONTENT = {
       "liste": [
         { "art": "Lehre", "titel": "Schnupperlehre und Lehrstelle", "text": "In der Schnupperlehre siehst du, wie wir arbeiten, und wir lernen dich kennen. Danach kannst du dich bei uns für eine Lehrstelle bewerben." },
         { "art": "Spontanbewerbung", "titel": "Monteur/in Sanitär, Heizung oder Lüftung", "text": "Mit abgeschlossener Lehre als Sanitärinstallateur/in EFZ, Heizungsinstallateur/in EFZ oder Lüftungsanlagenbauer/in EFZ. Weiterbildungen unterstützen wir." }
-      ]
+      ],
+      "berufe": "Sanitärinstallateur/in EFZ\nHeizungsinstallateur/in EFZ\nLüftungsanlagenbauer/in EFZ",
+      "schnupper": "Schnupperlehre anfragen"
     },
     "kontakt": {
       "kicker": "Kontakt",

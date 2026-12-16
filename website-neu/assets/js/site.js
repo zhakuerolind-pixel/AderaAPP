@@ -310,6 +310,7 @@
       return m;
     }
     var n = [{ href: '#angebot', t: 'Angebot' }];
+    if (key === 'haustechnik' && htOf(co, 'check').aktiv) n.push({ href: '#heizungsersatz', t: String(htOf(co, 'check').menu || '').trim() || 'Heizungsersatz' });   /* R33 Haustechnik */
     if (ablauf) n.push(ablauf);
     if (key === 'immobilien' && co.objekt3d && co.objekt3d.aktiv && list(co.objekt3d.wohnungen).length) n.push({ href: '#wohnungen', t: 'Wohnungen' });
     if (co.projekte && co.projekte.aktiv && list(co.projekte.liste).length) n.push({ href: '#projekte', t: key === 'immobilien' ? 'Referenzen' : 'Projekte' });
@@ -361,6 +362,7 @@
         '<span class="mnav__t">' + esc(x.t) + '</span>' + icon('arrow') + '</a></li>';
     }).join('') + '</ol>' + ref +
       '<div class="mnav__fuss" style="--i:' + (items.length + (ref ? 1 : 0)) + '"><a class="btn" href="' + telHref(f.telefon) + '">' + icon('phone') + esc(f.telefon) + '</a>' +
+      (co && PAGE === 'haustechnik' ? htMnav(co) : '') +   /* R33 Haustechnik */
       (hw ? '<p class="mnav__hinweis"><span class="pulse" aria-hidden="true"></span>' + esc(hw) + '</p>' : '') +
       (co ? '<p class="mnav__adr"><a href="' + esc(mailHref(f.email)) + '">' + esc(f.email) + '</a><span>' + esc(f.strasse) + ', ' + esc(f.plz) + '&nbsp;' + esc(f.ort) + '</span></p>' : '') +
       '</div></nav>';
@@ -3860,6 +3862,311 @@
       '</div><div class="ftr__bottom"><span>© ' + year + ' ' + esc(f.name) + '</span>' + legalLinks() + '</div></div>' + ftrMarke() + '</footer>';
   }
 
+  /* === R33 Haustechnik: Störungsdienst, Heizungsersatz, Lehre, Kontakt und Fuss ===
+     Eigene Varianten der gemeinsamen Abschnitte für haustechnik.html (companyPage, Zeile Haustechnik):
+     - bandHaustechnik: Störungsdienst mit Uhr (Zeit in der Schweiz, 24 h gefüllt: rund um die Uhr), «Jetzt erreichbar», die Nummer
+       als grösstes Element und zwei Wege ohne Anruf: Störung mit Fotos melden, Wartung anmelden.
+     - checkHaustechnik: Heizungsersatz-Check auf einem Planblatt. Die erste Frage steht schon da, der Rest lädt beim ersten Klick.
+     - jobsHaustechnik: Lehre mit den Berufen als Planliste. Jeder Beruf öffnet die Anfrage für eine Schnupperlehre.
+     - kontaktHaustechnik: Anfrage als Planblatt mit Plankopf, Gewerken als Plansymbolen, Leitung als Fortschritt und Stempel.
+     - fussHaustechnik: Fuss mit Zellen wie ein Plankopf, «Störung melden» und Firmenprofil (firma.profilPdf, leer: kein Link).
+     Formulare und Check laden erst, wenn man sie braucht: assets/js/ht-formulare.js, assets/js/ht-check.js, assets/css/ht-formulare.css.
+     Gesendet wird an api/kontakt.php mit «art» (anfrage, stoerung, wartung, schnupperlehre, check). Fehlen neue Felder in älteren
+     gespeicherten Inhalten, gelten die aus content.js (htOf). */
+  function htStd(k) { var c = W.ADERA_CONTENT; return (c && c.haustechnik && c.haustechnik[k]) || {}; }
+  function htOf(co, k) {
+    var o = co && co[k], d = htStd(k), r = {}, n;
+    if (o === d) return o || {};
+    for (n in d) if (Object.prototype.hasOwnProperty.call(d, n)) r[n] = d[n];
+    if (o && typeof o === 'object') for (n in o) if (Object.prototype.hasOwnProperty.call(o, n) && o[n] !== undefined) r[n] = o[n];
+    return r;
+  }
+  var HT_ICONS = {
+    kamera: '<path d="M3.5 8.5h3.6l1.7-2.6h6.4l1.7 2.6h3.6V19h-17z"/><circle cx="12" cy="13.3" r="3.4"/>',
+    download: '<path d="M12 3.5v11.5M7 10l5 5 5-5M4.5 20h15"/>'
+  };
+  function htIcon(n) { return '<svg class="i" viewBox="0 0 24 24" aria-hidden="true">' + (HT_ICONS[n] || '') + '</svg>'; }
+  function htProfil(pdf, cls) {
+    return '<a class="' + cls + '" href="' + esc(pdf) + '" target="_blank" rel="noopener">' + htIcon('download') +
+      '<span>Firmenprofil (PDF)<span class="sr"> (öffnet in neuem Fenster)</span></span></a>';
+  }
+
+  /* ---------- Störungsdienst ---------- */
+  /* Zeit in der Schweiz, auch wenn der Rechner anders eingestellt ist */
+  function htZeit() {
+    var d = new Date();
+    try {
+      var t = new Intl.DateTimeFormat('de-CH', { timeZone: 'Europe/Zurich', hour: '2-digit', minute: '2-digit', hour12: false }).formatToParts(d);
+      var teil = function (n) { return +t.filter(function (x) { return x.type === n; })[0].value; };
+      return { h: teil('hour') % 24, m: teil('minute') };
+    } catch (err) { return { h: d.getHours(), m: d.getMinutes() }; }
+  }
+  function htUhrText(z) { return pad(z.h) + ':' + pad(z.m); }
+  function htWinkel(z) { return ((z.h + z.m / 60) / 24 * 360).toFixed(1); }
+  /* 24-Stunden-Uhr: 00 oben, 12 unten. Der Ring ist ganz gefüllt (rund um die Uhr), der Zeiger zeigt die Zeit jetzt.
+     Der Zeiger liegt aussen, damit «24 h» in der Mitte frei steht. */
+  function htUhr(z) {
+    var s = '', i, a, r1, P = function (v) { return v.toFixed(1); };
+    for (i = 0; i < 24; i++) {
+      a = i / 24 * Math.PI * 2; r1 = i % 6 ? 72 : 64;
+      s += '<line' + (i % 6 ? '' : ' class="sd__lang"') + ' x1="' + P(100 + Math.sin(a) * r1) + '" y1="' + P(100 - Math.cos(a) * r1) +
+        '" x2="' + P(100 + Math.sin(a) * 78) + '" y2="' + P(100 - Math.cos(a) * 78) + '"/>';
+    }
+    var lab = [['00', 100, 52], ['06', 148, 100], ['12', 100, 148], ['18', 52, 100]].map(function (x) {
+      return '<text x="' + x[1] + '" y="' + x[2] + '">' + x[0] + '</text>';
+    }).join('');
+    return '<div class="sd__uhr" aria-hidden="true"><svg viewBox="0 0 200 200" focusable="false">' +
+      '<circle class="sd__spur" cx="100" cy="100" r="90"/><circle class="sd__ring" cx="100" cy="100" r="90" pathLength="1" transform="rotate(-90 100 100)"/>' +
+      '<g class="sd__striche">' + s + '</g><g class="sd__ziffern">' + lab + '</g>' +
+      '<g class="sd__zeiger" data-sd-zeiger transform="rotate(' + htWinkel(z) + ' 100 100)"><line x1="100" y1="40" x2="100" y2="18"/>' +
+        '<circle class="sd__halo" cx="100" cy="10" r="6"/><circle cx="100" cy="10" r="6"/></g></svg><span class="sd__uhr-t">24 h</span></div>';
+  }
+  function htTakt() {
+    var z = htZeit(), w = 'rotate(' + htWinkel(z) + ' 100 100)', t = htUhrText(z);
+    [].forEach.call(D.querySelectorAll('[data-sd-zeit]'), function (el) { if (el.textContent !== t) el.textContent = t; });
+    [].forEach.call(D.querySelectorAll('[data-sd-zeiger]'), function (el) { el.setAttribute('transform', w); });
+  }
+  function bandHaustechnik(co) {
+    var b = htOf(co, 'band'), f = co.firma;
+    if (!b.aktiv) return '';
+    if (b.ziel !== 'telefon') return band(co);   /* anderes Ziel: das gemeinsame Band */
+    var z = htZeit(), T = function (k) { return String(b[k] || '').trim(); };
+    var jetzt = T('jetzt'), sofort = T('sofort'), melden = T('melden'), mt = T('meldenText'), wartung = T('wartung');
+    return '<section class="sec band band--ht" id="band" aria-labelledby="sd-titel"><div class="wrap"><div class="band__box">' +
+      '<div class="sd__kopf">' + (b.kicker ? '<p class="kicker"><span class="pulse" aria-hidden="true"></span>' + esc(b.kicker) + '</p>' : '') +
+        (jetzt ? '<p class="sd__jetzt"><span>' + esc(jetzt) + '</span><time data-sd-zeit>' + htUhrText(z) + '</time></p>' : '') + '</div>' +
+      '<div class="sd__haupt"><div class="sd__text"><h2 id="sd-titel">' + esc(b.titel) + '</h2>' + (b.text ? '<p>' + esc(b.text) + '</p>' : '') + '</div>' + htUhr(z) + '</div>' +
+      '<div class="band__act">' + (sofort ? '<p class="sd__sofort">' + esc(sofort) + '</p>' : '') +
+        '<a class="band__tel" href="' + telHref(f.telefon) + '">' + icon('phone') + '<span>' + esc(f.telefon) + '</span></a>' +
+        '<div class="sd__wege"><a class="btn" href="' + telHref(f.telefon) + '">' + icon('phone') + esc(b.button || 'Anrufen') + '</a>' +
+          (melden ? '<button class="btn btn--ghost" type="button" data-ht-formular="stoerung">' + htIcon('kamera') + esc(melden) + '</button>' : '') +
+          (wartung ? '<button class="btn btn--ghost" type="button" data-ht-formular="wartung">' + icon('service') + esc(wartung) + '</button>' : '') +
+          (melden && mt ? '<p class="sd__notiz">' + esc(mt) + '</p>' : '') + '</div>' +
+      '</div></div></div></section>';
+  }
+  /* Handy-Menü: unter dem Anruf-Knopf «Störung melden» (Aufruf in mnav) */
+  function htMnav(co) {
+    var b = htOf(co, 'band'), t = String(b.melden || '').trim();
+    return b.aktiv && b.ziel === 'telefon' && t ? '<a class="btn btn--ghost mnav__melden" href="#band" data-ht-formular="stoerung">' + htIcon('kamera') + esc(t) + '</a>' : '';
+  }
+
+  /* ---------- Heizungsersatz-Check ---------- */
+  var HC_FRAGEN = ['Gebäude', 'Baujahr', 'Heizung heute', 'Verbrauch', 'Warmwasser', 'Standort'];
+  var HC_GEBAEUDE = [
+    ['efh', 'Einfamilienhaus', '<path d="M4 24V12.5L15 4l11 8.5V24z"/><path d="M12.5 24v-6.5h5V24"/>'],
+    ['mfh', 'Mehrfamilienhaus', '<path d="M5 24V3.5h20V24z"/><path d="M5 8.5h20M5 13.5h20M5 18.5h20M15 3.5V24"/>'],
+    ['gewerbe', 'Gewerbe oder Büro', '<path d="M2.5 24V11l6.5-5v5l6.5-5v5l6.5-5v18z"/><path d="M11 24v-6h6v6"/>']
+  ];
+  function checkHaustechnik(co) {
+    var K = htOf(co, 'check'), f = co.firma;
+    if (!K.aktiv) return '';
+    var hw = String(K.hinweis || '').trim(), pn = String(K.planname || '').trim() || 'Heizungsersatz';
+    var zonen = function (z) { return z.split('').map(function (c) { return '<span>' + c + '</span>'; }).join(''); };
+    return '<section class="sec sec--soft hc" id="heizungsersatz" aria-labelledby="hc-titel"><div class="wrap">' +
+      '<div class="sec-head"><div>' + kicker(K.kicker) + '<h2 id="hc-titel">' + esc(K.titel) + '</h2></div>' + (K.text ? '<p class="lead">' + esc(K.text) + '</p>' : '') + '</div>' +
+      '<div class="hc__blatt" data-hc>' +
+        '<div class="hc__zonen hc__zonen--o" aria-hidden="true">' + zonen('ABCDEF') + '</div><div class="hc__zonen hc__zonen--l" aria-hidden="true">' + zonen('123') + '</div>' +
+        '<div class="hc__innen">' +
+          '<ol class="hc__legende" aria-label="Fragen">' + HC_FRAGEN.map(function (t, i) {
+            return '<li' + (i ? '' : ' class="is-jetzt"') + ' data-hc-nr="' + (i + 1) + '"><b>' + pad(i + 1) + '</b><span>' + esc(t) + '</span><em data-hc-wert></em></li>';
+          }).join('') + '</ol>' +
+          '<div class="hc__buehne" data-hc-buehne>' +
+            '<fieldset class="hc__frage"><legend><b>01</b>Was für ein Gebäude ist es?</legend><div class="hc__optionen">' + HC_GEBAEUDE.map(function (g) {
+              return '<label class="hc__opt"><input type="radio" name="hc-gebaeude" value="' + g[0] + '"><span class="hc__opt-bild" aria-hidden="true">' +
+                '<svg viewBox="0 0 30 26" focusable="false">' + g[2] + '</svg></span><span class="hc__opt-t">' + esc(g[1]) + '</span></label>';
+            }).join('') + '</div></fieldset>' +
+            '<div class="hc__nav"><span class="hc__zaehler">Frage 1 von 6</span><button class="btn" type="button" data-hc-weiter>Weiter' + icon('arrow') + '</button></div>' +
+          '</div>' +
+        '</div>' +
+        '<div class="hc__kopf"><span class="hc__kopf-firma">' + esc(f.name) + '</span><span>' + esc(pn) + '</span>' +
+          (K.stand ? '<span>Stand ' + esc(K.stand) + '</span>' : '') + (hw ? '<span class="hc__kopf-hw">' + esc(hw) + '</span>' : '') + '</div>' +
+      '</div></div></section>';
+  }
+
+  /* ---------- Lehre und Stellen ---------- */
+  function htSym(t) { return /heiz|wärmepumpe/i.test(t) ? 'h' : /lüft/i.test(t) ? 'l' : /sanitär/i.test(t) ? 's' : ''; }
+  function jobsHaustechnik(co) {
+    var J = htOf(co, 'jobs'), f = co.firma;
+    if (!J.aktiv) return '';
+    var L = list(J.liste), lehre = L.filter(function (x) { return /lehr|schnupper/i.test(String(x.art || '') + ' ' + String(x.titel || '')); })[0] || null;
+    var rest = L.filter(function (x) { return x !== lehre; }), berufe = lines(J.berufe), knopf = String(J.schnupper || '').trim() || 'Schnupperlehre anfragen';
+    var job = function (x) {
+      return '<article class="job">' + (x.art ? '<span class="tag">' + esc(x.art) + '</span>' : '') + '<h3>' + esc(x.titel) + '</h3>' +
+        (x.text ? '<p>' + nummerZusammen(esc(x.text)) + '</p>' : '') +
+        '<a class="btn btn--ghost" href="' + esc(mailHref(f.email, 'Bewerbung: ' + x.titel)) + '">' + icon('mail') + 'Bewerbung per E-Mail</a></article>';
+    };
+    var lb = lehre ? '<article class="lehre">' +
+      '<div class="lehre__text">' + (lehre.art ? '<span class="tag">' + esc(lehre.art) + '</span>' : '') + '<h3>' + esc(lehre.titel) + '</h3>' +
+        (lehre.text ? '<p>' + nummerZusammen(esc(lehre.text)) + '</p>' : '') +
+        '<div class="lehre__knoepfe"><button class="btn" type="button" data-ht-formular="schnupperlehre">' + esc(knopf) + icon('arrow') + '</button>' +
+        '<a class="btn btn--ghost" href="' + esc(mailHref(f.email, 'Bewerbung: ' + lehre.titel)) + '">' + icon('mail') + 'Bewerbung per E-Mail</a></div></div>' +
+      (berufe.length ? '<div class="lehre__berufe"><p class="lehre__k" id="lehre-k">Schnuppern als</p><ul aria-labelledby="lehre-k">' + berufe.map(function (b, i) {
+        var s = htSym(b);
+        return '<li><button type="button" class="lehre__beruf' + (s ? ' lehre__beruf--' + s : '') + '" data-ht-formular="schnupperlehre" data-beruf="' + esc(b) + '">' +
+          '<span class="lehre__nr" aria-hidden="true">' + pad(i + 1) + '</span><span class="lehre__sym" aria-hidden="true">' + s.toUpperCase() + '</span>' +
+          '<span class="lehre__name"><span class="sr">Schnupperlehre anfragen: </span>' + esc(b) + '</span>' + icon('arrow') + '</button></li>';
+      }).join('') + '</ul></div>' : '') +
+      '</article>' : '';
+    return '<section class="sec" id="jobs"><div class="wrap">' + nummerZusammen(head(J)) + lb +
+      (rest.length ? '<div class="jobs">' + rest.map(job).join('') + '</div>' : '') + '</div></section>';
+  }
+
+  /* ---------- Kontakt: Anfrage als Planblatt ---------- */
+  function htHeute() { var d = new Date(); return pad(d.getDate()) + '.' + pad(d.getMonth() + 1) + '.' + d.getFullYear(); }
+  var KF_SCHRITTE = ['Nachricht', 'Vorname', 'Nachname', 'E-Mail', 'Datenschutz'];
+  function kontaktHaustechnik(key, co) {
+    var K = htOf(co, 'kontakt'), f = co.firma, T = themen(co), pdf = String(f.profilPdf || '').trim();
+    var gross = T.filter(htSym), klein = T.filter(function (t) { return !htSym(t); });
+    var thema = function (t) {
+      var s = htSym(t);
+      return '<label class="kf__thema' + (s ? ' kf__thema--gross kf__thema--' + s : '') + '"><input type="checkbox" name="kf-thema" value="' + esc(t) + '">' +
+        (s ? '<span class="kf__sym" aria-hidden="true">' + s.toUpperCase() + '</span>' : '') + '<span class="kf__thema-t">' + esc(t) + '</span></label>';
+    };
+    var zelle = function (k, v, cls) { return '<span class="kf__zelle' + (cls ? ' ' + cls : '') + '"><small>' + k + '</small>' + v + '</span>'; };
+    return '<section class="sec sec--soft" id="kontakt"><div class="wrap contact kf">' +
+      '<div class="contact__info">' + kicker(K.kicker) + '<h2>' + esc(K.titel) + '</h2>' + (K.text ? '<p class="lead">' + esc(K.text) + '</p>' : '') +
+        contactList(f) + (pdf ? htProfil(pdf, 'kf__profil') : '') + '</div>' +
+      '<form class="form kf__blatt" id="formular" novalidate data-ht-kontakt>' +
+        '<div class="kf__kopf" aria-hidden="true">' + zelle('Firma', esc(f.name), 'kf__zelle--firma') + zelle('Planinhalt', 'Anfrage') +
+          zelle('Datum', '<span data-kf-datum>' + htHeute() + '</span>') + zelle('Status', '<span data-kf-status>Entwurf</span>', 'kf__zelle--status') + '</div>' +
+        '<div class="kf__leitung" aria-hidden="true"><span class="kf__rohr"><i></i></span>' + KF_SCHRITTE.map(function (t, i) {
+          return '<span class="kf__knoten" style="--k:' + i + '" data-kf-knoten="' + i + '"><i></i><small>' + t + '</small></span>';
+        }).join('') + '<b class="kf__zahl" data-kf-zahl>0/' + KF_SCHRITTE.length + '</b></div>' +
+        (T.length ? '<fieldset class="kf__themen"><legend>Worum geht es? <small>Mehrere möglich</small></legend>' +
+          (gross.length ? '<div class="kf__gross">' + gross.map(thema).join('') + '</div>' : '') +
+          (klein.length ? '<div class="kf__klein">' + klein.map(thema).join('') + '</div>' : '') + '</fieldset>' : '') +
+        '<div class="form__grid">' +
+          '<div class="field form__full"><label for="f-nachricht">Ihre Nachricht*</label><textarea id="f-nachricht" name="nachricht" required></textarea></div>' +
+          '<div class="field"><label for="f-vorname">Vorname*</label><input id="f-vorname" name="vorname" autocomplete="given-name" required></div>' +
+          '<div class="field"><label for="f-nachname">Nachname*</label><input id="f-nachname" name="nachname" autocomplete="family-name" required></div>' +
+          '<div class="field"><label for="f-email">E-Mail*</label><input id="f-email" name="email" type="email" autocomplete="email" required></div>' +
+          '<div class="field"><label for="f-telefon">Telefon</label><input id="f-telefon" name="telefon" type="tel" autocomplete="tel"></div>' +
+          '<div class="field"><label for="f-plz">PLZ</label><input id="f-plz" name="plz" inputmode="numeric" autocomplete="postal-code" maxlength="4"></div>' +
+          '<div class="field"><label for="f-ort">Ort</label><input id="f-ort" name="ort" autocomplete="address-level2"></div>' +
+          '<div class="hp" aria-hidden="true"><label for="f-hp">Bitte leer lassen</label><input id="f-hp" name="hp_adera" tabindex="-1" autocomplete="off"></div>' +
+          '<div class="check form__full"><input id="f-dsg" type="checkbox" name="datenschutz" value="ja" required><label for="f-dsg">Ich habe die <a href="datenschutz.html#kontaktformular" target="_blank" rel="noopener">Datenschutzerklärung<span class="sr"> (öffnet in neuem Fenster)</span></a> gelesen.*</label></div>' +
+        '</div>' +
+        '<div class="form__foot"><button class="btn" type="submit">' + icon('arrow') + 'Anfrage senden</button><span class="soft">*Pflichtfelder</span></div>' +
+        '<p class="form__msg" role="status" hidden></p>' +
+        '<div class="kf__stempel" aria-hidden="true" hidden><b>Eingegangen</b><span data-kf-zeit></span></div>' +
+      '</form></div></section>';
+  }
+
+  /* ---------- Fuss ---------- */
+  function fussHaustechnik(key, co) {
+    var f = co.firma, year = new Date().getFullYear(), pdf = String(f.profilPdf || '').trim(), b = htOf(co, 'band');
+    var melden = b.aktiv && b.ziel === 'telefon' ? String(b.melden || '').trim() : '';
+    return '<footer class="ftr ftr--ht" id="fuss"><div class="wrap"><div class="ftr__grid fh' + (pdf ? ' fh--pdf' : '') + '">' +
+      '<div class="fh__firma">' + brandLink(co, pageOf(key), f.name) + addr(f) + '</div>' +
+      '<div><h2 class="ftr__titel">Kontakt</h2><ul class="ftr__links"><li><a href="' + telHref(f.telefon) + '">' + esc(f.telefon) + '</a>' + (f.hinweis ? '<small>' + esc(f.hinweis) + '</small>' : '') + '</li>' +
+        '<li><a href="' + esc(mailHref(f.email)) + '">' + esc(f.email) + '</a></li>' +
+        (melden ? '<li><button class="fh__melden" type="button" data-ht-formular="stoerung">' + htIcon('kamera') + esc(melden) + '</button></li>' : '') + '</ul></div>' +
+      '<div><h2 class="ftr__titel">Inhalt</h2><ul class="ftr__links">' + navItems(key, co).map(function (x) { return '<li><a href="' + x.href + '">' + esc(x.t) + '</a></li>'; }).join('') + '</ul></div>' +
+      (pdf ? '<div><h2 class="ftr__titel">Unterlagen</h2><ul class="ftr__links"><li>' + htProfil(pdf, 'fh__profil') + '</li></ul></div>' : '') +
+      '</div><div class="ftr__bottom"><span>© ' + year + ' ' + esc(f.name) + '</span>' + legalLinks() + '</div></div>' + ftrMarke() + '</footer>';
+  }
+
+  /* ---------- Laden, wenn man es braucht ---------- */
+  var htLaden = {};
+  function htCss() {
+    if (!htLaden.css) htLaden.css = new Promise(function (ok) {
+      var l = D.createElement('link');
+      l.rel = 'stylesheet'; l.href = 'assets/css/ht-formulare.css';
+      l.onload = l.onerror = function () { ok(); };
+      D.head.appendChild(l);
+    });
+    return htLaden.css;
+  }
+  function htSkript(src, glob) {
+    return new Promise(function (ok, nein) {
+      if (W[glob]) { ok(W[glob]); return; }
+      var s = D.createElement('script');
+      s.src = src; s.async = true;
+      s.onload = function () { if (W[glob]) ok(W[glob]); else nein(new Error(src)); };
+      s.onerror = function () { nein(new Error(src)); };
+      D.head.appendChild(s);
+    });
+  }
+  function htLade(name) {
+    if (htLaden[name]) return htLaden[name];
+    var p = name === 'check'
+      ? htLade('formulare').then(function () { return htSkript('assets/js/ht-check.js', 'AderaHTCheck'); })
+      : Promise.all([htSkript('assets/js/ht-formulare.js', 'AderaHT'), htCss()]).then(function (r) { return r[0]; });
+    htLaden[name] = p;
+    p.catch(function () { if (htLaden[name] === p) htLaden[name] = null; });
+    return p;
+  }
+  function htVorladen(name) { htLade(name).catch(function () { /* beim Klick nochmals */ }); }
+  /* Was die Formulare und der Check von der Seite brauchen */
+  function htCtx() {
+    var co = C.haustechnik;
+    return { co: co, of: function (k) { return htOf(co, k); }, vorschau: PREVIEW || DEMO, ruhig: REDUCED, esc: esc, icon: icon, htIcon: htIcon,
+      tel: telHref, mail: mailHref, lines: lines, pad: pad, list: list, heute: htHeute };
+  }
+  /* Laden gescheitert (z.B. offline): zum Kontakt, dort steht Telefon und E-Mail */
+  function htNotweg(art) {
+    if (art !== 'schnupperlehre') htThema('Störung oder Reparatur');
+    var k = D.getElementById('kontakt');
+    if (k) k.scrollIntoView({ behavior: REDUCED ? 'auto' : 'smooth' });
+  }
+  /* «Anfrage stellen» im Angebot (data-thema): das Gewerk im Formular wählen */
+  function htThema(v) {
+    var form = D.querySelector('form[data-ht-kontakt]');
+    var box = form && v ? [].filter.call(form.querySelectorAll('input[name="kf-thema"]'), function (i) { return i.value === v; })[0] : null;
+    if (box && !box.checked) { box.checked = true; box.dispatchEvent(new Event('change', { bubbles: true })); }
+  }
+  if (PAGE === 'haustechnik') {
+    D.addEventListener('click', function (e) {
+      var t = e.target && e.target.closest ? e.target : null;
+      if (!t) return;
+      var b = t.closest('[data-ht-formular]');
+      if (b) {
+        e.preventDefault();
+        var art = b.getAttribute('data-ht-formular');
+        htLade('formulare').then(function (m) { m.oeffnen(art, { beruf: b.getAttribute('data-beruf') || '', von: b }, htCtx()); })
+          .catch(function () { htNotweg(art); });
+        return;
+      }
+      var a = t.closest('[data-thema]');
+      if (a && !e.defaultPrevented) htThema(a.getAttribute('data-thema'));
+    });
+    /* Check: der erste Klick oder die erste Wahl lädt den Rest (ht-check.js übernimmt das Blatt) */
+    var hcAn = function (e) {
+      var t = e.target && e.target.closest ? e.target : null, root = t && t.closest('[data-hc]');
+      if (!root || root.hasAttribute('data-hc-an')) return;
+      var info = { weiter: !!t.closest('[data-hc-weiter]'), zeiger: e.type === 'click' && e.detail > 0 && !!t.closest('.hc__opt') };
+      htLade('check').then(function (m) { m.an(root, htCtx(), info); }).catch(function () { /* das Blatt bleibt bei Frage 1 */ });
+    };
+    D.addEventListener('click', hcAn);
+    D.addEventListener('change', hcAn);
+    /* Kontakt: der erste Fokus lädt Prüfung, Fortschritt und Senden (ht-formulare.js) */
+    var kfAn = function (e) {
+      var form = e.target && e.target.closest ? e.target.closest('form[data-ht-kontakt]') : null;
+      if (!form || form.hasAttribute('data-kf-an')) return;
+      var senden = e.type === 'submit';
+      if (senden) e.preventDefault();
+      htLade('formulare').then(function (m) { m.kontakt(form, htCtx(), senden); }).catch(function () {
+        if (!senden) return;
+        var f = C.haustechnik.firma, msg = form.querySelector('.form__msg');
+        if (msg) { msg.hidden = false; msg.className = 'form__msg is-err'; msg.innerHTML = 'Das Formular konnte nicht geladen werden. Schreiben Sie uns an <a href="' + esc(mailHref(f.email)) + '">' + esc(f.email) + '</a> oder rufen Sie an: <a href="' + telHref(f.telefon) + '">' + esc(f.telefon) + '</a>.'; }
+      });
+    };
+    ['focusin', 'input', 'change'].forEach(function (n) { D.addEventListener(n, kfAn); });
+    D.addEventListener('submit', kfAn, true);
+    /* Vorladen, sobald man in die Nähe kommt (Maus darüber, Fokus) */
+    var vor = function (e) {
+      var t = e.target && e.target.closest ? e.target : null;
+      if (!t) return;
+      if (t.closest('[data-hc]')) htVorladen('check');
+      else if (t.closest('[data-ht-formular], form[data-ht-kontakt]')) htVorladen('formulare');
+    };
+    D.addEventListener('pointerover', vor, { passive: true });
+    D.addEventListener('focusin', vor);
+    /* Uhr im Störungsdienst */
+    W.setInterval(htTakt, 15000);
+    D.addEventListener('visibilitychange', function () { if (!D.hidden) htTakt(); });
+  }
+
   /* ======================================================================
      Seiten
      ====================================================================== */
@@ -3870,8 +4177,8 @@
        Das Menü folgt derselben Reihenfolge (navItems). Haustechnik: Projektfotos nach dem Band. */
     if (key === 'immobilien') return header(key, co) + '<main id="inhalt">' + hero(key, co) + ticker(co) + projects(co) + zahlen(co) + planhaus(co) + story(key, co) + zeitlinse(co) +
       objekt3d(co) + bauschritte(co) + services(co) + objects(co) + values(co) + band(co) + team(co) + jobs(co) + contact(key, co) + '</main>' + footer(key, co);
-    return header(key, co) + '<main id="inhalt">' + hero(key, co) + ticker(co) + durchblick(co) + story(key, co) + rohbau(co) + zahlen(co) + services(co) + band(co) +
-      wand(co) + projects(co) + values(co) + team(co) + jobs(co) + contact(key, co) + '</main>' + footer(key, co);
+    return header(key, co) + '<main id="inhalt">' + hero(key, co) + ticker(co) + durchblick(co) + story(key, co) + rohbau(co) + zahlen(co) + services(co) + checkHaustechnik(co) + bandHaustechnik(co) +
+      wand(co) + projects(co) + values(co) + team(co) + jobsHaustechnik(co) + kontaktHaustechnik(key, co) + '</main>' + fussHaustechnik(key, co);
   }
 
   function startPage() {
