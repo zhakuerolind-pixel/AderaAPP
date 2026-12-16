@@ -8,7 +8,8 @@ SIL Open Font License, siehe website-neu/assets/fonts/OFL.txt). Geschrieben werd
 und geist-mono.woff2. Die Achse «wght» (100 bis 900) bleibt ganz, ebenso Kerning und die Funktionen, die der Browser
 von sich aus nutzt, dazu «tnum» (font-variant-numeric: tabular-nums).
 
-Zeichen: alles, was in den Inhalten (content.js), in site.js, feinschliff.js, admin.js, kontakt.php und den HTML-Seiten
+Zeichen: alles, was in den Inhalten (content.js), in site.js, feinschliff.js, den Formular-Modulen (ht-*.js, immo-*.js),
+admin.js, den PHP-Dateien in api/ und den HTML-Seiten
 vorkommt, dazu Latin-1 (Deutsch, Französisch, Italienisch) und die üblichen Zeichen für Satz und Zahlen
 (« » – — ’ … × ½ ² ³ ° · ± ≤ ≥ € ⌀ und weitere). Kommt im Admin später ein Zeichen dazu, das hier fehlt, zeigt der
 Browser es in einer Ersatzschrift. Dann dieses Skript neu laufen lassen.
@@ -33,8 +34,8 @@ GRUND |= {0x2009, 0x200A, 0x2010, 0x2011, 0x2012, 0x2013, 0x2014, 0x2018, 0x2019
 
 
 def dateien():
-    muster = ['content/content.js', 'assets/js/site.js', 'assets/js/feinschliff.js', 'admin/admin.js', 'api/kontakt.php',
-              '*.html', 'domains/*/*.html']
+    muster = ['content/content.js', 'assets/js/site.js', 'assets/js/feinschliff.js', 'assets/js/ht-*.js',
+              'assets/js/immo-*.js', 'admin/admin.js', 'api/*.php', '*.html', 'domains/*/*.html']
     for m in muster:
         for p in sorted(glob.glob(os.path.join(WEB, m))):
             yield p
