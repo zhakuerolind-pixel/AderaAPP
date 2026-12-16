@@ -148,6 +148,9 @@
     var g = t.closest('.htd__gruppe');
     if (g && g.classList.contains('is-error')) fehler(g.querySelector('input'), '');
     else if (t.closest('.field, .check')) fehler(t, '');
+    /* alles korrigiert: «Bitte prüfen Sie die markierten Felder» verschwindet (andere Meldungen bleiben) */
+    var form = t.closest('form'), msg = form && form.querySelector('.form__msg[data-pruefen]');
+    if (msg && !msg.hidden && !form.querySelector('.is-error')) msg.hidden = true;
   }
   /* Gibt das erste falsche Feld zurück (und markiert alle) oder null. du: Texte in der Du-Form. */
   function pruefen(form, du) {
@@ -177,6 +180,7 @@
     var msg = form.querySelector('.form__msg');
     if (!msg) return;
     msg.hidden = false; msg.className = 'form__msg is-' + art; msg.innerHTML = html;
+    if (art === 'err' && /markierten Felder/.test(html)) msg.setAttribute('data-pruefen', ''); else msg.removeAttribute('data-pruefen');
     if (!holenJa) return;
     var r = msg.getBoundingClientRect(), h = W.innerHeight || D.documentElement.clientHeight;
     if (r.top < 0 || r.bottom > h) msg.scrollIntoView({ block: 'center', behavior: ruhig() ? 'auto' : 'smooth' });

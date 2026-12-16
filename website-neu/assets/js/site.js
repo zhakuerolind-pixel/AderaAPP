@@ -3886,6 +3886,8 @@
     download: '<path d="M12 3.5v11.5M7 10l5 5 5-5M4.5 20h15"/>'
   };
   function htIcon(n) { return '<svg class="i" viewBox="0 0 24 24" aria-hidden="true">' + (HT_ICONS[n] || '') + '</svg>'; }
+  /* Firmenprofil: Pfad oder Adresse aus firma.profilPdf, leer (oder kein gültiger Link): kein Link */
+  function htPdf(f) { var p = String(f && f.profilPdf || '').trim(); return /^(javascript|data|vbscript):/i.test(p) ? '' : p; }
   function htProfil(pdf, cls) {
     return '<a class="' + cls + '" href="' + esc(pdf) + '" target="_blank" rel="noopener">' + htIcon('download') +
       '<span>Firmenprofil (PDF)<span class="sr"> (öffnet in neuem Fenster)</span></span></a>';
@@ -4015,7 +4017,7 @@
   function htHeute() { var d = new Date(); return pad(d.getDate()) + '.' + pad(d.getMonth() + 1) + '.' + d.getFullYear(); }
   var KF_SCHRITTE = ['Nachricht', 'Vorname', 'Nachname', 'E-Mail', 'Datenschutz'];
   function kontaktHaustechnik(key, co) {
-    var K = htOf(co, 'kontakt'), f = co.firma, T = themen(co), pdf = String(f.profilPdf || '').trim();
+    var K = htOf(co, 'kontakt'), f = co.firma, T = themen(co), pdf = htPdf(f);
     var gross = T.filter(htSym), klein = T.filter(function (t) { return !htSym(t); });
     var thema = function (t) {
       var s = htSym(t);
@@ -4046,7 +4048,7 @@
           '<div class="hp" aria-hidden="true"><label for="f-hp">Bitte leer lassen</label><input id="f-hp" name="hp_adera" tabindex="-1" autocomplete="off"></div>' +
           '<div class="check form__full"><input id="f-dsg" type="checkbox" name="datenschutz" value="ja" required><label for="f-dsg">Ich habe die <a href="datenschutz.html#kontaktformular" target="_blank" rel="noopener">Datenschutzerklärung<span class="sr"> (öffnet in neuem Fenster)</span></a> gelesen.*</label></div>' +
         '</div>' +
-        '<div class="form__foot"><button class="btn" type="submit">' + icon('arrow') + 'Anfrage senden</button><span class="soft">*Pflichtfelder</span></div>' +
+        '<div class="form__foot"><button class="btn" type="submit">Anfrage senden' + icon('arrow') + '</button><span class="soft">*Pflichtfelder</span></div>' +
         '<p class="form__msg" role="status" hidden></p>' +
         '<div class="kf__stempel" aria-hidden="true" hidden><b>Eingegangen</b><span data-kf-zeit></span></div>' +
       '</form></div></section>';
@@ -4054,7 +4056,7 @@
 
   /* ---------- Fuss ---------- */
   function fussHaustechnik(key, co) {
-    var f = co.firma, year = new Date().getFullYear(), pdf = String(f.profilPdf || '').trim(), b = htOf(co, 'band');
+    var f = co.firma, year = new Date().getFullYear(), pdf = htPdf(f), b = htOf(co, 'band');
     var melden = b.aktiv && b.ziel === 'telefon' ? String(b.melden || '').trim() : '';
     return '<footer class="ftr ftr--ht" id="fuss"><div class="wrap"><div class="ftr__grid fh' + (pdf ? ' fh--pdf' : '') + '">' +
       '<div class="fh__firma">' + brandLink(co, pageOf(key), f.name) + addr(f) + '</div>' +

@@ -558,6 +558,7 @@
 .lehre__beruf--l .lehre__sym, .kf__thema--l .kf__sym { --c1: var(--ht-hgruen); --c2: var(--ht-gelb); }
 .lehre__beruf--s .lehre__sym, .kf__thema--s .kf__sym { --c1: var(--ht-gruen); --c2: var(--ht-braun); }
 .lehre__sym { width: 48px; height: 48px; padding-bottom: 4px; font-size: 21px; transition: background-color .25s, color .25s; }
+.lehre__beruf:not(.lehre__beruf--h):not(.lehre__beruf--l):not(.lehre__beruf--s) .lehre__sym { visibility: hidden; }   /* Beruf ohne Gewerk H, L oder S: kein leeres Kästchen */
 .lehre__name { font-size: clamp(19px, 1.6vw, 25px); font-weight: 600; line-height: 1.2; letter-spacing: -.02em; }
 .lehre__beruf > .i { width: 22px; height: 22px; color: var(--brand-ink); transition: transform .35s var(--ease-aus); }
 .lehre__beruf:hover { background: var(--soft); }
