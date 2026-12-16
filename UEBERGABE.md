@@ -38,6 +38,7 @@ Stand: 15.12.2026. Für den Informatiker, der die zwei Websites online bringt un
 | 9 | Beide Domains in der Google Search Console eintragen und das Google-Unternehmensprofil kontrollieren. | Informatiker |
 | 10 | Datenschutz nachführen: (a) Im Microsoft 365 Admin Center nachsehen, wo die Daten gespeichert sind (Einstellungen, Organisationsprofil, Datenspeicherort). Bleiben sie in der Schweiz und der EU, im Abschnitt «Daten im Ausland» «und in den USA» und den letzten Satz streichen. (b) Bei hosttech fragen, wie lange die Logfiles bleiben, und die Zahl statt «nach einer kurzen Frist» einsetzen. Beides im Admin unter «Rechtliches». | Informatiker und Firma |
 | 11 | `api/daten/` muss für PHP beschreibbar sein. Dort legt der Server beim ersten Gebrauch den Schlüssel für die Prüfwerte der IP-Adressen an (`geheim.php`, nicht im Git). Ohne den Ordner läuft alles, aber die Prüfwerte sind schwächer. | Informatiker |
+| 12 | Fotos in den Formularen (Störung, Grundstück): in Plesk die PHP-Grenzen prüfen und je eine Meldung mit 3 Fotos senden, siehe «Formulare mit Fotos». | Informatiker |
 
 ## Programme
 
@@ -91,3 +92,27 @@ Seit 13.12.2026 zeigen beide Seiten nur noch eigene Fotos. KI wird nur noch gebr
 - Kurze Filme liegen in `website-neu/assets/clips/` als MP4 (H.264, ohne Ton). Eingetragen werden sie im Admin: «Startfilm» im Startbereich und «Film (MP4)» bei jeder Leistung. Grenze im Admin: 30 MB pro Film.
 - Bis ein Film läuft, steht das Foto. Bei «Bewegung reduzieren» im Betriebssystem und bei «Datensparen» laufen keine Filme, und es wird nichts eingeblendet.
 - Nach dem Livegang einmal kontrollieren, dass der Server `.mp4` als `video/mp4` ausliefert.
+
+## Formulare mit Fotos
+
+- Alle Formulare senden an `api/kontakt.php`. Das Feld `art` sagt, welches Formular es ist (Anfrage, Störung, Wartung, Schnupperlehre, Check, Grundstück, Interessentenliste). Betreff der E-Mail: «[Website] Störung – 8957 Spreitenbach».
+- Fotos gibt es nur bei Störung und Grundstück: höchstens 3, je höchstens 8 MB, JPG, PNG, WebP oder HEIC. Der Server prüft den Typ am Inhalt, hängt die Fotos an die E-Mail und speichert nichts.
+- PHP-Einstellungen in Plesk (PHP-Einstellungen der Domain): `upload_max_filesize` mindestens `8M`, `post_max_size` mindestens `25M`, `max_file_uploads` mindestens `3`. Ist weniger eingestellt, sagt das Formular, wie gross ein Foto sein darf.
+- Mit 3 Fotos zu je 8 MB wird die E-Mail etwa 33 MB gross. Bei hosttech fragen, wie gross eine E-Mail sein darf, die PHP verschickt. Microsoft 365 nimmt standardmässig E-Mails bis 35 MB an. Meist sind die Fotos viel kleiner, weil der Browser sie vor dem Senden verkleinert. Nimmt der Mailserver die E-Mail nicht an, meldet das Formular einen Fehler mit der Telefonnummer.
+- Lokal testen ohne Versand: Die Datei `website-neu/api/daten/mail-test.php` mit dem Inhalt `<?php return '/pfad/zu/einem/ordner';` anlegen und die Website mit `php -S 127.0.0.1:8080 -t website-neu` starten. Dann schreibt das Formular jede E-Mail als `.eml`-Datei in diesen Ordner. Das geht nur mit `php -S`, und die Datei kommt nie ins Git (`api/daten/.gitignore`).
+
+## Statistik (Matomo, ausgeschaltet)
+
+Die Websites haben eine Statistik vorbereitet. Sie ist aus und lädt nichts, bis sie im Admin eingeschaltet ist. Solange sie aus ist, gilt oben «keine Tracker».
+
+- So läuft sie: Matomo ohne Cookies (`disableCookies`) und ohne Abfrage der Browser-Funktionen (`disableBrowserFeatureDetection`). Nur auf den zwei Domains, nur über HTTPS, nicht in der Vorschau und nicht bei «Do Not Track» oder «Global Privacy Control». Das Skript lädt erst, wenn die Seite fertig geladen ist. Code: `r33StatistikLaden()` in `assets/js/site.js`.
+- Einrichten:
+  1. In Plesk eine Subdomain anlegen, z.B. `statistik.aderapartner.ch`, mit eigenem Ordner ausserhalb von `httpdocs` (sonst gelten dort die Regeln und die CSP der Website), mit Let's Encrypt. Matomo installieren (Plesk-Anwendungen oder matomo.org), Datenbank aus dem Hosting.
+  2. In Matomo zwei Websites anlegen: `https://www.aderapartner.ch` und `https://www.aderaimmobilien.ch`. Ihre IDs stehen unter Verwaltung › Websites › Verwalten.
+  3. In Matomo unter Verwaltung › Datenschutz: IP-Adressen anonymisieren mit 2 Bytes, die anonymisierte IP auch für Ort und Anbieter verwenden, alte Rohdaten nach 180 Tagen löschen, «Do Not Track» beachten. So steht es in der Datenschutzerklärung. Wer etwas davon ändert, muss auch den Text ändern.
+  4. Die CSP in `website-neu/.htaccess` (Zeile `Content-Security-Policy`) um die Adresse von Matomo erweitern, sonst blockiert der Browser Matomo (die Seite läuft trotzdem):
+     `script-src 'self' https://statistik.aderapartner.ch; connect-src 'self' https://statistik.aderapartner.ch; img-src 'self' data: blob: https://statistik.aderapartner.ch`
+     Dann committen und den Zweig `live` neu bauen.
+  5. Im Admin unter Einstellungen › Statistik: Adresse (`https://statistik.aderapartner.ch/`) und die zwei Website-IDs eintragen, «Statistik einschalten», speichern. Dann zeigt die Datenschutzerklärung den Abschnitt «Statistik» und unter «Das Wichtigste in Kürze» den Satz zu Matomo (Teile mit `{nur:statistik}` bzw. `{ohne:statistik}`).
+  6. Prüfen: Seite aufrufen und in Matomo unter Besucher › Echtzeit nachsehen. Im Browser darf kein Cookie von Matomo stehen. Mit «Global Privacy Control» (z.B. Firefox, Brave) darf nichts ankommen.
+- Beide Firmen laufen in derselben Matomo-Installation, aber als getrennte Websites. Zugänge in Matomo pro Website vergeben, wenn nötig.

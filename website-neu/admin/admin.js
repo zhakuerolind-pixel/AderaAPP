@@ -187,6 +187,8 @@
     if (c.immobilien && c.immobilien.zeitlinse === undefined && def && def.immobilien && def.immobilien.zeitlinse) c.immobilien.zeitlinse = clone(def.immobilien.zeitlinse);
     /* neuer Bereich «Bauschritte» Immobilien, Bauablauf in Fotos (gleich wie in site.js) */
     if (c.immobilien && c.immobilien.bauablauf === undefined && def && def.immobilien && def.immobilien.bauablauf) c.immobilien.bauablauf = clone(def.immobilien.bauablauf);
+    /* R33 Technik: Einstellungen «Statistik» (Matomo), solange sie noch nie gespeichert wurden */
+    if (c.statistik === undefined && def && def.statistik) c.statistik = clone(def.statistik);
     return c;
   }
   function lines(s) { return String(s || '').split(/\r?\n/).map(function (x) { return x.trim(); }).filter(Boolean); }
@@ -1472,7 +1474,8 @@
       h('div', { class: 'msg msg--info', text: 'Wird etwas an der Website geändert, das Daten betrifft (z.B. Google Maps einbetten, Analyse-Tools, Newsletter), muss die Datenschutzerklärung angepasst werden.' }),
       grp(null, null, [
         txt(r, 'hoster', 'Hosting-Anbieter', { req: true, ph: 'z.B. Firmenname AG, Ort, Schweiz', hint: 'Wird im Text bei {hoster} eingesetzt. Leer steht dort «unserem Hosting-Anbieter».' }),
-        area(r, 'datenschutz', 'Datenschutzerklärung', { rows: 20, md: true, hint: mdHelp() + ' Platzhalter: {verantwortlich} (auf der Domain einer Firma nur diese Firma, sonst beide), {anfrage} (wohin das Formular geht), {hoster}.' })])];
+        area(r, 'datenschutz', 'Datenschutzerklärung', { rows: 20, md: true, hint: mdHelp() + ' Platzhalter: {verantwortlich} (auf der Domain einer Firma nur diese Firma, sonst beide), {anfrage} (wohin das Formular geht), {hoster}.' +
+          ' Am Ende einer Zeile oder eines Zwischentitels: {nur:haustechnik} oder {nur:immobilien} zeigt den Absatz oder Abschnitt nur bei dieser Firma (auf der Adresse ohne Firma bei beiden), {nur:statistik} oder {ohne:statistik} nur mit oder nur ohne eingeschaltete Statistik (Einstellungen).' })])];
   }
 
   /* ---------- Bilder & Dateien ---------- */
@@ -1682,6 +1685,7 @@
         txt(e, 'domainHaustechnik', 'Domain Haustechnik', { ph: 'aderapartner.ch', spell: false, hint: 'Wer diese Domain aufruft, landet direkt bei der Haustechnik.' }),
         txt(e, 'domainImmobilien', 'Domain Immobilien', { ph: 'aderaimmobilien.ch', spell: false, hint: 'Wer diese Domain aufruft, landet direkt bei den Immobilien.' })
       ]),
+      r33Statistik(),
       BACKEND && BACKEND.einstellungen ? BACKEND.einstellungen({ h: h, btn: btn, grp: grp, toast: toast }) : null,
       S.mode === 'server' && !BACKEND ? grp('Server', null, [h('dl', { class: 'kv' }, [
         h('dt', { text: 'PHP' }), h('dd', { text: val(st.php) }),
@@ -1691,6 +1695,16 @@
         h('dt', { text: 'Stand der Inhalte' }), h('dd', { text: fmtTime(S.savedAt) || '–' })
       ]), h('div', { style: 'height:14px' }), btn('Abmelden', logout, 'btn--sm btn--ghost', 'logout'), h('div', { style: 'height:12px' })]) : null
     ];
+  }
+  /* === R33 Technik: Einstellungen «Statistik» (Matomo ohne Cookies) === */
+  function r33Statistik() {
+    var s = obj(S.c, 'statistik'), id = obj(s, 'siteId');
+    return grp('Statistik', 'Besucherstatistik mit Matomo auf dem eigenen Webspace beim Hoster, ohne Cookies. Sie läuft nur, wenn sie eingeschaltet ist und Adresse und Website-ID eingetragen sind, nur auf den zwei Domains und nie bei «Do Not Track» oder «Global Privacy Control». Was der Informatiker dafür einrichten muss, steht in UEBERGABE.md.', [
+      sw(s, 'aktiv', 'Statistik einschalten', { redo: false, hint: 'Eingeschaltet zeigt die Datenschutzerklärung die Teile mit {nur:statistik}.' }),
+      txt(s, 'matomoUrl', 'Adresse von Matomo', { ph: 'https://statistik.aderapartner.ch/', spell: false, hint: 'Mit https://, so wie Matomo im Browser aufgerufen wird.' }),
+      txt(id, 'haustechnik', 'Website-ID Haustechnik', { ph: 'z.B. 1', spell: false, mode: 'numeric', hint: 'Steht in Matomo unter Verwaltung › Websites › Verwalten.' }),
+      txt(id, 'immobilien', 'Website-ID Immobilien', { ph: 'z.B. 2', spell: false, mode: 'numeric' })
+    ]);
   }
   function logout() {
     var go = function () { api('auth.php?action=logout', { method: 'POST' }).then(function () { S.csrf = ''; loginScreen(); }, errToast); };
@@ -1735,6 +1749,13 @@
       if (x && val(x.bild).trim() && !val(x.alt).trim()) w('immobilien-bauschritte', 'Adera Immobilien AG: Beim Schritt «' + (val(x.titel).trim() || 'ohne Titel') + '» fehlt der Bildbeschrieb.');
     });
     if (!val((c.rechtliches || {}).hoster).trim()) w('recht-datenschutz', 'Datenschutz: Der Hosting-Anbieter fehlt.');
+    /* R33 Technik: Statistik eingeschaltet, aber unvollständig oder ohne Abschnitt in der Datenschutzerklärung */
+    var stat = c.statistik || {}, statId = stat.siteId || {};
+    if (stat.aktiv === true) {
+      if (!/^https:\/\/\S+$/i.test(val(stat.matomoUrl).trim())) w('einstellungen', 'Statistik: Die Adresse von Matomo fehlt oder beginnt nicht mit https://.');
+      if (!/^\d+$/.test(val(statId.haustechnik).trim()) && !/^\d+$/.test(val(statId.immobilien).trim())) w('einstellungen', 'Statistik: Die Website-ID fehlt.');
+      if (val((c.rechtliches || {}).datenschutz).indexOf('{nur:statistik}') < 0) w('recht-datenschutz', 'Datenschutz: Die Statistik ist eingeschaltet, aber kein Abschnitt trägt {nur:statistik}.');
+    }
     if (!val(((c.immobilien || {}).design || {}).logo)) w('immobilien-firma', 'Adera Immobilien AG: Kein eigenes Logo, es wird das Adera-Zeichen gezeigt.', true);
     var Z = (c.immobilien || {}).zahlen;
     if (Z && Z.aktiv && Array.isArray(Z.liste) && Z.liste.some(function (x) { return x && val(x.wert).trim(); }) && !val(Z.hinweis).trim())

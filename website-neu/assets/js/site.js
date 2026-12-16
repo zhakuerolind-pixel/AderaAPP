@@ -652,7 +652,7 @@
      eigenen Flächen in assets/schichten (Handy: kleinere Dateien, schnellerer Start). Gleiche Angaben im Preload in haustechnik.html. */
   var SCH_SIZES = '(max-width: 760px) 55vw, (max-width: 1099px) 46vw, 22vw';
   function schichtBild(src) {
-    var m = /^(.+)-(600|1000)\.jpg$/.exec(src || ''), a = ' alt="" decoding="async" draggable="false"';
+    var m = /^(.+)-(600|1000)\.jpg$/.exec(src || ''), a = ' alt="" decoding="async" draggable="false"' + r33Prio(src);
     if (!m) return '<img src="' + esc(src) + '"' + a + '>';
     var b = esc(m[1]), klein = /^assets\/schichten\//.test(m[1]) ? b + '-400.jpg 400w, ' : '';
     return '<img src="' + b + '-1000.jpg" srcset="' + klein + b + '-600.jpg 600w, ' + b + '-1000.jpg 1000w" sizes="' + SCH_SIZES + '"' + a + '>';
@@ -1412,6 +1412,8 @@
       if (!('IntersectionObserver' in W)) { nah = true; starten(); return; }
       io = new IntersectionObserver(function (en) {
         if (!en[0].isIntersecting || nah) return;
+        /* R33 Technik: noch nicht zu sehen und noch nicht bedient: three.js erst bei der ersten Bedienung */
+        if (!r33Jetzt(en[0])) { r33NachBedienung(function () { if (!nah && !tot) { nah = true; io.disconnect(); starten(); } }); return; }
         nah = true;
         io.disconnect();
         starten();
@@ -3572,7 +3574,9 @@
     t = ziel = ausScroll();
     zeichnen();
     io = 'IntersectionObserver' in W ? new IntersectionObserver(function (en) {
-      if (!en.some(function (x) { return x.isIntersecting; })) return;
+      if (!en.some(function (x) { return x.isIntersecting; }) || !io) return;
+      /* R33 Technik: noch nicht zu sehen und noch nicht bedient: three.js erst bei der ersten Bedienung */
+      if (!r33Jetzt(en[en.length - 1])) { r33NachBedienung(function () { if (io && !tot) { io.disconnect(); io = null; los(); } }); return; }
       io.disconnect();
       io = null;
       los();
@@ -4230,6 +4234,52 @@
     return co ? 'Die Anfrage geht nur an die ' + co.firma.name + '.'
       : 'Je nach Seite geht die Anfrage an die ' + C.haustechnik.firma.name + ' oder an die ' + C.immobilien.firma.name + ', nie an beide.';
   }
+  /* === R33 Technik: Statistik (Matomo ohne Cookies) und Datenschutz je Firma === */
+  /* Ziel der Statistik: Adresse von Matomo und Website-ID der Firma, nur wenn eingeschaltet und vollständig.
+     Ohne Firma (neutrale Seite) die erste Firma mit einer ID. Sonst null. */
+  function r33StatistikZiel(key) {
+    var s = C.statistik || {}, ids = s.siteId || {};
+    var url = String(s.matomoUrl || '').trim().replace(/(?:matomo|piwik)\.(?:php|js)$/i, '');
+    if (s.aktiv !== true || !/^https:\/\/[a-z0-9.-]+(?::\d+)?(?:\/[\w.~%\/-]*)?$/i.test(url)) return null;
+    if (url.slice(-1) !== '/') url += '/';
+    var id = (key ? [ids[key]] : [ids.haustechnik, ids.immobilien]).map(function (v) { return String(v == null ? '' : v).trim(); })
+      .filter(function (v) { return /^\d{1,6}$/.test(v); })[0];
+    return id ? { url: url, id: id } : null;
+  }
+  /* Datenschutz: «{nur:haustechnik}», «{nur:immobilien}», «{nur:statistik}» oder «{ohne:statistik}» am Ende einer Zeile.
+     Bei einem Zwischentitel gilt die Marke für den ganzen Abschnitt bis zum nächsten Titel. Ohne Firma gelten beide Firmen. */
+  function r33DsFiltern(text, co) {
+    var key = co === C.haustechnik ? 'haustechnik' : co === C.immobilien ? 'immobilien' : null;
+    var gilt = { haustechnik: !co || key === 'haustechnik', immobilien: !co || key === 'immobilien', statistik: !!r33StatistikZiel(key) };
+    var weg = false, MARKE = /\s*\{(nur|ohne):(\w+)\}\s*$/;
+    return String(text || '').split(/\r?\n/).filter(function (l) {
+      var m = MARKE.exec(l), zeigen = !m || (m[1] === 'nur') === !!gilt[m[2]];
+      if (/^\s*#{2,3}\s/.test(l)) weg = !zeigen;
+      return zeigen && !weg;
+    }).map(function (l) { return l.replace(MARKE, ''); }).join('\n');
+  }
+  /* Statistik laden: nur auf den zwei Domains und auf der Seite einer Firma, nicht in Vorschau und Programm,
+     nicht bei «Do Not Track» oder «Global Privacy Control», erst wenn die Seite fertig geladen ist und der
+     Browser Zeit hat. Matomo ohne Cookies und ohne Abfrage der Browser-Funktionen. */
+  function r33StatistikLaden() {
+    var key = PAGE === 'haustechnik' || PAGE === 'immobilien' ? PAGE : FIRMA, n = W.navigator;
+    var host = location.hostname.toLowerCase().replace(/^www\./, '').replace(/\.$/, '');
+    var ziel = key ? r33StatistikZiel(key) : null;
+    if (!ziel || PREVIEW || DEMO || location.protocol !== 'https:' || (host !== LIVE.domain.haustechnik && host !== LIVE.domain.immobilien)) return;
+    if (n.globalPrivacyControl === true || n.doNotTrack === '1' || n.doNotTrack === 'yes' || W.doNotTrack === '1' || n.msDoNotTrack === '1') return;
+    function laden() {
+      var q = W._paq = W._paq || [];
+      q.push(['setTrackerUrl', ziel.url + 'matomo.php'], ['setSiteId', ziel.id], ['disableCookies'], ['disableBrowserFeatureDetection'],
+        ['setDoNotTrack', true], ['trackPageView'], ['enableLinkTracking']);
+      var s = D.createElement('script');
+      s.async = true;
+      s.src = ziel.url + 'matomo.js';
+      D.head.appendChild(s);
+    }
+    function spaeter() { (W.requestIdleCallback || function (f) { return setTimeout(f, 1500); })(laden, { timeout: 4000 }); }
+    if (D.readyState === 'complete') spaeter(); else W.addEventListener('load', spaeter, { once: true });
+  }
+
   function legalPage(kind) {
     var R = C.rechtliches || {};
     var co = FIRMA ? C[FIRMA] : null, key = FIRMA || 'start', basis = FIRMA ? pageOf(FIRMA) : '';
@@ -4264,7 +4314,8 @@
     } else {
       /* nur Text vom Admin; HTML nur, wenn es von hier kommt */
       var hoster = typeof R.hoster === 'string' && R.hoster.trim() ? R.hoster : (PREVIEW || DEMO ? { html: todo('Hoster eintragen') } : 'unserem Hosting-Anbieter');
-      body = '<h1>Datenschutzerklärung</h1><div class="prose">' + md(R.datenschutz, { hoster: hoster, verantwortlich: dsVerantwortlich(co), anfrage: dsAnfrage(co) }) + '</div>';
+      /* R33 Technik: Abschnitte und Absätze mit {nur:…} oder {ohne:…} nur, wo sie gelten */
+      body = '<h1>Datenschutzerklärung</h1><div class="prose">' + md(r33DsFiltern(R.datenschutz, co), { hoster: hoster, verantwortlich: dsVerantwortlich(co), anfrage: dsAnfrage(co) }) + '</div>';
     }
     return header(key, co, basis) + '<main id="inhalt" class="legal"><div class="wrap">' + body +
       (R.stand ? '<p class="legal__stand">Stand: ' + esc(R.stand) + '</p>' : '') + '</div></main>' + footer(key, co, basis);
@@ -4824,9 +4875,15 @@
       function sparen() { var c = W.navigator && navigator.connection; return !!(c && c.saveData); }
       /* Film vorhanden (oder noch am Laden): dann kein WebGL, siehe zeichnen() */
       function filmKommt() { return !!(filmPfad && filmCv && W.fetch && !sparen() && !(film && film.aus)); }
-      var filmWartet = false;
+      var filmWartet = false, filmBedienung = false;
       function filmStart() {
         if (film || !filmPfad || !filmCv || !W.fetch || sparen()) return;
+        /* R33 Technik: die Einzelbilder erst nach der ersten Bedienung (Scrollen, Tippen, Maus, Taste). Bis dahin
+           steht der Bau still hinter dem Startbereich, wer nicht scrollt, lädt den Film nicht. */
+        if (!r33Bedient) {
+          if (!filmBedienung) { filmBedienung = true; r33NachBedienung(function () { if (bereich.isConnected) { filmStart(); einplanen(); } }); }
+          return;
+        }
         /* erst nach dem Laden der Seite, damit Startbild und Schrift zuerst kommen */
         if (D.readyState !== 'complete') {
           if (!filmWartet) { filmWartet = true; on(W, 'load', function () { setTimeout(function () { filmStart(); einplanen(); }, 300); }); }
@@ -7496,6 +7553,193 @@
     if (m && desc) m.setAttribute('content', desc);
   }
 
+  /* === R33 Technik: Laden nach Bedarf === */
+  /* Schneller Start. Die Firmenseiten laden nur content.js, site.js und feinschliff.js (mit defer), der Rest kommt später:
+     - iso.js mit scene-<firma>.js (gezeichneter Ablauf, Standbilder) und tropfen.js (Startbereich mit Tropfen) nur, wenn
+       der Inhalt sie braucht. Danach baut sich die Seite einmal neu auf. Die Startseite lädt sie wie bisher selbst.
+     - Planblätter (Karte «Planung»): Der Text dafür entsteht einmal; die Zeichnungen kommen erst ins Blatt, wenn die Karte
+       in die Nähe kommt (zwei Bildschirme), beim Antippen, mit der Tastatur und beim Drucken.
+     - 3D (Haus in 3D, Vom Plan zum Haus): three.js erst nach der ersten Bedienung (Scrollen, Tippen, Taste, Maus) oder
+       wenn der Bereich schon zu sehen ist.
+     Die Dateinamen stehen ausgeschrieben, damit die Bauskripte (Programm, Vorschau) sie finden. */
+  var R33_SKRIPTE = { iso: 'assets/js/iso.js', haustechnik: 'assets/js/scene-haustechnik.js', immobilien: 'assets/js/scene-immobilien.js', tropfen: 'assets/js/tropfen.js' };
+  var r33Versucht = {};
+  function r33Skript(src) {
+    return new Promise(function (ok, nein) {
+      var s = D.createElement('script');
+      s.src = src;
+      s.async = false;   /* in dieser Reihenfolge ausführen: iso.js vor den Szenen */
+      s.onload = ok;
+      s.onerror = nein;
+      D.head.appendChild(s);
+    });
+  }
+  function r33Bedarf() {
+    var L = [], keys = [];
+    if (D.querySelector('[data-tropfen]') && !W.AderaTropfen) L.push(R33_SKRIPTE.tropfen);
+    [].forEach.call(D.querySelectorAll('[data-story], [data-still], [data-door]'), function (el) {
+      var k = el.getAttribute('data-story') || el.getAttribute('data-still') || el.getAttribute('data-door');
+      if (R33_SKRIPTE[k] && keys.indexOf(k) < 0) keys.push(k);
+    });
+    if (keys.length && !W.AderaIso) L.push(R33_SKRIPTE.iso);
+    keys.forEach(function (k) { if (!sceneFor(k)) L.push(R33_SKRIPTE[k]); });
+    /* jede Datei nur einmal versuchen (fehlt sie, bleibt die Seite, wie sie ist) */
+    return L.filter(function (src) { return !r33Versucht[src]; });
+  }
+  function r33Nachladen() {
+    var L = r33Bedarf();
+    if (!L.length) return;
+    L.forEach(function (src) { r33Versucht[src] = true; });
+    Promise.all(L.map(r33Skript)).then(function () {
+      var y = W.scrollY;
+      render();
+      W.scrollTo(0, y);
+    }, function () { /* ohne Zeichnung: die Seite bleibt, wie sie ist */ });
+  }
+
+  /* Erste Bedienung: Scrollen, Rad, Tippen, Taste oder Maus */
+  var r33Bedient = false, r33Warten = [];
+  (function () {
+    var arten = ['scroll', 'wheel', 'touchstart', 'pointerdown', 'keydown', 'mousemove'];
+    function los() {
+      if (r33Bedient) return;
+      r33Bedient = true;
+      arten.forEach(function (a) { W.removeEventListener(a, los, true); });
+      var L = r33Warten;
+      r33Warten = [];
+      L.forEach(function (fn) { fn(); });
+    }
+    arten.forEach(function (a) { W.addEventListener(a, los, { capture: true, passive: true }); });
+  })();
+  function r33NachBedienung(fn) { if (r33Bedient) fn(); else r33Warten.push(fn); }
+  /* Für die 3D-Bereiche: in der Nähe (IntersectionObserver) und schon bedient oder schon zu sehen */
+  function r33Jetzt(e) {
+    var r = e.boundingClientRect;
+    return r33Bedient || (r.top < W.innerHeight && r.bottom > 0);
+  }
+
+  /* Planblätter: Text einmal bauen, die Zeichnungen getrennt aufbewahren */
+  var r33Plan = null;
+  planBlaetter = (function (bauen) {
+    return function () {
+      if (arguments.length) return bauen.apply(null, arguments);
+      if (!r33Plan) {
+        var voll = bauen(), teile = r33PlanTeilen(voll);
+        r33Plan = teile || { html: voll, inhalte: null };
+      }
+      return r33Plan.html;
+    };
+  })(planBlaetter);
+  /* <svg class="pz …">Zeichnung</svg> -> <svg class="pz …"></svg>, Zeichnung in r33Plan.inhalte (verschachtelte svg beachtet) */
+  function r33PlanTeilen(html) {
+    var re = /<svg class="pz[\s"]/g, m, aus = '', pos = 0, inhalte = [];
+    while ((m = re.exec(html))) {
+      var offen = html.indexOf('>', m.index) + 1, tiefe = 1, i = offen;
+      if (!offen) return null;
+      while (tiefe > 0) {
+        var a = html.indexOf('<svg', i), z = html.indexOf('</svg>', i);
+        if (z < 0) return null;
+        if (a >= 0 && a < z) { tiefe++; i = a + 4; } else { tiefe--; i = z + 6; }
+      }
+      inhalte.push(html.slice(offen, i - 6));
+      aus += html.slice(pos, offen) + '</svg>';
+      pos = i;
+      re.lastIndex = i;
+    }
+    return inhalte.length ? { html: aus + html.slice(pos), inhalte: inhalte } : null;
+  }
+  function r33PlanFuellen(box, alle) {
+    if (!r33Plan || !r33Plan.inhalte || box._r33Voll) return;
+    var blaetter = [].slice.call(box.querySelectorAll('.pzb__blatt > .pz'));
+    var reihe = blaetter.map(function (s, i) { return i; }).filter(function (i) { return !blaetter[i].firstChild; });
+    /* das sichtbare Blatt zuerst */
+    reihe.sort(function (a, b) { return (blaetter[b].classList.contains('is-sicht') ? 1 : 0) - (blaetter[a].classList.contains('is-sicht') ? 1 : 0); });
+    function eins(i) { if (blaetter[i] && !blaetter[i].firstChild && r33Plan.inhalte[i] != null) blaetter[i].innerHTML = r33Plan.inhalte[i]; }
+    if (alle) { reihe.forEach(eins); box._r33Voll = true; return; }
+    if (!reihe.length) { box._r33Voll = true; return; }
+    eins(reihe.shift());
+    /* die übrigen Blätter einzeln, wenn der Browser Zeit hat */
+    (function weiter() {
+      if (!reihe.length) { box._r33Voll = true; return; }
+      var spaeter = W.requestIdleCallback || function (f) { return setTimeout(f, 60); };
+      spaeter(function () { if (!box.isConnected) return; eins(reihe.shift()); weiter(); }, { timeout: 600 });
+    })();
+  }
+  function r33PlaeneSpaet() {
+    var boxen = [].slice.call(D.querySelectorAll('.pzb'));
+    if (!boxen.length || !r33Plan || !r33Plan.inhalte) return;
+    boxen.forEach(function (box) {
+      /* vor dem Klick in initPlanBlaetter (Grossansicht kopiert die Blätter) und beim Hineingehen mit der Tastatur */
+      ['click', 'focusin', 'pointerdown'].forEach(function (a) { on(box, a, function () { r33PlanFuellen(box, true); }, true); });
+    });
+    on(W, 'beforeprint', function () { boxen.forEach(function (box) { r33PlanFuellen(box, true); }); });
+    if (!('IntersectionObserver' in W)) { boxen.forEach(function (box) { r33PlanFuellen(box, true); }); return; }
+    var io = new IntersectionObserver(function (en) {
+      en.forEach(function (e) { if (e.isIntersecting) { io.unobserve(e.target); r33PlanFuellen(e.target, false); } });
+    }, { rootMargin: '200% 0px' });
+    boxen.forEach(function (box) { io.observe(box); });
+    offs.push(function () { io.disconnect(); });
+  }
+
+  /* Bodenaufbau (Haustechnik): Die Lagen sind Schmuck (alt=""), das grösste Element am Anfang ist der Text. Die
+     vorgeladene Lage (Preload in haustechnik.html) bleibt, wie sie ist, die übrigen laden mit niedriger Priorität.
+     Sonst stuft der Browser sie je nach Zeitpunkt hoch, und Lighthouse rechnet sie zum ersten Bild (Schwankung bis
+     etwa 10 Punkte). Zu sehen ist kein Unterschied: Beim Start lädt sonst nichts mehr, das ihnen vorgehen könnte. */
+  function r33Prio(src) {
+    var b = String(src || '').replace(/-(?:400|600|1000)\.jpg$/, '');
+    if (!b) return '';
+    var pl = D.querySelectorAll('link[rel="preload"][as="image"]');
+    for (var i = 0; i < pl.length; i++) if ((pl[i].getAttribute('imagesrcset') || pl[i].getAttribute('href') || '').indexOf(b) >= 0) return '';
+    return ' fetchpriority="low"';
+  }
+
+  /* Bilder unter dem Start: Faule Bilder (loading="lazy") holt der Browser bei langsamer Verbindung schon bis
+     etwa 2500 px unter dem Fenster, also gleichzeitig mit dem grossen Startbild. Diese Bilder (nicht im Startbereich,
+     noch nicht geladen, unter dem Fenster) sind kurz unsichtbar (display: none) und kommen erst, wenn das Startbild
+     gemalt und die Seite geladen ist, bei der ersten Bedienung oder spätestens nach 4 s. Sie liegen in festen
+     Rahmen; ändert sich ein Rahmen trotzdem, wird dieses Bild nicht gehalten (die Seite springt nicht). */
+  var r33Gehalten = [];
+  function r33Freigeben() {
+    var L = r33Gehalten;
+    r33Gehalten = [];
+    L.forEach(function (e) { if (e.im.style.display === 'none') e.im.style.display = e.d; });
+  }
+  function r33BilderHalten() {
+    r33Freigeben();
+    var app = D.getElementById('app'), start = app && app.querySelector('section');
+    if (r33Bedient || PREVIEW || !start || (location.hash && location.hash.length > 1) || !W.PerformanceObserver) return;
+    var vh = W.innerHeight || 800, kand = [];
+    [].forEach.call(app.querySelectorAll('img[loading="lazy"]'), function (im) {
+      if (start.contains(im) || im.complete || !im.parentNode) return;
+      var r = im.getBoundingClientRect();
+      if (r.top < vh || r.top > vh + 2600 || !(r.width || r.height)) return;
+      kand.push({ im: im, d: im.style.display, p: im.parentNode, w: im.parentNode.offsetWidth, h: im.parentNode.offsetHeight });
+    });
+    if (!kand.length) return;
+    kand.forEach(function (e) { e.im.style.display = 'none'; });
+    kand.forEach(function (e) { if (e.p.offsetWidth !== e.w || e.p.offsetHeight !== e.h) e.im.style.display = e.d; else r33Gehalten.push(e); });
+    if (!r33Gehalten.length) return;
+    var fertig = false, t = 0, gemalt = false, geladen = D.readyState === 'complete', po = null;
+    function los() {
+      if (fertig) return;
+      fertig = true;
+      clearTimeout(t);
+      if (po) po.disconnect();
+      r33Freigeben();
+    }
+    function pruefen() { if (gemalt && geladen && !fertig) setTimeout(los, 100); }
+    var arten = PerformanceObserver.supportedEntryTypes || [];
+    if (arten.indexOf('largest-contentful-paint') >= 0) {
+      po = new PerformanceObserver(function () { gemalt = true; pruefen(); });
+      po.observe({ type: 'largest-contentful-paint', buffered: true });
+    } else gemalt = true;
+    if (!geladen) on(W, 'load', function () { geladen = true; pruefen(); }); else pruefen();
+    r33NachBedienung(los);
+    on(W, 'beforeprint', los);
+    t = setTimeout(los, 4000);
+    offs.push(function () { fertig = true; clearTimeout(t); if (po) po.disconnect(); });
+  }
+
   /* ======================================================================
      Aufbau
      ====================================================================== */
@@ -7558,6 +7802,10 @@
     initRein();
     initStartfilm();
     initKartenfilme();
+    /* R33 Technik: Planblätter später zeichnen, fehlende Skripte nachladen, Bilder unter dem Start kurz halten */
+    r33PlaeneSpaet();
+    r33Nachladen();
+    r33BilderHalten();
   }
 
   /* Domain-Weiche: aderapartner.ch -> Haustechnik, aderaimmobilien.ch -> Immobilien.
@@ -7573,6 +7821,8 @@
     var target = D.getElementById(location.hash.slice(1));
     if (target) setTimeout(function () { target.scrollIntoView(); }, 0);
   }
+  /* R33 Technik: Statistik erst nach dem Laden, nur wenn eingeschaltet (siehe r33StatistikLaden) */
+  r33StatistikLaden();
 
   /* Vorschau im Admin: neue Inhalte kommen per postMessage */
   if (PREVIEW) {
