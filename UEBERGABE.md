@@ -1,6 +1,6 @@
 # Übergabe Website Adera
 
-Stand: 15.12.2026. Für den Informatiker, der die zwei Websites online bringt und betreut.
+Stand: 16.12.2026. Für den Informatiker, der die zwei Websites online bringt und betreut.
 
 ## Was es ist
 
@@ -35,10 +35,11 @@ Stand: 15.12.2026. Für den Informatiker, der die zwei Websites online bringt un
 | 6 | Admin-Passwort setzen. Die Datei `passwort.php` herunterladen und in Plesk nach `httpdocs/api/daten/` hochladen. | Informatiker und Firma |
 | 7 | Website auf das neue Hosting zeigen lassen: `dns-hosttech.py --web-ip <IP> --spf-hoster` | Informatiker |
 | 8 | Für beide Firmen eine Testanfrage über das Formular senden, auch im Spam-Ordner nachsehen. | Informatiker |
-| 9 | Beide Domains in der Google Search Console eintragen und das Google-Unternehmensprofil kontrollieren. | Informatiker |
+| 9 | Beide Domains in der Google Search Console eintragen, je die Sitemap (`/sitemap.xml`) einreichen und das Google-Unternehmensprofil kontrollieren. | Informatiker |
 | 10 | Datenschutz nachführen: (a) Im Microsoft 365 Admin Center nachsehen, wo die Daten gespeichert sind (Einstellungen, Organisationsprofil, Datenspeicherort). Bleiben sie in der Schweiz und der EU, im Abschnitt «Daten im Ausland» «und in den USA» und den letzten Satz streichen. (b) Bei hosttech fragen, wie lange die Logfiles bleiben, und die Zahl statt «nach einer kurzen Frist» einsetzen. Beides im Admin unter «Rechtliches». | Informatiker und Firma |
 | 11 | `api/daten/` muss für PHP beschreibbar sein. Dort legt der Server beim ersten Gebrauch den Schlüssel für die Prüfwerte der IP-Adressen an (`geheim.php`, nicht im Git). Ohne den Ordner läuft alles, aber die Prüfwerte sind schwächer. | Informatiker |
 | 12 | Fotos in den Formularen (Störung, Grundstück): in Plesk die PHP-Grenzen prüfen und je eine Meldung mit 3 Fotos senden, siehe «Formulare mit Fotos». | Informatiker |
+| 13 | Unterseiten prüfen: `/lueftung/` und `/klingnau/` öffnen (200), `/services/heizung/` muss auf `/heizung-waermepumpen/` führen (301), eine unbekannte Adresse gibt 404. Siehe «Unterseiten und Suchmaschinen». | Informatiker |
 
 ## Programme
 
@@ -100,6 +101,15 @@ Seit 13.12.2026 zeigen beide Seiten nur noch eigene Fotos. KI wird nur noch gebr
 - PHP-Einstellungen in Plesk (PHP-Einstellungen der Domain): `upload_max_filesize` mindestens `8M`, `post_max_size` mindestens `25M`, `max_file_uploads` mindestens `3`. Ist weniger eingestellt, sagt das Formular, wie gross ein Foto sein darf.
 - Mit 3 Fotos zu je 8 MB wird die E-Mail etwa 33 MB gross. Bei hosttech fragen, wie gross eine E-Mail sein darf, die PHP verschickt. Microsoft 365 nimmt standardmässig E-Mails bis 35 MB an. Meist sind die Fotos viel kleiner, weil der Browser sie vor dem Senden verkleinert. Nimmt der Mailserver die E-Mail nicht an, meldet das Formular einen Fehler mit der Telefonnummer.
 - Lokal testen ohne Versand: Die Datei `website-neu/api/daten/mail-test.php` mit dem Inhalt `<?php return '/pfad/zu/einem/ordner';` anlegen und die Website mit `php -S 127.0.0.1:8080 -t website-neu` starten. Dann schreibt das Formular jede E-Mail als `.eml`-Datei in diesen Ordner. Das geht nur mit `php -S`, und die Datei kommt nie ins Git (`api/daten/.gitignore`).
+
+## Unterseiten und Suchmaschinen
+
+- Jede Leistung und Referenz hat eine eigene Seite, z.B. `https://www.aderapartner.ch/lueftung/` oder `https://www.aderaimmobilien.ch/klingnau/`. Haustechnik hat 6 Unterseiten, Immobilien 8. Die Seite «Einsatzgebiet» ist vorbereitet und bleibt aus, bis die Gemeinden feststehen. Texte, Bilder und Ein/Aus im Admin unter «Unterseiten».
+- Auf dem Server baut `website-neu/seite.php` die Startseite und jede Unterseite. Titel, Beschreibung, Text, canonical und die Firmendaten (JSON-LD) stehen schon im HTML, damit Google und KI-Suchen die Seiten auch ohne JavaScript lesen. Die `.htaccess` leitet `/` und `/<name>/` dorthin. Unbekannte und ausgeschaltete Seiten geben 404. Geht in `seite.php` etwas schief, kommt die normale HTML-Datei, und die Seite läuft wie bisher mit JavaScript.
+- `/sitemap.xml` kommt ebenfalls aus `seite.php`, nur mit den eingeschalteten Seiten der jeweiligen Domain. Als Ersatz liegt eine feste Datei in `domains/<domain>/sitemap.xml` (neu erzeugen mit `werkzeuge/sitemap-erzeugen.py`).
+- Alte Adressen der bisherigen Website führen mit 301 auf die neuen Seiten, z.B. `/services/heizung/` auf `/heizung-waermepumpen/` (Regel 6 in der `.htaccess`). Wird eine dieser Unterseiten im Admin ausgeschaltet, die Zeile dort anpassen, sonst endet die alte Adresse mit 404.
+- Die Formulare auf den Unterseiten wählen das Thema schon vor (z.B. «Lüftung» oder bei Immobilien «Verkaufen»). Es bleibt bei `api/kontakt.php`, siehe «Formulare mit Fotos».
+- In der Vorschau ohne PHP heissen die Unterseiten `haustechnik.html?seite=<name>` bzw. `immobilien.html?seite=<name>`.
 
 ## Statistik (Matomo, ausgeschaltet)
 
