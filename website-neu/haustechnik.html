@@ -75,11 +75,9 @@
 </head>
 <body data-page="haustechnik">
 <div id="app"><noscript><div class="wrap" style="padding:40px 20px"><p><b>Adera Partner GmbH</b>, Industriestrasse 107, 8957 Spreitenbach. Heizung, Lüftung, Sanitär, Planung und Service. Telefon 056 402 10 00 (Störungsdienst rund um die Uhr), info@aderapartner.ch.</p></div></noscript></div>
+<!-- content.js sind nur Daten. site.js und feinschliff.js mit defer: in dieser Reihenfolge, wenn die Seite gelesen ist. iso.js, scene-*.js und tropfen.js lädt site.js nur, wenn der Inhalt sie braucht. -->
 <script src="content/content.js"></script>
-<script src="assets/js/iso.js"></script>
-<script src="assets/js/scene-haustechnik.js"></script>
-<script src="assets/js/tropfen.js"></script>
-<script src="assets/js/site.js"></script>
-<script src="assets/js/feinschliff.js"></script>
+<script src="assets/js/site.js" defer></script>
+<script src="assets/js/feinschliff.js" defer></script>
 </body>
 </html>

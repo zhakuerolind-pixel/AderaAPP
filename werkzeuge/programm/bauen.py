@@ -171,10 +171,16 @@ def main():
     for quelle, name in SEITEN:
         h = seiten_html[quelle]
         h = re.sub(r'<link rel="preload" as="image" type="image/avif"[^>]*>\n?', '', h)   # DEMO zeigt JPEG, nicht AVIF
-        k = '<script src="content/content.js"></script>'
-        h = ersetzen(h, k, '<script>window.ADERA_DEMO = true;</script>\n' + k, quelle)
-        h = ersetzen(h, '<script src="assets/js/site.js"></script>',
-                     '<script src="programm/speicher.js"></script>\n<script src="programm/seite.js"></script>', quelle)
+        # Firmenseiten laden die Skripte mit defer (R33), die übrigen Seiten ohne: gleiche Art für die Programm-Skripte
+        k = re.search(r'<script src="content/content\.js"( defer)?></script>', h)
+        if not k:
+            fehler(quelle + ': <script src="content/content.js"> fehlt')
+        h = ersetzen(h, k.group(0), '<script>window.ADERA_DEMO = true;</script>\n' + k.group(0), quelle)
+        sj = re.search(r'<script src="assets/js/site\.js"( defer)?></script>', h)
+        if not sj:
+            fehler(quelle + ': <script src="assets/js/site.js"> fehlt')
+        d = sj.group(1) or ''
+        h = ersetzen(h, sj.group(0), '<script src="programm/speicher.js"%s></script>\n<script src="programm/seite.js"%s></script>' % (d, d), quelle)
         schreiben(name, h)
         noetig.add(name)
     noetig.discard('index.html')

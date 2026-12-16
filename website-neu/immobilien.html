@@ -66,11 +66,9 @@
 </head>
 <body data-page="immobilien">
 <div id="app"><noscript><div class="wrap" style="padding:40px 20px"><p><b>Adera Immobilien AG</b>, Industriestrasse 107, 8957 Spreitenbach. Projektentwicklung, Verkauf, Vermietung und Bewertung. Telefon 056 402 10 00, info@aderaimmobilien.ch.</p></div></noscript></div>
+<!-- content.js sind nur Daten. site.js und feinschliff.js mit defer: in dieser Reihenfolge, wenn die Seite gelesen ist. iso.js, scene-*.js und tropfen.js lädt site.js nur, wenn der Inhalt sie braucht. -->
 <script src="content/content.js"></script>
-<script src="assets/js/iso.js"></script>
-<script src="assets/js/scene-immobilien.js"></script>
-<script src="assets/js/tropfen.js"></script>
-<script src="assets/js/site.js"></script>
-<script src="assets/js/feinschliff.js"></script>
+<script src="assets/js/site.js" defer></script>
+<script src="assets/js/feinschliff.js" defer></script>
 </body>
 </html>
