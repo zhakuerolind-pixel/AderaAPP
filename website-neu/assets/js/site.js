@@ -3924,6 +3924,52 @@
     return co ? 'Die Anfrage geht nur an die ' + co.firma.name + '.'
       : 'Je nach Seite geht die Anfrage an die ' + C.haustechnik.firma.name + ' oder an die ' + C.immobilien.firma.name + ', nie an beide.';
   }
+  /* === R33 Technik: Statistik (Matomo ohne Cookies) und Datenschutz je Firma === */
+  /* Ziel der Statistik: Adresse von Matomo und Website-ID der Firma, nur wenn eingeschaltet und vollständig.
+     Ohne Firma (neutrale Seite) die erste Firma mit einer ID. Sonst null. */
+  function r33StatistikZiel(key) {
+    var s = C.statistik || {}, ids = s.siteId || {};
+    var url = String(s.matomoUrl || '').trim().replace(/(?:matomo|piwik)\.(?:php|js)$/i, '');
+    if (s.aktiv !== true || !/^https:\/\/[a-z0-9.-]+(?::\d+)?(?:\/[\w.~%\/-]*)?$/i.test(url)) return null;
+    if (url.slice(-1) !== '/') url += '/';
+    var id = (key ? [ids[key]] : [ids.haustechnik, ids.immobilien]).map(function (v) { return String(v == null ? '' : v).trim(); })
+      .filter(function (v) { return /^\d{1,6}$/.test(v); })[0];
+    return id ? { url: url, id: id } : null;
+  }
+  /* Datenschutz: «{nur:haustechnik}», «{nur:immobilien}», «{nur:statistik}» oder «{ohne:statistik}» am Ende einer Zeile.
+     Bei einem Zwischentitel gilt die Marke für den ganzen Abschnitt bis zum nächsten Titel. Ohne Firma gelten beide Firmen. */
+  function r33DsFiltern(text, co) {
+    var key = co === C.haustechnik ? 'haustechnik' : co === C.immobilien ? 'immobilien' : null;
+    var gilt = { haustechnik: !co || key === 'haustechnik', immobilien: !co || key === 'immobilien', statistik: !!r33StatistikZiel(key) };
+    var weg = false, MARKE = /\s*\{(nur|ohne):(\w+)\}\s*$/;
+    return String(text || '').split(/\r?\n/).filter(function (l) {
+      var m = MARKE.exec(l), zeigen = !m || (m[1] === 'nur') === !!gilt[m[2]];
+      if (/^\s*#{2,3}\s/.test(l)) weg = !zeigen;
+      return zeigen && !weg;
+    }).map(function (l) { return l.replace(MARKE, ''); }).join('\n');
+  }
+  /* Statistik laden: nur auf den zwei Domains und auf der Seite einer Firma, nicht in Vorschau und Programm,
+     nicht bei «Do Not Track» oder «Global Privacy Control», erst wenn die Seite fertig geladen ist und der
+     Browser Zeit hat. Matomo ohne Cookies und ohne Abfrage der Browser-Funktionen. */
+  function r33StatistikLaden() {
+    var key = PAGE === 'haustechnik' || PAGE === 'immobilien' ? PAGE : FIRMA, n = W.navigator;
+    var host = location.hostname.toLowerCase().replace(/^www\./, '').replace(/\.$/, '');
+    var ziel = key ? r33StatistikZiel(key) : null;
+    if (!ziel || PREVIEW || DEMO || location.protocol !== 'https:' || (host !== LIVE.domain.haustechnik && host !== LIVE.domain.immobilien)) return;
+    if (n.globalPrivacyControl === true || n.doNotTrack === '1' || n.doNotTrack === 'yes' || W.doNotTrack === '1' || n.msDoNotTrack === '1') return;
+    function laden() {
+      var q = W._paq = W._paq || [];
+      q.push(['setTrackerUrl', ziel.url + 'matomo.php'], ['setSiteId', ziel.id], ['disableCookies'], ['disableBrowserFeatureDetection'],
+        ['setDoNotTrack', true], ['trackPageView'], ['enableLinkTracking']);
+      var s = D.createElement('script');
+      s.async = true;
+      s.src = ziel.url + 'matomo.js';
+      D.head.appendChild(s);
+    }
+    function spaeter() { (W.requestIdleCallback || function (f) { return setTimeout(f, 1500); })(laden, { timeout: 4000 }); }
+    if (D.readyState === 'complete') spaeter(); else W.addEventListener('load', spaeter, { once: true });
+  }
+
   function legalPage(kind) {
     var R = C.rechtliches || {};
     var co = FIRMA ? C[FIRMA] : null, key = FIRMA || 'start', basis = FIRMA ? pageOf(FIRMA) : '';
@@ -3958,7 +4004,8 @@
     } else {
       /* nur Text vom Admin; HTML nur, wenn es von hier kommt */
       var hoster = typeof R.hoster === 'string' && R.hoster.trim() ? R.hoster : (PREVIEW || DEMO ? { html: todo('Hoster eintragen') } : 'unserem Hosting-Anbieter');
-      body = '<h1>Datenschutzerklärung</h1><div class="prose">' + md(R.datenschutz, { hoster: hoster, verantwortlich: dsVerantwortlich(co), anfrage: dsAnfrage(co) }) + '</div>';
+      /* R33 Technik: Abschnitte und Absätze mit {nur:…} oder {ohne:…} nur, wo sie gelten */
+      body = '<h1>Datenschutzerklärung</h1><div class="prose">' + md(r33DsFiltern(R.datenschutz, co), { hoster: hoster, verantwortlich: dsVerantwortlich(co), anfrage: dsAnfrage(co) }) + '</div>';
     }
     return header(key, co, basis) + '<main id="inhalt" class="legal"><div class="wrap">' + body +
       (R.stand ? '<p class="legal__stand">Stand: ' + esc(R.stand) + '</p>' : '') + '</div></main>' + footer(key, co, basis);
@@ -7156,6 +7203,8 @@
     var target = D.getElementById(location.hash.slice(1));
     if (target) setTimeout(function () { target.scrollIntoView(); }, 0);
   }
+  /* R33 Technik: Statistik erst nach dem Laden, nur wenn eingeschaltet (siehe r33StatistikLaden) */
+  r33StatistikLaden();
 
   /* Vorschau im Admin: neue Inhalte kommen per postMessage */
   if (PREVIEW) {
