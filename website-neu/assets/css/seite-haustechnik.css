@@ -657,6 +657,10 @@
 .fh__melden .i { width: 18px; height: 18px; color: var(--brand-ink); }
 .fh__melden:hover { color: var(--brand-ink); text-decoration: underline; }
 @media (max-width: 1000px) {
+  .ftr--ht .fh--pdf { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .ftr--ht .fh > .fh__firma, .ftr--ht .fh--pdf > div:last-child { grid-column: 1 / -1; }
+}
+@media (max-width: 600px) {
+  .ftr--ht .fh, .ftr--ht .fh--pdf { grid-template-columns: minmax(0, 1fr); }
 }
 @media (max-width: 600px), (pointer: coarse) { .fh__melden, .fh__profil { min-height: 44px; } }
