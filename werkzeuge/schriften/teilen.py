@@ -35,7 +35,8 @@ GRUND |= {0x2009, 0x200A, 0x2010, 0x2011, 0x2012, 0x2013, 0x2014, 0x2018, 0x2019
 
 def dateien():
     muster = ['content/content.js', 'assets/js/site.js', 'assets/js/feinschliff.js', 'assets/js/ht-*.js',
-              'assets/js/immo-*.js', 'admin/admin.js', 'api/*.php', '*.html', 'domains/*/*.html']
+              'assets/js/immo-*.js', 'assets/js/unterseiten.js', 'admin/admin.js', 'api/*.php', '*.php',
+              '*.html', 'domains/*/*.html']
     for m in muster:
         for p in sorted(glob.glob(os.path.join(WEB, m))):
             yield p

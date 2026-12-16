@@ -4,6 +4,8 @@
 # Zwei Firmen, zwei Domains, eine Website:
 #   www.aderapartner.ch    -> Adera Partner GmbH (Haustechnik), Startseite haustechnik.html
 #   www.aderaimmobilien.ch -> Adera Immobilien AG (Immobilien), Startseite immobilien.html
+# Startseite, Unterseiten (/<adresse>/) und sitemap.xml kommen über seite.php: Es legt den
+# fertigen Text für Suchmaschinen in die Seite (Regeln 4, 5 und 7).
 #
 # Bei Fehler 500 erlaubt der Hoster eine Anweisung nicht: die betroffene Zeile
 # mit # auskommentieren und den Hoster fragen (Fehlerprotokoll in Plesk unter «Logs»).
@@ -50,6 +52,9 @@ ErrorDocument 404 /404.html
   RewriteRule ^(api/daten|content/backups)(/|$) - [R=404,L]
   RewriteRule ^content/content\.json$ - [R=404,L]
   RewriteRule ^api/(lib|config)\.php$ - [R=404,L]
+  # seite.php nur über die Regeln 4, 5 und 7 (sonst liesse sich die Firma über ?firma= wählen)
+  RewriteCond %{ENV:REDIRECT_STATUS} ^$
+  RewriteRule ^seite\.php$ - [R=404,L]
 
   # ---------------------------------------------------------------------------
   # 3. Inhalte für die Seiten und den Admin: content/content.js kommt aus api/inhalte.php.
@@ -63,7 +68,14 @@ ErrorDocument 404 /404.html
   #    Die Dateien liegen in domains/<domain>/. Direkt aufgerufen gibt es sie nicht.
   #    Auf anderen Adressen (z.B. Vorschau-Adresse von Plesk) gelten robots.txt und
   #    404.html im Hauptordner, eine sitemap.xml gibt es dort nicht.
+  #    sitemap.xml kommt aus seite.php, mit den eingeschalteten Unterseiten. Die Datei in
+  #    domains/<domain>/ ist der Ersatz, falls PHP die Inhalte nicht lesen kann
+  #    (werkzeuge/sitemap-erzeugen.py).
   # ---------------------------------------------------------------------------
+  RewriteCond %{HTTP_HOST} (^|\.)aderapartner\.ch\.?$ [NC]
+  RewriteRule ^sitemap\.xml$ seite.php?firma=haustechnik&sitemap=1 [L]
+  RewriteCond %{HTTP_HOST} (^|\.)aderaimmobilien\.ch\.?$ [NC]
+  RewriteRule ^sitemap\.xml$ seite.php?firma=immobilien&sitemap=1 [L]
   RewriteCond %{HTTP_HOST} (^|\.)aderapartner\.ch\.?$ [NC]
   RewriteRule ^(robots\.txt|sitemap\.xml|404\.html|impressum\.html|datenschutz\.html)$ domains/aderapartner.ch/$1 [L]
   RewriteCond %{HTTP_HOST} (^|\.)aderaimmobilien\.ch\.?$ [NC]
@@ -76,23 +88,34 @@ ErrorDocument 404 /404.html
   #    Die Seite der anderen Firma wird nie unter der falschen Domain gezeigt, sondern
   #    auf deren Domain umgeleitet. Ausnahme: die Vorschau im Admin (?vorschau=1).
   # ---------------------------------------------------------------------------
+  # Unterseite in der Form ohne PHP (?seite=<adresse>) -> /<adresse>/ (eine Adresse pro Seite)
+  RewriteCond %{QUERY_STRING} !(^|&)vorschau=1(&|$)
+  RewriteCond %{HTTP_HOST} (^|\.)aderapartner\.ch\.?$ [NC]
+  RewriteCond %{QUERY_STRING} (^|&)seite=([a-z0-9]+(-[a-z0-9]+)*)(&|$)
+  RewriteRule ^(index\.html|haustechnik\.html)?$ /%2/? [R=301,L]
+  RewriteCond %{QUERY_STRING} !(^|&)vorschau=1(&|$)
+  RewriteCond %{HTTP_HOST} (^|\.)aderaimmobilien\.ch\.?$ [NC]
+  RewriteCond %{QUERY_STRING} (^|&)seite=([a-z0-9]+(-[a-z0-9]+)*)(&|$)
+  RewriteRule ^(index\.html|immobilien\.html)?$ /%2/? [R=301,L]
+
   # /index.html direkt aufgerufen -> / (eine Adresse pro Seite)
   RewriteCond %{QUERY_STRING} !(^|&)vorschau=1(&|$)
   RewriteCond %{HTTP_HOST} (^|\.)(aderapartner|aderaimmobilien)\.ch\.?$ [NC]
   RewriteCond %{THE_REQUEST} \s/index\.html[\s?]
   RewriteRule ^index\.html$ / [R=301,L]
 
-  # / zeigt die Seite der Firma, index.html nur in der Vorschau im Admin
+  # / zeigt die Seite der Firma, index.html nur in der Vorschau im Admin.
+  # seite.php nimmt haustechnik.html bzw. immobilien.html und legt den Text dazu.
   RewriteCond %{HTTP_HOST} (^|\.)aderapartner\.ch\.?$ [NC]
-  RewriteRule ^$ haustechnik.html [L]
+  RewriteRule ^$ seite.php?firma=haustechnik [L]
   RewriteCond %{HTTP_HOST} (^|\.)aderaimmobilien\.ch\.?$ [NC]
-  RewriteRule ^$ immobilien.html [L]
+  RewriteRule ^$ seite.php?firma=immobilien [L]
   RewriteCond %{QUERY_STRING} !(^|&)vorschau=1(&|$)
   RewriteCond %{HTTP_HOST} (^|\.)aderapartner\.ch\.?$ [NC]
-  RewriteRule ^index\.html$ haustechnik.html [L]
+  RewriteRule ^index\.html$ seite.php?firma=haustechnik [L]
   RewriteCond %{QUERY_STRING} !(^|&)vorschau=1(&|$)
   RewriteCond %{HTTP_HOST} (^|\.)aderaimmobilien\.ch\.?$ [NC]
-  RewriteRule ^index\.html$ immobilien.html [L]
+  RewriteRule ^index\.html$ seite.php?firma=immobilien [L]
 
   # Seite der anderen Firma -> deren Domain
   RewriteCond %{QUERY_STRING} !(^|&)vorschau=1(&|$)
@@ -120,6 +143,23 @@ ErrorDocument 404 /404.html
   # WordPress gibt es hier nicht mehr: dauerhaft weg (410)
   RewriteRule ^(wp-admin|wp-content|wp-includes|wp-json|feed|comments|category|tag|author|quote-post)(/.*)?$ - [G,L]
   RewriteRule ^(wp-login\.php|xmlrpc\.php|wp-sitemap[^/]*\.xml)$ - [G,L]
+
+  # ---------------------------------------------------------------------------
+  # 7. Unterseiten je Domain: /<adresse>/ (z.B. /heizung-waermepumpen/) aus seite.php
+  #    Die Adressen stehen im Admin unter «Unterseiten». Unbekannt oder ausgeschaltet: 404.
+  #    Ohne Schrägstrich am Schluss -> mit. Dateien und Ordner gehen vor (admin/, assets/ …),
+  #    ebenso die Regeln 5 und 6: Diese Namen im Admin nicht als Adresse wählen.
+  # ---------------------------------------------------------------------------
+  RewriteCond %{HTTP_HOST} (^|\.)(aderapartner|aderaimmobilien)\.ch\.?$ [NC]
+  RewriteCond %{REQUEST_FILENAME} !-f
+  RewriteCond %{REQUEST_FILENAME} !-d
+  RewriteRule ^([a-z0-9]+(-[a-z0-9]+)*)$ /$1/ [R=301,L]
+  RewriteCond %{HTTP_HOST} (^|\.)aderapartner\.ch\.?$ [NC]
+  RewriteCond %{REQUEST_FILENAME} !-d
+  RewriteRule ^([a-z0-9]+(-[a-z0-9]+)*)/$ seite.php?firma=haustechnik&seite=$1 [L]
+  RewriteCond %{HTTP_HOST} (^|\.)aderaimmobilien\.ch\.?$ [NC]
+  RewriteCond %{REQUEST_FILENAME} !-d
+  RewriteRule ^([a-z0-9]+(-[a-z0-9]+)*)/$ seite.php?firma=immobilien&seite=$1 [L]
 </IfModule>
 
 # Notizen fürs Team, Werkzeugdateien und Dateien mit Punkt am Anfang nicht ausliefern

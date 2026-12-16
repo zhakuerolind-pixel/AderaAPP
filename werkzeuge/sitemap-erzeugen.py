@@ -1,12 +1,58 @@
-"""Erzeugt sitemap.xml aus den HTML-Dateien (kanonische URL, lastmod = Dateidatum, Bilder der Projektseite).
+"""Erzeugt sitemap.xml.
+
+website-neu (zwei Domains, R33 Unterseiten): python3 -I werkzeuge/sitemap-erzeugen.py website-neu
+    Schreibt domains/aderapartner.ch/sitemap.xml und domains/aderaimmobilien.ch/sitemap.xml aus
+    content/content.js: Startseite, eingeschaltete Unterseiten (/<adresse>/), Impressum, Datenschutz.
+    Live kommt /sitemap.xml aus seite.php, immer nach dem Stand im Admin. Diese Dateien sind der
+    Ersatz, falls PHP die Inhalte nicht lesen kann. Nach Änderungen an den Unterseiten neu erzeugen.
+
+Alte Seite (website/): aus den HTML-Dateien (kanonische URL, lastmod = Dateidatum, Bilder der Projektseite).
 Aufruf: venv/bin/python -I gen_sitemap.py <website-dir> <out-file>
 """
 import datetime
+import json
 import os
+import re
 import sys
 from xml.sax.saxutils import escape
 
-import html5lib
+
+# === R33 Unterseiten: website-neu, eine sitemap.xml pro Domain (wie seite.php, ohne lastmod) ===
+def zwei_domains(root):
+    text = open(os.path.join(root, 'content', 'content.js'), encoding='utf-8').read()
+    m = re.search(r'=\s*(\{.*\})\s*;?\s*$', text, re.S)
+    if not m:
+        raise SystemExit('content/content.js: window.ADERA_CONTENT = {…}; nicht gefunden')
+    inhalt = json.loads(m.group(1))
+    einst = inhalt.get('einstellungen') or {}
+    slug_ok = re.compile(r'^[a-z0-9]+(?:-[a-z0-9]+)*$')
+    for key, feld, ordner, name in (('haustechnik', 'domainHaustechnik', 'aderapartner.ch', 'Adera Partner GmbH'),
+                                    ('immobilien', 'domainImmobilien', 'aderaimmobilien.ch', 'Adera Immobilien AG')):
+        dom = re.sub(r'^https?://|^www\.|/.*$', '', str(einst.get(feld) or ordner).strip().lower()) or ordner
+        web = 'https://www.' + dom + '/'
+        seiten = [s for s in (inhalt.get(key) or {}).get('seiten') or []
+                  if isinstance(s, dict) and slug_ok.match(str(s.get('slug') or '')) and s.get('aktiv')]
+        urls = [web] + [web + s['slug'] + '/' for s in seiten] + [web + 'impressum.html', web + 'datenschutz.html']
+        zeilen = ['<?xml version="1.0" encoding="UTF-8"?>',
+                  f'<!-- sitemap.xml für www.{dom} ({name}), nur Seiten dieser Firma.',
+                  '     Live kommt /sitemap.xml aus seite.php (.htaccess, Regel 4), mit den im Admin eingeschalteten',
+                  '     Unterseiten. Diese Datei ist der Ersatz, falls PHP die Inhalte nicht lesen kann.',
+                  '     Neu erzeugen: python3 -I werkzeuge/sitemap-erzeugen.py website-neu',
+                  f'     In der Google Search Console bei dieser Domain eintragen: {web}sitemap.xml -->',
+                  '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">']
+        zeilen += [f'  <url><loc>{escape(u)}</loc></url>' for u in urls]
+        zeilen.append('</urlset>')
+        ziel = os.path.join(root, 'domains', ordner, 'sitemap.xml')
+        open(ziel, 'w', encoding='utf-8').write('\n'.join(zeilen) + '\n')
+        print('ok', ziel, len(urls), 'URLs')
+
+
+if len(sys.argv) == 2:
+    zwei_domains(sys.argv[1])
+    sys.exit(0)
+# === Ende R33 Unterseiten ===
+
+import html5lib  # noqa: E402 (nur für die alte Seite)
 
 ROOT, OUT = sys.argv[1], sys.argv[2]
 NS = '{http://www.w3.org/1999/xhtml}'

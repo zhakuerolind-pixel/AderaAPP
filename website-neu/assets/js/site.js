@@ -361,7 +361,7 @@
     return '<nav class="mnav" id="mnav" aria-label="Navigation"><ol class="mnav__liste">' + items.map(function (x, i) {
       return '<li style="--i:' + i + '"><a href="' + x.href + '"><span class="mnav__nr" aria-hidden="true">' + pad(i + 1) + '</span>' +
         '<span class="mnav__t">' + esc(x.t) + '</span>' + icon('arrow') + '</a></li>';
-    }).join('') + '</ol>' + ref +
+    }).join('') + '</ol>' + mnavSeiten(co, items.length) + ref +
       '<div class="mnav__fuss" style="--i:' + (items.length + (ref ? 1 : 0)) + '"><a class="btn" href="' + telHref(f.telefon) + '">' + icon('phone') + esc(f.telefon) + '</a>' +
       (co && PAGE === 'haustechnik' ? htMnav(co) : '') +   /* R33 Haustechnik */
       (hw ? '<p class="mnav__hinweis"><span class="pulse" aria-hidden="true"></span>' + esc(hw) + '</p>' : '') +
@@ -3261,7 +3261,7 @@
       return '<div class="gr__panel' + (i ? '' : ' is-an') + '" data-i="' + i + '" id="gr-text-' + i + '">' +
         '<p class="gr__kopf"><b>' + pad(i + 1) + '</b> / ' + pad(items.length) + '</p><span class="gr__icon" aria-hidden="true">' + icon(x.icon) + '</span>' +
         '<h3>' + esc(x.titel) + '</h3>' + (x.text ? '<p>' + esc(x.text) + '</p>' : '') +
-        (x.thema ? '<a class="arrow-link" href="#formular" data-thema="' + esc(x.thema) + '">Anfrage stellen' + icon('arrow') + '</a>' : '') + '</div>';
+        (x.thema ? '<a class="arrow-link" href="#formular" data-thema="' + esc(x.thema) + '">Anfrage stellen' + icon('arrow') + '</a>' : '') + mehrKarte(co, x) + '</div>';
     }).join('');
     var knoepfe = items.map(function (x, i) {
       return '<button type="button" class="gr__knopf' + (i ? '' : ' is-an') + '" data-i="' + i + '" aria-pressed="' + (i ? 'false' : 'true') + '" aria-controls="gr-text-' + i + '">' +
@@ -3290,14 +3290,14 @@
           return '<li class="leist__item' + (i ? '' : ' is-an') + '" data-i="' + i + '">' + leistMedia(x, i, '92vw', 'leist__bild-m') +
             '<span class="leist__nr" aria-hidden="true">' + pad(i + 1) + '</span><div class="leist__text"><h3>' + esc(x.titel) + '</h3>' +
             (x.text ? '<p>' + esc(x.text) + '</p>' : '') +
-            (x.thema ? '<a class="arrow-link" href="#formular" data-thema="' + esc(x.thema) + '">Anfrage stellen' + icon('arrow') + '</a>' : '') + '</div></li>';
+            (x.thema ? '<a class="arrow-link" href="#formular" data-thema="' + esc(x.thema) + '">Anfrage stellen' + icon('arrow') + '</a>' : '') + mehrKarte(co, x) + '</div></li>';
         }).join('') + '</ol></div></div></section>';
     }
     if (!mitBild) {
       return '<section class="sec legende-sec" id="angebot"><div class="wrap">' + head(L) + '<ol class="legende">' + items.map(function (x, i) {
         return '<li class="legende__feld"><span class="legende__nr" aria-hidden="true">' + pad(i + 1) + '</span>' +
           '<span class="legende__icon" aria-hidden="true">' + icon(x.icon) + '</span><h3>' + esc(x.titel) + '</h3>' + (x.text ? '<p>' + esc(x.text) + '</p>' : '') +
-          (x.thema ? '<a class="arrow-link" href="#formular" data-thema="' + esc(x.thema) + '">Anfrage stellen' + icon('arrow') + '</a>' : '') + '</li>';
+          (x.thema ? '<a class="arrow-link" href="#formular" data-thema="' + esc(x.thema) + '">Anfrage stellen' + icon('arrow') + '</a>' : '') + mehrKarte(co, x) + '</li>';
       }).join('') + '</ol></div></section>';
     }
     return '<section class="sec" id="angebot"><div class="wrap">' + head(L) +
@@ -3310,7 +3310,7 @@
           pic(x.bild, x.alt || '', '(max-width: 700px) 92vw, 30vw') +
           (note || film ? '<span class="card__tag"' + (note ? '' : ' hidden') + '>' + esc(note) + '</span>' : '') + '</figure>' : '';
         return '<article class="card' + (bild ? ' card--bild' : '') + '">' + bild + '<div class="card__icon">' + icon(x.icon) + '</div><h3>' + esc(x.titel) + '</h3><p>' + esc(x.text) + '</p>' +
-          (x.thema ? '<a class="arrow-link" href="#formular" data-thema="' + esc(x.thema) + '">Anfrage stellen' + icon('arrow') + '</a>' : '') + '</article>';
+          (x.thema ? '<a class="arrow-link" href="#formular" data-thema="' + esc(x.thema) + '">Anfrage stellen' + icon('arrow') + '</a>' : '') + mehrKarte(co, x) + '</article>';
       }).join('') + '</div></div></section>';
   }
 
@@ -3602,13 +3602,13 @@
   /* Projektkarte vor dem ersten Foto eines Projekts (Immobilien, im Admin «Projekte»): Nummer, Ort und Eckdaten
      wie in einem Plankopf. Ein Foto gehört zum Projekt, wenn sein Titel mit dem Namen beginnt («Würenlingen · …»).
      Die Karte ist kein Knopf und hat kein data-lb, die Nummern der Grossansicht bleiben gleich. */
-  function projektKarten(P) {
+  function projektKarten(P, co) {
     var offen = list(P.gruppen).filter(function (g) { return String(g.name || '').trim(); }), nr = 0;
     var karte = function (g, ohne) {
       var n = String(g.name).trim(), teile = String(g.fakten || '').split(/\s+·\s+/).filter(function (s) { return s.trim(); });
       nr++;
       return '<div class="hs__kapitel' + (ohne ? ' hs__kapitel--ohne' : '') + '" role="group" aria-label="' + esc(n) + '"><span class="hs__nr" aria-hidden="true">' + (nr < 10 ? '0' : '') + nr + '</span>' +
-        '<h3>' + esc(n) + '</h3>' + (teile.length ? '<ul class="hs__fakten">' + teile.map(function (s) { return '<li>' + esc(s.trim()) + '</li>'; }).join('') + '</ul>' : '') + '</div>';
+        '<h3>' + esc(n) + '</h3>' + (teile.length ? '<ul class="hs__fakten">' + teile.map(function (s) { return '<li>' + esc(s.trim()) + '</li>'; }).join('') + '</ul>' : '') + mehrProjekt(co, n) + '</div>';
     };
     var f = function (x) {
       var t = String(x.titel || '').trim();
@@ -3633,7 +3633,7 @@
   function projects(co) {
     var P = co.projekte || {}, items = list(P.liste).filter(function (x) { return x.bild; });
     if (!P.aktiv || !items.length) return '';
-    var quer = P.format === 'quer', karte = projektKarten(P);
+    var quer = P.format === 'quer', karte = projektKarten(P, co);
     var sizes = quer ? '(max-width: 700px) 88vw, (max-width: 1500px) 60vw, 960px' : '(max-width: 700px) 78vw, 30vw';
     return '<section class="hs' + (quer ? ' hs--quer' : '') + '" id="projekte"><div class="hs__sticky">' +
       '<div class="wrap"><div class="sec-head"><div>' + kicker(P.kicker) + '<h2>' + esc(P.titel) + '</h2></div>' +
@@ -3864,7 +3864,7 @@
       '<div>' + brandLink(co, pageOf(key), f.name) + addr(f) + '</div>' +
       '<div><h2 class="ftr__titel">Kontakt</h2><ul class="ftr__links"><li><a href="' + telHref(f.telefon) + '">' + esc(f.telefon) + '</a>' + (f.hinweis ? '<small>' + esc(f.hinweis) + '</small>' : '') + '</li><li><a href="' + esc(mailHref(f.email)) + '">' + esc(f.email) + '</a></li></ul></div>' +
       '<div><h2 class="ftr__titel">Inhalt</h2><ul class="ftr__links">' + mitBasis(navItems(key, co), basis).map(function (x) { return '<li><a href="' + x.href + '">' + esc(x.t) + '</a></li>'; }).join('') + '</ul></div>' +
-      '</div><div class="ftr__bottom"><span>© ' + year + ' ' + esc(f.name) + '</span>' + legalLinks() + '</div></div>' + ftrMarke() + '</footer>';
+      fussSeiten(key, co) + '</div><div class="ftr__bottom"><span>© ' + year + ' ' + esc(f.name) + '</span>' + legalLinks() + '</div></div>' + ftrMarke() + '</footer>';
   }
 
   /* === R33 Haustechnik: Störungsdienst, Heizungsersatz, Lehre, Kontakt und Fuss ===
@@ -7739,6 +7739,139 @@
     t = setTimeout(los, 4000);
     offs.push(function () { fertig = true; clearTimeout(t); if (po) po.disconnect(); });
   }
+  /* === R33 Unterseiten: Weiche, Links und Laden === */
+  /* Unterseiten pro Firma (content.<firma>.seiten): Leistung, Referenz, Gebiet. Live liefert seite.php die Adresse /<slug>/
+     mit data-seite im body und dem Text für Suchmaschinen, ohne PHP (Vorschau, Programm) gilt <firma>.html?seite=<slug>.
+     Die Darstellung steht in assets/js/unterseiten.js und lädt erst, wenn eine Unterseite gebraucht wird.
+     Links gibt es nur auf eingeschaltete Seiten (aktiv). Eine Leistung gehört zur Karte im Angebot mit demselben Titel oder
+     mit allen Wörtern der Adresse im Titel («heizung-waermepumpen» zu «Heizung und Wärmepumpen»), eine Referenz zum
+     Projekt mit demselben Namen («wuerenlingen» zu «Würenlingen»). */
+  var SLUG_OK = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
+  var SEITE = (function () {
+    if (PAGE !== 'haustechnik' && PAGE !== 'immobilien') return '';
+    var s = BODY.getAttribute('data-seite');
+    if (s === null && !LIVE.home) s = (/[?&]seite=([^&#]*)/.exec(location.search) || [])[1] || '';
+    try { s = decodeURIComponent(String(s || '')); } catch (err) { s = ''; }
+    return s.toLowerCase().slice(0, 80);
+  })();
+  function slugVon(t) {
+    var s = String(t || '').toLowerCase().replace(/ä/g, 'ae').replace(/ö/g, 'oe').replace(/ü/g, 'ue').replace(/ß/g, 'ss');
+    if (s.normalize) s = s.normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+    return s.replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
+  }
+  function keyVon(co) { return co && co === C.immobilien ? 'immobilien' : 'haustechnik'; }
+  function seitenVon(co) {
+    return list(co && co.seiten).filter(function (s) { return typeof s === 'object' && SLUG_OK.test(String(s.slug || '')); });
+  }
+  function seiteFinden(co, slug) { return seitenVon(co).filter(function (s) { return s.slug === slug; })[0] || null; }
+  function seiteAn(s) { return !!(s && s.aktiv); }
+  /* Adresse einer Unterseite: live «<slug>/» (auf Unterseiten setzt seite.php <base href="/">), sonst über ?seite= */
+  function seiteHref(key, slug) {
+    if (LIVE.home) return key === LIVE.home ? slug + '/' : 'https://www.' + LIVE.domain[key] + '/' + slug + '/';
+    return key + '.html?seite=' + slug + (PREVIEW ? '&vorschau=1' : '');
+  }
+  function passtZu(s, titel) {
+    var t = String(titel || '').trim();
+    if (!t) return false;
+    if (String(s.titel || '').trim() === t) return true;
+    var w = slugVon(t).split('-');
+    return String(s.slug).split('-').every(function (x) { return w.indexOf(x) >= 0; });
+  }
+  function seiteZuKarte(co, x) {
+    return x ? seitenVon(co).filter(function (s) { return (s.typ || 'leistung') === 'leistung' && passtZu(s, x.titel); })[0] || null : null;
+  }
+  function seiteZuProjekt(co, name) {
+    var n = slugVon(name);
+    return n ? seitenVon(co).filter(function (s) { return s.typ === 'referenz' && (s.slug === n || passtZu(s, name)); })[0] || null : null;
+  }
+  /* «Mehr zu …» in den Karten des Angebots und in den Projektkarten, nur wenn die Unterseite eingeschaltet ist */
+  function mehrLink(co, s, titel) {
+    if (!seiteAn(s)) return '';
+    return '<a class="arrow-link us-mehr" href="' + esc(seiteHref(keyVon(co), s.slug)) + '" data-us-seite="' + esc(s.slug) + '">Mehr zu ' + esc(titel || s.titel) + icon('arrow') + '</a>';
+  }
+  function mehrKarte(co, x) { return mehrLink(co, seiteZuKarte(co, x), x && x.titel); }
+  function mehrProjekt(co, name) { return mehrLink(co, seiteZuProjekt(co, name), name); }
+  /* Fuss: eingeschaltete Unterseiten als eigene Spalten (Angebot, Referenzen, Gebiete) */
+  function fussSeiten(key, co) {
+    var an = seitenVon(co).filter(seiteAn);
+    return [['leistung', 'Angebot'], ['referenz', 'Referenzen'], ['gebiet', 'Gebiete']].map(function (g) {
+      var l = an.filter(function (s) { return (s.typ || 'leistung') === g[0]; });
+      return l.length ? '<div class="ftr__seiten"><h2 class="ftr__titel">' + g[1] + '</h2><ul class="ftr__links">' + l.map(function (s) {
+        return '<li><a href="' + esc(seiteHref(key, s.slug)) + '" data-us-seite="' + esc(s.slug) + '">' + esc(s.titel || s.slug) + '</a></li>';
+      }).join('') + '</ul></div>' : '';
+    }).join('');
+  }
+  /* Handy-Menü: die eingeschalteten Unterseiten unter den Punkten (auftritt.css «Menü», unterseiten.css) */
+  function mnavSeiten(co, i) {
+    var an = co ? seitenVon(co).filter(seiteAn) : [];
+    if (!an.length) return '';
+    var key = keyVon(co);
+    return '<div class="mnav__seiten" style="--i:' + i + '"><p class="mnav__seiten-k">Mehr dazu</p><ul>' + an.map(function (s) {
+      return '<li><a href="' + esc(seiteHref(key, s.slug)) + '" data-us-seite="' + esc(s.slug) + '"><span>' + esc(s.titel || s.slug) + '</span></a></li>';
+    }).join('') + '</ul></div>';
+  }
+  /* Darstellung laden: Läuft site.js noch im Parser, kommt unterseiten.js direkt dahinter (vor feinschliff.js).
+     Im Livebetrieb setzt seite.php das Script schon vor site.js. */
+  var US_DATEI = 'assets/js/unterseiten.js';
+  var usStand = { lief: false, fehler: false };
+  function usFehlt() { usStand.fehler = true; if (W.AderaSite) W.AderaSite.render(); }
+  function usLaden() {
+    if (usStand.lief) return;
+    usStand.lief = true;
+    var cur = D.currentScript;
+    if (cur && cur.src && !cur.async && !cur.defer && D.readyState === 'loading') {
+      try {
+        D.write('<script src="' + US_DATEI + '"><\/script>');
+        D.addEventListener('DOMContentLoaded', function () { if (!W.AderaUnterseiten) usFehlt(); });
+        return;
+      } catch (err) { /* unten weiter */ }
+    }
+    var s = D.createElement('script');
+    s.src = US_DATEI;
+    s.onerror = usFehlt;
+    D.head.appendChild(s);
+  }
+  /* Unterseite bauen: false = unterseiten.js lädt noch (es ruft render() danach selbst), null = keine Unterseite */
+  function unterseite(key, co) {
+    var U = W.AderaUnterseiten;
+    if (!U) { if (usStand.fehler) return null; usLaden(); return false; }
+    return U.seite({
+      C: C, key: key, co: co, slug: SEITE, PREVIEW: PREVIEW, DEMO: DEMO, REDUCED: REDUCED, LIVE: LIVE,
+      esc: esc, icon: icon, pic: pic, bigSrc: bigSrc, pad: pad, list: list, kicker: kicker, telHref: telHref, mailHref: mailHref, telIntl: telIntl,
+      header: header, footer: footer, contact: contact, themen: themen, pageOf: pageOf, lightbox: lightbox, on: on, offs: offs, LOGO_MASS: LOGO_MASS,
+      seiteHref: seiteHref, seitenVon: seitenVon, seiteFinden: seiteFinden, seiteAn: seiteAn, seiteZuKarte: seiteZuKarte,
+      seiteZuProjekt: seiteZuProjekt, slugVon: slugVon, keyVon: keyVon
+    });
+  }
+  /* Übergang zur Unterseite (View Transitions, nur wo der Browser es kann, ohne «Bewegung reduzieren», unterseiten.css):
+     Das Foto der angeklickten Karte wird zum grossen Foto der Unterseite. Nur zu Seiten aus seite.php (live «/» und
+     «/<adresse>/»): Sie zeigen sich erst, wenn site.js sie gebaut hat (rel=expect). Sonst (Vorschau, Impressum, andere
+     Domain) den Übergang auslassen, damit der Browser ihn nicht mit einem Fehler abbricht. */
+  var usKlick = null;
+  D.addEventListener('click', function (e) { usKlick = (e.target.closest && e.target.closest('a[data-us-seite]')) || null; }, true);
+  function usAuslassen(vt) {
+    var still = function () { /* ausgelassen, kein Fehler */ };
+    ['ready', 'finished', 'updateCallbackDone'].forEach(function (p) { if (vt[p] && vt[p].catch) vt[p].catch(still); });
+    vt.skipTransition();
+  }
+  function usUebergangZiel(url) {
+    if (!LIVE.home || !url) return false;
+    try { url = new URL(url); } catch (err) { return false; }
+    return url.origin === location.origin && (url.pathname === '/' || /^\/[a-z0-9]+(?:-[a-z0-9]+)*\/$/.test(url.pathname));
+  }
+  W.addEventListener('pageswap', function (e) {
+    if (!e.viewTransition) return;
+    if (REDUCED || !usUebergangZiel(e.activation && e.activation.entry && e.activation.entry.url)) { usAuslassen(e.viewTransition); return; }
+    if (!usKlick) return;
+    var a = usKlick, el = null, i = a.closest('[data-i]'), kap = a.closest('.hs__kapitel');
+    var sichtbar = function (x) { var r = x && x.getBoundingClientRect(); return r && r.width > 0 && r.bottom > 0 && r.top < W.innerHeight ? x : null; };
+    if (i && i.classList.contains('leist__item')) el = sichtbar(i.querySelector('.leist__bild-m img')) || sichtbar(D.querySelector('.leist__bild[data-i="' + i.getAttribute('data-i') + '"] img'));
+    else if (a.closest('.card')) el = sichtbar(a.closest('.card').querySelector('.card__bild img'));
+    else if (kap && kap.nextElementSibling) el = sichtbar(kap.nextElementSibling.querySelector('img'));
+    if (!el) return;
+    el.style.viewTransitionName = 'us-bild';
+    e.viewTransition.finished.then(function () { el.style.viewTransitionName = ''; }, function () { el.style.viewTransitionName = ''; });
+  });
 
   /* ======================================================================
      Aufbau
@@ -7760,8 +7893,10 @@
     var co = key ? C[key] : null;
     var recht = PAGE === 'impressum' || PAGE === 'datenschutz', lf = recht && FIRMA ? C[FIRMA].firma : null;
     setRootBrand(co ? co.design : lf ? C[FIRMA].design : C.haustechnik.design);
-    var html;
-    if (co) html = companyPage(key);
+    var html, us = co && SEITE ? unterseite(key, co) : null;   /* R33 Unterseiten: false = unterseiten.js lädt noch */
+    if (us === false) return;
+    if (us) html = us.html;
+    else if (co) html = companyPage(key);
     else if (PAGE === 'impressum' || PAGE === 'datenschutz') html = legalPage(PAGE);
     else html = startPage();
     app.innerHTML = html;
@@ -7806,6 +7941,7 @@
     r33PlaeneSpaet();
     r33Nachladen();
     r33BilderHalten();
+    if (us) us.danach();   /* R33 Unterseiten: Titel, Meta, strukturierte Daten, Verhalten */
   }
 
   /* Domain-Weiche: aderapartner.ch -> Haustechnik, aderaimmobilien.ch -> Immobilien.
@@ -7851,7 +7987,7 @@
       location.href = href.replace('.html', '.html?vorschau=1');
     }, true);
     try {
-      if (W.parent !== W) W.parent.postMessage({ type: 'adera:ready', page: PAGE }, location.origin && location.origin !== 'null' ? location.origin : '*');
+      if (W.parent !== W) W.parent.postMessage({ type: 'adera:ready', page: PAGE, seite: SEITE }, location.origin && location.origin !== 'null' ? location.origin : '*');
     } catch (err) { /* kein Admin */ }
   }
 

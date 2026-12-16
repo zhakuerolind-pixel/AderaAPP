@@ -1,9 +1,19 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!-- sitemap.xml für www.aderaimmobilien.ch (Adera Immobilien AG), nur Seiten dieser Firma.
-     Der Server liefert diese Datei als /sitemap.xml aus (.htaccess, Regel 4).
+     Live kommt /sitemap.xml aus seite.php (.htaccess, Regel 4), mit den im Admin eingeschalteten
+     Unterseiten. Diese Datei ist der Ersatz, falls PHP die Inhalte nicht lesen kann.
+     Neu erzeugen: python3 -I werkzeuge/sitemap-erzeugen.py website-neu
      In der Google Search Console bei dieser Domain eintragen: https://www.aderaimmobilien.ch/sitemap.xml -->
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url><loc>https://www.aderaimmobilien.ch/</loc></url>
+  <url><loc>https://www.aderaimmobilien.ch/ankauf/</loc></url>
+  <url><loc>https://www.aderaimmobilien.ch/projektentwicklung/</loc></url>
+  <url><loc>https://www.aderaimmobilien.ch/umbau-sanierung/</loc></url>
+  <url><loc>https://www.aderaimmobilien.ch/verkauf/</loc></url>
+  <url><loc>https://www.aderaimmobilien.ch/vermietung/</loc></url>
+  <url><loc>https://www.aderaimmobilien.ch/bewertung/</loc></url>
+  <url><loc>https://www.aderaimmobilien.ch/wuerenlingen/</loc></url>
+  <url><loc>https://www.aderaimmobilien.ch/klingnau/</loc></url>
   <url><loc>https://www.aderaimmobilien.ch/impressum.html</loc></url>
   <url><loc>https://www.aderaimmobilien.ch/datenschutz.html</loc></url>
 </urlset>

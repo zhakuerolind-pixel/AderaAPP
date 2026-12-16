@@ -1,9 +1,17 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!-- sitemap.xml für www.aderapartner.ch (Adera Partner GmbH), nur Seiten dieser Firma.
-     Der Server liefert diese Datei als /sitemap.xml aus (.htaccess, Regel 4).
+     Live kommt /sitemap.xml aus seite.php (.htaccess, Regel 4), mit den im Admin eingeschalteten
+     Unterseiten. Diese Datei ist der Ersatz, falls PHP die Inhalte nicht lesen kann.
+     Neu erzeugen: python3 -I werkzeuge/sitemap-erzeugen.py website-neu
      In der Google Search Console bei dieser Domain eintragen: https://www.aderapartner.ch/sitemap.xml -->
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url><loc>https://www.aderapartner.ch/</loc></url>
+  <url><loc>https://www.aderapartner.ch/heizung-waermepumpen/</loc></url>
+  <url><loc>https://www.aderapartner.ch/lueftung/</loc></url>
+  <url><loc>https://www.aderapartner.ch/sanitaer/</loc></url>
+  <url><loc>https://www.aderapartner.ch/badumbau/</loc></url>
+  <url><loc>https://www.aderapartner.ch/planung/</loc></url>
+  <url><loc>https://www.aderapartner.ch/service/</loc></url>
   <url><loc>https://www.aderapartner.ch/impressum.html</loc></url>
   <url><loc>https://www.aderapartner.ch/datenschutz.html</loc></url>
 </urlset>
