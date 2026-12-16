@@ -170,6 +170,10 @@
     if (c.immobilien && c.immobilien.projekte === undefined && def && def.immobilien && def.immobilien.projekte) c.immobilien.projekte = clone(def.immobilien.projekte);
     /* neuer Bereich «Vom Plan zum Haus» Immobilien (site.js nimmt sonst den Bereich aus content.js) */
     if (c.immobilien && c.immobilien.planhaus === undefined && def && def.immobilien && def.immobilien.planhaus) c.immobilien.planhaus = clone(def.immobilien.planhaus);
+    /* R33 Immobilien: neue Bereiche «Verkaufen» und «Interessentenliste», drei Wege im Kontakt, Firmenprofil (site.js nimmt sonst content.js) */
+    if (c.immobilien && def && def.immobilien) ['verkaufen', 'interessenten'].forEach(function (x) { if (c.immobilien[x] === undefined && def.immobilien[x]) c.immobilien[x] = clone(def.immobilien[x]); });
+    if (c.immobilien && c.immobilien.kontakt && c.immobilien.kontakt.wege === undefined && def && def.immobilien && def.immobilien.kontakt && def.immobilien.kontakt.wege) c.immobilien.kontakt.wege = clone(def.immobilien.kontakt.wege);
+    if (c.immobilien && c.immobilien.firma && c.immobilien.firma.profilPdf === undefined) c.immobilien.firma.profilPdf = (def && def.immobilien && def.immobilien.firma && def.immobilien.firma.profilPdf) || '';
     /* neuer Bereich «Zeitlinse» Immobilien (gleich wie in site.js) */
     if (c.immobilien && c.immobilien.zeitlinse === undefined && def && def.immobilien && def.immobilien.zeitlinse) c.immobilien.zeitlinse = clone(def.immobilien.zeitlinse);
     /* neuer Bereich «Bauschritte» Immobilien, Bauablauf in Fotos (gleich wie in site.js) */
@@ -504,6 +508,9 @@
       def(k + '-unternehmen', g, 'Unternehmen', k, 'unternehmen', function () { return buildTeam(k); }, { flag: 'team' });
       if (k === 'haustechnik') def(k + '-jobs', g, 'Jobs', k, 'jobs', function () { return buildJobs(k); }, { flag: 'jobs' });
       def(k + '-kontakt', g, 'Kontakt', k, 'kontakt', function () { return buildKontakt(k); });
+      if (k === 'immobilien') def(k + '-wege', g, 'Kontakt: drei Wege', k, 'kontakt', function () { return buildImmoWege(k); });   /* R33 Immobilien */
+      if (k === 'immobilien') def(k + '-verkaufen', g, 'Verkaufen', k, 'kontakt', function () { return buildImmoVerkaufen(k); }, { flag: 'verkaufen' });
+      if (k === 'immobilien') def(k + '-interessenten', g, 'Interessentenliste', k, 'kontakt', function () { return buildImmoInteressenten(k); }, { flag: 'interessenten' });
       def(k + '-impressum', g, 'Impressum-Angaben', 'impressum', 'top', function () { return buildImpressum(k); });
       def(k + '-google', g, 'Google & Titel', k, 'top', function () { return seo(obj(S.c[k], 'seo'), k === 'haustechnik' ? 'www.aderapartner.ch › haustechnik' : 'www.aderaimmobilien.ch › immobilien'); });
     });
@@ -1245,6 +1252,44 @@
         txt(P, 'fotoText', 'Zeile im Foto', { ph: 'Würenlingen · Mehrfamilienhaus · fertig 2024 · verkauft' }),
         txt(P, 'fotoHinweis', 'Hinweis im Foto', { list: ['Foto', 'Visualisierung auf Basis eigener Fotos'], hint: 'Eigene Fotos: «Foto». Mit KI bearbeitete Bilder: «Visualisierung auf Basis eigener Fotos».' }),
         txt(P, 'knopf', 'Knopf beim letzten Schritt', { ph: 'Kontakt aufnehmen' })])];
+  }
+  /* === R33 Immobilien: Verkaufen, Interessentenliste, drei Wege im Kontakt (site.js kontaktImmobilien, assets/js/immo-kontakt.js) === */
+  function buildImmoWege(k) {
+    var x = obj(S.c[k], 'kontakt'), f = obj(S.c[k], 'firma');
+    return [grp('Drei Wege', 'Der Kontakt zeigt drei Reiter: Verkaufen, Kaufen oder mieten (Interessentenliste) und die allgemeine Anfrage. Die Reihenfolge ist fest. Ist «Verkaufen» oder «Interessentenliste» ausgeschaltet, fällt der Reiter weg. Titel und Text des Kontakts stehen unter «Kontakt».', [
+        listEd(x, 'wege', 'Reiter', { item: 'Reiter', fixed: true, num: true, title: function (it) { return val(it.titel).trim(); },
+          fields: function (it) { return [txt(it, 'titel', 'Titel', { ph: 'z.B. Verkaufen' }), txt(it, 'text', 'Zeile darunter', { hint: 'Am Handy steht nur der Titel.' })]; } })]),
+      grp('Firmenprofil', 'Mit einer PDF-Datei steht «Firmenprofil (PDF)» im Kontakt und im Fuss der Seite. Ohne Datei erscheint kein Link.', [
+        media(f, 'profilPdf', 'Firmenprofil (PDF)', 'pdf', { path: true, none: 'Kein Firmenprofil' })])];
+  }
+  function buildImmoVerkaufen(k) {
+    var V = obj(S.c[k], 'verkaufen');
+    return [aktiv(V, 'Ausgeschaltet: kein Reiter «Verkaufen» im Kontakt, kein «Verkaufen» im Menü, das Band zeigt den einfachen Hinweis.'),
+      grp('Text', 'Formular «Grundstück oder Liegenschaft anbieten». Die Angaben gehen mit bis zu 3 Fotos per E-Mail an ' + MAIL[k] + '. Auf der Website wird nichts gespeichert.', [
+        area(V, 'titel', 'Titel', { rows: 2 }), area(V, 'text', 'Text'),
+        txt(V, 'frage', 'Frage zur Objektart', { ph: 'Was möchten Sie verkaufen?' }),
+        area(V, 'vertraulich', 'Satz zur Vertraulichkeit', { rows: 2, hint: 'Steht im Band und über dem Knopf. Er muss stimmen: Die Angaben gehen nur per E-Mail an die Firma und werden auf der Website nicht gespeichert.' }),
+        txt(V, 'knopf', 'Knopf', { ph: 'Angaben senden' }), area(V, 'danke', 'Text nach dem Senden', { rows: 2 })]),
+      grp('Auswahl', 'Ein Eintrag pro Zeile.', [
+        linesF(V, 'objektarten', 'Objektarten', 'Vier Zeilen. In dieser Reihenfolge gehören sie zu den Zeichnungen im Band: Bauland, Einfamilienhaus, Mehrfamilienhaus, Gewerbe oder gemischt.', 4),
+        linesF(V, 'zonen', 'Bauzonen', '«Weiss ich nicht» kommt von selbst dazu. Die Farbe im Plan richtet sich nach dem Wort: Wohn gelb, Wohn- und Gewerbe orange, Kern oder Dorf braun, Gewerbe oder Industrie violett, Andere grau.', 5),
+        linesF(V, 'zustand', 'Zustand', null, 5), linesF(V, 'zeitrahmen', 'Zeitrahmen', null, 4)]),
+      grp('Band und Links', null, [
+        linesF(V, 'schritte', 'Drei Schritte im Band', 'Ein Schritt pro Zeile. Titel, Text und Knopf des Bands stehen unter «Hinweis-Band».', 3),
+        linesF(V, 'themen', 'Themen, die hierher führen', 'Links mit diesem Thema (z.B. «Anfrage stellen» im Angebot) öffnen dieses Formular statt der allgemeinen Anfrage.', 2)])];
+  }
+  function buildImmoInteressenten(k) {
+    var I = obj(S.c[k], 'interessenten');
+    return [aktiv(I, 'Ausgeschaltet: kein Reiter «Kaufen oder mieten» im Kontakt; Links dorthin öffnen die allgemeine Anfrage.'),
+      grp('Text', 'Interessentenliste für neue Projekte. Bitte nichts versprechen: Ob und wann ein passendes Projekt entsteht, ist offen. Die Angaben gehen per E-Mail an ' + MAIL[k] + '.', [
+        area(I, 'titel', 'Titel', { rows: 2 }), area(I, 'text', 'Text'), area(I, 'hinweis', 'Hinweis', { rows: 2 }),
+        area(I, 'einwilligung', 'Einwilligung (Pflicht-Häkchen)', { rows: 3, hint: 'Wer sich einträgt, bestätigt das. Der Widerruf muss jederzeit möglich sein.' }),
+        txt(I, 'knopf', 'Knopf', { ph: 'Eintragen' }), area(I, 'danke', 'Text nach dem Senden', { rows: 2 })]),
+      grp('Auswahl', 'Ein Eintrag pro Zeile.', [linesF(I, 'objektarten', 'Objektarten', null, 3), linesF(I, 'zimmer', 'Zimmer', null, 4),
+        linesF(I, 'themen', 'Themen, die hierher führen', 'Links mit diesem Thema öffnen die Interessentenliste. Enthält das Thema «miet», ist «Mieten» schon gewählt, sonst «Kaufen».', 2)]),
+      grp('Foto', 'Ein eigenes Foto, ohne Personen und ohne persönliche Sachen. Darauf liegt das Suchprofil.', [
+        media(I, 'bild', 'Foto', 'image'), txt(I, 'bildAlt', 'Bildbeschreibung', { hint: 'Was auf dem Foto zu sehen ist. Für Suchmaschinen und Screenreader.' }),
+        txt(I, 'bildtext', 'Zeile im Foto', { ph: 'Würenlingen · Wohnen und Essen' })])];
   }
   function buildDurchblick(k) {
     var Db = obj(S.c[k], 'durchblick');

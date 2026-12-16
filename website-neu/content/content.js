@@ -407,7 +407,8 @@ window.ADERA_CONTENT = {
       "ort": "Spreitenbach",
       "telefon": "056 402 10 00",
       "email": "info@aderaimmobilien.ch",
-      "hinweis": ""
+      "hinweis": "",
+      "profilPdf": ""
     },
     "design": {
       "farbe": "#009ee3",
@@ -651,7 +652,7 @@ window.ADERA_CONTENT = {
       "fotoAlt": "Das fertige Mehrfamilienhaus in Würenlingen mit weissem Verputz und einem verglasten Treppenhaus über alle Geschosse, unter blauem Himmel mit Wolken.",
       "fotoText": "Würenlingen · Mehrfamilienhaus · fertig 2024 · verkauft",
       "fotoHinweis": "Foto",
-      "knopf": "Kontakt aufnehmen"
+      "knopf": "Für neue Projekte vormerken"
     },
     "zeitlinse": {
       "aktiv": true,
@@ -715,10 +716,10 @@ window.ADERA_CONTENT = {
     },
     "band": {
       "aktiv": true,
-      "kicker": "Ankauf und Projektentwicklung",
-      "titel": "Sie haben ein Grundstück oder ein älteres Haus?",
-      "text": "Wir schauen es uns an. Möglich sind Verkauf, Zusammenarbeit oder Neubau.",
-      "button": "Kontakt aufnehmen",
+      "kicker": "Ankauf",
+      "titel": "Sie möchten verkaufen?",
+      "text": "Grundstück, Einfamilienhaus oder Mehrfamilienhaus, auch mit Sanierungsbedarf: Wir prüfen jedes Angebot. Möglich sind Verkauf, Zusammenarbeit oder Neubau.",
+      "button": "Angaben erfassen",
       "ziel": "kontakt",
       "thema": "Grundstück oder Liegenschaft verkaufen",
       "zeichnung": "situationsplan"
@@ -745,9 +746,44 @@ window.ADERA_CONTENT = {
     },
     "kontakt": {
       "kicker": "Kontakt",
-      "titel": "Schreiben Sie uns.",
-      "text": "Ob Wohnung, Haus oder Grundstück: Ein paar Angaben genügen. Wir melden uns so bald wie möglich.",
-      "themen": "Wohnung oder Haus kaufen\nWohnung mieten\nGrundstück oder Liegenschaft verkaufen\nUmbau oder Sanierung\nBewertung\nAnderes"
+      "titel": "Worum geht es?",
+      "text": "Wählen Sie, was passt. Ein paar Angaben genügen. Wir melden uns so bald wie möglich.",
+      "themen": "Wohnung oder Haus kaufen\nWohnung mieten\nGrundstück oder Liegenschaft verkaufen\nUmbau oder Sanierung\nBewertung\nAnderes",
+      "wege": [
+        { "id": "verkaufen", "titel": "Verkaufen", "text": "Grundstück oder Liegenschaft anbieten" },
+        { "id": "interessent", "titel": "Kaufen oder mieten", "text": "Für neue Projekte vormerken lassen" },
+        { "id": "anfrage", "titel": "Allgemeine Anfrage", "text": "Bewertung, Umbau oder eine andere Frage" }
+      ]
+    },
+    "verkaufen": {
+      "aktiv": true,
+      "titel": "Grundstück oder Liegenschaft anbieten",
+      "text": "Ein paar Angaben genügen für eine erste Einschätzung. Fotos helfen, sind aber freiwillig.",
+      "frage": "Was möchten Sie verkaufen?",
+      "objektarten": "Bauland\nEinfamilienhaus\nMehrfamilienhaus\nGewerbe oder gemischt",
+      "zonen": "Wohnzone\nWohn- und Gewerbezone\nKern- oder Dorfzone\nGewerbe- oder Industriezone\nAndere Zone",
+      "zustand": "Unbebaut\nNeu oder neuwertig\nGepflegt\nRenovationsbedürftig\nAbbruchobjekt",
+      "zeitrahmen": "So bald wie möglich\nInnerhalb eines Jahres\nIn mehr als einem Jahr\nNoch offen",
+      "schritte": "Sie senden uns ein paar Angaben und, wenn Sie möchten, Fotos.\nWir prüfen Lage, Bauzone und Ausnützung.\nWir melden uns bei Ihnen.",
+      "vertraulich": "Ihre Angaben behandeln wir vertraulich. Sie gehen nur per E-Mail an uns und werden auf der Website nicht gespeichert.",
+      "themen": "Grundstück oder Liegenschaft verkaufen",
+      "knopf": "Angaben senden",
+      "danke": "Danke. Ihre Angaben sind bei uns angekommen. Wir prüfen sie und melden uns bei Ihnen."
+    },
+    "interessenten": {
+      "aktiv": true,
+      "titel": "Interessentenliste für neue Projekte",
+      "text": "Sagen Sie uns, was Sie suchen. Passt ein neues Projekt dazu, informieren wir Sie per E-Mail.",
+      "objektarten": "Wohnung\nReihen- oder Einfamilienhaus\nOffen",
+      "zimmer": "2½\n3½\n4½\n5½ und mehr",
+      "einwilligung": "Ich möchte per E-Mail über neue Projekte der Adera Immobilien AG informiert werden. Diese Einwilligung kann ich jederzeit per E-Mail widerrufen.",
+      "hinweis": "Die Eintragung ist unverbindlich. Ob und wann ein passendes Projekt entsteht, können wir nicht versprechen.",
+      "bild": "assets/img/wuerenlingen-wohnen-900.jpg",
+      "bildAlt": "Heller Wohn- und Essraum mit grossen Platten am Boden und raumhohen Fenstern zum Garten. Vorne rechts die Abdeckung der Küche.",
+      "bildtext": "Würenlingen · Wohnen und Essen",
+      "themen": "Wohnung oder Haus kaufen\nWohnung mieten",
+      "knopf": "Eintragen",
+      "danke": "Danke. Ihre Angaben sind bei uns angekommen. Passt ein neues Projekt dazu, informieren wir Sie per E-Mail."
     },
     "impressum": {
       "sitz": "Spreitenbach (AG)",

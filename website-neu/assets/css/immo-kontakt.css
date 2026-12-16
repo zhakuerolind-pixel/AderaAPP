@@ -1,0 +1,188 @@
+/* ==========================================================================
+   ADERA Immobilien – Formulare «Verkaufen» und «Interessentenliste» im Kontakt
+   Gehört zu assets/js/immo-kontakt.js und wird mit ihm nachgeladen (site.js ladeImmoKontakt).
+   Felder wie das Kontaktformular (.field, .check, .form__grid aus site.css und gestaltung.css).
+   Situationsplan in Planfarben: Linien --ink, Parzelle in der Farbe der Zone, Gebäude in der Firmenfarbe.
+   ========================================================================== */
+[data-page="immobilien"] .ikb__kopf { margin: 0 0 clamp(28px, 3.4vw, 48px); max-width: 46ch; }
+[data-page="immobilien"] .ikb__kopf h3 { margin: 0 0 12px; font-size: clamp(26px, 2.4vw, 38px); font-weight: 500; line-height: 1.05; letter-spacing: -.03em; }
+[data-page="immobilien"] .ikb__kopf p { margin: 0; color: var(--muted); }
+
+/* Schritte */
+[data-page="immobilien"] .ikf { display: block; }
+[data-page="immobilien"] .ikf__schritt { min-width: 0; margin: 0 0 clamp(30px, 3.4vw, 44px); padding: 0; border: 0; }
+[data-page="immobilien"] .ikf__titel { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 14px; width: 100%; margin: 0 0 20px; padding: 0 0 12px; border-bottom: 1px solid var(--ink);
+  font-size: clamp(19px, 1.5vw, 22px); font-weight: 500; letter-spacing: -.015em; color: var(--ink); }
+[data-page="immobilien"] .ikf__titel small { margin-left: auto; font: 500 11.5px/1.3 var(--mono); letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+[data-page="immobilien"] .ikf__nr { font: 500 12px/1 var(--mono); letter-spacing: .08em; color: var(--brand-ink); }
+[data-page="immobilien"] .ikf .form__grid { gap: 22px 24px; }
+
+/* Auswahl als Chips (echte Radio- und Checkbox-Felder) */
+[data-page="immobilien"] .ikf__chips { min-width: 0; margin: 0; padding: 0; border: 0; }
+[data-page="immobilien"] .ikf__frage { margin: 0 0 10px; padding: 0; font: 500 12px/1.4 var(--mono); letter-spacing: .09em; text-transform: uppercase; color: var(--muted); }
+[data-page="immobilien"] .ikf__frage small { text-transform: none; letter-spacing: 0; font-family: var(--font); font-size: 13px; }
+[data-page="immobilien"] .ikf__chipreihe { display: flex; flex-wrap: wrap; gap: 8px; }
+[data-page="immobilien"] .ikf__chip { position: relative; display: inline-flex; cursor: pointer; }
+[data-page="immobilien"] .ikf__chip input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
+[data-page="immobilien"] .ikf__chip span { display: inline-flex; align-items: center; gap: 9px; min-height: 44px; padding: 9px 16px 9px 13px; border: 1px solid #747c81; border-radius: 999px;
+  background: #fff; color: var(--ink); font-size: 15.5px; line-height: 1.2; transition: background-color .18s ease, border-color .18s ease, color .18s ease; }
+[data-page="immobilien"] .ikf__chip span i { flex: none; width: 11px; height: 11px; border: 1.5px solid currentColor; }
+[data-page="immobilien"] .ikf__chip input[type="radio"] + span i { border-radius: 50%; }
+[data-page="immobilien"] .ikf__chip:hover span { border-color: var(--ink); }
+[data-page="immobilien"] .ikf__chip input:checked + span { background: var(--ink); border-color: var(--ink); color: #fff; }
+[data-page="immobilien"] .ikf__chip input:checked + span i { background: var(--brand); border-color: var(--brand); }
+/* Bauzone: Farbfeld in der Farbe, die die Parzelle im Plan bekommt */
+[data-page="immobilien"] .ikf__chip span i[style] { border-radius: 2px !important; border-color: var(--zf); background: color-mix(in srgb, var(--zf) 28%, #fff); }
+[data-page="immobilien"] .ikf__chip input:checked + span i[style] { border-color: #fff; background: var(--zf); }
+[data-page="immobilien"] .ikf__chip input:focus-visible + span { outline: 2px solid var(--brand-ink); outline-offset: 3px; }
+[data-page="immobilien"] .ikf__chips.is-error .ikf__chip span { border-color: #c2410c; }
+[data-page="immobilien"] .ikf__chips .field__fehler { margin-top: 8px; }
+
+/* Feld mit Einheit (m²) */
+[data-page="immobilien"] .ikf__mit-einheit { position: relative; }
+[data-page="immobilien"] .ikf__mit-einheit input { padding-right: 36px; }
+[data-page="immobilien"] .ikf__einheit { position: absolute; right: 2px; top: 31px; color: var(--muted); font-size: 16px; pointer-events: none; }
+
+/* Fotos */
+[data-page="immobilien"] .ikf__fotos { position: relative; }
+[data-page="immobilien"] .ikf__datei { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip: rect(0 0 0 0); border: 0; opacity: 0; }
+[data-page="immobilien"] .ikf__ablage { display: flex; align-items: center; justify-content: center; gap: 12px; min-height: 96px; padding: 18px 20px; border: 1.5px dashed #747c81; border-radius: var(--im-r-karte, 6px);
+  background: repeating-linear-gradient(-45deg, rgba(var(--brand-rgb), .035) 0 8px, transparent 8px 16px); color: var(--ink); text-align: center; cursor: pointer; transition: border-color .2s ease, background-color .2s ease; }
+[data-page="immobilien"] .ikf__ablage .i { width: 26px; height: 26px; color: var(--brand-ink); }
+[data-page="immobilien"] .ikf__ablage b { font-weight: 600; }
+[data-page="immobilien"] .ikf__ablage-pc { color: var(--muted); }
+[data-page="immobilien"] .ikf__ablage:hover, [data-page="immobilien"] .ikf__ablage.is-drueber { border-color: var(--brand-ink); background-color: rgba(var(--brand-rgb), .06); }
+[data-page="immobilien"] .ikf__datei:focus-visible + .ikf__ablage { outline: 2px solid var(--brand-ink); outline-offset: 3px; }
+[data-page="immobilien"] .ikf__ablage.is-voll { opacity: .45; cursor: default; pointer-events: none; }
+[data-page="immobilien"] .ikf__fotohinweis { margin: 10px 0 0; color: var(--muted); font-size: 14.5px; line-height: 1.45; }
+[data-page="immobilien"] .ikf__bilder { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin: 14px 0 0; padding: 0; list-style: none; }
+[data-page="immobilien"] .ikf__bilder:empty { display: none; }
+[data-page="immobilien"] .ikf__bild { position: relative; aspect-ratio: 4 / 3; overflow: hidden; border-radius: var(--im-r-bild, 4px); background: var(--soft); }
+[data-page="immobilien"] .ikf__bild img { width: 100%; height: 100%; object-fit: cover; }
+[data-page="immobilien"] .ikf__bild--arbeit { display: grid; place-items: center; padding: 8px; color: var(--muted); font: 500 11px/1.3 var(--mono); letter-spacing: .06em; text-align: center; text-transform: uppercase; }
+[data-page="immobilien"] .ikf__bildnr { position: absolute; left: 8px; top: 8px; display: grid; place-items: center; width: 24px; height: 24px; border-radius: 50%; background: var(--ink); color: #fff; font: 600 12px/1 var(--mono); }
+[data-page="immobilien"] .ikf__weg { position: absolute; right: 6px; top: 6px; display: grid; place-items: center; width: 36px; height: 36px; padding: 0; border: 0; border-radius: 50%; background: rgba(255, 255, 255, .94);
+  color: var(--ink); cursor: pointer; box-shadow: 0 1px 6px rgba(30, 26, 20, .18); }
+[data-page="immobilien"] .ikf__weg .i { width: 18px; height: 18px; }
+[data-page="immobilien"] .ikf__weg:hover { color: #c2410c; }
+[data-page="immobilien"] .ikf__weg:focus-visible { outline: 2px solid var(--brand-ink); outline-offset: 2px; }
+[data-page="immobilien"] .ikf__fotomeldung { margin: 8px 0 0; color: var(--muted); font-size: 14.5px; }
+[data-page="immobilien"] .ikf__fotomeldung:empty { display: none; }
+
+/* Fuss des Formulars */
+[data-page="immobilien"] .ikf__vertraulich { display: flex; align-items: flex-start; gap: 10px; margin: 0 0 18px; padding: 14px 16px; border-left: 2px solid var(--brand); background: var(--soft); color: var(--text); font-size: 15px; line-height: 1.5; }
+[data-page="immobilien"] .ikf__vertraulich .i { flex: none; width: 18px; height: 18px; margin-top: 2px; color: var(--brand-ink); }
+[data-page="immobilien"] .ikf__check { margin: 0 0 14px; }
+[data-page="immobilien"] .ikf__fuss { margin-top: 26px; }
+[data-page="immobilien"] .ikf__direkt { flex-basis: 100%; color: var(--muted); font-size: 14.5px; }
+[data-page="immobilien"] .ikf__direkt a { color: var(--ink); font-weight: 600; }
+
+/* Nach dem Senden */
+[data-page="immobilien"] .ikf__danke { padding: clamp(24px, 3vw, 40px); border: 1px solid var(--line-2); border-top: 3px solid var(--brand); background: #fff; }
+[data-page="immobilien"] .ikf__danke:focus { outline: none; }
+[data-page="immobilien"] .ikf__danke:focus-visible { outline: 2px solid var(--brand-ink); outline-offset: 3px; }
+[data-page="immobilien"] .ikf__danke-k { display: flex; align-items: center; gap: 10px; margin: 0 0 14px; font: 500 12px/1.4 var(--mono); letter-spacing: .09em; text-transform: uppercase; color: var(--ok, #23874e); }
+[data-page="immobilien"] .ikf__danke-k .i { width: 20px; height: 20px; }
+[data-page="immobilien"] .ikf__danke-t { margin: 0 0 22px; font-size: clamp(19px, 1.6vw, 23px); line-height: 1.35; color: var(--ink); }
+[data-page="immobilien"] .ikf.is-gesendet > :not(.ikp):not(.ikf__danke) { display: none; }
+@media (max-width: 1000px) {
+  [data-page="immobilien"] .ikf.is-gesendet { display: flex; flex-direction: column; }
+  [data-page="immobilien"] .ikf.is-gesendet .ikf__danke { order: -1; margin-bottom: 28px; }
+}
+
+/* ---------- Verkaufen: Formular links, Situationsplan rechts (klebt) ---------- */
+@media (min-width: 1001px) {
+  [data-page="immobilien"] .ikf--v { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, .92fr); column-gap: clamp(40px, 5vw, 88px); align-items: start; }
+  [data-page="immobilien"] .ikf--v > * { grid-column: 1; }
+  [data-page="immobilien"] .ikf--v > .ikp { grid-column: 2; grid-row: 1 / span 40; position: sticky; top: calc(var(--header-h) + 20px); }
+}
+[data-page="immobilien"] .ikp { margin: 0 0 clamp(30px, 3.4vw, 44px); --ikp-zone: transparent; }
+[data-page="immobilien"] .ikp__blatt { position: relative; border: 1px solid var(--ink); background: #fff; }
+[data-page="immobilien"] .ikp__zeichnung { aspect-ratio: 1; }
+[data-page="immobilien"] .ikp__svg { display: block; width: 100%; height: 100%; overflow: hidden; }
+[data-page="immobilien"] .ikp__svg :is(path, circle) { fill: none; stroke: var(--ink); stroke-width: 1.4; stroke-linecap: round; stroke-linejoin: round; }
+[data-page="immobilien"] .ikp__raster { stroke: #eef0f1 !important; stroke-width: 1 !important; }
+[data-page="immobilien"] .ikp__strasse path { stroke: var(--ink); }
+[data-page="immobilien"] .ikp__welt path { vector-effect: non-scaling-stroke; }
+[data-page="immobilien"] .ikp__parzelle { stroke-width: 2.2 !important; fill: var(--ikp-zone) !important; fill-opacity: .2; }
+[data-page="immobilien"] .ikp:not(.ikp--flaeche) .ikp__parzelle { stroke-dasharray: 7 6; stroke: var(--muted) !important; }
+[data-page="immobilien"] .ikp__feld { stroke: var(--muted) !important; stroke-width: 1.1 !important; stroke-dasharray: 5 5; }
+[data-page="immobilien"] .ikp__bauland { fill: rgba(var(--brand-rgb), .16) !important; stroke: none !important; }
+[data-page="immobilien"] .ikp__bau { stroke: var(--brand-ink) !important; stroke-width: 2.4 !important; fill: rgba(var(--brand-rgb), .14) !important; }
+[data-page="immobilien"] .ikp__nord path { fill: var(--ink) !important; stroke: none !important; }
+[data-page="immobilien"] .ikp__kamera { opacity: 0; }
+[data-page="immobilien"] .ikp__kamera.is-an { opacity: 1; }
+[data-page="immobilien"] .ikp__kamera circle { fill: var(--ink) !important; stroke: #fff !important; stroke-width: 2 !important; }
+[data-page="immobilien"] .ikp__kegel { fill: rgba(var(--brand-rgb), .18) !important; stroke: var(--brand-ink) !important; stroke-width: 1 !important; }
+[data-page="immobilien"] .ikp__t { fill: var(--ink); stroke: none; font: 500 11px var(--mono); letter-spacing: .05em; }
+[data-page="immobilien"] .ikp__t--leise { fill: var(--muted); }
+[data-page="immobilien"] .ikp__fl { fill: var(--brand-ink); font-size: 13px; font-weight: 600; }
+[data-page="immobilien"] .ikp__t--ort { font-size: 12px; letter-spacing: .08em; }
+[data-page="immobilien"] .ikp__t--kamera { fill: #fff; font-size: 10px; font-weight: 600; }
+[data-page="immobilien"] .ikp__kopf { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); margin: 0; border: 1px solid var(--ink); border-top: 0; background: #fff; }
+[data-page="immobilien"] .ikp__kopf > div { min-width: 0; padding: 8px 10px 9px; border-left: 1px solid var(--line-2); border-top: 1px solid var(--line-2); }
+[data-page="immobilien"] .ikp__kopf > div:nth-child(3n + 1) { border-left: 0; }
+[data-page="immobilien"] .ikp__kopf > div:nth-child(-n + 3) { border-top: 0; }
+[data-page="immobilien"] .ikp__kopf dt { font: 500 10px/1.3 var(--mono); letter-spacing: .09em; text-transform: uppercase; color: var(--muted); }
+[data-page="immobilien"] .ikp__kopf dd { margin: 3px 0 0; overflow: hidden; color: var(--line-3); font-size: 14px; font-weight: 500; line-height: 1.3; text-overflow: ellipsis; white-space: nowrap; }
+[data-page="immobilien"] .ikp__kopf .is-voll dd { color: var(--ink); }
+[data-page="immobilien"] .ikp__status { grid-column: 1 / -1; display: flex; align-items: center; justify-content: space-between; gap: 12px; border-left: 0 !important; background: var(--soft); }
+[data-page="immobilien"] .ikp__status dd { display: inline-flex; align-items: center; gap: 6px; margin: 0; color: var(--ink); font: 600 11px/1.3 var(--mono); letter-spacing: .1em; text-transform: uppercase; }
+[data-page="immobilien"] .ikp__status .i { width: 15px; height: 15px; color: var(--brand-ink); }
+[data-page="immobilien"] .ikp__hinweis { margin: 8px 0 0; color: var(--muted); font: 500 10.5px/1.4 var(--mono); letter-spacing: .06em; text-transform: uppercase; }
+[data-page="immobilien"] .ikp__stempel, [data-page="immobilien"] .iki__stempel { position: absolute; display: grid; place-items: center; padding: 10px 18px 8px; border: 3px double #23874e; border-radius: 4px;
+  color: #23874e; font: 700 17px/1 var(--mono); letter-spacing: .16em; text-transform: uppercase; opacity: 0; pointer-events: none; }
+[data-page="immobilien"] .ikp__stempel { right: 7%; bottom: 9%; rotate: -8deg; background: rgba(255, 255, 255, .92); }
+[data-page="immobilien"] .ikp__stempel small { margin-top: 6px; font-size: 10.5px; letter-spacing: .1em; }
+[data-page="immobilien"] .is-eingegangen .ikp__stempel, [data-page="immobilien"] .is-eingegangen .iki__stempel { opacity: 1; }
+
+/* ---------- Interessentenliste: Foto mit Suchprofil links, Formular rechts ---------- */
+[data-page="immobilien"] .iki { display: grid; grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr); gap: 32px clamp(40px, 5vw, 88px); align-items: start; }
+[data-page="immobilien"] .iki__bild { position: sticky; top: calc(var(--header-h) + 20px); margin: 0; }
+[data-page="immobilien"] .iki__bild img { display: block; width: 100%; aspect-ratio: 4 / 5; object-fit: cover; border-radius: var(--im-r-bild, 4px); }
+[data-page="immobilien"] .iki__zeile { position: absolute; left: 14px; top: 14px; padding: 5px 10px; border-radius: 999px; background: rgba(255, 255, 255, .92); box-shadow: 0 1px 6px rgba(30, 26, 20, .14);
+  color: var(--ink); font: 600 12.5px/1.2 var(--font); }
+[data-page="immobilien"] .iki__profil { position: absolute; left: clamp(14px, 2vw, 28px); right: clamp(14px, 2vw, 28px); bottom: clamp(14px, 2vw, 28px); padding: 16px 18px 14px; border-radius: var(--im-r-karte, 6px);
+  background: rgba(255, 255, 255, .96); box-shadow: var(--im-schatten, 0 24px 60px rgba(30, 26, 20, .16)); }
+[data-page="immobilien"] .iki__pk { display: flex; justify-content: space-between; gap: 12px; margin: 0 0 10px; padding-bottom: 10px; border-bottom: 1px solid var(--ink); font: 500 11px/1.3 var(--mono); letter-spacing: .1em; text-transform: uppercase; color: var(--ink); }
+[data-page="immobilien"] .iki__datum { color: var(--muted); }
+[data-page="immobilien"] .iki__profil dl { display: grid; gap: 6px; margin: 0; }
+[data-page="immobilien"] .iki__profil dl > div { display: grid; grid-template-columns: 84px minmax(0, 1fr); gap: 12px; align-items: baseline; }
+[data-page="immobilien"] .iki__profil dt { font: 500 10.5px/1.3 var(--mono); letter-spacing: .09em; text-transform: uppercase; color: var(--muted); }
+[data-page="immobilien"] .iki__profil dd { margin: 0; overflow: hidden; color: var(--line-3); font-size: 15px; font-weight: 500; line-height: 1.3; text-overflow: ellipsis; white-space: nowrap; }
+[data-page="immobilien"] .iki__profil .is-voll dd { color: var(--ink); }
+[data-page="immobilien"] .iki__stempel { right: 16px; top: -18px; rotate: 7deg; background: #fff; }
+
+@media (max-width: 1000px) {
+  [data-page="immobilien"] .ikp { max-width: 520px; }
+}
+@media (max-width: 900px) {
+  [data-page="immobilien"] .iki { grid-template-columns: minmax(0, 1fr); }
+  [data-page="immobilien"] .iki__bild { position: relative; top: 0; }
+  [data-page="immobilien"] .iki__bild img { aspect-ratio: 4 / 3; }
+}
+@media (max-width: 560px) {
+  [data-page="immobilien"] .ikf .ikf__zwei { grid-template-columns: minmax(0, .8fr) minmax(0, 1.2fr); gap: 22px 18px; }
+  [data-page="immobilien"] .ikf__chip span { padding: 8px 13px 8px 11px; font-size: 15px; }
+  [data-page="immobilien"] .ikp__kopf { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  [data-page="immobilien"] .ikp__kopf > div { border-left: 1px solid var(--line-2) !important; border-top: 1px solid var(--line-2) !important; }
+  [data-page="immobilien"] .ikp__kopf > div:nth-child(2n + 1) { border-left: 0 !important; }
+  [data-page="immobilien"] .ikp__kopf > div:nth-child(-n + 2) { border-top: 0 !important; }
+  [data-page="immobilien"] .ikp__status { border-top: 1px solid var(--line-2) !important; }
+  [data-page="immobilien"] .ikf__bilder { gap: 8px; }
+  [data-page="immobilien"] .iki__bild img { aspect-ratio: 1; }
+  [data-page="immobilien"] .iki__profil dl > div { grid-template-columns: 70px minmax(0, 1fr); }
+  [data-page="immobilien"] .ikf__ablage-pc { display: none; }
+}
+@media (hover: none) { [data-page="immobilien"] .ikf__ablage-pc { display: none; } }
+
+/* Bewegung: Parzelle gleitet in die neue Grösse, Gebäude zeichnet sich ein, Stempel setzt auf */
+@media (prefers-reduced-motion: no-preference) {
+  [data-page="immobilien"] :is(.ikp__welt, .ikp__strasse, .ikp__marke, .ikp__kamera) { transition: transform .7s var(--ease-aus, cubic-bezier(.16, 1, .3, 1)), opacity .4s ease; }
+  [data-page="immobilien"] .ikp__parzelle { transition: fill .5s ease; }
+  [data-page="immobilien"] .ikp--neu .ikp__bau, [data-page="immobilien"] .ikp--neu .ikp__bauland { animation: ikp-bau .7s var(--ease-aus, ease) both; }
+  @keyframes ikp-bau { from { opacity: 0; } to { opacity: 1; } }
+  [data-page="immobilien"] .is-eingegangen :is(.ikp__stempel, .iki__stempel) { animation: ikp-stempel .5s cubic-bezier(.2, 1.4, .4, 1) both; }
+  @keyframes ikp-stempel { from { opacity: 0; scale: 1.5; } to { opacity: 1; scale: 1; } }
+  [data-page="immobilien"] .ikf__chip span i, [data-page="immobilien"] .ikp__kopf dd, [data-page="immobilien"] .iki__profil dd { transition: color .3s ease, background-color .2s ease; }
+}
