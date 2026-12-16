@@ -174,6 +174,10 @@
     if (c.immobilien && c.immobilien.zeitlinse === undefined && def && def.immobilien && def.immobilien.zeitlinse) c.immobilien.zeitlinse = clone(def.immobilien.zeitlinse);
     /* neuer Bereich «Bauschritte» Immobilien, Bauablauf in Fotos (gleich wie in site.js) */
     if (c.immobilien && c.immobilien.bauablauf === undefined && def && def.immobilien && def.immobilien.bauablauf) c.immobilien.bauablauf = clone(def.immobilien.bauablauf);
+    /* R33 Unterseiten: neue Liste «Unterseiten» (content.<firma>.seiten), solange sie noch nie gespeichert wurde */
+    ['haustechnik', 'immobilien'].forEach(function (key) {
+      if (c[key] && c[key].seiten === undefined && def && def[key] && def[key].seiten) c[key].seiten = clone(def[key].seiten);
+    });
     return c;
   }
   function lines(s) { return String(s || '').split(/\r?\n/).map(function (x) { return x.trim(); }).filter(Boolean); }
@@ -504,6 +508,7 @@
       def(k + '-unternehmen', g, 'Unternehmen', k, 'unternehmen', function () { return buildTeam(k); }, { flag: 'team' });
       if (k === 'haustechnik') def(k + '-jobs', g, 'Jobs', k, 'jobs', function () { return buildJobs(k); }, { flag: 'jobs' });
       def(k + '-kontakt', g, 'Kontakt', k, 'kontakt', function () { return buildKontakt(k); });
+      def(k + '-seiten', g, 'Unterseiten', k, 'top', function () { return buildSeiten(k); });   /* R33 Unterseiten */
       def(k + '-impressum', g, 'Impressum-Angaben', 'impressum', 'top', function () { return buildImpressum(k); });
       def(k + '-google', g, 'Google & Titel', k, 'top', function () { return seo(obj(S.c[k], 'seo'), k === 'haustechnik' ? 'www.aderapartner.ch › haustechnik' : 'www.aderaimmobilien.ch › immobilien'); });
     });
@@ -1333,6 +1338,226 @@
       grp('Formular', 'Anfragen gehen fest an ' + MAIL[k] + '. Das ist auf dem Server eingestellt (api/config.php), damit die zwei Firmen nie vermischt werden.', [
         linesF(x, 'themen', 'Themen zur Auswahl', 'Ein Thema pro Zeile. Die Karten unter «Angebot» können ein Thema vorauswählen.', 6)])];
   }
+
+  /* === R33 Unterseiten: Admin === */
+  /* Unterseiten pro Firma (content.<firma>.seiten), live unter www.<domain>/<adresse>/ mit fertigem Text für Google (seite.php).
+     Leistung: gehört zur Karte im Angebot mit demselben Titel. Referenz: zum Projekt mit demselben Namen. Gebiet: eigene Seite.
+     Darstellung: assets/js/unterseiten.js. Listen und Knopf entstehen erst, wenn etwas eingetragen wird
+     (sonst gälte schon das Öffnen als Änderung). */
+  var US_TYPEN = [['leistung', 'Leistung (gehört zu einer Karte im Angebot)'], ['referenz', 'Referenz (gehört zu einem Projekt)'], ['gebiet', 'Gebiet']];
+  var US_ARTEN = [['anfrage', 'Anfrage'], ['stoerung', 'Störung'], ['wartung', 'Wartung'], ['schnupperlehre', 'Schnupperlehre'], ['check', 'Check'],
+    ['grundstueck', 'Grundstück oder Liegenschaft anbieten'], ['interessent', 'Interessent für Kauf oder Miete']];
+  /* Diese Adressen gibt es auf dem Server schon (Ordner, Weiterleitungen der alten Website, .htaccess Regeln 2 bis 6) */
+  var US_BESETZT = ['admin', 'api', 'assets', 'content', 'domains', 'uploads', 'haustechnik', 'unternehmen', 'services', 'kontakt',
+    'wp-admin', 'wp-content', 'wp-includes', 'wp-json', 'feed', 'comments', 'category', 'tag', 'author', 'quote-post'];
+  var US_SLUG = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
+  /* Ordner ohne eigene Fotos (Zeichnungen, Bilder genau übereinander) und die ausgeschalteten KI-Bilder */
+  var US_KEINE_FOTOS = /^assets\/(icons|fonts|schichten|zeitlinse|planhaus|durchblick|flug|filme|adera-bauablauf|adera-haustechnik|rohinstallation)\/|logo|\/og-/;
+  function usSeiten(k) { return Array.isArray(S.c[k].seiten) ? S.c[k].seiten.filter(function (x) { return x && typeof x === 'object'; }) : []; }
+  function usDomain(k) {
+    var E = S.c.einstellungen || {};
+    return val(E[k === 'haustechnik' ? 'domainHaustechnik' : 'domainImmobilien']).trim().toLowerCase().replace(/^https?:\/\//, '').replace(/^www\./, '').replace(/\/.*$/, '') ||
+      (k === 'haustechnik' ? 'aderapartner.ch' : 'aderaimmobilien.ch');
+  }
+  /* wie slugVon() in site.js: «Heizung und Wärmepumpen» -> «heizung-und-waermepumpen» */
+  function usSlugVon(t) {
+    var x = String(t || '').toLowerCase().replace(/ä/g, 'ae').replace(/ö/g, 'oe').replace(/ü/g, 'ue').replace(/ß/g, 'ss');
+    if (x.normalize) x = x.normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+    return x.replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 80).replace(/-+$/, '');
+  }
+  function usSlugFehler(k, it) {
+    var v = val(it.slug).trim();
+    if (!v) return 'Die Adresse fehlt.';
+    if (!US_SLUG.test(v) || v.length > 80) return 'Nur Kleinbuchstaben a–z, Zahlen und Bindestriche, ohne Umlaute, z.B. «heizung-waermepumpen».';
+    if (US_BESETZT.indexOf(v) >= 0) return '«' + v + '» gibt es auf dem Server schon. Bitte eine andere Adresse wählen.';
+    if (usSeiten(k).filter(function (x) { return val(x.slug).trim() === v; }).length > 1) return 'Diese Adresse gibt es zweimal.';
+    return '';
+  }
+  /* Liste erst anlegen, wenn der erste Eintrag dazukommt */
+  function usListe(o2, key, label, o) {
+    if (Array.isArray(o2[key])) return listEd(o2, key, label, o);
+    var box = h('div', { class: 'lst' });
+    box.appendChild(h('div', { class: 'lst__head' }, [h('h2', { class: 'lst__t' }, [label, h('span', { class: 'lst__n', text: '0' })]),
+      btn(o.item + ' hinzufügen', function () {
+        o2[key] = [o.make()]; changed();
+        var neu = listEd(o2, key, label, o);
+        box.parentNode.replaceChild(neu, box);
+        var f = neu.querySelector('.itm input, .itm textarea'); if (f) f.focus();
+      }, 'btn--sm', 'plus')]));
+    if (o.hint) box.appendChild(h('p', { class: 'grp__h', text: o.hint }));
+    box.appendChild(h('p', { class: 'lst__empty', text: o.empty || 'Noch keine Einträge.' }));
+    return box;
+  }
+  /* Fotos, die auf der Website schon vorkommen (auch die Bauablauf-Fotos .webp), dazu die mitgelieferten */
+  function usFotos() {
+    var m = {};
+    JSON.stringify(S.c).replace(/"((?:assets|uploads)\/[^"]+\.(?:jpe?g|webp|png))"/g, function (x, u) { m[u.replace(/^(assets\/img\/.+)-(600|1200)\.jpg$/, '$1-900.jpg')] = 1; return x; });
+    FOTOS.forEach(function (n) { m['assets/img/' + n + '-900.jpg'] = 1; });
+    return Object.keys(m).filter(function (u) { return !US_KEINE_FOTOS.test(u); }).sort().map(function (u) { return { url: u, typ: 'image' }; });
+  }
+  function usFotoWahl(cb) {
+    var d = dialog({ title: 'Foto von der Website wählen', head: true, wide: true, body: [
+      h('p', { class: 'muted', style: 'margin-bottom:12px', text: 'Fotos, die auf der Website schon vorkommen. Neue Fotos unter «Hochladen».' }),
+      gallery(usFotos(), function (x) { d.close(); cb(x.url); })] });
+  }
+  function usBild(o2, key, label, re, hint) {
+    var box = h('div');
+    function bau() {
+      box.textContent = '';
+      box.appendChild(media(o2, key, label, 'image', { path: true, on: re, hint: hint }));
+      box.appendChild(h('div', { class: 'row', style: 'margin:-6px 0 16px' }, [btn('Foto von der Website', function () {
+        usFotoWahl(function (u) { o2[key] = u; changed(); if (re) re(); bau(); });
+      }, 'btn--sm btn--ghost', 'image')]));
+    }
+    bau();
+    return box;
+  }
+  /* Vorschau rechts: die Unterseite statt der Firmenseite */
+  function usZeigen(k, it) {
+    var f = usSlugFehler(k, it);
+    if (f) { toast(f, { err: true }); return; }
+    preview(k, 'top', val(it.slug).trim());
+    D.body.classList.add('pv-open'); setTimeout(fit, 30);
+  }
+  function usVerwandt(k, it) {
+    var andere = usSeiten(k).filter(function (x) { return x !== it && US_SLUG.test(val(x.slug).trim()); });
+    var gew = function () { return Array.isArray(it.verwandt) ? it.verwandt.map(function (x) { return val(x).trim(); }) : lines(it.verwandt); };
+    if (!andere.length) return null;
+    return grp('Mehr dazu', 'Unten auf der Seite: Karten zu diesen Seiten. Ausgeschaltete Seiten führen zur Karte auf der Firmenseite.', andere.map(function (x) {
+      var slug = val(x.slug).trim();
+      var cb = h('input', { type: 'checkbox', class: 'sw__in' });
+      cb.checked = gew().indexOf(slug) >= 0;
+      cb.addEventListener('change', function () {
+        var neu = gew().filter(function (y) { return y !== slug; });
+        if (cb.checked) neu.push(slug);
+        /* Reihenfolge wie in der Liste der Unterseiten */
+        var ord = usSeiten(k).map(function (y) { return val(y.slug).trim(); });
+        it.verwandt = neu.sort(function (a, b) { return ord.indexOf(a) - ord.indexOf(b); });
+        changed();
+      });
+      return h('label', { class: 'sw' }, [cb, h('span', { class: 'sw__ui', 'aria-hidden': 'true' }),
+        h('span', { class: 'sw__t' }, [val(x.titel).trim() || slug, h('small', { text: '/' + slug + '/' + (x.aktiv ? '' : ' (ausgeschaltet)') })])]);
+    }));
+  }
+  function buildSeiten(k) {
+    var co = S.c[k], dom = usDomain(k);
+    var themen = function () { return [['', '(kein Thema)']].concat(lines(co.kontakt && co.kontakt.themen).map(function (t) { return [t, t]; })); };
+    /* Liste mit einem Eintrag pro Zeile, gespeichert als Liste (wie in content.js) */
+    var zeilen = function (o2, key, label, hint) {
+      var ta = h('textarea', { class: 'in in--area', rows: 4 });
+      ta.value = (Array.isArray(o2[key]) ? o2[key] : lines(o2[key])).join('\n');
+      ta.addEventListener('input', function () { o2[key] = lines(ta.value); grow(ta); changed(); });
+      return fld(label, ta, { hint: hint });
+    };
+    return [
+      grp(null, 'Jede Unterseite hat eine eigene Adresse, z.B. www.' + dom + '/heizung-waermepumpen/, und erscheint mit ihrem Text bei Google. ' +
+        'Links darauf gibt es nur, wenn sie eingeschaltet ist: im Angebot («Mehr zu …»), bei den Projekten, im Fuss und im Menü am Handy. ' +
+        'Nur eigene Fotos, keine Gesichter, keine Autokennzeichen, keine fremden Logos. Nichts erfinden: Was nicht sicher ist, weglassen.', []),
+      listEd(co, 'seiten', 'Unterseiten', {
+        item: 'Unterseite', open: false, num: true, thumb: function (it) { return it.bild; },
+        title: function (it) { return (val(it.titel).trim() || val(it.slug).trim()) + (it.aktiv ? '' : ' (aus)'); },
+        make: function () {
+          return { slug: '', typ: 'leistung', aktiv: false, titel: '', untertitel: '', kurz: '', bild: '', alt: '', hinweis: '',
+            abschnitte: [], ablauf: [], fakten: [], fragen: [], verwandt: [], knopf: { text: '', art: 'anfrage' } };
+        },
+        fields: function (it, i, re) {
+          var warn = h('p', { class: 'fld__h fld__h--warn', hidden: true });
+          var adr = h('p', { class: 'fld__h' });
+          function pruefe() {
+            var f = usSlugFehler(k, it);
+            warn.hidden = !f; warn.textContent = f;
+            adr.textContent = f ? '' : 'Adresse: www.' + dom + '/' + val(it.slug).trim() + '/';
+          }
+          var slugF = txt(it, 'slug', 'Adresse', { ph: 'z.B. heizung-waermepumpen', spell: false, req: true, on: function () { pruefe(); re(); },
+            hint: 'Kleinbuchstaben, Zahlen und Bindestriche. Nach dem Livegang nicht mehr ändern, sonst gehen Links von Google ins Leere.' });
+          slugF.appendChild(adr); slugF.appendChild(warn);
+          var vorschlag = btn('Adresse aus dem Titel', function () {
+            var v = usSlugVon(it.titel);
+            if (!v) { toast('Zuerst einen Titel eintragen.', { err: true }); return; }
+            it.slug = v; slugF.querySelector('input').value = v; pruefe(); re(); changed();
+          }, 'btn--sm btn--ghost');
+          pruefe();
+          var an = sw(it, 'aktiv', 'Auf der Website zeigen', { main: true, redo: false,
+            hint: 'Ausgeschaltet gibt es die Adresse nicht (Fehler 404), und keine Seite verlinkt darauf. In der Vorschau ist sie trotzdem zu sehen.' });
+          an.querySelector('input').addEventListener('change', re);
+          var kn = it.knopf && typeof it.knopf === 'object' ? it.knopf : {};
+          /* Knopf erst anlegen, wenn etwas eingetragen wird */
+          var knAn = function () { if (it.knopf !== kn) { it.knopf = kn; changed(); } };
+          return [
+            an,
+            h('div', { class: 'row', style: 'margin-bottom:16px;flex-wrap:wrap' }, [btn('In der Vorschau zeigen', function () { usZeigen(k, it); }, 'btn--sm btn--ghost', 'eye')]),
+            grp('Adresse und Art', null, [slugF, h('div', { class: 'row', style: 'margin:-6px 0 16px' }, [vorschlag]),
+              pick(it, 'typ', 'Art der Seite', US_TYPEN, { on: re,
+                hint: 'Eine Leistung gehört zur Karte im Angebot mit demselben Titel oder mit allen Wörtern der Adresse im Titel. Eine Referenz gehört zum Projekt mit demselben Namen (Immobilien, «Referenzen»).' })]),
+            grp('Oben auf der Seite', null, [
+              txt(it, 'titel', 'Titel', { req: true, max: 60, hint: 'Steht gross oben und als Titel bei Google (dazu kommt der Firmenname).' }),
+              txt(it, 'untertitel', 'Untertitel', { hint: 'Eine kurze Zeile unter dem Titel.' }),
+              area(it, 'kurz', 'Kurztext', { max: 155, rows: 3, hint: 'Ein bis zwei Sätze. Steht unter dem Titel und bei Google unter dem Link. Höchstens 155 Zeichen.' }),
+              usBild(it, 'bild', 'Grosses Foto', re, 'Nur eigene Fotos. Am besten im Querformat 3:2. Ohne Foto steht das Symbol der Leistung.'),
+              txt(it, 'alt', 'Bildbeschrieb', { hint: 'Was auf dem Foto zu sehen ist. Für Suchmaschinen und Screenreader.' }),
+              txt(it, 'hinweis', 'Hinweis im Bild', { list: ['Foto', 'Visualisierung auf Basis eigener Fotos'], hint: 'Eigene Fotos: «Foto» oder leer. Mit KI bearbeitete Fotos: «Visualisierung auf Basis eigener Fotos».' })]),
+            grp('Knopf', 'Der Knopf oben führt zum Kontaktformular auf dieser Seite. Daneben steht immer die Telefonnummer.', [
+              txt(kn, 'text', 'Text auf dem Knopf', { ph: 'Anfrage stellen', on: knAn }),
+              pick(kn, 'art', 'Art der Anfrage im Formular', US_ARTEN, { on: knAn, hint: 'So kommt die Anfrage mit der richtigen Art an (z.B. Störung oder Interessent).' }),
+              pick(kn, 'thema', 'Thema im Formular', themen(), { on: knAn, hint: 'Leer: das Thema der Karte im Angebot. Die Themen stehen unter «Kontakt».' })]),
+            usListe(it, 'fakten', 'Eckdaten', {
+              item: 'Angabe', open: true, hint: 'Kurze Angaben oben auf der Seite, z.B. «Gebiet: Limmattal und Kanton Aargau». Nur, was sicher stimmt.',
+              title: function (x) { return val(x.name).trim() + (val(x.wert).trim() ? ': ' + val(x.wert).trim() : ''); },
+              make: function () { return { name: '', wert: '' }; },
+              fields: function (x) { return [txt(x, 'name', 'Bezeichnung', { ph: 'z.B. Gebiet' }), txt(x, 'wert', 'Angabe', { ph: 'z.B. Limmattal und Kanton Aargau' })]; }
+            }),
+            usListe(it, 'abschnitte', 'Abschnitte', {
+              item: 'Abschnitt', open: false, num: true, hint: 'Der Haupttext unter «Überblick»: je ein Zwischentitel, Text und auf Wunsch eine Liste.',
+              make: function () { return { titel: '', text: '', liste: [] }; },
+              fields: function (x) { return [txt(x, 'titel', 'Zwischentitel'), area(x, 'text', 'Text', { rows: 5, hint: 'Eine leere Zeile ergibt einen neuen Absatz.' }), zeilen(x, 'liste', 'Liste (freiwillig)', 'Ein Punkt pro Zeile.')]; }
+            }),
+            usListe(it, 'ablauf', 'Ablauf', {
+              item: 'Schritt', open: false, num: true, thumb: function (x) { return x.bild; },
+              hint: 'Die Schritte in der richtigen Reihenfolge, die Nummern setzt die Website. Ein Foto pro Schritt ist freiwillig (dann alle mit Foto).',
+              make: function () { return { titel: '', text: '' }; },
+              fields: function (x, j, re2) { return [txt(x, 'titel', 'Titel'), area(x, 'text', 'Text', { rows: 2 }), usBild(x, 'bild', 'Foto (freiwillig)', re2), txt(x, 'alt', 'Bildbeschrieb')]; }
+            }),
+            usListe(it, 'galerie', 'Fotos', {
+              item: 'Foto', open: false, thumb: function (x) { return x.bild; },
+              hint: 'Fotostrecke, vor allem bei Referenzen. Das erste Foto steht gross. Nur eigene Fotos, ohne Personen, ohne Adressen.',
+              title: function (x) { return val(x.titel).trim() || val(x.alt).trim() || fileName(x.bild); },
+              make: function () { return { bild: '', alt: '', hinweis: '' }; },
+              fields: function (x, j, re2) {
+                return [usBild(x, 'bild', 'Foto', re2), txt(x, 'alt', 'Bildbeschrieb', { hint: 'Was auf dem Foto zu sehen ist.' }),
+                  txt(x, 'titel', 'Zeile unter dem Foto (freiwillig)'),
+                  txt(x, 'hinweis', 'Hinweis im Bild', { list: ['Foto', 'Visualisierung auf Basis eigener Fotos'], hint: 'Mit KI bearbeitete Fotos: «Visualisierung auf Basis eigener Fotos».' })];
+              }
+            }),
+            usListe(it, 'fragen', 'Häufige Fragen', {
+              item: 'Frage', open: false, num: true, hint: 'Fragen, die Kunden wirklich stellen. Die Antwort kurz und sachlich.',
+              title: function (x) { return val(x.frage).trim(); },
+              make: function () { return { frage: '', antwort: '' }; },
+              fields: function (x) { return [txt(x, 'frage', 'Frage'), area(x, 'antwort', 'Antwort', { rows: 4 })]; }
+            }),
+            usVerwandt(k, it)
+          ];
+        }
+      })
+    ];
+  }
+  /* Hinweise (oben rechts «Hinweise») */
+  function usChecks(c, w) {
+    FIRMEN.forEach(function (k) {
+      var n = (c[k] && c[k].firma && c[k].firma.name) || NAME[k];
+      (Array.isArray(c[k] && c[k].seiten) ? c[k].seiten : []).forEach(function (s, i) {
+        if (!s || typeof s !== 'object') return;
+        var name = val(s.titel).trim() || val(s.slug).trim() || 'Nr. ' + (i + 1);
+        var f = usSlugFehler(k, s);
+        if (f) w(k + '-seiten', n + ', Unterseite «' + name + '»: ' + f, !s.aktiv);
+        if (!s.aktiv) return;
+        if (!val(s.titel).trim()) w(k + '-seiten', n + ', Unterseite «' + name + '»: Der Titel fehlt.');
+        if (val(s.bild).trim() && !val(s.alt).trim()) w(k + '-seiten', n + ', Unterseite «' + name + '»: Beim grossen Foto fehlt der Bildbeschrieb.');
+        if (!val(s.kurz).trim()) w(k + '-seiten', n + ', Unterseite «' + name + '»: Der Kurztext für Google fehlt.', true);
+        else if (val(s.kurz).length > 155) w(k + '-seiten', n + ', Unterseite «' + name + '»: Der Kurztext ist länger als 155 Zeichen. Google kürzt ihn.', true);
+      });
+    });
+  }
+  /* === Ende R33 Unterseiten: Admin === */
   function buildImpressum(k) {
     var im = obj(S.c[k], 'impressum');
     var empty = ['sitz', 'uid'].some(function (f) { return !val(im[f]).trim(); });
@@ -1629,6 +1854,7 @@
       w('immobilien-zahlen', 'Adera Immobilien AG: Unter den Zahlen fehlt der Hinweis, was sie umfassen (auch private Immobilien der Familie).');
     var st = c.start || {};
     if (val((st.seo || {}).titel).length > 60) w('start-google', 'Startseite: Der Titel für Google ist länger als 60 Zeichen.', true);
+    usChecks(c, w);   /* R33 Unterseiten */
     return out;
   }
   function updChecks() {
@@ -1787,14 +2013,15 @@
     try { f.postMessage(msg, location.origin && location.origin !== 'null' ? location.origin : '*'); } catch (e) { /* Vorschau nicht bereit */ }
   }
   function sendContent() { if (S.ready) post({ type: 'adera:content', content: S.c }); }
-  function preview(page, ziel) {
+  function preview(page, ziel, seite) {
     S.goto = ziel || 'top';
-    if (page !== S.page) {
-      S.page = page; S.ready = false; S.loading = page;
+    seite = seite || '';   /* R33 Unterseiten: Unterseite der Firma (?seite=<adresse>) */
+    if (page !== S.page || seite !== (S.seite || '')) {
+      S.page = page; S.seite = seite; S.ready = false; S.loading = page;
       ui.pageSel.value = page;
       ui.load.hidden = false;
-      ui.frame.src = pageFile(page) + '?vorschau=1';
-      ui.open.href = pageFile(page);
+      ui.frame.src = pageFile(page) + '?vorschau=1' + (seite ? '&seite=' + encodeURIComponent(seite) : '');
+      ui.open.href = pageFile(page) + (seite ? '?seite=' + encodeURIComponent(seite) : '');
     } else if (S.ready) post({ type: 'adera:goto', ziel: S.goto });
   }
   function onMessage(e) {
@@ -1808,6 +2035,8 @@
     S.ready = true;
     ui.load.hidden = true;
     if (p && p !== S.page) { S.page = p; ui.pageSel.value = p; ui.open.href = pageFile(p); S.goto = ''; }
+    /* R33 Unterseiten: auch wenn in der Vorschau ein Link zu einer Unterseite angeklickt wurde */
+    if ((d.seite || '') !== (S.seite || '')) { S.seite = d.seite || ''; ui.open.href = pageFile(S.page) + (S.seite ? '?seite=' + encodeURIComponent(S.seite) : ''); }
     post({ type: 'adera:content', content: S.c });
     if (S.goto) { var z = S.goto; setTimeout(function () { post({ type: 'adera:goto', ziel: z }); }, 80); }
   }
