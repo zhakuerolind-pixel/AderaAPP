@@ -48,7 +48,7 @@ window.ADERA_CONTENT = {
       "telefon": "056 402 10 00",
       "email": "info@aderapartner.ch",
       "hinweis": "Störungsdienst rund um die Uhr",
-      "profilPdf": ""
+      "profilPdf": "assets/downloads/adera-partner-firmenprofil.pdf"
     },
     "design": {
       "farbe": "#009ee3",
@@ -508,7 +508,7 @@ window.ADERA_CONTENT = {
       "telefon": "056 402 10 00",
       "email": "info@aderaimmobilien.ch",
       "hinweis": "",
-      "profilPdf": ""
+      "profilPdf": "assets/downloads/adera-immobilien-firmenprofil.pdf"
     },
     "design": {
       "farbe": "#009ee3",
