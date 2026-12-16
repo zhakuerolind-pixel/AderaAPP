@@ -107,6 +107,15 @@
   function upgrade(c) {
     var def = W.ADERA_CONTENT;
     if (!c) return c;
+    /* === R33 Haustechnik: neue Bereiche (Heizungsersatz, Formulare) und neue Felder (Störungsdienst, Lehre, Firmenprofil), solange sie noch nie gespeichert wurden === */
+    var ht = c.haustechnik, dht = def && def.haustechnik;
+    if (ht && dht) {
+      ['check', 'formulare'].forEach(function (n) { if (ht[n] === undefined && dht[n]) ht[n] = clone(dht[n]); });
+      [['band', ['jetzt', 'sofort', 'melden', 'meldenText', 'wartung']], ['jobs', ['berufe', 'schnupper']], ['firma', ['profilPdf']]].forEach(function (x) {
+        var o = ht[x[0]], d = dht[x[0]];
+        if (o && d) x[1].forEach(function (n) { if (o[n] === undefined && d[n] !== undefined) o[n] = clone(d[n]); });
+      });
+    }
     /* Hat eine Firma noch keine eigenen Bilder und läuft noch die gezeichnete Animation, kommen einmal
        die Bauphasen aus content.js. Danach gilt, was gespeichert ist (phasenGeprueft). */
     ['haustechnik', 'immobilien'].forEach(function (key) {
@@ -501,12 +510,14 @@
       def(k + '-angebot', g, 'Angebot', k, 'angebot', function () { return buildAngebot(k); });
       def(k + '-band', g, k === 'haustechnik' ? 'Störungsdienst' : 'Hinweis-Band', k, 'band', function () { return buildBand(k); }, { flag: 'band' });
       if (k === 'haustechnik') def(k + '-haus3d', g, 'Haus in 3D', k, 'haus3d', function () { return buildDurchblick(k); }, { flag: 'durchblick' });
+      if (k === 'haustechnik') def(k + '-check', g, 'Heizungsersatz', k, 'heizungsersatz', function () { return buildHtCheck(k); }, { flag: 'check' });
+      if (k === 'haustechnik') def(k + '-melden', g, 'Störung melden und Wartung', k, 'band', function () { return buildHtMelden(k); });
       if (k === 'haustechnik') def(k + '-wand', g, 'Hinter der Wand', k, 'wand', function () { return buildWand(k); }, { flag: 'wand' });
       if (k === 'haustechnik') def(k + '-projekte', g, 'Projektfotos', k, 'projekte', function () { return buildProjekte(k); }, { flag: 'projekte' });
       else def(k + '-objekte', g, 'Objekte', k, 'objekte', function () { return buildObjekte(k); }, { flag: 'objekte' });
       def(k + '-werte', g, 'Werte', k, 'werte', function () { return buildWerte(k); }, { flag: 'werte' });
       def(k + '-unternehmen', g, 'Unternehmen', k, 'unternehmen', function () { return buildTeam(k); }, { flag: 'team' });
-      if (k === 'haustechnik') def(k + '-jobs', g, 'Jobs', k, 'jobs', function () { return buildJobs(k); }, { flag: 'jobs' });
+      if (k === 'haustechnik') def(k + '-jobs', g, 'Lehre und Stellen', k, 'jobs', function () { return buildJobs(k).concat(buildHtLehre(k)); }, { flag: 'jobs' });
       def(k + '-kontakt', g, 'Kontakt', k, 'kontakt', function () { return buildKontakt(k); });
       if (k === 'immobilien') def(k + '-wege', g, 'Kontakt: drei Wege', k, 'kontakt', function () { return buildImmoWege(k); });   /* R33 Immobilien */
       if (k === 'immobilien') def(k + '-verkaufen', g, 'Verkaufen', k, 'kontakt', function () { return buildImmoVerkaufen(k); }, { flag: 'verkaufen' });
@@ -745,7 +756,8 @@
         h('div', { class: 'row2' }, [txt(f, 'plz', 'PLZ', { mode: 'numeric' }), txt(f, 'ort', 'Ort')]),
         txt(f, 'telefon', 'Telefon', { type: 'tel', req: true }),
         mail,
-        txt(f, 'hinweis', 'Zusatz beim Telefon', { ph: 'z.B. Störungsdienst rund um die Uhr' })
+        txt(f, 'hinweis', 'Zusatz beim Telefon', { ph: 'z.B. Störungsdienst rund um die Uhr' }),
+        k === 'haustechnik' ? media(f, 'profilPdf', 'Firmenprofil (PDF)', 'pdf', { path: true, none: 'Kein Firmenprofil, es steht kein Link', hint: 'Steht als «Firmenprofil (PDF)» beim Kontakt und im Fuss. Ohne PDF steht kein Link.' }) : null   /* R33 Haustechnik */
       ]),
       grp('Farben und Logo', null, [
         h('div', { class: 'row2 row2--even' }, [color(d, 'farbe', 'Firmenfarbe', { hint: 'Für Flächen, Linien und Symbole.' }), color(d, 'farbeDunkel', 'Dunkle Variante', { check: true })]),
@@ -1301,6 +1313,61 @@
         item: 'Stufe', fixed: true, num: true, hint: 'Beim Scrollen erscheint eine Stufe nach der anderen: 1 Haus, 2 durchleuchtet, 3 Heizung, 4 Lüftung, 5 Sanitär, 6 alles zusammen.',
         fields: function (it) { return [txt(it, 'titel', 'Titel'), area(it, 'text', 'Text', { rows: 3 })]; }
       })];
+  }
+  /* === R33 Haustechnik: Heizungsersatz, Störung melden und Wartung, Schnupperlehre (Admin) ===
+     Fest im Programm (assets/js/ht-check.js) sind die Fragen, die Rechnung der Heizleistung (Methode EnergieSchweiz) und die
+     Prinzipschemas. Änderbar sind die Texte, die drei Systeme, die Regeln für den Kanton Aargau mit Quelle und Stand und die
+     PLZ mit Wärmeverbund. «fall» sagt, wann eine Regel erscheint (gleich wie in ht-check.js). */
+  var HT_FALL = [['immer', 'Immer'], ['erneuerbar', 'Immer (Wärmepumpe, Holz, Wärmenetz)'], ['luft', 'Immer (Luft-Wasser-Wärmepumpe)'], ['sonde', 'Immer (Erdwärmesonde)'],
+    ['kaeltemittel', 'Immer (Kältemittel)'], ['fossil', 'Nur wer heute mit Öl oder Gas heizt'], ['elektro', 'Nur wer heute elektrisch heizt'],
+    ['warmwasser', 'Nur wer das Warmwasser mit einem Elektroboiler erwärmt'], ['verbund', 'Nur wenn an der PLZ ein Wärmeverbund liegt']];
+  function buildHtCheck(k) {
+    var K = obj(S.c[k], 'check');
+    return [aktiv(K),
+      grp('Text', 'Sechs Fragen auf einem Planblatt, danach das Ergebnis mit Prinzipschema. Die Fragen, die Rechnung der Heizleistung (Methode EnergieSchweiz) und die Schemas sind fest im Programm.', [
+        txt(K, 'menu', 'Name im Menü', { ph: 'Heizungsersatz', hint: 'Leer: Der Check steht nicht im Menü.' }),
+        txt(K, 'kicker', 'Kleine Zeile'), area(K, 'titel', 'Titel', { rows: 2 }), area(K, 'text', 'Text'),
+        txt(K, 'planname', 'Name im Plankopf', { ph: 'Heizungsersatz, Ersteinschätzung' }),
+        txt(K, 'hinweis', 'Hinweis', { req: true, ph: 'Ersteinschätzung. Sie ersetzt die Beratung vor Ort nicht.', hint: 'Steht im Plankopf und beim Ergebnis. Nicht leer lassen.' }),
+        txt(K, 'knopf', 'Titel über der Anfrage beim Ergebnis', { ph: 'Anfrage mit diesen Angaben' })]),
+      grp('Wärmeverbund', 'Der Wärmeverbund erscheint im Ergebnis nur bei diesen Postleitzahlen. Leer: Er erscheint nie, beim Ergebnis steht dann, dass die Gemeinde Auskunft gibt.', [
+        area(K, 'verbundPlz', 'PLZ mit Wärmeverbund', { rows: 2, ph: 'PLZ, durch Komma getrennt', hint: 'Durch Komma, Leerzeichen oder Zeilen getrennt. Nur eintragen, wo ein Verbund liegt oder sicher geplant ist.' })]),
+      listEd(K, 'systeme', 'Systeme', { item: 'System', fixed: true, num: true,
+        hint: 'Gehören zu den Prinzipschemas: 1 Luft-Wasser-Wärmepumpe, 2 Sole-Wasser-Wärmepumpe mit Erdwärmesonde, 3 Wärmeverbund. Keine Preise und keine Förderbeträge.',
+        title: function (it) { return val(it.titel).trim(); },
+        fields: function (it) { return [txt(it, 'titel', 'Titel'), area(it, 'text', 'Text', { rows: 2 }), area(it, 'achten', 'Worauf achten', { rows: 2 })]; } }),
+      listEd(K, 'regeln', 'Im Kanton Aargau gilt', { item: 'Regel', num: true,
+        hint: 'Erscheint beim Ergebnis, wenn die PLZ im Kanton Aargau liegt. Nur Regeln mit Quelle. Nach jeder Änderung unten den Stand anpassen.',
+        title: function (it) { return val(it.titel).trim(); },
+        make: function () { return { fall: 'immer', titel: '', text: '' }; },
+        fields: function (it) { return [pick(it, 'fall', 'Wann zeigen', HT_FALL), txt(it, 'titel', 'Titel'), area(it, 'text', 'Text', { rows: 3 })]; } }),
+      grp('Quelle', 'Steht unter den Regeln.', [
+        area(K, 'quelle', 'Quelle', { rows: 2 }),
+        txt(K, 'quelleLink', 'Link zur Quelle', { type: 'url', spell: false, ph: 'https://www.ag.ch/…' }),
+        txt(K, 'stand', 'Stand', { ph: 'z.B. Dezember 2026', hint: 'Steht auch im Plankopf.' })])];
+  }
+  function buildHtMelden(k) {
+    var B = obj(S.c[k], 'band'), F = obj(S.c[k], 'formulare'), St = obj(F, 'stoerung'), Wa = obj(F, 'wartung');
+    return [h('div', { class: 'msg msg--info', text: 'Meldungen und Anmeldungen gehen fest an ' + MAIL[k] + ' (auf dem Server eingestellt). Fotos verkleinert der Browser vor dem Senden, Standort und Kameradaten werden dabei entfernt.' }),
+      grp('Im Störungsdienst', 'Bei der Uhr und unter der Telefonnummer. Die Telefonnummer bleibt das Wichtigste. Gilt, wenn der Störungsdienst eingeschaltet ist und sein Button anruft.', [
+        txt(B, 'jetzt', 'Anzeige bei der Uhr', { ph: 'Jetzt erreichbar', hint: 'Nur so lange es stimmt, dass der Störungsdienst rund um die Uhr erreichbar ist. Leer: keine Anzeige.' }),
+        txt(B, 'sofort', 'Satz bei der Nummer', { ph: 'Bei Wasser im Haus oder ohne Heizung sofort anrufen.' }),
+        txt(B, 'melden', 'Button «Störung melden»', { ph: 'Störung melden', hint: 'Leer: kein Button. Er steht auch im Menü am Handy und im Fuss.' }),
+        txt(B, 'meldenText', 'Text beim Button', { ph: 'Kein Notfall? Melden Sie die Störung mit Fotos.' }),
+        txt(B, 'wartung', 'Link «Wartung anmelden»', { ph: 'Wartung anmelden', hint: 'Leer: kein Link.' })]),
+      grp('Formular «Störung melden»', 'Fragt, was betroffen ist, wie dringend es ist, nach der Adresse und nach bis zu drei Fotos.', [
+        txt(St, 'titel', 'Titel', { ph: 'Störung melden' }), area(St, 'text', 'Text', { rows: 2 }),
+        txt(St, 'sofort', 'Hinweis mit Telefonnummer', { ph: 'Bei Wasser im Haus oder ohne Heizung sofort anrufen.' })]),
+      grp('Formular «Wartung anmelden»', 'Fragt nach der Anlage, dem Baujahr, der Adresse und dem Wunschzeitraum. Keine Preise.', [
+        txt(Wa, 'titel', 'Titel', { ph: 'Wartung anmelden' }), area(Wa, 'text', 'Text', { rows: 2 }),
+        linesF(Wa, 'anlagen', 'Anlagen zur Auswahl', 'Eine Anlage pro Zeile.', 3)])];
+  }
+  function buildHtLehre(k) {
+    var J = obj(S.c[k], 'jobs'), Sl = obj(obj(S.c[k], 'formulare'), 'schnupperlehre');
+    return [grp('Lehre und Schnupperlehre', 'Die Berufe stehen als Liste beim Text. Jeder Beruf öffnet die Anfrage für eine Schnupperlehre. Das Formular spricht die Jugendlichen mit «du» an.', [
+      linesF(J, 'berufe', 'Berufe', 'Ein Beruf pro Zeile, nur Berufe, die wir ausbilden, z.B. Sanitärinstallateur/in EFZ. Leer: keine Liste.', 3),
+      txt(J, 'schnupper', 'Button', { ph: 'Schnupperlehre anfragen' }),
+      txt(Sl, 'titel', 'Titel des Formulars', { ph: 'Schnupperlehre anfragen' }), area(Sl, 'text', 'Text des Formulars', { rows: 2 })])];
   }
   function buildZeitlinse(k) {
     var Z = obj(S.c[k], 'zeitlinse');
