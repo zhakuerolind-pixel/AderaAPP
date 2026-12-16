@@ -28,6 +28,7 @@ Zwei Firmen, nie vermischen:
 - Höchstens 512 Dateien pro Artefakt und 256 Pfade pro Aufruf. Nur geänderte Dateien hochladen, der Rest bleibt.
 - Filme (MP4) und Filmbilder zählen zur Dateigrenze.
 - Dateien mit mehreren Hardlinks werden abgelehnt: kopieren, nicht verlinken.
+- Zum Teilen mit Leuten ausserhalb (16.12.2026): In beiden Vorschauen sind `favicon.ico` und das Firmenprofil-PDF entfernt, und `content/content.js` der Vorschau hat `firma.profilPdf` leer, weil Dateien, die claude.ai nicht prüfen kann, das Teilen nach aussen sperren. Beim nächsten Hochladen beides wieder weglassen. Teilen kann nur der Inhaber (Menü «Teilen» auf claude.ai). Ist eine Vorschau geteilt, bleibt der Link auf der geteilten Version, bis der Inhaber sie im Menü «Teilen» weiterschiebt, und jedes Hochladen braucht `shared_live`. Das Programm «Adera Website bearbeiten» nie teilen.
 
 ## Programm zum Selber-Ändern (Claude-Artefakt, privat)
 - «Adera Website bearbeiten», Slug `43124f28-0cb1-4d98-8cee-609d86e17add`. Das ist der Admin aus `website-neu/admin/` mit eigenem Speicher. Code in `werkzeuge/programm/`. Ohne `window.ADERA_BACKEND` läuft der normale Admin wie bisher.
