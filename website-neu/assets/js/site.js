@@ -4069,6 +4069,7 @@
         '<li><a href="' + esc(mailHref(f.email)) + '">' + esc(f.email) + '</a></li>' +
         (melden ? '<li><button class="fh__melden" type="button" data-ht-formular="stoerung">' + htIcon('kamera') + esc(melden) + '</button></li>' : '') + '</ul></div>' +
       '<div><h2 class="ftr__titel">Inhalt</h2><ul class="ftr__links">' + navItems(key, co).map(function (x) { return '<li><a href="' + x.href + '">' + esc(x.t) + '</a></li>'; }).join('') + '</ul></div>' +
+      fussSeiten(key, co) +   /* R33 Unterseiten */
       (pdf ? '<div><h2 class="ftr__titel">Unterlagen</h2><ul class="ftr__links"><li>' + htProfil(pdf, 'fh__profil') + '</li></ul></div>' : '') +
       '</div><div class="ftr__bottom"><span>© ' + year + ' ' + esc(f.name) + '</span>' + legalLinks() + '</div></div>' + ftrMarke() + '</footer>';
   }
@@ -6297,12 +6298,12 @@
     var p = String((co.firma || {}).profilPdf || '').trim();
     return p ? '<a class="' + cls + '" href="' + esc(p) + '" target="_blank" rel="noopener">' + icon('doc') + '<span>Firmenprofil (PDF)<span class="sr"> (öffnet in neuem Fenster)</span></span></a>' : '';
   }
-  function kontaktImmobilien(key, co) {
+  function kontaktImmobilien(key, co, vor) {   /* vor: Weg ohne Anker in der Adresse (Unterseiten: nach knopf.art) */
     var wege = ikWege(co);
     if (wege.length < 2) return contact(key, co);
     var K = co.kontakt || {}, f = co.firma;
     var h = String(location.hash || '').slice(1), wahl = h === 'formular' ? 'anfrage' : h;
-    if (!wege.some(function (x) { return x.id === wahl; })) wahl = wege[0].id;
+    if (!wege.some(function (x) { return x.id === wahl; })) wahl = wege.some(function (x) { return x.id === vor; }) ? vor : wege[0].id;
     /* das bisherige Formular unverändert (gleiche IDs, initForms, data-thema) */
     var alt = contact(key, co), fm = alt.slice(alt.indexOf('<form'), alt.lastIndexOf('</form>') + 7);
     /* dort zuerst die Themen, die zu keinem anderen Weg gehören (Bewertung, Umbau, Anderes) */
@@ -6404,6 +6405,7 @@
         '<div class="fim__zelle"><h2 class="ftr__titel">Kontakt</h2><ul class="ftr__links"><li><a href="' + telHref(f.telefon) + '">' + esc(f.telefon) + '</a></li>' +
           '<li><a href="' + esc(mailHref(f.email)) + '">' + esc(f.email) + '</a></li>' + (profil ? '<li>' + profil + '</li>' : '') + '</ul></div>' +
         '<div class="fim__zelle"><h2 class="ftr__titel">Inhalt</h2><ul class="ftr__links fim__inhalt">' + navItems(key, co).map(function (x) { return '<li><a href="' + x.href + '">' + esc(x.t) + '</a></li>'; }).join('') + '</ul></div>' +
+        fussSeiten(key, co, 'fim__zelle') +   /* R33 Unterseiten */
       '</div>' +
       '<div class="ftr__bottom"><span>© ' + year + ' ' + esc(f.name) + '</span>' + legalLinks() +
         '<a class="fim__hoch" href="#inhalt">Nach oben<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19.5v-15M6 10.5l6-6 6 6"/></svg></a></div>' +
@@ -6528,9 +6530,9 @@
        Zeigt ein Link auf #formular, das Thema aber auf einen anderen Weg, zeigt er für diesen Klick auf das Blatt. */
     on(D, 'click', function (e) {
       if (e.button) return;
-      var a = e.target.closest && e.target.closest('a[href^="#"]');
-      if (!a) return;
-      var href = a.getAttribute('href'), th = a.getAttribute('data-thema') || '', ziel = null, vor = null;
+      var a = e.target.closest && e.target.closest('a[href*="#"]');
+      if (!a || a.pathname !== location.pathname || a.search !== location.search) return;   /* auch «/<adresse>/#…» (Unterseiten mit <base>) */
+      var roh = a.getAttribute('href'), href = a.hash, th = a.getAttribute('data-thema') || '', ziel = null, vor = null;
       if (href === '#verkaufen' || href === '#interessent' || href === '#anfrage') ziel = href.slice(1);
       else if (href === '#formular') ziel = a.hasAttribute('data-nachricht') ? 'anfrage' : ikThemaWeg(co, th) || 'anfrage';
       if (!ziel) return;
@@ -6540,7 +6542,7 @@
       waehle(ziel);
       if (vor) mount(ziel, vor);
       var neu = ziel === 'anfrage' ? (href === '#anfrage' ? href : '#formular') : '#' + ziel;
-      if (neu !== href) { a.setAttribute('href', neu); setTimeout(function () { a.setAttribute('href', href); }, 0); }
+      if (neu !== href) { a.setAttribute('href', roh.slice(0, roh.indexOf('#')) + neu); setTimeout(function () { a.setAttribute('href', roh); }, 0); }
     }, true);
     /* zurück und vor im Browser */
     on(W, 'popstate', function () {
@@ -7839,7 +7841,14 @@
     return U.seite({
       C: C, key: key, co: co, slug: SEITE, PREVIEW: PREVIEW, DEMO: DEMO, REDUCED: REDUCED, LIVE: LIVE,
       esc: esc, icon: icon, pic: pic, bigSrc: bigSrc, pad: pad, list: list, kicker: kicker, telHref: telHref, mailHref: mailHref, telIntl: telIntl,
-      header: header, footer: footer, contact: contact, themen: themen, pageOf: pageOf, lightbox: lightbox, on: on, offs: offs, LOGO_MASS: LOGO_MASS,
+      header: header, themen: themen,
+      /* nach dem Zusammenführen: Kontakt und Fuss wie auf der Firmenseite */
+      contact: function (k, c) {
+        if (k !== 'immobilien') return kontaktHaustechnik(k, c);
+        var s = seiteFinden(c, SEITE), art = s && s.knopf && typeof s.knopf === 'object' ? s.knopf.art : '';
+        return kontaktImmobilien(k, c, { grundstueck: 'verkaufen', interessent: 'interessent', anfrage: 'anfrage' }[art] || '');
+      },
+      footer: function (k, c) { return k === 'immobilien' ? footerImmobilien(k, c) : fussHaustechnik(k, c); }, pageOf: pageOf, lightbox: lightbox, on: on, offs: offs, LOGO_MASS: LOGO_MASS,
       seiteHref: seiteHref, seitenVon: seitenVon, seiteFinden: seiteFinden, seiteAn: seiteAn, seiteZuKarte: seiteZuKarte,
       seiteZuProjekt: seiteZuProjekt, slugVon: slugVon, keyVon: keyVon
     });

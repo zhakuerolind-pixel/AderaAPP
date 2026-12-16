@@ -137,7 +137,13 @@ ErrorDocument 404 /404.html
 
   # ---------------------------------------------------------------------------
   # 6. Alte Adressen der früheren WordPress-Seite (aderapartner.ch bis 2026)
+  #    Heizung, Lüftung und Sanitär führen auf ihre Unterseite (Regel 7). Wird eine davon im
+  #    Admin ausgeschaltet, die Zeile hier anpassen, sonst endet die alte Adresse mit 404.
   # ---------------------------------------------------------------------------
+  RewriteCond %{HTTP_HOST} (^|\.)aderapartner\.ch\.?$ [NC]
+  RewriteRule ^services/heizung/?$ /heizung-waermepumpen/ [R=301,L]
+  RewriteCond %{HTTP_HOST} (^|\.)aderapartner\.ch\.?$ [NC]
+  RewriteRule ^services/(lueftung|sanitaer)/?$ /$1/ [R=301,L]
   RewriteRule ^(haustechnik|unternehmen|services(/(haustechnik|heizung|lueftung|sanitaer))?)/?$ / [R=301,L]
   RewriteRule ^kontakt/?$ /#kontakt [R=301,NE,L]
   # WordPress gibt es hier nicht mehr: dauerhaft weg (410)

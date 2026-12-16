@@ -399,7 +399,7 @@ window.ADERA_CONTENT = {
         {
           "fall": "fossil",
           "titel": "Wieder Öl oder Gas",
-          "text": "Das ist nur mit einem vereinfachten Kostennachweis möglich: Die Öl- oder Gasheizung muss günstiger sein als eine erneuerbare Heizung. In Wohnbauten müssen dann zusätzlich 10 % des Energieverbrauchs eingespart oder erneuerbar gedeckt werden, zum Beispiel mit einer Standardlösung. Das entfällt bei Minergie-Gebäuden und ab GEAK-Klasse D. Für Härtefälle sind Ausnahmen möglich."
+          "text": "Das ist nur möglich, wenn eine erneuerbare Heizung technisch nicht möglich oder wirtschaftlich nicht tragbar ist. Das zeigt ein Kostennachweis, der die Jahreskosten der Heizungen vergleicht. In Wohnbauten müssen dann zusätzlich 10 % des Energieverbrauchs eingespart oder erneuerbar gedeckt werden, zum Beispiel mit einer Standardlösung. Das gilt bei Minergie-Gebäuden und ab GEAK-Klasse D als erfüllt. Für Härtefälle sind Ausnahmen möglich."
         },
         {
           "fall": "elektro",
@@ -409,7 +409,7 @@ window.ADERA_CONTENT = {
         {
           "fall": "warmwasser",
           "titel": "Elektroboiler",
-          "text": "Auch der Ersatz eines zentralen Elektroboilers ist meldepflichtig. In Wohnbauten darf das Warmwasser danach nicht mehr nur direkt elektrisch erwärmt werden: in der Heizperiode mit der Heizung oder zu mindestens 50 % mit erneuerbarer Energie oder Abwärme."
+          "text": "Auch der Ersatz eines Elektroboilers ist meldepflichtig. In Wohnbauten darf das Warmwasser danach nicht mehr nur direkt elektrisch erwärmt werden: in der Heizperiode mit der Heizung oder zu mindestens 50 % mit erneuerbarer Energie oder Abwärme."
         }
       ]
     },
@@ -534,7 +534,7 @@ window.ADERA_CONTENT = {
           },
           {
             "titel": "Was im Kanton Aargau gilt",
-            "text": "Seit dem 1. April 2025 ist der Ersatz einer Heizung im Aargau meldepflichtig. Die Meldung geht vor Baubeginn an die Gemeinde, mit dem Nachweis EN-103-AG. Mit einer Wärmepumpe sind die Anforderungen ohne weitere Massnahmen erfüllt. Eine neue Öl- oder Gasheizung ist nur zulässig, wenn ein Kostenvergleich zeigt, dass sie günstiger ist als eine erneuerbare Heizung. In Wohnbauten müssen dann zusätzlich 10 % der Energie eingespart oder erneuerbar erzeugt werden, ausser das Haus ist nach Minergie zertifiziert oder erreicht im GEAK die Klasse D.",
+            "text": "Seit dem 1. April 2025 ist der Ersatz einer Heizung im Aargau meldepflichtig. Die Meldung geht vor Baubeginn an die Gemeinde, mit dem Nachweis EN-103-AG. Mit einer Wärmepumpe sind die Anforderungen ohne weitere Massnahmen erfüllt. Eine neue Öl- oder Gasheizung ist nur zulässig, wenn eine erneuerbare Heizung technisch nicht möglich oder wirtschaftlich nicht tragbar ist. Das zeigt ein Kostennachweis, der die Jahreskosten vergleicht. In Wohnbauten müssen dann zusätzlich 10 % der Energie eingespart oder erneuerbar erzeugt werden. Das gilt als erfüllt, wenn das Haus nach Minergie zertifiziert ist oder im GEAK mindestens die Klasse D erreicht.",
             "liste": []
           },
           {
@@ -603,7 +603,7 @@ window.ADERA_CONTENT = {
           },
           {
             "frage": "Darf ich meine Ölheizung wieder durch eine Ölheizung ersetzen?",
-            "antwort": "Im Aargau nur unter Bedingungen. Seit dem 1. April 2025 ist eine neue Öl- oder Gasheizung nur zulässig, wenn ein Kostenvergleich zeigt, dass sie günstiger ist als eine erneuerbare Heizung. In Wohnbauten müssen dann zusätzlich 10 % der Energie eingespart oder erneuerbar erzeugt werden, zum Beispiel mit neuen Fenstern oder einer Solaranlage für das Warmwasser. Das entfällt, wenn das Haus nach Minergie zertifiziert ist oder im GEAK die Klasse D erreicht."
+            "antwort": "Im Aargau nur unter Bedingungen. Seit dem 1. April 2025 ist eine neue Öl- oder Gasheizung nur zulässig, wenn eine erneuerbare Heizung technisch nicht möglich oder wirtschaftlich nicht tragbar ist. Das zeigt ein Kostennachweis, der die Jahreskosten vergleicht. In Wohnbauten müssen dann zusätzlich 10 % der Energie eingespart oder erneuerbar erzeugt werden, zum Beispiel mit neuen Fenstern oder einer Solaranlage für das Warmwasser. Das gilt als erfüllt, wenn das Haus nach Minergie zertifiziert ist oder im GEAK mindestens die Klasse D erreicht."
           },
           {
             "frage": "Funktioniert eine Wärmepumpe auch mit Heizkörpern?",
@@ -1113,7 +1113,7 @@ window.ADERA_CONTENT = {
         "typ": "leistung",
         "aktiv": true,
         "titel": "Service und Wartung",
-        "untertitel": "Störungsdienst rund um die Uhr. Wartung von Heizungen und Lüftungsanlagen, Reparaturen an Armaturen und Spülkästen.",
+        "untertitel": "Wenn die Heizung ausfällt, Wasser ausläuft oder eine Anlage gewartet werden muss.",
         "kurz": "Störungsdienst rund um die Uhr unter 056 402 10 00. Wartung von Heizungen, Wärmepumpen und Lüftungen, Reparatur von Armaturen und Spülkästen.",
         "bild": "assets/img/karte-service-technikraum-900.jpg",
         "alt": "Technikraum mit Speicher, Ausdehnungsgefäss, gedämmten Leitungen und Wärmeerzeuger",
@@ -1140,7 +1140,7 @@ window.ADERA_CONTENT = {
           },
           {
             "titel": "Elektroboiler defekt",
-            "text": "Im Aargau darf ein zentraler Elektroboiler in Wohnbauten nicht mehr durch einen rein elektrischen ersetzt werden. Das Warmwasser muss während der Heizperiode über die Heizung erwärmt oder vorgewärmt werden oder zu mindestens 50 % aus erneuerbarer Energie stammen, zum Beispiel mit einem Wärmepumpenboiler. Der Ersatz muss der Gemeinde gemeldet werden.",
+            "text": "Wird im Aargau ein Boiler in einem Wohnhaus ersetzt, darf das Warmwasser danach nicht mehr nur elektrisch erwärmt werden. Es muss während der Heizperiode über die Heizung erwärmt oder vorgewärmt werden oder zu mindestens 50 % aus erneuerbarer Energie oder Abwärme stammen, zum Beispiel mit einem Wärmepumpenboiler. Ein einzelner Wohnungsboiler in einem Mehrfamilienhaus darf nur ausnahmsweise wieder elektrisch ersetzt werden, wenn keine andere Lösung möglich oder sinnvoll ist. Der Ersatz muss der Gemeinde gemeldet werden.",
             "liste": []
           }
         ],
@@ -1203,7 +1203,7 @@ window.ADERA_CONTENT = {
           },
           {
             "frage": "Mein Elektroboiler ist defekt. Darf ich ihn ersetzen?",
-            "antwort": "Ein zentraler Elektroboiler darf in Wohnbauten im Aargau nicht mehr durch einen gleichen ersetzt werden. Möglich sind zum Beispiel ein Wärmepumpenboiler oder die Erwärmung über die Heizung. Der Ersatz muss der Gemeinde gemeldet werden. Wir zeigen Ihnen, was in Ihrem Haus passt."
+            "antwort": "Ja, aber in Wohnbauten im Aargau nicht mehr durch einen Boiler, der nur elektrisch heizt. Möglich sind zum Beispiel ein Wärmepumpenboiler oder die Erwärmung über die Heizung. Ein einzelner Wohnungsboiler in einem Mehrfamilienhaus darf nur ausnahmsweise wieder elektrisch ersetzt werden. Der Ersatz muss der Gemeinde gemeldet werden. Wir zeigen Ihnen, was in Ihrem Haus passt."
           },
           {
             "frage": "Reparieren Sie auch tropfende Armaturen und Spülkästen?",
@@ -1216,7 +1216,7 @@ window.ADERA_CONTENT = {
           "sanitaer"
         ],
         "knopf": {
-          "text": "Störung melden oder Wartung anfragen",
+          "text": "Störung melden",
           "ziel": "#kontakt",
           "art": "stoerung"
         }
@@ -1716,7 +1716,7 @@ window.ADERA_CONTENT = {
         "typ": "leistung",
         "aktiv": true,
         "titel": "Ankauf",
-        "untertitel": "Wir kaufen Grundstücke, Einfamilienhäuser und Mehrfamilienhäuser im Aargau, auch mit Sanierungsbedarf.",
+        "untertitel": "Für Eigentümer, die ein Grundstück oder eine Liegenschaft verkaufen möchten.",
         "kurz": "Grundstück, Einfamilienhaus oder Mehrfamilienhaus verkaufen? Wir kaufen im Aargau, auch Liegenschaften mit Sanierungsbedarf, und prüfen jedes Angebot.",
         "bild": "assets/wuerenlingen-bau/01-aushub.webp",
         "alt": "Ausgehobene Baugrube in Würenlingen an einem sonnigen Tag, oben links ein gelber Raupenbagger, hinter dem Bauzaun Nachbarhäuser",
@@ -1834,7 +1834,7 @@ window.ADERA_CONTENT = {
         "typ": "leistung",
         "aktiv": true,
         "titel": "Projektentwicklung",
-        "untertitel": "Was auf einem Grundstück gebaut werden darf und ob sich ein Projekt lohnt.",
+        "untertitel": "Vom Grundstück bis zum Verkauf.",
         "kurz": "Wir klären, was auf einem Grundstück gebaut werden darf, rechnen durch, ob sich ein Projekt lohnt, und führen es durch Bewilligung und Bau.",
         "bild": "assets/wuerenlingen-bau/05-geruest.webp",
         "alt": "Rohbau des Mehrfamilienhauses in Würenlingen mit Gerüst unter bedecktem Himmel. Die Wände sind aus Beton und Backstein, die Fensteröffnungen noch leer.",
@@ -1939,7 +1939,7 @@ window.ADERA_CONTENT = {
         "knopf": {
           "text": "Grundstück prüfen lassen",
           "ziel": "#kontakt",
-          "art": "anfrage"
+          "art": "grundstueck"
         }
       },
       {
@@ -1947,7 +1947,7 @@ window.ADERA_CONTENT = {
         "typ": "leistung",
         "aktiv": true,
         "titel": "Umbau und Sanierung",
-        "untertitel": "Ältere Häuser und Wohnungen umbauen, von der einzelnen Wohnung bis zum ganzen Mehrfamilienhaus.",
+        "untertitel": "Zuerst den Zustand klären, dann planen und bauen.",
         "kurz": "Wir bauen ältere Häuser und Wohnungen um, von der einzelnen Wohnung bis zum ganzen Mehrfamilienhaus: Zustand, Schadstoffe, Energie, Bewilligung und Bau.",
         "bild": "assets/wuerenlingen-bau/06-innenausbau.webp",
         "alt": "Wohnraum im Innenausbau mit weissen Wänden, Aussparungen für Leuchten in der Decke und einer grossen Schiebetür zum Balkon, draussen steht noch das Gerüst. Neubau in Würenlingen.",
@@ -2057,7 +2057,7 @@ window.ADERA_CONTENT = {
         "typ": "leistung",
         "aktiv": true,
         "titel": "Verkauf",
-        "untertitel": "Wohnungen und Häuser, mit vollständigen Unterlagen zu jedem Objekt.",
+        "untertitel": "Kauf ab Plan oder nach Fertigstellung.",
         "kurz": "Wir verkaufen Wohnungen und Häuser im Aargau, mit vollständigen Unterlagen zu jedem Objekt. Was beim Kauf ab Plan und bei der Finanzierung wichtig ist.",
         "bild": "assets/img/wuerenlingen-kueche-900.jpg",
         "alt": "Küche mit dunkelgrauen Fronten, Hochschränken in Eiche, Kochinsel mit Natursteinabdeckung und Eichenparkett, Mehrfamilienhaus Würenlingen",
@@ -2166,7 +2166,7 @@ window.ADERA_CONTENT = {
         "typ": "leistung",
         "aktiv": true,
         "titel": "Vermietung",
-        "untertitel": "Erstvermietung von Neubauten und Vermietung bestehender Wohnungen.",
+        "untertitel": "Von der Ausschreibung bis zur Übergabe der Wohnung.",
         "kurz": "Wir übernehmen die Erstvermietung von Neubauten und vermieten bestehende Wohnungen im Aargau. So bewerben Sie sich, das gilt bei der Mietkaution.",
         "bild": "assets/img/klingnau-zimmer-900.jpg",
         "alt": "Leeres Zimmer mit Eichenparkett und weissen Wänden, im Fenster der Kirchturm von Klingnau",
@@ -2280,7 +2280,7 @@ window.ADERA_CONTENT = {
         "typ": "leistung",
         "aktiv": true,
         "titel": "Bewertung",
-        "untertitel": "Was Ihre Liegenschaft wert ist, und wie wir darauf kommen.",
+        "untertitel": "Wir sagen Ihnen, was Ihre Liegenschaft hergibt, auch wenn es nicht die erhoffte Antwort ist.",
         "kurz": "Was ist Ihre Liegenschaft wert? Wir schätzen den Wert von Häusern, Wohnungen und Grundstücken ein und zeigen Ihnen, wie wir darauf kommen.",
         "bild": "assets/img/klingnau-dachterrasse-900.jpg",
         "alt": "Dachterrasse mit grossen Platten und Geländer, Blick über das Dorf mit dem Kirchturm auf die Hügel",
@@ -2386,8 +2386,8 @@ window.ADERA_CONTENT = {
         "typ": "referenz",
         "aktiv": true,
         "titel": "Mehrfamilienhaus in Würenlingen",
-        "untertitel": "Eigenes Bauprojekt. Ab der Bodenplatte in 12 Monaten gebaut, fertig 2024 und verkauft.",
-        "kurz": "Mehrfamilienhaus in Würenlingen mit verglastem Treppenhaus. Eigenes Bauprojekt, gebaut in 12 Monaten ab Bodenplatte, fertig 2024 und verkauft.",
+        "untertitel": "Eigenes Bauprojekt, fertig 2024 und verkauft.",
+        "kurz": "Mehrfamilienhaus in Würenlingen mit verglastem Treppenhaus, gebaut in 12 Monaten ab Bodenplatte. Der Bau in Fotos, vom Aushub bis zum fertigen Haus.",
         "bild": "assets/wuerenlingen-bau/07-fertig.webp",
         "alt": "Das fertige Mehrfamilienhaus in Würenlingen mit weissem Verputz und einem verglasten Treppenhaus über alle Geschosse, unter blauem Himmel mit Wolken.",
         "hinweis": "Foto",
@@ -2534,8 +2534,8 @@ window.ADERA_CONTENT = {
         "typ": "referenz",
         "aktiv": true,
         "titel": "Reihenhäuser in Klingnau",
-        "untertitel": "Eigenes Bauprojekt. Fertig 2026 und verkauft.",
-        "kurz": "Reihenhäuser in Klingnau, fertig 2026 und verkauft. Der Bau im Zeitraffer der Baustellenkamera, vom Aushub im Dezember 2024 bis März 2026.",
+        "untertitel": "Eigenes Bauprojekt, fertig 2026 und verkauft.",
+        "kurz": "Reihenhäuser in Klingnau. Der Bau im Zeitraffer der Baustellenkamera, vom Aushub im Dezember 2024 bis März 2026.",
         "bild": "assets/img/klingnau-gartenseite-900.jpg",
         "alt": "Gartenseite der Reihenhäuser in Klingnau mit hellen Fassaden, grossen Fenstern, Sitzplätzen aus Platten und dunklen Sichtschutzwänden. Vorne frische Erde für den Garten.",
         "hinweis": "Foto",

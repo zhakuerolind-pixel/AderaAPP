@@ -98,8 +98,11 @@
     var th = t(k.thema) || thema, art = artVon(s);
     /* Haustechnik: Störung, Wartung und Schnupperlehre öffnen das Formular als Blatt (data-ht-formular, wenn es das gibt) */
     var blatt = T.key === 'haustechnik' && /^(stoerung|wartung|schnupperlehre)$/.test(art) ? ' data-ht-formular="' + art + '"' : '';
+    /* Haustechnik, Störung: daneben «Wartung anmelden» wie im Störungsdienst-Band der Firmenseite (band.wartung) */
+    var wt = T.key === 'haustechnik' && art === 'stoerung' && T.co.band ? t(T.co.band.wartung) : '';
     return '<div class="btns"><a class="btn" href="' + T.esc(href) + '"' + (th ? ' data-thema="' + T.esc(th) + '"' : '') + (art ? ' data-art="' + art + '"' : '') + blatt + '>' +
       T.esc(t(k.text) || 'Anfrage stellen') + T.icon('arrow') + '</a>' +
+      (wt ? '<button class="btn btn--ghost" type="button" data-ht-formular="wartung">' + T.icon('service') + T.esc(wt) + '</button>' : '') +
       '<a class="btn btn--ghost" href="' + T.telHref(f.telefon) + '">' + T.icon('phone') + T.esc(f.telefon) + '</a></div>';
   }
   function fakten(s) { return objs(s.fakten).filter(function (x) { return t(x.name) && t(x.wert); }); }
@@ -504,9 +507,13 @@
   }
   /* Thema im Formular wie bei «Anfrage stellen» auf der Firmenseite */
   function themaWaehlen(thema) {
+    if (!thema) return;
     var sel = D.getElementById('f-thema');
-    if (!sel || !thema) return;
-    if ([].some.call(sel.options, function (o) { return o.value === thema; })) sel.value = thema;
+    if (sel && [].some.call(sel.options, function (o) { return o.value === thema; })) sel.value = thema;
+    /* Haustechnik: Gewerke als Kästchen im Formular (kf-thema) */
+    [].forEach.call(D.querySelectorAll('#app input[name="kf-thema"]'), function (b) {
+      if (b.value === thema && !b.checked) { b.checked = true; b.dispatchEvent(new Event('change', { bubbles: true })); }
+    });
   }
 
   /* Übergang (View Transitions): das Foto der Karte wird zum grossen Foto der Unterseite (pageswap in site.js) und
