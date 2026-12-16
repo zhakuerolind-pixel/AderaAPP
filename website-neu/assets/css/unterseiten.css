@@ -15,6 +15,20 @@
 @media (min-width: 1001px) {
   .ftr__grid:has(> .ftr__seiten) { grid-template-columns: minmax(0, 1.2fr) repeat(auto-fit, minmax(150px, 1fr)); }
 }
+/* Fuss als Plankopf (Haustechnik «fh», Zellen mit 1 px Fuge): zweispaltig bleibt keine Zelle leer */
+@media (min-width: 601px) and (max-width: 1000px) {
+  .ftr--ht .fh:has(> .ftr__seiten) > div:last-child:nth-child(even) { grid-column: 1 / -1; }
+  .ftr--ht .fh--pdf:has(> .ftr__seiten) > div:last-child:nth-child(odd) { grid-column: auto; }
+}
+/* Fuss als Plankopf (Immobilien «fim»): die Unterseiten in einer zweiten Zeile unter Firma, Kontakt und Inhalt */
+@media (min-width: 601px) {
+  [data-page="immobilien"] .fim__kopf:has(> .ftr__seiten) > .fim__zelle:nth-child(n+4) { border-top: 1px solid var(--line-2); }
+  [data-page="immobilien"] .fim__kopf:has(> .ftr__seiten) > .fim__zelle:nth-child(4) { border-left: 0; }
+  [data-page="immobilien"] .fim__kopf:has(> .ftr__seiten) > .fim__zelle:last-child:nth-child(4) { grid-column: 1 / -1; }
+}
+@media (min-width: 1001px) {
+  [data-page="immobilien"] .fim__kopf:has(> .ftr__seiten) > .fim__zelle:last-child:nth-child(5) { grid-column: span 2; }
+}
 
 /* ---------- Handy-Menü: «Mehr dazu» unter den Punkten ---------- */
 .mnav__seiten { flex: none; margin: 26px 0 0; }

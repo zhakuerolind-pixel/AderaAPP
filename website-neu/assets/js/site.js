@@ -6930,12 +6930,13 @@
   }
   function mehrKarte(co, x) { return mehrLink(co, seiteZuKarte(co, x), x && x.titel); }
   function mehrProjekt(co, name) { return mehrLink(co, seiteZuProjekt(co, name), name); }
-  /* Fuss: eingeschaltete Unterseiten als eigene Spalten (Angebot, Referenzen, Gebiete) */
-  function fussSeiten(key, co) {
+  /* Fuss: eingeschaltete Unterseiten als eigene Spalten (Angebot, Referenzen, Gebiete); zelle = Klasse der Spalte im
+     Fuss der Firma (z.B. «fim__zelle» im Fuss der Immobilien) */
+  function fussSeiten(key, co, zelle) {
     var an = seitenVon(co).filter(seiteAn);
     return [['leistung', 'Angebot'], ['referenz', 'Referenzen'], ['gebiet', 'Gebiete']].map(function (g) {
       var l = an.filter(function (s) { return (s.typ || 'leistung') === g[0]; });
-      return l.length ? '<div class="ftr__seiten"><h2 class="ftr__titel">' + g[1] + '</h2><ul class="ftr__links">' + l.map(function (s) {
+      return l.length ? '<div class="ftr__seiten' + (zelle ? ' ' + zelle : '') + '"><h2 class="ftr__titel">' + g[1] + '</h2><ul class="ftr__links">' + l.map(function (s) {
         return '<li><a href="' + esc(seiteHref(key, s.slug)) + '" data-us-seite="' + esc(s.slug) + '">' + esc(s.titel || s.slug) + '</a></li>';
       }).join('') + '</ul></div>' : '';
     }).join('');
