@@ -366,17 +366,17 @@ window.ADERA_CONTENT = {
         {
           "fall": "immer",
           "titel": "Meldepflicht",
-          "text": "Der Ersatz eines Wärmeerzeugers ist meldepflichtig (§ 7a EnergieG). Die Meldung mit dem Nachweis EN-103-AG geht vor Baubeginn an die Gemeinde, über die Plattform EVEN (energievollzug.ch/ag)."
+          "text": "Der Ersatz eines Wärmeerzeugers ist meldepflichtig. Die Meldung mit dem Nachweis EN-103-AG geht vor Baubeginn an die Gemeinde, über die Plattform EVEN (energievollzug.ch/ag)."
         },
         {
           "fall": "erneuerbar",
           "titel": "Wärmepumpe, Holz oder Wärmenetz",
-          "text": "Damit sind die Anforderungen beim Ersatz ohne weitere Auflagen erfüllt. Beim Wärmenetz müssen mindestens 70 % der Wärme ohne fossile Brennstoffe erzeugt werden."
+          "text": "Damit sind die Anforderungen beim Ersatz in der Regel ohne weitere Auflagen erfüllt. Beim Wärmenetz kommt es auf den Anteil erneuerbarer Wärme an. Auskunft gibt der Betreiber."
         },
         {
           "fall": "luft",
           "titel": "Luft-Wasser-Wärmepumpe",
-          "text": "In der Bauzone ohne Schutzstatus genügt ein Meldeverfahren. Nötig sind ein Lärmschutznachweis und die vorgeschriebenen Abstände (§ 49b BauV). Erhebt die Gemeinde innert 30 Tagen keine Einwände, kann mit dem Bau begonnen werden."
+          "text": "In der Bauzone ohne Schutzstatus genügt ein Meldeverfahren. Nötig sind ein Lärmschutznachweis und die vorgeschriebenen Abstände. Erhebt die Gemeinde innert 30 Tagen keine Einwände, kann mit dem Bau begonnen werden."
         },
         {
           "fall": "sonde",
@@ -386,12 +386,12 @@ window.ADERA_CONTENT = {
         {
           "fall": "kaeltemittel",
           "titel": "Kältemittel",
-          "text": "Ab dem 1. Januar 2027 sind bei kleineren Standardanlagen nur noch natürliche Kältemittel zugelassen, zuerst bei Splitgeräten sowie kleinen und mittleren aussen aufgestellten Anlagen. Für innen aufgestellte Anlagen gilt das ab dem 1. Januar 2029."
+          "text": "Ab 2027 schränkt der Bund synthetische Kältemittel in neuen Wärmepumpen weiter ein. Geräte mit natürlichem Kältemittel, zum Beispiel Propan, sind davon nicht betroffen."
         },
         {
           "fall": "fossil",
           "titel": "Wieder Öl oder Gas",
-          "text": "Das ist nur mit einem Kostennachweis möglich: Er vergleicht die Jahreskosten (Energie, Betrieb und Investition) mit einem Faktor von 1.1. Bei Wohnbauten müssen dann zusätzlich 10 % des Energieverbrauchs eingespart oder erneuerbar gedeckt werden, zum Beispiel mit Minergie, GEAK Klasse D oder einer Standardlösung. Für Härtefälle sind Ausnahmen möglich."
+          "text": "Das ist nur mit einem vereinfachten Kostennachweis möglich: Die Öl- oder Gasheizung muss günstiger sein als eine erneuerbare Heizung. In Wohnbauten müssen dann zusätzlich 10 % des Energieverbrauchs eingespart oder erneuerbar gedeckt werden, zum Beispiel mit einer Standardlösung. Das entfällt bei Minergie-Gebäuden und ab GEAK-Klasse D. Für Härtefälle sind Ausnahmen möglich."
         },
         {
           "fall": "elektro",
@@ -401,7 +401,7 @@ window.ADERA_CONTENT = {
         {
           "fall": "warmwasser",
           "titel": "Elektroboiler",
-          "text": "Auch der Ersatz eines Elektroboilers ist meldepflichtig. In Wohnbauten darf das Warmwasser danach nicht mehr nur direkt elektrisch erwärmt werden: in der Heizperiode mit der Heizung oder zu mindestens 50 % mit erneuerbarer Energie oder Abwärme."
+          "text": "Auch der Ersatz eines zentralen Elektroboilers ist meldepflichtig. In Wohnbauten darf das Warmwasser danach nicht mehr nur direkt elektrisch erwärmt werden: in der Heizperiode mit der Heizung oder zu mindestens 50 % mit erneuerbarer Energie oder Abwärme."
         }
       ]
     },
