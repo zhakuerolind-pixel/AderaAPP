@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<title>Adera Partner GmbH – So planen wir (Reel)</title>
+<!-- Planblatt H-01 wie auf der Website: Markup aus daten/plan-h-01.js (werkzeuge/social/holen.js), Gestaltung aus gestaltung.css (.pz) -->
+<link rel="stylesheet" href="../../../website-neu/assets/css/gestaltung.css">
+<link rel="stylesheet" href="../basis.css">
+<style>
+  /* Zeichentisch: feines Raster, wandert mit der Kamera */
+  .raster { position: absolute; inset: 0; background-color: #f3f6f8;
+    background-image: linear-gradient(#e2e8ec 1px, transparent 1px), linear-gradient(90deg, #e2e8ec 1px, transparent 1px); }
+  .buehne.pzb { position: absolute; inset: 0; padding: 0; display: block; }
+  .buehne .pz { position: absolute; left: 0; top: 0; width: 1080px; height: 1920px; visibility: visible; opacity: 1; overflow: hidden; }
+  .buehne .pz * { transition: none !important; }
+  .buehne .pz .papier { stroke: #c9d1d6; }
+  /* Kopf: weisse Fläche mit Titel und der Zeile zum Ausschnitt */
+  .kopfgrund { position: absolute; left: 0; right: 0; top: 0; height: 626px; z-index: 30;
+    background: linear-gradient(#fff 0, #fff 560px, rgba(255, 255, 255, 0) 626px); }
+  .kopf { position: absolute; z-index: 31; left: 72px; right: 150px; top: 262px; }
+  /* gestaltung.css hat eine eigene .kicker (Schrift der Website): hier Arial wie in allen Beiträgen */
+  .kopf .kicker { font-family: Arial, "Liberation Sans", Helvetica, sans-serif; line-height: 1.2; margin: 0; }
+  .kopf .titel { margin-top: 20px; }
+  .zeilen { position: absolute; z-index: 31; left: 72px; right: 150px; top: 444px; height: 100px; }
+  .zeile { position: absolute; left: 0; right: 0; top: 0; display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: 20px; opacity: 0; }
+  .zeile b { grid-row: span 2; align-self: start; margin-top: 7px; padding: 5px 9px 4px; border: 2.5px solid #009ee3; color: #00729b;
+    font-size: 26px; font-weight: 700; letter-spacing: .06em; line-height: 1; }
+  .zeile strong { font-size: 44px; line-height: 1.12; font-weight: 700; letter-spacing: -.01em; color: #2b2f33; }
+  .zeile span { font-size: 31px; line-height: 1.3; color: #5d6870; }
+</style>
+</head>
+<body>
+<script>window.BEITRAG = { firma: 'partner', format: 'reel', dauer: 15, stand: 12.9 };</script>
+<script src="../basis.js"></script>
+<script src="daten/plan-h-01.js"></script>
+<script>
+(function () {
+  var A = ADERA, el = A.el, BW = 1080, BH = 1920;
+  var klemm = A.klemm, anteil = A.anteil, inOut = A.inOut, mix = A.mix;
+
+  /* ---------- Bühne: Raster, Planblatt, Kopf ---------- */
+  var raster = el('div', { class: 'raster' });
+  var buehne = el('div', { class: 'pzb buehne' });
+  buehne.innerHTML = window.PLANBLATT;
+  document.body.appendChild(raster);
+  document.body.appendChild(buehne);
+  var svg = buehne.querySelector('svg.pz');
+  svg.removeAttribute('role'); svg.removeAttribute('aria-label');
+  svg.setAttribute('width', BW); svg.setAttribute('height', BH);
+  svg.setAttribute('preserveAspectRatio', 'xMidYMid slice');
+
+  document.body.appendChild(el('div', { class: 'kopfgrund' }));
+  var kopf = el('div', { class: 'kopf' }, [
+    el('div', { class: 'kicker' }, 'Planung'),
+    A.woerter(el('div', { class: 'titel' }), 'So planen wir.')
+  ]);
+  document.body.appendChild(kopf);
+  var kicker = kopf.children[0], titel = kopf.children[1];
+
+  /* Zeilen zum Ausschnitt: von, bis (s), Nummer, Titel, Text */
+  var ZEILEN = [
+    [0.9, 6.05, '01', 'Prinzipschema Heizung', 'Wärmepumpe, Puffer, Wassererwärmer'],
+    [6.05, 7.6, '02', 'Detail Wohnungsverteiler', 'Wärmezähler, Verteiler, Heizkreise'],
+    [7.95, 9.45, '03', 'Plankopf', 'Planart, Massstab, Datum und Nummer'],
+    [9.45, 11.1, '04', 'Legende', 'Farbe und Linie für jedes Medium'],
+    [11.1, 99, '05', 'Heizungsschema H-01', 'Wir planen Heizung, Lüftung und Sanitär.']
+  ];
+  var zeilenBox = el('div', { class: 'zeilen' });
+  document.body.appendChild(zeilenBox);
+  var zeilen = ZEILEN.map(function (z) {
+    var d = el('div', { class: 'zeile' }, [el('b', null, z[2]), el('strong', null, z[3]), el('span', null, z[4])]);
+    zeilenBox.appendChild(d);
+    return d;
+  });
+  A.hinweis('Zeichnung: Beispielprojekt', { unten: 430 });
+  var abspann = A.abspann({ zeile: 'Planung Heizung, Lüftung, Sanitär' });
+
+  /* ---------- Teile des Plans: jede Linie zeichnet sich, Texte und Flächen blenden ein ---------- */
+  /* Gruppen und gestrichelte Leitungen der Website (Klassen f und s) sind dort zuerst unsichtbar: hier steuert jedes Teil selbst */
+  [].forEach.call(svg.querySelectorAll('g'), function (g) { g.style.opacity = '1'; });
+  var logo = svg.querySelector('svg.logo');
+  var messer = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+  svg.appendChild(messer);
+  /* längster Teilweg: Chrome beginnt das Strichmuster bei jedem Teilweg neu, alle Teilwege zeichnen sich gleichzeitig */
+  function laengster(e) {
+    if (e.tagName !== 'path') return e.getTotalLength();
+    var teile = (e.getAttribute('d') || '').split(/(?=[Mm])/), max = 0;
+    teile.forEach(function (d) { if (!d.trim()) return; messer.setAttribute('d', d); max = Math.max(max, messer.getTotalLength()); });
+    return max;
+  }
+  function muster(cs) {
+    var m = String(cs.strokeDasharray || 'none');
+    if (m === 'none') return null;
+    var z = m.split(/[\s,]+/).map(parseFloat).filter(function (v) { return v >= 0; });
+    if (!z.length || z.every(function (v) { return !v; })) return null;
+    return z.length % 2 ? z.concat(z) : z;
+  }
+  var teile = [];
+  var alle = [].slice.call(svg.querySelectorAll('path, circle, rect, text, polygon, line, polyline, ellipse')).filter(function (e) {
+    return e !== messer && !(logo && logo.contains(e));
+  });
+  alle.forEach(function (e) {
+    e.removeAttribute('pathLength');
+    var cs = getComputedStyle(e), bb = e.getBBox(), t = { e: e, bb: bb };
+    if (e.tagName === 'text') t.art = 'text';
+    else {
+      var strich = cs.stroke !== 'none' && parseFloat(cs.strokeWidth) > 0 && parseFloat(cs.strokeOpacity) > 0;
+      var fuell = cs.fill !== 'none' && parseFloat(cs.fillOpacity) > 0;
+      if (strich) {
+        t.art = 'strich';
+        t.L = laengster(e);
+        /* Klasse z: auf der Website mit pathLength gezeichnet, fertig ausgezogen */
+        t.m = e.classList.contains('z') ? null : muster(cs);
+        t.mText = t.m ? cs.strokeDasharray : 'none';
+        t.fuell = fuell && !e.classList.contains('papier');
+        var p0 = e.getPointAtLength ? e.getPointAtLength(0) : { x: bb.x, y: bb.y };
+        t.x0 = p0.x;
+      } else t.art = 'flaeche';
+    }
+    teile.push(t);
+  });
+  if (logo) teile.push({ e: logo, art: 'bild', bb: { x: +logo.getAttribute('x'), y: +logo.getAttribute('y'), width: +logo.getAttribute('width'), height: +logo.getAttribute('height') } });
+  svg.removeChild(messer);
+
+  /* Zeitplan: Rahmen und Zonen zuerst, dann das Schema von links nach rechts (die Kamera fährt mit), dann unten:
+     Einstellwerte, Komponentenliste, Plankopf und Legende jeweils von oben nach unten */
+  var SCHEMA = [0.25, 4.95];
+  teile.forEach(function (t) {
+    var bb = t.bb, cx = bb.x + bb.width / 2, cy = bb.y + bb.height / 2, e = t.e;
+    var rand = bb.x + bb.width < 13.5 || bb.x > 826.5 || bb.y + bb.height < 13.5 || bb.y > 580.5;
+    var ganz = bb.width > 800 && bb.height > 560;
+    if (e.classList && e.classList.contains('papier')) { t.t0 = -1; t.d = 0.01; return; }
+    if (ganz || rand) {
+      /* Blattrand, Zonenraster und Zonennamen */
+      t.t0 = t.art === 'text' ? 0.5 + (cx / 840) * 0.4 : (e.classList.contains('rahmen') ? 0 : 0.35);
+      t.d = t.art === 'text' ? 0.3 : (e.classList.contains('rahmen') ? 1.15 : 0.7);
+      return;
+    }
+    var x = t.art === 'strich' && t.x0 != null ? t.x0 : bb.x;
+    if (cy < 405) {
+      t.t0 = mix(SCHEMA[0], SCHEMA[1], klemm((x - 13) / 814));
+      t.d = t.art === 'strich' ? Math.min(2.4, Math.max(0.22, t.L / 240)) : 0.32;
+      return;
+    }
+    var y = t.art === 'text' ? bb.y + bb.height * 0.6 : bb.y, v = klemm((y - 410) / 171);
+    if (cx >= 575) t.t0 = mix(6.4, 7.6, v);
+    else if (cx >= 245) t.t0 = mix(7.15, 8.45, v);
+    else t.t0 = mix(7.95, 10.15, v);
+    t.d = t.art === 'strich' ? Math.min(0.9, Math.max(0.16, t.L / 380)) : (t.art === 'bild' ? 0.55 : 0.3);
+  });
+
+  /* sichtbares Stück eines gestrichelten Wegs: Muster bis zur Länge v, dann Lücke */
+  function musterBis(m, v, L) {
+    var out = [], s = 0, i = 0;
+    while (i < 4000) {
+      var seg = m[i % m.length];
+      if (i % 2 === 0) {
+        var d = Math.min(seg, v - s);
+        out.push(Math.max(0, d)); s += d;
+        if (s >= v - 1e-6) { out.push(L + 10); break; }
+      } else {
+        s += seg;
+        if (s >= v - 1e-6) { out.push(L + 10); break; }
+        out.push(seg);
+      }
+      i++;
+    }
+    return out.map(function (z) { return Math.round(z * 1000) / 1000; }).join(' ');
+  }
+  function teilZeigen(t, s) {
+    var p = klemm((s - t.t0) / t.d), e = t.e, st = e.style;
+    if (t.zuletzt === p) return;
+    t.zuletzt = p;
+    if (t.art !== 'strich') { st.opacity = A.weich(p).toFixed(3); return; }
+    if (p <= 0) { st.opacity = '0'; return; }
+    st.opacity = '1';
+    if (p >= 1) {
+      st.strokeDasharray = t.mText;
+      if (t.fuell) st.fillOpacity = '1';
+      return;
+    }
+    var v = A.aus(p) * t.L;
+    st.strokeDasharray = t.m ? musterBis(t.m, v, t.L) : (v.toFixed(2) + ' ' + (t.L + 10).toFixed(2));
+    if (t.fuell) st.fillOpacity = klemm((p - 0.55) / 0.45).toFixed(3);
+  }
+
+  /* ---------- Kamera: Punkt (x, y) des Blatts bei (540, ay) im Bild, z Bildpunkte je mm ----------
+     Flüge mit der Formel von van Wijk und Nuij (wie d3.interpolateZoom): beim weiten Weg kurz zurück und wieder hinein */
+  var KAM = [
+    { t: 0, x: 196, y: 150, z: 3.3, ay: 1060 },
+    { t: 1.25, x: 200, y: 212, z: 2.8, ay: 1066 },
+    { t: 5.25, x: 640, y: 212, z: 2.8, ay: 1066, gerade: true, weich: true },
+    { t: 6.2, x: 758.5, y: 176.5, z: 6.9, ay: 1060 },
+    { t: 7.3, x: 758.5, y: 176.5, z: 7.25, ay: 1060 },
+    { t: 8.5, x: 127, y: 495.5, z: 4.2, ay: 1060 },
+    { t: 11.0, x: 127, y: 495.5, z: 4.35, ay: 1060 },
+    { t: 12.2, x: 420, y: 297, z: 1.2, ay: 1060 },
+    { t: 13.6, x: 420, y: 297, z: 1.235, ay: 1060, gerade: true }
+  ];
+  function flug(a, b, u) {
+    var rho = Math.SQRT2, w0 = BW / a.z, w1 = BW / b.z, dx = b.x - a.x, dy = b.y - a.y, d2 = dx * dx + dy * dy, i, S;
+    if (b.gerade || d2 < 1e-6) {
+      var k = Math.log(w1 / w0);
+      return { x: a.x + dx * u, y: a.y + dy * u, w: w0 * Math.exp(k * u) };
+    }
+    var d1 = Math.sqrt(d2), b0 = (w1 * w1 - w0 * w0 + rho * rho * rho * rho * d2) / (2 * w0 * rho * rho * d1),
+      b1 = (w1 * w1 - w0 * w0 - rho * rho * rho * rho * d2) / (2 * w1 * rho * rho * d1),
+      r0 = Math.log(Math.sqrt(b0 * b0 + 1) - b0), r1 = Math.log(Math.sqrt(b1 * b1 + 1) - b1);
+    S = (r1 - r0) / rho;
+    var s = u * S, co = Math.cosh(r0), q = w0 / (rho * rho) * (co * Math.tanh(rho * s + r0) - Math.sinh(r0));
+    return { x: a.x + q * dx / d1, y: a.y + q * dy / d1, w: w0 * co / Math.cosh(rho * s + r0) };
+  }
+  function kamera(s) {
+    if (s <= KAM[0].t) return { x: KAM[0].x, y: KAM[0].y, z: KAM[0].z, ay: KAM[0].ay };
+    for (var i = 0; i < KAM.length - 1; i++) {
+      var a = KAM[i], b = KAM[i + 1];
+      if (s < b.t) {
+        var v = (s - a.t) / (b.t - a.t), u = b.weich ? A.weich(v) : inOut(v), f = flug(a, b, u);
+        return { x: f.x, y: f.y, z: BW / f.w, ay: mix(a.ay, b.ay, u) };
+      }
+    }
+    var l = KAM[KAM.length - 1];
+    return { x: l.x, y: l.y, z: l.z, ay: l.ay };
+  }
+
+  function render(s) {
+    /* Kopf */
+    A.hoch(kicker, anteil(s, 0, 0.45), 30);
+    A.worteZeigen(titel, anteil(s, 0.08, 1.1));
+    ZEILEN.forEach(function (z, i) {
+      var rein = anteil(s, z[0], z[0] + 0.45), raus = anteil(s, z[1] - 0.3, z[1]), d = zeilen[i];
+      d.style.opacity = (A.aus(rein) * (1 - raus)).toFixed(3);
+      d.style.transform = 'translateY(' + ((1 - A.aus(rein)) * 34 - A.weich(raus) * 26).toFixed(1) + 'px)';
+    });
+    /* Kamera */
+    var k = kamera(s), x0 = k.x - 540 / k.z, y0 = k.y - k.ay / k.z;
+    svg.setAttribute('viewBox', x0.toFixed(3) + ' ' + y0.toFixed(3) + ' ' + (BW / k.z).toFixed(3) + ' ' + (BH / k.z).toFixed(3));
+    var g = 10 * k.z;
+    raster.style.backgroundSize = g.toFixed(2) + 'px ' + g.toFixed(2) + 'px';
+    raster.style.backgroundPosition = (-x0 * k.z).toFixed(2) + 'px ' + (-y0 * k.z).toFixed(2) + 'px';
+    /* Plan */
+    for (var i = 0; i < teile.length; i++) teilZeigen(teile[i], s);
+    abspann.setzen(anteil(s, 13.2, 14.6));
+  }
+  A.start(render, [A.firma.logo]);
+})();
+</script>
+</body>
+</html>

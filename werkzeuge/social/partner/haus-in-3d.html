@@ -1,0 +1,266 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<title>Adera Partner GmbH – Haus in 3D (Reel)</title>
+<link rel="stylesheet" href="../basis.css">
+<style>
+  .modell { position: absolute; left: 0; top: 0; width: 1080px; height: 1920px; z-index: 0; }
+  .modell canvas { display: block; width: 100%; height: 100%; }
+  .kopf { position: absolute; z-index: 6; left: 72px; right: 150px; top: 262px; }
+  .kopf .kicker { margin: 0; }
+  .kopf .titel { margin-top: 22px; font-size: 72px; white-space: nowrap; }
+
+  /* Beschriftungen im Modell wie auf der Website (.db__marke), grösser für den Film */
+  .linien { position: absolute; z-index: 2; left: 0; top: 0; overflow: visible; }
+  .linien .leit { fill: none; stroke: #2b2f33; stroke-width: 1.8; }
+  .linien .punkt { fill: #2b2f33; stroke: #fff; stroke-width: 2.5; paint-order: stroke; }
+  .marke { position: absolute; z-index: 3; left: 0; top: 0; display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: 12px;
+    width: max-content; max-width: 330px; padding: 2px 12px 6px 9px; border-radius: 5px; background: rgba(255, 255, 255, .92); visibility: hidden; }
+  .marke b { font-size: 22px; line-height: 34px; font-weight: 700; letter-spacing: .05em; color: #00729b; }
+  .marke strong { display: block; font-size: 28px; line-height: 34px; font-weight: 700; color: #2b2f33; white-space: nowrap; }
+  .marke em { display: block; font-style: normal; font-size: 22px; line-height: 1.3; color: #5d6870; }
+
+  /* Stufe unten: Nummer mit Massstab, Titel, Satz oder Legende */
+  .unten { position: absolute; z-index: 5; left: 0; top: 1100px; width: 1080px; height: 820px;
+    background: linear-gradient(rgba(255, 255, 255, 0), #fff 96px); }
+  .karte { position: absolute; z-index: 6; left: 72px; right: 150px; top: 1202px; }
+  .karte .nr { display: flex; align-items: center; gap: 22px; font-size: 26px; font-weight: 700; letter-spacing: .06em; color: #00729b; }
+  .karte .nr span { color: #9aa3a9; font-weight: 400; }
+  .mass { display: flex; gap: 8px; }
+  .mass i { position: relative; width: 40px; height: 6px; background: #e2e8ec; overflow: hidden; }
+  .mass i::after { content: ""; position: absolute; inset: 0; background: #009ee3; transform-origin: 0 0; transform: scaleX(var(--f, 0)); }
+  .karte h3 { margin: 14px 0 0; font-size: 54px; line-height: 1.05; font-weight: 700; letter-spacing: -.02em; color: #2b2f33; }
+  .karte .satz { margin-top: 14px; font-size: 28px; line-height: 1.35; color: #4b555d; }
+  .karte ul { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px 24px; margin: 18px 0 0; padding: 0; list-style: none; }
+  .karte li { display: flex; align-items: center; gap: 12px; font-size: 25px; line-height: 30px; color: #4b555d; white-space: nowrap; }
+  .karte li b { color: #2b2f33; }
+  .l { flex: none; display: block; width: 44px; height: 0; border-top: 4px solid; }
+  .l--hvl { border-color: #e2001a; }
+  .l--hrl { height: 4px; border: 0; background: repeating-linear-gradient(90deg, #1d3fdc 0 10px, transparent 10px 14px); }
+  .l--fbh { height: 14px; border: 0; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 30 10'%3E%3ClinearGradient id='g'%3E%3Cstop offset='0' stop-color='%23e2001a'/%3E%3Cstop offset='1' stop-color='%231d3fdc'/%3E%3C/linearGradient%3E%3Cpath d='M1 9V1h5.6v8h5.6V1h5.6v8h5.6V1H29v8' fill='none' stroke='url(%23g)' stroke-width='1.6'/%3E%3C/svg%3E") center / 100% 100% no-repeat; }
+  .l--aul, .l--zul, .l--abl, .l--fol { height: 12px; border-top: 3px solid; border-bottom: 3px solid; }
+  .l--aul { border-color: #2fbf3b; background: rgba(47, 191, 59, .16); }
+  .l--zul { border-color: #e2001a; background: rgba(226, 0, 26, .12); }
+  .l--abl { border-color: #f0b400; background: rgba(240, 180, 0, .18); }
+  .l--fol { border-color: #1d3fdc; background: rgba(29, 63, 220, .12); }
+  .l--pwc { border-color: #00933a; }
+  .l--pwh, .l--pwhc { height: 4px; border: 0; background: repeating-linear-gradient(90deg, var(--c) 0 15px, transparent 15px 19px, var(--c) 19px 22px, transparent 22px 26px); }
+  .l--pwh { --c: #e2001a; } .l--pwhc { --c: #f08a00; }
+  .l--was { border-top-width: 7px; border-color: #8f4420; }
+</style>
+</head>
+<body>
+<script>window.BEITRAG = { firma: 'partner', format: 'reel', dauer: 15.6, stand: 12.9 };</script>
+<script src="../basis.js"></script>
+<script>
+/* Das Modell (assets/js/durchblick3d.js) zeichnet sonst mit requestAnimationFrame in seinem eigenen Takt. Für den Film
+   kommen seine Bildaufrufe in eine Warteschlange und laufen genau einmal pro Filmbild (render unten): so bestimmt die
+   Filmzeit die Stufe, und die Pulse in den Leitungen laufen pro Filmbild gleich weit. */
+(function () {
+  var echt = window.requestAnimationFrame.bind(window), q = [], nr = 0;
+  window.requestAnimationFrame = function (cb) { q.push(cb); return ++nr; };
+  window.cancelAnimationFrame = function () {};
+  window.MODELL_TAKT = {
+    echt: echt,
+    bild: function () { var cbs = q; q = []; var t = performance.now(); cbs.forEach(function (cb) { cb(t); }); return cbs.length; }
+  };
+  /* ?abspielen (Anschauen im Browser): dann arbeitet jedes echte Bild die Warteschlange ab */
+  if (/[?&]abspielen/.test(location.search)) (function pumpe() { window.MODELL_TAKT.bild(); echt(pumpe); })();
+})();
+</script>
+<script src="../../../website-neu/assets/js/durchblick3d.js"></script>
+<script>
+/* Haus in 3D: dasselbe Modell wie auf der Website (haustechnik.durchblick), in sechs Stufen: das Haus, durchleuchtet,
+   Heizung, Lüftung, Sanitär, alles zusammen. Beschriftungen wie auf der Website (DB_MARKEN in site.js, für den Film
+   die Auswahl fürs Handy), Legenden wie DB_LEG. */
+(function () {
+  var A = ADERA, el = A.el, sv = A.sv, TAKT = window.MODELL_TAKT;
+  var anteil = A.anteil, aus = A.aus, weich = A.weich, mix = A.mix;
+
+  var box = el('div', { class: 'modell' });
+  document.body.appendChild(box);
+  var linien = sv('svg', { class: 'linien', width: 1080, height: 1920, viewBox: '0 0 1080 1920' });
+  document.body.appendChild(linien);
+  document.body.appendChild(el('div', { class: 'unten' }));
+  var kopf = el('div', { class: 'kopf' }, [
+    el('div', { class: 'kicker' }, 'Haus in 3D'),
+    A.woerter(el('div', { class: 'titel' }), 'Ein Haus, durchleuchtet.')
+  ]);
+  document.body.appendChild(kopf);
+  var kicker = kopf.children[0], titel = kopf.children[1];
+
+  /* Stufen (Texte gekürzt aus haustechnik.durchblick.stufen) */
+  var STUFEN = [
+    { t: 'Das Haus', satz: 'Untergeschoss, Erdgeschoss, zwei Obergeschosse, Flachdach.' },
+    { t: 'Durchleuchtet', satz: 'Vom Technikraum führen Steigzonen durch alle Geschosse.' },
+    { t: 'Heizung', leg: [['hvl', 'HVL', 'Vorlauf'], ['hrl', 'HRL', 'Rücklauf'], ['fbh', 'FBH', 'Bodenheizung']] },
+    { t: 'Lüftung', leg: [['aul', 'AUL', 'Aussenluft'], ['zul', 'ZUL', 'Zuluft'], ['abl', 'ABL', 'Abluft'], ['fol', 'FOL', 'Fortluft']] },
+    { t: 'Sanitär', leg: [['pwc', 'PWC', 'Kaltwasser'], ['pwh', 'PWH', 'Warmwasser'], ['pwhc', 'PWH-C', 'Zirkulation'], ['was', 'WAS', 'Abwasser']] },
+    { t: 'Alles zusammen', satz: 'Heizung, Lüftung und Sanitär, aufeinander abgestimmt.' }
+  ];
+  var karten = STUFEN.map(function (st, i) {
+    var mass = el('span', { class: 'mass' }, STUFEN.map(function () { return el('i'); }));
+    var k = el('div', { class: 'karte' }, [
+      el('div', { class: 'nr' }, [el('div', null, ['0' + (i + 1), el('span', null, ' / 06')]), mass]),
+      el('h3', null, st.t),
+      st.leg ? el('ul', null, st.leg.map(function (l) { return el('li', null, [el('i', { class: 'l l--' + l[0] }), el('b', null, l[1]), l[2]]); }))
+        : el('div', { class: 'satz' }, st.satz)
+    ]);
+    document.body.appendChild(k);
+    return { el: k, mass: [].slice.call(mass.children) };
+  });
+
+  /* Beschriftungen im Modell: st Stufe (0 bis 5), a Anker im Modell (ohne die Höhenkoten der Website: dafür reicht
+     der Platz neben dem Haus im Hochformat nicht) */
+  var MARKEN = [
+    { st: 1, a: 'steig', t: 'Steigzone', e: 'durch alle Geschosse' }, { st: 1, a: 'technik', t: 'Technikraum', e: 'im Untergeschoss' },
+    { st: 2, a: 'wp', t: 'Wärmepumpe', e: 'Luft/Wasser, aussen' }, { st: 2, a: 'verteiler', t: 'Heizgruppen', e: 'Vorlauf und Rücklauf' },
+    { st: 2, a: 'fbh', t: 'Bodenheizung', e: 'ein Heizkreis je Raum' },
+    { st: 3, a: 'klg', t: 'Lüftungsgerät', e: 'mit Wärmerückgewinnung' }, { st: 3, a: 'zul', t: 'Zuluft', e: 'Wohn- und Schlafzimmer' },
+    { st: 3, a: 'fol', t: 'Fortluft', e: 'über Dach' },
+    { st: 4, a: 'wz', t: 'Wasserzähler', e: 'Hausanschluss' }, { st: 4, a: 'was', t: 'Fallleitung', e: 'Schmutzabwasser' },
+    { st: 4, a: 'ks', t: 'Kontrollschacht' }
+  ];
+  var proStufe = {};
+  var marken = MARKEN.map(function (m) {
+    proStufe[m.st] = (proStufe[m.st] || 0) + 1;
+    var e = el('div', { class: 'marke' }, [el('b', null, '0' + proStufe[m.st]), el('span', null, [el('strong', null, m.t), m.e ? el('em', null, m.e) : null])]);
+    var p = sv('path', { class: 'leit', pathLength: 1, 'stroke-dasharray': '1 2' }), c = sv('circle', { class: 'punkt', r: 4.5 });
+    document.body.appendChild(e); linien.appendChild(p); linien.appendChild(c);
+    return { m: m, el: e, p: p, c: c, o: 0, seite: 0, w: 0, h: 0, y: 0 };
+  });
+
+  var hinweis = A.hinweis('Modell: Beispiel, schematisch. Leitungsführung vereinfacht.', { unten: 422 });
+  var abspann = A.abspann({ zeile: 'Heizung, Lüftung, Sanitär: Planung und Montage' });
+
+  /* Modell: die Kamera stellt das Haus in die freie Fläche zwischen Titel und Stufe */
+  var ANK = {}, FREI = { l: 72, t: 452, r: 1008, b: 1168 }, DX = 56;
+  var api = window.AderaDurchblick && window.AderaDurchblick.start(box, {
+    stufe: 0.55, frei: function () { return FREI; },
+    onFrame: function (anker) { anker.forEach(function (a) { ANK[a.id] = a; }); }
+  });
+  if (!api) { window.fehler = 'Kein WebGL'; return; }
+
+  /* Ablauf: Filmzeit -> Stufe im Modell (0.55 Eintritt, 1 bis 6) */
+  var PLAN = [[0, 0.55], [0.9, 1], [2.0, 1], [3.2, 2], [4.4, 2], [5.4, 3], [6.8, 3], [7.8, 4], [9.2, 4], [10.2, 5], [11.6, 5], [12.6, 6], [99, 6]];
+  function stufe(t) {
+    for (var i = 0; i < PLAN.length - 1; i++) {
+      if (t < PLAN[i + 1][0]) { var u = anteil(t, PLAN[i][0], PLAN[i + 1][0]); return mix(PLAN[i][1], PLAN[i + 1][1], i === 0 ? aus(u) : weich(u)); }
+    }
+    return 6;
+  }
+
+  function sicht(m, s) {
+    var c = m.st + 1;
+    return weich(anteil(s, c - 0.34, c - 0.08)) * (1 - weich(anteil(s, c + 0.3, c + 0.46)));
+  }
+  function verstecken(M) { M.o = 0; M.seite = 0; M.el.style.visibility = 'hidden'; M.p.style.opacity = '0'; M.c.style.opacity = '0'; }
+  function platzieren(s) {
+    var g = { l: 72, r: 930, t: 446, b: 1150 }, mitte = (FREI.l + FREI.r) / 2, seiten = [[], []];
+    marken.forEach(function (M) {
+      var a = ANK[M.m.a], o = !a || !a.ok ? 0 : sicht(M.m, s);
+      if (o <= 0.002) { verstecken(M); return; }
+      M.w = M.el.offsetWidth; M.h = M.el.offsetHeight;
+      /* Seite beim Erscheinen festlegen, damit nichts springt: wie auf der Website nach der Lage des Ankers, aber auf
+         die andere Seite, wenn die Beschriftung dort nicht neben den Anker passt (sonst läge sie über dem Punkt) */
+      if (!M.seite) {
+        var r = a.x >= mitte, passtR = a.x + DX + M.w <= g.r, passtL = a.x - DX - M.w >= g.l;
+        M.seite = (r ? passtR || !passtL : !(passtL || !passtR)) ? 1 : -1;
+      }
+      M.o = o;
+      seiten[M.seite > 0 ? 1 : 0].push(M);
+    });
+    var ab = 46, luft = 10, mz = 19;
+    seiten.forEach(function (L, rechts) {
+      if (!L.length) return;
+      L.forEach(function (M) { M.y = ANK[M.m.a].y - ab - mz; });
+      L.sort(function (x, y) { return x.y - y.y; });
+      var i;
+      for (i = 1; i < L.length; i++) L[i].y = Math.max(L[i].y, L[i - 1].y + L[i - 1].h + luft);
+      var zu = L[L.length - 1].y + L[L.length - 1].h - g.b;
+      if (zu > 0) L.forEach(function (M) { M.y -= zu; });
+      for (i = 0; i < L.length; i++) L[i].y = Math.max(L[i].y, i ? L[i - 1].y + L[i - 1].h + luft : g.t);
+      L.forEach(function (M) {
+        var a = ANK[M.m.a];
+        var x = Math.max(g.l, Math.min(g.r - M.w, rechts ? a.x + DX : a.x - DX - M.w));
+        setzen(M, a, x, M.y, rechts, mz);
+      });
+    });
+  }
+  function setzen(M, a, x, y, rechts, mz) {
+    var o = M.o, oL = weich(anteil(o, 0, 0.7)), oT = weich(anteil(o, 0.35, 1)), ly = y + mz;
+    M.el.style.visibility = 'visible';
+    M.el.style.opacity = oT.toFixed(3);
+    M.el.style.transform = 'translate(' + x.toFixed(1) + 'px,' + y.toFixed(1) + 'px)';
+    var x1 = rechts ? x - 20 : x + M.w + 20, x2 = rechts ? x - 6 : x + M.w + 6;
+    M.p.setAttribute('d', 'M' + a.x.toFixed(1) + ' ' + a.y.toFixed(1) + 'L' + x1.toFixed(1) + ' ' + ly.toFixed(1) + 'L' + x2.toFixed(1) + ' ' + ly.toFixed(1));
+    M.p.style.opacity = '1';
+    M.p.setAttribute('stroke-dashoffset', (1 - oL).toFixed(4));
+    M.c.setAttribute('cx', a.x.toFixed(1)); M.c.setAttribute('cy', a.y.toFixed(1));
+    M.c.style.opacity = oL.toFixed(3);
+  }
+
+  /* Langsame Drehung in den Haltephasen, damit das Bild nie stillsteht: die Neigung mit der Maus aus dem Modell
+     (±2.2° Blickrichtung), gesteuert über ein Zeigerereignis. In jeder Haltephase von a nach b (mal NEIG), beim Wechsel
+     zur nächsten Stufe zurück, im gleichen Takt wie die Kamera: so dreht sie beim Wechsel nicht rückwärts. Die letzte
+     Haltephase dreht weiter in die Richtung des letzten Wechsels. Das Modell glättet die Neigung pro Bild mit KN; der
+     Zielwert ist so gewählt, dass sie genau dem Plan folgt. */
+  var HALT = [[0.9, 2.0, -1, 1], [3.2, 4.4, -1, 1], [5.4, 6.8, -1, 1], [7.8, 9.2, -1, 1], [10.2, 11.6, -1, 1], [12.6, 14.1, 1, -1]];
+  var NEIG = 0.8, KN = 1 - Math.exp(-0.016 / 0.11), par = 0, parT = -9;
+  function glatt(f) { return f * f * f * (f * (f * 6 - 15) + 10); }
+  function neigung(t) {
+    var h = HALT[0];
+    if (t < h[0]) return NEIG * h[2];
+    for (var i = 0; i < HALT.length; i++) {
+      h = HALT[i];
+      if (t < h[0]) { var v = HALT[i - 1]; return NEIG * mix(v[3], h[2], glatt(weich(anteil(t, v[1], h[0])))); }
+      if (t <= h[1]) return NEIG * mix(h[2], h[3], weich(anteil(t, h[0], h[1])));
+    }
+    return NEIG * h[3];
+  }
+  function zeiger(x) {
+    var r = box.getBoundingClientRect();
+    window.dispatchEvent(new PointerEvent('pointermove', { clientX: r.left + (x + 1) / 2 * r.width, clientY: r.top + r.height / 2 }));
+  }
+  /* ein Modellbild: Neigung und Stufe setzen, dann die Warteschlange einmal abarbeiten. Nach einem Sprung in der Zeit
+     (Titelbild, Anfang) so lange, bis die Neigung stimmt. */
+  function modellBild(t, s) {
+    var soll = neigung(t), sprung = Math.abs(t - parT - 1 / 30) > 0.2, n = 0, z;
+    do {
+      z = Math.max(-1, Math.min(1, par + (soll - par) / KN));
+      zeiger(z); par += (z - par) * KN;
+      api.setStufe(s, true);
+      TAKT.bild();
+    } while (sprung && Math.abs(soll - par) > 1e-4 && ++n < 80);
+    parT = t;
+  }
+
+  function render(t) {
+    var s = stufe(t);
+    modellBild(t, s);
+    platzieren(s);
+
+    A.hoch(kicker, anteil(t, 0.1, 0.6), 30);
+    A.worteZeigen(titel, anteil(t, 0.2, 1.15));
+
+    /* Karte der nächsten ganzen Stufe; beim Wechsel blendet sie aus und die neue ein */
+    var k = Math.max(1, Math.min(6, Math.round(s))), d = Math.abs(s - k);
+    karten.forEach(function (K, i) {
+      var an = i === k - 1 ? 1 - anteil(d, 0.2, 0.42) : 0;
+      K.el.style.visibility = an > 0 ? 'visible' : 'hidden';
+      A.hoch(K.el, an, 22);
+      K.mass.forEach(function (m, j) { m.style.setProperty('--f', Math.max(0, Math.min(1, s - j)).toFixed(3)); });
+    });
+
+    hinweis.style.opacity = anteil(t, 0.6, 1.1).toFixed(3);
+    abspann.setzen(anteil(t, 13.8, 15.0));
+  }
+
+  A.start(render, []);
+  /* basis.js wartet nach jedem Bild auf zwei Bildaufrufe des Browsers; die echten, nicht die der Warteschlange */
+  window.zeichne = function (t) { render(t); return new Promise(function (r) { TAKT.echt(function () { TAKT.echt(r); }); }); };
+})();
+</script>
+</body>
+</html>

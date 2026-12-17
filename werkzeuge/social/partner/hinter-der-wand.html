@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<title>Adera Partner GmbH – Hinter der Wand (Reel)</title>
+<link rel="stylesheet" href="../basis.css">
+<style>
+  /* Foto, Linse, Ring und Beschriftung liegen in .buehne und bewegen sich zusammen.
+     Das Foto (1200 × 2134) steht in voller Breite: 1 Pixel im Foto = 0.9 Pixel im Film. */
+  .buehne { position: absolute; left: 0; top: 0; width: 1080px; height: 1920.6px; transform-origin: 0 0; }
+  .foto { position: absolute; left: 0; top: 0; width: 100%; height: 100%; display: block; }
+  .linse { position: absolute; inset: 0; clip-path: circle(0 at 50% 50%); }
+  .roentgen { position: absolute; inset: 0; transform-origin: 0 0; background: #f4f7f9; }
+  .roentgen img { position: absolute; left: 0; top: 0; width: 100%; height: 100%; filter: grayscale(1) contrast(.42) brightness(1.5); }
+
+  /* Zeichnung wie auf der Website (auftritt.css, .hw__plan), Schrift Arial statt der Website-Schrift */
+  .hw__plan { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible;
+    background-image: linear-gradient(rgba(0, 114, 155, .08) 1px, transparent 1px), linear-gradient(90deg, rgba(0, 114, 155, .08) 1px, transparent 1px);
+    background-size: 2.5% 1.406%; }
+  .hw__plan path, .hw__plan circle { fill: none; stroke-linejoin: round; }
+  .hw__plan .hw-bau { stroke: #8d969b; stroke-width: 2; }
+  .hw__plan .hw-bau--fein { stroke-dasharray: 10 6; }
+  .hw__plan .hw-vw { fill: rgba(255, 255, 255, .3); stroke: #8d969b; stroke-width: 2; stroke-dasharray: 12 7; }
+  .hw__plan .hw-el { fill: rgba(0, 114, 155, .05); stroke: #5d6266; stroke-width: 2.4; }
+  .hw__plan .hw-el-l { stroke: #5d6266; stroke-width: 1.6; }
+  .hw__plan .hw-bt { fill: rgba(255, 255, 255, .75); stroke: #1a1d1f; stroke-width: 2.4; }
+  .hw__plan .hw-sz { fill: rgba(0, 158, 227, .07); stroke: #00729b; stroke-width: 2; stroke-dasharray: 16 8; }
+  .hw__plan .hw-abl { stroke: #f0b400; stroke-width: 3; }
+  .hw__plan .hw-abl-m { stroke: #f0b400; stroke-width: 1.4; stroke-dasharray: 22 6 3 6; }
+  .hw__plan .hw-was { stroke: #8f4420; stroke-width: 6; }
+  .hw__plan .hw-was--gross { stroke-width: 8.5; }
+  .hw__plan .hw-pwc { stroke: #00933a; stroke-width: 4.2; }
+  .hw__plan .hw-pwh, .hw__plan .hw-pwhc { stroke: #e2001a; stroke-width: 4.2; stroke-dasharray: 20 5 4 5; stroke-linejoin: miter; }
+  .hw__plan .hw-pwhc { stroke: #f08a00; }
+  .hw__plan .hw-mw { stroke: #7d3cc8; stroke-width: 4.2; }
+  .hw__plan .hw-anschl { fill: #fff; stroke: #8f4420; stroke-width: 3; }
+  .hw__plan .hw-anschl--gross { stroke-width: 4; }
+  .hw__plan .hw-anschl--mw { stroke: #7d3cc8; }
+  .hw__plan .hw-ventil { fill: #fff; stroke: #00933a; stroke-width: 3; }
+  .hw__plan .hw-pkt { fill: #00933a; } .hw__plan .hw-pkt--r { fill: #e2001a; } .hw__plan .hw-pkt--b { fill: #8f4420; }
+  .hw-t { font: 700 24px/1 Arial, "Liberation Sans", Helvetica, sans-serif; letter-spacing: .02em; fill: #1a1d1f;
+    paint-order: stroke; stroke: rgba(255, 255, 255, .92); stroke-width: 6px; stroke-linejoin: round; }
+  .hw-t--g { fill: #00933a; } .hw-t--r { fill: #e2001a; } .hw-t--b { fill: #8f4420; } .hw-t--y { fill: #9a7300; } .hw-t--k { fill: #5d6266; }
+  .hw-t--f { fill: #00729b; }
+
+  /* Ring um die Linse: helle Kante, feine dunkle Linie, Fadenkreuz-Striche wie auf der Website (ohne Schatten) */
+  .ring { position: absolute; left: 0; top: 0; border-radius: 50%;
+    box-shadow: 0 0 0 2px rgba(26, 29, 31, .85), 0 0 0 9px rgba(255, 255, 255, .6); }
+  .ring::before, .ring::after { content: ""; position: absolute; }
+  .ring::before { left: 50%; top: -14px; bottom: -14px; width: 2px; margin-left: -1px;
+    background: linear-gradient(#1a1d1f 0 14px, transparent 14px calc(100% - 14px), #1a1d1f calc(100% - 14px)); }
+  .ring::after { top: 50%; left: -14px; right: -14px; height: 2px; margin-top: -1px;
+    background: linear-gradient(90deg, #1a1d1f 0 14px, transparent 14px calc(100% - 14px), #1a1d1f calc(100% - 14px)); }
+
+  /* Beschriftung unter der Linse */
+  .marke { position: absolute; left: 0; top: 0; display: flex; align-items: baseline; gap: 12px; white-space: nowrap;
+    padding: 14px 24px 15px; border-radius: 999px; background: rgba(255, 255, 255, .95); box-shadow: 0 0 0 1.5px rgba(26, 29, 31, .14);
+    font-size: 30px; line-height: 1.1; color: #4b555d; }
+  .marke b { color: #2b2f33; font-weight: 700; }
+
+  /* Kopf auf weissem Grund (die Decke im Foto ist hell). .band liegt in der Bühne unter der Linse,
+     .kopfgrund über allem und erscheint erst, wenn die Wand offen ist. */
+  .band { position: absolute; left: 0; top: -120px; width: 1080px; height: 600px;
+    background: linear-gradient(#fff 0, #fff 540px, rgba(255, 255, 255, 0) 600px); }
+  .kopfgrund { position: absolute; left: 0; top: 0; width: 1080px; height: 476px;
+    background: linear-gradient(#fff 0, #fff 400px, rgba(255, 255, 255, 0) 476px); }
+  .kopf { position: absolute; left: 72px; right: 150px; top: 262px; }
+  .kopf .kicker { margin: 0; }
+  .kopf .titel { margin-top: 22px; font-size: 76px; white-space: nowrap; }
+
+  /* Legende, wenn die Wand offen ist */
+  .legende { position: absolute; left: 72px; right: 150px; top: 1364px; display: flex; justify-content: space-around; align-items: flex-start;
+    padding: 18px 20px 20px; border-radius: 18px; background: rgba(255, 255, 255, .95); box-shadow: 0 0 0 1.5px rgba(26, 29, 31, .1); }
+  .legende div { display: flex; flex-direction: column; gap: 9px; font-size: 28px; line-height: 32px; font-weight: 700; color: #2b2f33; white-space: nowrap; }
+  .legende svg { display: block; width: 100%; height: 14px; }
+</style>
+</head>
+<body>
+<script>window.BEITRAG = { firma: 'partner', format: 'reel', dauer: 15, stand: 3.9 };</script>
+<script src="../basis.js"></script>
+<script src="daten/wand.js"></script>
+<script>
+/* Hinter der Wand: eigenes Foto eines fertigen Bads (wie auf der Website, haustechnik.wand). Eine Lupe zeigt nacheinander,
+   was hinter Lavabo, WC, Dusche und Lüftung liegt, dann öffnet sich die ganze Wand und die Legende hebt die Leitungen
+   einzeln hervor. Die Zeichnung kommt unverändert von der Website (daten/wand.js, werkzeuge/social/holen.js) und passt
+   genau auf dieses Foto. */
+(function () {
+  var A = ADERA, el = A.el, sv = A.sv;
+  var anteil = A.anteil, aus = A.aus, weich = A.weich, inOut = A.inOut, mix = A.mix;
+  var BILD = A.ASSETS + 'img/bad-rundspiegel-dusche-v3-1200.jpg';
+
+  /* Bühne: Foto, weisser Grund für den Kopf, darüber die Linse mit Röntgenbild und Zeichnung, Ring und Beschriftung */
+  var buehne = el('div', { class: 'buehne' });
+  document.body.appendChild(buehne);
+  buehne.appendChild(el('img', { class: 'foto', src: BILD, alt: '' }));
+  buehne.appendChild(el('div', { class: 'band' }));
+  var linse = el('div', { class: 'linse' });
+  var roe = el('div', { class: 'roentgen' }, [el('img', { src: BILD, alt: '' })]);
+  roe.insertAdjacentHTML('beforeend', window.WANDZEICHNUNG);
+  linse.appendChild(roe);
+  buehne.appendChild(linse);
+  var ring = el('div', { class: 'ring' });
+  buehne.appendChild(ring);
+  var marke = el('div', { class: 'marke' }, [el('b'), el('span')]);
+  buehne.appendChild(marke);
+
+  /* Kopf */
+  var kopfgrund = el('div', { class: 'kopfgrund' });
+  document.body.appendChild(kopfgrund);
+  var kopf = el('div', { class: 'kopf' }, [
+    el('div', { class: 'kicker' }, 'Hinter der Wand'),
+    A.woerter(el('div', { class: 'titel' }), 'Was in der Wand steckt.')
+  ]);
+  document.body.appendChild(kopf);
+  var kicker = kopf.children[0], titel = kopf.children[1];
+
+  /* Zeichnung in Gruppen: Kaltwasser, Warmwasser (mit Zirkulation und Mischwasser), Abwasser, Lüftung, Rest = Bau */
+  var plan = roe.querySelector('svg');
+  var GR = { kalt: [], warm: [], abw: [], luft: [], bau: [] }, GRUPPE = [];
+  [].forEach.call(plan.children, function (e) {
+    var c = ' ' + (e.getAttribute('class') || '') + ' ', t = e.textContent, g = 'bau';
+    if (/ hw-(pwc|ventil|t--g) /.test(c) || (/ hw-pkt /.test(c) && !/hw-pkt--/.test(c))) g = 'kalt';
+    else if (/ hw-(pwh|pwhc|mw|pkt--r|anschl--mw|t--r) /.test(c) || t === 'zur Kopfbrause') g = 'warm';
+    else if (/ hw-(was|anschl|pkt--b|t--b) /.test(c) || t === 'Duschrinne') g = 'abw';
+    else if (/ hw-(abl|abl-m|t--y) /.test(c) || t === 'Einzelraumlüfter') g = 'luft';
+    else if (/ hw-bt /.test(c) && e.getBBox().y < 700) g = 'luft';   /* Kasten Einzelraumlüfter */
+    GR[g].push(e);
+    GRUPPE.push([e, g]);
+  });
+  var TEXTE = [].slice.call(plan.querySelectorAll('text'));
+
+  /* Legende: Name, darunter die Linie wie in der Zeichnung */
+  function muster(art) {
+    var s = sv('svg', { viewBox: '0 0 100 14', preserveAspectRatio: 'none' });
+    var li = function (y, farbe, b, strich) { var a = { x1: 0, y1: y, x2: 100, y2: y, stroke: farbe, 'stroke-width': b }; if (strich) a['stroke-dasharray'] = strich; s.appendChild(sv('line', a)); };
+    if (art === 'kalt') li(7, '#00933a', 5);
+    if (art === 'warm') li(7, '#e2001a', 5, '18 4 4 4');
+    if (art === 'abw') li(7, '#8f4420', 8);
+    if (art === 'luft') { li(2, '#f0b400', 3); li(12, '#f0b400', 3); li(7, '#f0b400', 1.6, '12 4 3 4'); }
+    return s;
+  }
+  var LEG = [['kalt', 'Kaltwasser'], ['warm', 'Warmwasser'], ['abw', 'Abwasser'], ['luft', 'Lüftung']];
+  var legende = el('div', { class: 'legende' }, LEG.map(function (l) { return el('div', null, [l[1], muster(l[0])]); }));
+  document.body.appendChild(legende);
+  var hinweis = A.hinweis('Zeichnung: Beispiel, schematisch. Leitungsführung vereinfacht.', { unten: 422 });
+  var abspann = A.abspann({ zeile: 'Sanitär und Lüftung: Planung und Montage' });
+
+  /* Fahrt der Linse (Punkte im Film bei Zoom 1). In der Linse ist die Zeichnung 1.45-fach vergrössert. */
+  var R = 185, M = 1.45;
+  var STELLEN = [
+    { x: 238, y: 1062, b: 'Lavabo', t: 'Kalt- und Warmwasser' },
+    { x: 511, y: 1087, b: 'WC', t: 'Spülkasten in der Vorwand' },
+    { x: 752, y: 885, b: 'Dusche', t: 'Unterputz-Armatur' },
+    { x: 575, y: 605, b: 'Lüftung', t: 'Abluft zur Steigzone' }
+  ];
+  /* Halten [von, bis] je Stelle, dazwischen fährt die Linse */
+  var HALT = [[0, 2.6], [3.25, 4.35], [5.0, 6.1], [6.75, 7.85]];
+  /* Wand öffnen: die Linse gleitet zur Mitte, dann wird sie so gross wie das Bild */
+  var AUF = [7.85, 9.1], MITTE = { x: 540, y: 960 }, RAUF = 1160;
+  var FARBEN = [['kalt', 9.3, 10.1], ['warm', 10.1, 10.9], ['abw', 10.9, 11.7], ['luft', 11.7, 99]];
+
+  /* Beschriftungen der Zeichnung zeigt die Linse nur, wenn sie ganz darin liegen (keine halben Wörter am Rand) */
+  var SICHT = null;
+  function sichtBerechnen() {
+    buehne.style.transform = 'none'; roe.style.transform = 'none';
+    var k = TEXTE.map(function (e) { var r = e.getBoundingClientRect(); return [[r.left, r.top], [r.right, r.top], [r.left, r.bottom], [r.right, r.bottom]]; });
+    SICHT = STELLEN.map(function (st) {
+      return k.map(function (ecken) { return ecken.every(function (q) { return Math.hypot((q[0] - st.x) * M, (q[1] - st.y) * M) < R - 4; }); });
+    });
+  }
+
+  function lupe(s) {
+    for (var i = 0; i < HALT.length; i++) {
+      if (s <= HALT[i][1]) {
+        if (i === 0 || s >= HALT[i][0]) return { x: STELLEN[i].x, y: STELLEN[i].y, i: i };
+        var u = inOut(anteil(s, HALT[i - 1][1], HALT[i][0]));
+        return { x: mix(STELLEN[i - 1].x, STELLEN[i].x, u), y: mix(STELLEN[i - 1].y, STELLEN[i].y, u), i: u < .5 ? i - 1 : i };
+      }
+    }
+    var d = STELLEN[STELLEN.length - 1];
+    return { x: d.x, y: d.y, i: STELLEN.length - 1 };
+  }
+
+  function render(s) {
+    if (!SICHT) sichtBerechnen();
+
+    /* Kamera: am Anfang leicht näher (um 540 | 960), während der Fahrt kaum merklich näher,
+       bei offener Wand langsam näher um 540 | 1250, damit die Legende nichts verdeckt */
+    var ka = mix(1.06, 1, aus(anteil(s, 0, 1.6))) + 0.018 * weich(anteil(s, 1.6, 7.85)) - 0.018 * weich(anteil(s, 7.85, 9.1));
+    var kb = 1 + 0.03 * weich(anteil(s, 9.1, 13.5));
+    var K = ka * kb, tx = 540 * (1 - K), ty = kb * 960 * (1 - ka) + 1250 * (1 - kb);
+    buehne.style.transform = 'matrix(' + K.toFixed(5) + ',0,0,' + K.toFixed(5) + ',' + tx.toFixed(2) + ',' + ty.toFixed(2) + ')';
+
+    /* Kopf */
+    A.hoch(kicker, anteil(s, 0.1, 0.6), 30);
+    A.worteZeigen(titel, anteil(s, 0.2, 1.15));
+
+    /* Linse */
+    var p = lupe(s), r = R * aus(anteil(s, 0.85, 1.5)), m = M;
+    var u1 = inOut(anteil(s, AUF[0], AUF[0] + 0.6)), u2 = inOut(anteil(s, AUF[0] + 0.25, AUF[1]));
+    if (u1 > 0) {
+      p.x = mix(p.x, MITTE.x, u1); p.y = mix(p.y, MITTE.y, u1);
+      r = mix(R, RAUF, u2); m = mix(M, 1, u2);
+    }
+    linse.style.clipPath = 'circle(' + r.toFixed(1) + 'px at ' + p.x.toFixed(1) + 'px ' + p.y.toFixed(1) + 'px)';
+    roe.style.transform = 'translate(' + p.x.toFixed(1) + 'px,' + p.y.toFixed(1) + 'px) scale(' + m.toFixed(4) + ') translate(' + (-p.x).toFixed(1) + 'px,' + (-p.y).toFixed(1) + 'px)';
+    ring.style.width = ring.style.height = (2 * r).toFixed(1) + 'px';
+    ring.style.transform = 'translate(' + (p.x - r).toFixed(1) + 'px,' + (p.y - r).toFixed(1) + 'px)';
+    ring.style.opacity = (anteil(s, 0.85, 1.2) * (1 - anteil(s, AUF[0] + 0.45, AUF[0] + 0.95))).toFixed(3);
+    kopfgrund.style.opacity = anteil(s, AUF[0] + 0.45, AUF[0] + 0.7).toFixed(3);
+
+    /* Beschriftung: erscheint beim Halten, verschwindet vor der Fahrt */
+    var st = STELLEN[p.i], h = HALT[p.i];
+    var an = p.i === 0 ? anteil(s, 1.25, 1.6) : anteil(s, h[0], h[0] + 0.3);
+    var weg = anteil(s, h[1] - 0.05, h[1] + 0.2);
+    var op = an * (1 - weg);   /* in der ersten Hälfte der Fahrt blendet die alte Beschriftung aus, in der zweiten ist an = 0 */
+    if (marke.firstChild.textContent !== st.b) { marke.firstChild.textContent = st.b; marke.lastChild.textContent = st.t; }
+    var mw = marke.offsetWidth;
+    var mx = Math.max(72, Math.min(930 - mw, p.x - mw / 2)), my = p.y + R + 26;
+    marke.style.opacity = op.toFixed(3);
+    marke.style.transform = 'translate(' + mx.toFixed(1) + 'px,' + (my + (1 - aus(an)) * 16).toFixed(1) + 'px)';
+
+    /* Wand offen: Leitungen einzeln hervorheben */
+    var dunkel = weich(anteil(s, 9.15, 9.45)) * (1 - weich(anteil(s, 12.45, 12.75)));
+    var grp = { bau: 1 - dunkel * 0.3 };
+    FARBEN.forEach(function (f, j) {
+      var akt = weich(anteil(s, f[1] - 0.12, f[1] + 0.12)) * (1 - weich(anteil(s, f[2] - 0.12, f[2] + 0.12)));
+      if (j === 0) akt = 1 - weich(anteil(s, f[2] - 0.12, f[2] + 0.12));
+      grp[f[0]] = 1 - dunkel * (1 - akt) * 0.88;
+      legende.children[j].style.opacity = (1 - dunkel * (1 - akt) * 0.62).toFixed(3);
+    });
+    /* Beschriftungen: in der Linse nur ganze, bei offener Wand alle */
+    var offen = anteil(s, AUF[0] + 0.75, AUF[1]), halt = op;
+    var tsicht = TEXTE.map(function (e, n) { return Math.max(offen, SICHT[p.i][n] ? halt : 0); });
+    GRUPPE.forEach(function (eg) {
+      var o = grp[eg[1]], n = TEXTE.indexOf(eg[0]);
+      if (n >= 0) o *= tsicht[n];
+      eg[0].style.opacity = o.toFixed(3);
+    });
+    A.hoch(legende, anteil(s, 8.7, 9.1), 24);
+
+    hinweis.style.opacity = anteil(s, 0.9, 1.3).toFixed(3);
+    abspann.setzen(anteil(s, 13.3, 14.5));
+  }
+
+  A.start(render, [BILD]);
+})();
+</script>
+</body>
+</html>

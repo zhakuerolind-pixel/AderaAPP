@@ -21,12 +21,14 @@ python3 -I werkzeuge/social/bauen.py <ziel> --zip --galerie <ziel>/galerie
 - `zahlen.js`, `zahlen.css`: Zahlen mit Masslinie.
 - `partner/…html`, `immobilien/…html`: die Beiträge. Anschauen im Browser: `seite.html?s=4.5` (Stand nach 4.5 s), `?abspielen`, `?folie=2`, `?zonen` (sichere Ränder).
 - `aufnehmen.js`: nimmt eine Seite Bild für Bild auf (Playwright).
+- `holen.js`: holt Zeichnungen aus der Website (`node werkzeuge/social/holen.js plan H-01`, `… wand`) nach `partner/daten/`, damit sie gleich bleiben wie auf der Website. Ändert sich ein Planblatt oder die Wand-Zeichnung in `site.js`, neu holen.
 - `galerie.html`: Vorlage der Galerie.
 
 ## Regeln
 
 - Firmen nie mischen: Partner nur mit info@aderapartner.ch, Immobilien nur mit info@aderaimmobilien.ch.
 - Zahlen der Immobilien immer mit dem Satz zur Familie.
+- «Haus in 3D» braucht WebGL (Chromium mit SwiftShader, siehe `aufnehmen.js`), die Aufnahme dauert 3 bis 4 Minuten.
 - Gezeichnete Beispiele tragen «Beispiel», alles mit KI-Anteil «Visualisierung».
 - Keine Gesichter, keine Kennzeichen, keine fremden Logos und Marken.
 - Wichtiges innerhalb der sicheren Ränder (`?zonen`): oben 250 px, unten 340 px (Story) oder 420 px (Reel).

@@ -5,6 +5,42 @@
     "mail": "info@aderapartner.ch",
     "beitraege": [
       {
+        "name": "Haus-in-3D",
+        "seite": "partner/haus-in-3d.html",
+        "titel": "Ein Haus, durchleuchtet",
+        "wo": "Reel, Story, WhatsApp-Status",
+        "text": "Ein Mehrfamilienhaus als Modell: Heizung, Lüftung und Sanitär einzeln und zusammen, in den Farben unserer Pläne. Wir planen und installieren alle drei und stimmen sie aufeinander ab. Das Modell ist ein Beispiel und vereinfacht.",
+        "tags": "#haustechnik #heizung #lüftung #sanitär #gebäudetechnik #spreitenbach #aargau",
+        "hinweis": "Das Modell ist ein Beispiel und im Bild so beschriftet."
+      },
+      {
+        "name": "Hinter-der-Wand",
+        "seite": "partner/hinter-der-wand.html",
+        "titel": "Was in der Wand steckt",
+        "wo": "Reel, Story, WhatsApp-Status",
+        "text": "Hinter den Platten eines fertigen Bads liegen Kalt- und Warmwasser, Abwasser, der Spülkasten und die Lüftung. Das Foto stammt aus einem unserer Projekte, die Leitungen sind schematisch gezeichnet. Sanitär und Lüftung planen und montieren wir selbst.",
+        "tags": "#sanitär #badumbau #lüftung #haustechnik #spreitenbach #aargau",
+        "hinweis": "Die Leitungen sind gezeichnet. Im Bild steht «Zeichnung: Beispiel, schematisch», das bleibt stehen."
+      },
+      {
+        "name": "Bodenaufbau",
+        "seite": "partner/bodenaufbau.html",
+        "titel": "Was im Boden steckt",
+        "wo": "Reel, Story, WhatsApp-Status",
+        "text": "Unter dem Belag liegen Unterlagsboden, Bodenheizung, Dämmung und die Rohdecke mit eingelegten Lüftungsrohren. Die Heizrohre liegen 10 bis 15 cm auseinander, die Vorlauftemperatur beträgt höchstens 35 °C. Bodenheizungen planen und verlegen wir.",
+        "tags": "#bodenheizung #fussbodenheizung #haustechnik #neubau #spreitenbach #aargau",
+        "hinweis": "Beispiel, nicht massstäblich. Das steht so im Bild."
+      },
+      {
+        "name": "Planblatt",
+        "seite": "partner/planblatt.html",
+        "titel": "So planen wir",
+        "wo": "Reel, Story, WhatsApp-Status",
+        "text": "So sieht bei uns ein Heizungsschema aus: Wärmepumpe, Puffer und Wassererwärmer, dazu der Wohnungsverteiler mit Wärmezähler und Heizkreisen. Wir planen Heizung, Lüftung und Sanitär und montieren die Anlagen selbst. Die Zeichnung ist ein Beispielprojekt.",
+        "tags": "#haustechnik #heizungsplanung #wärmepumpe #gebäudetechnik #spreitenbach #aargau",
+        "hinweis": "Beispielprojekt, im Bild so beschriftet."
+      },
+      {
         "name": "Stoerungsdienst",
         "seite": "partner/stoerungsdienst.html",
         "titel": "Störungsdienst rund um die Uhr",

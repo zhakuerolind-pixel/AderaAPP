@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<title>Adera Partner GmbH – Bodenaufbau (Reel)</title>
+<link rel="stylesheet" href="../basis.css">
+<style>
+  .kopf { position: absolute; z-index: 5; left: 72px; right: 150px; top: 262px; }
+  .kopf .kicker { margin: 0; }
+  .kopf .titel { margin-top: 22px; font-size: 76px; white-space: nowrap; }
+
+  /* Boden in 3D wie auf der Website (auftritt.css, .sch__*): oben das Foto jeder Schicht, an den Seiten der Schnitt */
+  .szene { position: absolute; z-index: 1; left: 0; top: 0; width: 0; height: 0; perspective: 2600px; perspective-origin: 0 0; }
+  .kamera { position: absolute; left: calc(var(--w) / -2); top: calc(var(--w) / -2); width: var(--w); height: var(--w); transform-style: preserve-3d; }
+  .lage { position: absolute; inset: 0; transform-style: preserve-3d; }
+  .f { position: absolute; left: 0; top: 0; transform-origin: 0 0; backface-visibility: hidden; }
+  .f::after { content: ""; position: absolute; inset: 0; box-shadow: inset 0 0 0 1.5px rgba(40, 46, 50, .62); }
+  .oben { width: var(--w); height: var(--w); overflow: hidden; background: #e9ecee; }
+  .oben img { display: block; width: 100%; height: 100%; object-fit: cover; }
+  .vorn, .links { width: var(--w); height: var(--t, 10px); }
+  .vorn::after { background: rgba(18, 30, 38, .05); }
+  .links::after { background: rgba(18, 30, 38, .14); }
+  .schatten { position: absolute; inset: -14%; transform: translateZ(-1px); background: radial-gradient(closest-side, rgba(14, 30, 40, .2), rgba(14, 30, 40, .07) 60%, transparent); }
+  .anker { position: absolute; left: 84%; top: 50%; width: 2px; height: 2px; margin: -1px; }
+  .s--rohdecke { background:
+    radial-gradient(circle 2.4px, #3a4246 92%, transparent) 0 22% / 19px 19px repeat-x,
+    radial-gradient(circle 2.4px, #3a4246 92%, transparent) 9px 78% / 19px 19px repeat-x,
+    repeating-linear-gradient(-45deg, rgba(62, 72, 78, .34) 0 1.5px, transparent 1.5px 10px), #dde0e1; }
+  .rohr { position: absolute; top: 50%; width: calc(var(--t) * .46); height: calc(var(--t) * .46); border: 2px solid #1677b8; border-radius: 50%;
+    background: #fff; transform: translate(-50%, -50%); box-shadow: inset 0 0 0 3px rgba(22, 119, 184, .18); }
+  .s--daemmung { background:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 10' preserveAspectRatio='none'%3E%3Cpath d='M0 9 5 1 10 9' fill='none' stroke='%23768187' stroke-width='1.4' vector-effect='non-scaling-stroke'/%3E%3C/svg%3E") 0 0 / calc(var(--t) * .62) 100% repeat-x, #fbfbfa; }
+  .s--bodenheizung { background:
+    radial-gradient(circle calc(var(--t) * .32), #fff 0 44%, #d2232a 50% 88%, transparent 94%) calc(var(--t) * .5) 50% / calc(var(--t) * 2.6) 100% repeat-x,
+    radial-gradient(circle calc(var(--t) * .32), #fff 0 44%, #2c6fb7 50% 88%, transparent 94%) calc(var(--t) * 1.8) 50% / calc(var(--t) * 2.6) 100% repeat-x,
+    linear-gradient(#b8c0c5, #b8c0c5) 0 100% / 100% 3px no-repeat, #eef1f2; }
+  .s--unterlagsboden { background:
+    radial-gradient(circle 1.5px, rgba(58, 64, 68, .55) 90%, transparent) 0 0 / 13px 10px,
+    radial-gradient(circle 1.3px, rgba(58, 64, 68, .4) 90%, transparent) 6px 4px / 19px 16px,
+    radial-gradient(circle 1.8px, rgba(58, 64, 68, .32) 90%, transparent) 3px 7px / 25px 19px, #e8eaeb; }
+  .s--belag { background:
+    repeating-linear-gradient(90deg, transparent 0 calc(var(--w) / 3 - 1.5px), #8b9499 0 calc(var(--w) / 3)),
+    linear-gradient(#bcc3c7, #bcc3c7) 0 100% / 100% 32% no-repeat, #f4f1ec; }
+
+  /* Beschriftung mit Hinweislinie */
+  .linien { position: absolute; z-index: 2; left: 0; top: 0; overflow: visible; }
+  .linien path { fill: none; stroke: #2b2f33; stroke-width: 1.8; }
+  .linien circle { fill: #2b2f33; }
+  .marke { position: absolute; z-index: 3; left: 0; top: 0; width: 316px; display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: 14px; }
+  .marke b { font-size: 24px; line-height: 38px; font-weight: 700; letter-spacing: .04em; color: #00729b; }
+  .marke strong { display: block; font-size: 32px; line-height: 38px; font-weight: 700; letter-spacing: -.01em; color: #2b2f33; }
+  .marke em { display: block; margin-top: 3px; font-style: normal; font-size: 24px; line-height: 1.3; color: #5d6870; }
+
+  .schluss { position: absolute; z-index: 3; left: 72px; right: 150px; top: 1212px; text-align: center; font-size: 40px; line-height: 1.25; font-weight: 700; color: #2b2f33; }
+  .hinweis { max-width: 858px; white-space: normal; line-height: 1.35; }
+</style>
+</head>
+<body>
+<script>window.BEITRAG = { firma: 'partner', format: 'reel', dauer: 14, stand: 7.6 };</script>
+<script src="../basis.js"></script>
+<script>
+/* Bodenaufbau: dieselben fünf Schichten wie im Startbereich der Website (haustechnik.hero.schichten), als Boden in 3D.
+   Die Schichten legen sich von unten nach oben aufeinander, gehen auseinander (Nummer, Titel und Text mit Hinweislinie)
+   und schliessen sich wieder, bis nur noch der Belag zu sehen ist. */
+(function () {
+  var A = ADERA, el = A.el, sv = A.sv;
+  var anteil = A.anteil, aus = A.aus, weich = A.weich, mix = A.mix;
+  var S = A.ASSETS + 'schichten/';
+  var LISTE = [
+    { titel: 'Belag', text: 'Platten, verklebt', bild: 'belag', art: 'belag' },
+    { titel: 'Unterlagsboden', text: 'Zement, ca. 70\u00a0mm, mit Dehnfugen', bild: 'unterlagsboden', art: 'unterlagsboden' },
+    { titel: 'Bodenheizung', text: 'Heizrohre im Abstand von 10 bis 15\u00a0cm, Vorlauf höchstens 35\u00a0°C', bild: 'bodenheizung', art: 'bodenheizung' },
+    { titel: 'Dämmung', text: 'Trittschall- und Wärmedämmung, Randdämmstreifen an\u00a0der\u00a0Wand', bild: 'daemmung', art: 'daemmung' },
+    { titel: 'Rohdecke', text: 'Stahlbeton mit eingelegten Lüftungsrohren', bild: 'rohdecke', art: 'rohdecke' }
+  ];
+  var SCHNITT = { belag: .026, unterlagsboden: .09, bodenheizung: .05, daemmung: .066, rohdecke: .18 };
+  var BILDER = LISTE.map(function (x) { return S + x.bild + '-1000.jpg'; });
+  var n = LISTE.length, Wp = 360, X0 = 314, Y0 = 896, LX = 614;
+
+  A.planrahmen();
+  var kopf = el('div', { class: 'kopf' }, [
+    el('div', { class: 'kicker' }, 'Bodenaufbau'),
+    A.woerter(el('div', { class: 'titel' }), 'Was im Boden steckt.')
+  ]);
+  document.body.appendChild(kopf);
+  var kicker = kopf.children[0], titel = kopf.children[1];
+
+  /* Boden */
+  var szene = el('div', { class: 'szene' }), kam = el('div', { class: 'kamera' });
+  kam.style.setProperty('--w', Wp + 'px');
+  var schatten = el('div', { class: 'schatten' });
+  kam.appendChild(schatten);
+  szene.appendChild(kam);
+  document.body.appendChild(szene);
+  function rohre(art, vorn) {
+    if (art !== 'rohdecke') return [];
+    return (vorn ? [21, 50, 79] : [31, 68]).map(function (x) { var b = el('b', { class: 'rohr' }); b.style.left = x + '%'; return b; });
+  }
+  var T = [], basis = [], zGes = 0;
+  var lagen = LISTE.map(function (x, i) {
+    var t = Math.max(3, Math.round(SCHNITT[x.art] * Wp));
+    T[i] = t;
+    var oben = el('div', { class: 'f oben' }, [el('img', { src: BILDER[i], alt: '' })]);
+    var vorn = el('div', { class: 'f vorn s--' + x.art }, [el('i', { class: 'anker' })].concat(rohre(x.art, true)));
+    var links = el('div', { class: 'f links s--' + x.art }, rohre(x.art, false));
+    var l = el('div', { class: 'lage' }, [oben, vorn, links]);
+    l.style.setProperty('--t', t + 'px');
+    oben.style.transform = 'translateZ(' + t + 'px)';
+    vorn.style.transform = 'translate3d(0,' + Wp + 'px,' + t + 'px) rotateX(-90deg)';
+    links.style.transform = 'translateZ(' + t + 'px) rotateZ(90deg) rotateX(-90deg)';
+    kam.appendChild(l);
+    return l;
+  });
+  for (var i = n - 1; i >= 0; i--) { basis[i] = zGes; zGes += T[i]; }
+  var gap = Wp * 0.27;
+
+  /* Beschriftungen */
+  var linien = sv('svg', { class: 'linien', width: 1080, height: 1920, viewBox: '0 0 1080 1920' });
+  document.body.appendChild(linien);
+  var L = LISTE.map(function () {
+    var p = sv('path', { pathLength: 1, 'stroke-dasharray': '1 2' }), c = sv('circle', { r: 4.5 });
+    linien.appendChild(p); linien.appendChild(c);
+    return { p: p, c: c };
+  });
+  var marken = LISTE.map(function (x, i) {
+    var m = el('div', { class: 'marke' }, [el('b', null, '0' + (i + 1)), el('span', null, [el('strong', null, x.titel), el('em', null, x.text)])]);
+    document.body.appendChild(m);
+    return m;
+  });
+  var schluss = el('div', { class: 'schluss' }, 'Sichtbar bleibt nur der Belag.');
+  document.body.appendChild(schluss);
+  var hinweis = A.hinweis('Beispiel, nicht massstäblich. Rohdecke, Bodenheizung und Belag aus eigenen Fotos, Unterlagsboden und Dämmung gezeichnet.', { unten: 422 });
+  var abspann = A.abspann({ zeile: 'Bodenheizung: Planung und Einbau' });
+
+  function render(s) {
+    A.hoch(kicker, anteil(s, 0.1, 0.6), 30);
+    A.worteZeigen(titel, anteil(s, 0.2, 1.2));
+
+    /* Einfallen (unten zuerst), Öffnen, Schliessen */
+    var it = anteil(s, 0.2, 2.7);
+    var e = weich(anteil(s, 3.0, 4.6)) * (1 - weich(anteil(s, 9.3, 10.6)));
+    lagen.forEach(function (l, i) {
+      var j = n - 1 - i, d = aus((it * (n + 1.4) - j) / 1.7);
+      var z = basis[i] + e * gap * j + (1 - d) * Wp * 0.9;
+      l.style.transform = 'translate3d(0,0,' + z.toFixed(2) + 'px)';
+      l.style.opacity = anteil(d, 0, 0.35).toFixed(3);
+      l.style.visibility = d > 0 ? 'visible' : 'hidden';
+    });
+    schatten.style.opacity = anteil(aus((it * (n + 1.4)) / 1.7), 0, 0.6).toFixed(3);
+    var zTop = zGes + e * gap * (n - 1);
+    /* Kamera: dreht sich langsam weiter, geöffnet etwas steiler */
+    var rx = 57 + 5 * e, rz = -50 + 9 * (s / 14) + 8 * e + 6 * weich(anteil(s, 9.6, 12.6));
+    /* beim Schliessen in die Mitte der sicheren Zone, danach langsam näher */
+    var sx = mix(X0, 501, weich(anteil(s, 9.4, 10.8))), sk = 1 + 0.12 * weich(anteil(s, 9.6, 12.6));
+    szene.style.transform = 'translate(' + sx.toFixed(2) + 'px,' + Y0 + 'px) scale(' + sk.toFixed(4) + ')';
+    kam.style.transform = 'rotateX(' + rx.toFixed(3) + 'deg) rotateZ(' + rz.toFixed(3) + 'deg) translateZ(' + (-zTop / 2).toFixed(2) + 'px)';
+
+    /* Beschriftung: eine nach der anderen, die Linie führt zur Titelzeile */
+    var P = lagen.map(function (l) { var a = l.querySelector('.anker').getBoundingClientRect(); return [a.left + a.width / 2, a.top + a.height / 2]; });
+    var tp = [], hs = [];
+    marken.forEach(function (m, i) { hs[i] = m.offsetHeight; tp[i] = P[i][1] - 19; });
+    for (i = 1; i < n; i++) tp[i] = Math.max(tp[i], tp[i - 1] + hs[i - 1] + 18);
+    var unten = 1300;
+    if (tp[n - 1] + hs[n - 1] > unten) { var zu = tp[n - 1] + hs[n - 1] - unten; for (i = 0; i < n; i++) tp[i] -= zu; }
+    var zu2 = 1 - weich(anteil(s, 9.3, 9.75));
+    marken.forEach(function (m, i) {
+      var o = anteil(s, 3.7 + 0.8 * i, 4.2 + 0.8 * i) * zu2, ly = tp[i] + 19;
+      m.style.opacity = o.toFixed(3);
+      m.style.transform = 'translate(' + (LX + (1 - aus(o)) * 18).toFixed(1) + 'px,' + tp[i].toFixed(1) + 'px)';
+      var oL = anteil(s, 3.5 + 0.8 * i, 4.0 + 0.8 * i) * zu2;
+      L[i].p.setAttribute('d', 'M' + P[i][0].toFixed(1) + ' ' + P[i][1].toFixed(1) + 'L' + (LX - 22).toFixed(1) + ' ' + ly.toFixed(1) + 'L' + (LX - 8).toFixed(1) + ' ' + ly.toFixed(1));
+      L[i].p.setAttribute('stroke-dashoffset', (1 - oL).toFixed(4));
+      L[i].c.setAttribute('cx', P[i][0].toFixed(1)); L[i].c.setAttribute('cy', P[i][1].toFixed(1));
+      L[i].c.style.opacity = Math.min(1, oL * 4).toFixed(3);
+    });
+
+    A.hoch(schluss, anteil(s, 10.4, 11.0), 30);
+    hinweis.style.opacity = anteil(s, 0.8, 1.3).toFixed(3);
+    abspann.setzen(anteil(s, 12.2, 13.4));
+  }
+
+  A.start(render, BILDER);
+})();
+</script>
+</body>
+</html>
