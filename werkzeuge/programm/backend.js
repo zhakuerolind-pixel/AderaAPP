@@ -389,11 +389,15 @@
     api: api,
     send: senden,
     dateiname: function (u) { return namen[u] || ''; },
-    /* oben rechts: Installieren und Teilen (zeichnet Claude selbst, nur wo es angeboten wird) */
+    /* oben rechts: Installieren, Kommentare (Antworten von Claude auf Aufträge) und Teilen.
+       Kommentare und Teilen zeichnet Claude selbst, nur wo es angeboten wird. */
     knopf: function (o) {
+      var stil = '--claude-height:40px;--claude-radius:8px;--claude-font-family:inherit';
+      var kommentare = D.createElement('claude-comment');
+      kommentare.setAttribute('style', stil);
       var teilen = D.createElement('claude-share');
-      teilen.setAttribute('style', '--claude-height:40px;--claude-radius:8px;--claude-font-family:inherit');
-      return o.h('span', { style: 'display:contents' }, [installKnopf(o, false), teilen]);
+      teilen.setAttribute('style', stil);
+      return o.h('span', { style: 'display:contents' }, [installKnopf(o, false), kommentare, teilen]);
     },
     einstellungen: einstellungen
   };

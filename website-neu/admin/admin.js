@@ -54,7 +54,7 @@
      Hilfen
      ====================================================================== */
   function h(tag, attrs, kids) {
-    var el = D.createElement(tag);
+    var el = (MIT ? MIT.doc : D).createElement(tag);
     if (attrs) {
       for (var k in attrs) {
         var v = attrs[k];
@@ -228,7 +228,9 @@
     menu: 'M4 7h16M4 12h16M4 17h16', eye: 'M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12zM12 9.5a2.5 2.5 0 1 0 0 5 2.5 2.5 0 0 0 0-5z',
     film: 'M4 4h16v16H4zM8 4v16M16 4v16M4 9h4M4 15h4M16 9h4M16 15h4', doc: 'M6 3h8l4 4v14H6zM14 3v4h4',
     download: 'M12 4v12M7 11l5 5 5-5M5 20h14', copy: 'M8 8h12v12H8zM4 16V4h12', save: 'M5 4h11l3 3v13H5zM8 4v5h7V4M8 20v-6h8v6',
-    warn: 'M12 4l9 16H3zM12 10v4M12 17v.01', logout: 'M14 4h5v16h-5M10 8l-4 4 4 4M6 12h10'
+    warn: 'M12 4l9 16H3zM12 10v4M12 17v.01', logout: 'M14 4h5v16h-5M10 8l-4 4 4 4M6 12h10',
+    spark: 'M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9zM19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8z',
+    send: 'M21 3L10 14M21 3l-7 18-4-7-7-4z'
   };
   function ic(n) { return '<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="' + (PATHS[n] || '') + '"/></svg>'; }
   function icn(n) { return h('span', { html: ic(n), style: 'display:contents' }); }
@@ -547,7 +549,9 @@
     o = o || {};
     if (!input.id) input.id = 'f' + (++uid);
     var lab = h('label', { class: 'fld__l', for: input.id }, [label, o.req ? h('span', { class: 'req', text: '*', 'aria-hidden': 'true' }) : null]);
-    return h('div', { class: 'fld' }, [lab, o.inner || input, o.hint ? h('p', { class: 'fld__h' + (o.warnHint ? ' fld__h--warn' : ''), text: o.hint }) : null]);
+    var w = h('div', { class: 'fld' }, [lab, o.inner || input, o.hint ? h('p', { class: 'fld__h' + (o.warnHint ? ' fld__h--warn' : ''), text: o.hint }) : null]);
+    merken(w, label, 'feld');
+    return w;
   }
   function counter(inp, max, wrap) {
     if (!max) return;
@@ -594,8 +598,10 @@
     var cb = h('input', { type: 'checkbox', class: 'sw__in' });
     cb.checked = o2[key] === undefined ? !!o.def : !!o2[key];
     cb.addEventListener('change', function () { o2[key] = cb.checked; changed(o.redo === false ? '' : 'redo'); });
-    return h('label', { class: 'sw' + (o.main ? ' sw--main' : '') }, [cb, h('span', { class: 'sw__ui', 'aria-hidden': 'true' }),
+    var l = h('label', { class: 'sw' + (o.main ? ' sw--main' : '') }, [cb, h('span', { class: 'sw__ui', 'aria-hidden': 'true' }),
       h('span', { class: 'sw__t' }, [label, o.hint ? h('small', { text: o.hint }) : null])]);
+    merken(l, label, 'schalter');
+    return l;
   }
   function aktiv(o2, text) { return sw(o2, 'aktiv', 'Auf der Website zeigen', { main: true, hint: text || 'Ausgeschaltet bleibt alles gespeichert, wird aber nicht gezeigt.' }); }
   /* Auswahl */
@@ -662,6 +668,7 @@
   /* Liste mit Hinzufügen, Verschieben, Entfernen */
   function listEd(o2, key, label, o) {
     var a = arr(o2, key);
+    var lp = MIT ? MIT.merk.last : '';   /* Verzeichnis: Pfad der Liste */
     var wrap = h('div', { class: 'lst' });
     function title(it, i) { return (o.title ? o.title(it, i) : it.titel) || ''; }
     function draw(openIdx) {
@@ -690,12 +697,14 @@
           ibtn('down', 'Nach unten', function () { move(a.indexOf(it), 1); }, i === a.length - 1),
           ibtn('trash', 'Entfernen', function () { remove(a.indexOf(it)); }, a.length <= (o.min || 0), 'ibtn--del')
         ])]));
+        if (MIT && lp) MIT.felder.push({ el: card, pfad: lp + '.' + i, feld: title(it, i) || (o.item + ' ' + (i + 1)), art: 'eintrag' });
+        if (MIT) MIT.merk.last = '';
         var body = h('div', { class: 'itm__body' }, o.fields(it, i, function () { retitle(); if (o.thumb) rethumb(); }));
         body.addEventListener('input', retitle);
         card.appendChild(body);
         wrap.appendChild(card);
       });
-      setTimeout(function () { growAll(wrap); }, 0);
+      if (!MIT) setTimeout(function () { growAll(wrap); }, 0);
     }
     var home = S.sec;
     function move(i, d) { var j = i + d; if (i < 0 || j < 0 || j >= a.length) return; var x = a[i]; a[i] = a[j]; a[j] = x; changed(); draw(j); }
@@ -711,6 +720,7 @@
       } });
     }
     draw();
+    if (MIT && lp) MIT.felder.push({ el: wrap, pfad: lp, feld: textVon(label), art: 'liste' });
     return wrap;
   }
 
@@ -865,7 +875,11 @@
     var anim = s.medium !== 'bilder' && s.medium !== 'video' && !phasen;
     if (anim) while (steps.length < 9) steps.push({ titel: '', text: '' });
     var out = [aktiv(s), grp('Text', null, [txt(s, 'kicker', 'Kleine Zeile'), area(s, 'titel', 'Titel', { rows: 2 }), area(s, 'text', 'Text'),
-      txt(s, 'menu', 'Name im Menü', { ph: 'Ablauf', hint: 'Menüpunkt und Link im Fuss zu diesem Abschnitt. Leer lassen: «Ablauf», oder der Name des Ablaufs, wenn unter dem Startbereich nur einer folgt.' })])];
+      txt(s, 'menu', 'Name im Menü', { ph: 'Ablauf', hint: 'Menüpunkt und Link im Fuss zu diesem Abschnitt. Leer lassen: «Ablauf», oder der Name des Ablaufs, wenn unter dem Startbereich nur einer folgt.' })]),
+      grp('Bild neben dem Titel', 'Zeigt zuerst das Ergebnis neben dem Titel, darunter läuft der Ablauf. Leer lassen, wenn der Titel allein stehen soll.', [
+        media(s, 'titelbild', 'Bild', 'image', { none: 'Kein Bild, nur der Titel' }),
+        txt(s, 'titelbildAlt', 'Bildbeschreibung', { ph: 'z.B. Die fertigen Reihenhäuser im März 2026', hint: 'Für Screenreader und Google.' }),
+        txt(s, 'titelzeile', 'Zeile unter dem Text', { ph: 'z.B. Zeitraffer · Dezember 2024 bis März 2026 · eine Kamera', hint: 'Kleine Schrift unter dem Text. Teile mit « · » trennen.' })])];
     out.push(grp('Was beim Scrollen läuft', null, [
       pick(s, 'medium', 'Darstellung', [['animation', 'Gezeichnete Animation'], ['phasen', 'Bauphasen: Bilder, die ineinander überblenden'], ['bilder', 'Eigenes Video oder Fotos (Bildfolge)'], ['video', 'Video direkt (MP4)']], { redo: true }),
       phasen ? h('p', { class: 'fld__h', style: 'margin:-6px 0 14px', text: 'Die Bilder füllen beim Scrollen den ganzen Bildschirm. Jedes neue Bild wird über dem alten aufgedeckt, zum Beispiel von unten nach oben, als würde das Haus wachsen. Alle Bilder vom gleichen Standort aus und im gleichen Format (am besten 3:2, mindestens 1600 Pixel breit).' }) : null,
@@ -964,7 +978,7 @@
     }
     /* läuft noch eine Bildfolge (Bereich neu aufgebaut): Anzeige wieder anhängen */
     var cur = JOBS[k];
-    if (cur && cur.running) { cur.view = view; paint(cur); }
+    if (cur && cur.running && !MIT) { cur.view = view; paint(cur); }
     var info = has
       ? h('div', { class: 'frm__state' }, [h('img', { src: src(first), alt: '' }), h('div', null, [h('b', { text: 'Bildfolge vorhanden' }), h('p', { class: 'muted', text: (bf.count || bf.urls.length) + ' Bilder, ' + bf.width + ' × ' + bf.height + ' Pixel' + (bf.lokal ? ', nur in diesem Browser' : '') }),
         btn('Entfernen', function () { revokeFrames(s.bilderfolge); s.bilderfolge = null; changed('redo'); }, 'btn--sm btn--ghost')])])
@@ -2026,7 +2040,8 @@
 
   var tDraft = 0, tPrev = 0, tChk = 0;
   function changed(how) {
-    if (how === 'redo') show(S.sec, true);
+    VZ = null;
+    if (how === 'redo' && secById(S.sec)) show(S.sec, true);
     status();
     clearTimeout(tDraft); tDraft = setTimeout(saveDraft, 700);
     clearTimeout(tPrev); tPrev = setTimeout(sendContent, 260);
@@ -2096,15 +2111,16 @@
   }
   function renderNav() {
     defineSections();
-    ui.side.textContent = '';
+    VZ = null;
+    ui.nav.textContent = '';
     var g = '';
     SECS.forEach(function (sec) {
       if (sec.group !== g) {
         g = sec.group;
         var k = firmOf(sec.id);
-        ui.side.appendChild(h('p', { class: 'nav__g' }, [g, k ? h('small', { text: S.c[k].firma && S.c[k].firma.name || NAME[k] }) : null]));
+        ui.nav.appendChild(h('p', { class: 'nav__g' }, [g, k ? h('small', { text: S.c[k].firma && S.c[k].firma.name || NAME[k] }) : null]));
       }
-      ui.side.appendChild(navItem(sec));
+      ui.nav.appendChild(navItem(sec));
     });
     updChecks();
   }
@@ -2198,6 +2214,284 @@
     fit();
   }
 
+  /* ======================================================================
+     Inhaltsverzeichnis durchsuchen, Aufträge («Was brauchst du?»)
+     Das Verzeichnis baut jeden Bereich einmal unsichtbar auf, mit einer Kopie der Inhalte,
+     und merkt sich, welches Feld (Name im Programm) zu welchem Pfad in den Inhalten gehört.
+     Bilder laden dabei nicht (eigenes Dokument ohne Fenster). Im Programm hängt sich der
+     Assistent an (BACKEND.assistent, werkzeuge/programm/assistent.js).
+     ====================================================================== */
+  var MIT = null;       /* beim unsichtbaren Aufbau: { doc, merk: { an, last }, felder } */
+  var MIT_DOC = null;
+  var VZ = null;        /* Verzeichnis: [{ sec, bereich, gruppe, firma, pfad, feld, art, nr }] */
+  var FELD_SEL = '.fld, .sw, .lst, .itm';
+
+  function textVon(x) {
+    if (x == null || x === false) return '';
+    if (typeof x === 'string' || typeof x === 'number') return String(x);
+    if (Array.isArray(x)) return x.map(textVon).join('');
+    return x.textContent || '';
+  }
+  /* fld(), sw() und listEd(): Feld mit dem zuletzt gelesenen Pfad ins Verzeichnis */
+  function merken(el, label, art) {
+    if (!MIT) return;
+    var p = MIT.merk.last;
+    MIT.merk.last = '';
+    if (p) MIT.felder.push({ el: el, pfad: p, feld: textVon(label).trim(), art: art });
+  }
+  /* Kopie der Inhalte, die mitschreibt, welcher Pfad zuletzt gelesen wurde */
+  function lesend(o, merk) {
+    var cache = new WeakMap();
+    function p(x, pf) {
+      if (cache.has(x)) return cache.get(x);
+      var px = new Proxy(x, { get: function (t, k, r) {
+        if (merk.an && typeof k === 'string' && k !== 'length' &&
+          (Object.prototype.hasOwnProperty.call(t, k) || (!Array.isArray(t) && !(k in Object.prototype)))) {
+          var np = pf ? pf + '.' + k : k;
+          merk.last = np;
+          var v = t[k];
+          return v && typeof v === 'object' ? p(v, np) : v;
+        }
+        return Reflect.get(t, k, r);
+      } });
+      cache.set(x, px);
+      return px;
+    }
+    return p(o, '');
+  }
+  function bereichFelder(sec) {
+    if (!W.Proxy || !W.WeakMap || !D.implementation) return [];
+    var echt = S.c, merk = { an: true, last: '' }, felder = [], ok = true;
+    if (!MIT_DOC) MIT_DOC = D.implementation.createHTMLDocument('');
+    MIT = { doc: MIT_DOC, merk: merk, felder: felder };
+    var box = MIT_DOC.createElement('div');
+    try { S.c = lesend(clone(echt), merk); add(box, sec.build()); } catch (e) { ok = false; }
+    S.c = echt; merk.an = false; MIT = null;
+    if (!ok) return [];
+    var nach = new Map();
+    felder.forEach(function (f) { nach.set(f.el, f); });
+    var out = [];
+    [].forEach.call(box.querySelectorAll(FELD_SEL), function (el, n) {
+      var f = nach.get(el);
+      if (f) out.push({ pfad: f.pfad, feld: f.feld, art: f.art, nr: n });
+    });
+    return out;
+  }
+  function verzeichnis() {
+    if (VZ) return VZ;
+    var out = [];
+    SECS.forEach(function (sec) {
+      if (sec.group === 'Verwaltung') return;
+      bereichFelder(sec).forEach(function (f) {
+        f.sec = sec.id; f.bereich = sec.label; f.gruppe = sec.group; f.firma = firmOf(sec.id);
+        out.push(f);
+      });
+    });
+    VZ = out;
+    return out;
+  }
+  function holen(o, pfad) {
+    var t = String(pfad == null ? '' : pfad).split('.'), v = o;
+    if (pfad === '') return o;
+    for (var i = 0; i < t.length; i++) {
+      if (v == null || typeof v !== 'object' || !Object.prototype.hasOwnProperty.call(v, t[i])) return undefined;
+      v = v[t[i]];
+    }
+    return v;
+  }
+  function wertText(v) {
+    if (typeof v === 'string') return v;
+    if (typeof v === 'number') return String(v);
+    if (typeof v === 'boolean') return v ? 'an' : 'aus';
+    if (Array.isArray(v) && v.every(function (x) { return typeof x === 'string' || typeof x === 'number'; })) return v.join(' · ');
+    return '';
+  }
+  /* Bereich und Feld zu einem Pfad, für Anzeige und Sprung: genauer Treffer, sonst der längste passende Anfang */
+  function bereichVon(pfad) {
+    var vz = verzeichnis(), best = null, eintrag = null;
+    pfad = String(pfad || '');
+    vz.forEach(function (f) {
+      var passt = f.pfad === pfad || pfad.indexOf(f.pfad + '.') === 0;
+      if (!passt) return;
+      if (!best || f.pfad.length > best.pfad.length) best = f;
+      if (f.art === 'eintrag' && (!eintrag || f.pfad.length > eintrag.pfad.length)) eintrag = f;
+    });
+    if (!best) {
+      /* Pfad über den Feldern (z.B. haustechnik.leistungen): den Bereich des ersten Feldes darunter nehmen */
+      var unter = null;
+      if (pfad) vz.some(function (f) { if (f.pfad.indexOf(pfad + '.') === 0) { unter = f; return true; } return false; });
+      if (!unter) return null;
+      return { sec: unter.sec, bereich: unter.bereich, gruppe: unter.gruppe, firma: unter.firma, feld: '', art: 'bereich', nr: unter.nr,
+        genau: true, eintrag: '', pfad: pfad };
+    }
+    return { sec: best.sec, bereich: best.bereich, gruppe: best.gruppe, firma: best.firma, feld: best.feld, art: best.art, nr: best.nr,
+      genau: best.pfad === pfad, eintrag: eintrag && eintrag !== best ? eintrag.feld : '', pfad: best.pfad };
+  }
+
+  var STOPP = {};
+  ('der die das den dem des ein eine einen einem einer eines und oder bei beim mit ohne von vom zu zum zur im in am an auf aus ' +
+    'für fuer fur ist sind soll sollen sollte wird werden bitte ich du er wir ihr mir mich uns unser unsere euer mein meine dein ' +
+    'neu neue neuen neues neuer alle alles allen noch nur auch wie was wo wer wann mach mache machen ändern ändere aendern änderung ' +
+    'hinzufügen hinzu dazu weg entfernen löschen setzen setze schreib schreibe schreiben statt anstatt als dass da hier dort jetzt ' +
+    'immer nicht kein keine kann können muss müssen haben hat habe gibt gib nimm nehmen bis über unter seite seiten website webseite').split(' ')
+    .forEach(function (w) { STOPP[w] = 1; });
+  function norm(s) { s = String(s || '').toLowerCase().replace(/ß/g, 'ss'); return s.normalize ? s.normalize('NFC') : s; }
+  function woerter(q) {
+    var seen = {};
+    return norm(q).split(/[^a-z0-9äöüéèàâêôç@+]+/).filter(function (w) {
+      if (w.length < 3 && !/^\d+$/.test(w)) return false;
+      if (STOPP[w] || seen[w]) return false;
+      seen[w] = 1;
+      return true;
+    });
+  }
+  function wortPasst(x, ws) {
+    return ws.some(function (y) { return y === x || (y.length >= 4 && x.length >= 4 && (y.indexOf(x) === 0 || x.indexOf(y) === 0)); });
+  }
+  function suchen(q, max) {
+    var ws = woerter(q), satz = norm(q).replace(/\s+/g, ' ').trim();
+    if (!ws.length && satz.length < 2) return [];
+    var hits = [], gesehen = {};
+    verzeichnis().forEach(function (f, i) {
+      var v = holen(S.c, f.pfad), wert = wertText(v), nv = norm(wert);
+      var lw = woerter(f.feld), bw = woerter(f.bereich + ' ' + f.gruppe + (f.firma ? ' ' + KURZ[f.firma] + ' ' + NAME[f.firma] : ''));
+      var score = 0, treffer = 0;
+      ws.forEach(function (x) {
+        var kurz = x.length < 3;
+        if (!kurz && wortPasst(x, lw)) { score += 5; treffer++; }
+        else if (!kurz && wortPasst(x, bw)) { score += 2; treffer++; }
+        else if (!kurz && nv.indexOf(x) >= 0) { score += 1; treffer++; }
+      });
+      if (satz.length >= 3 && nv.indexOf(satz) >= 0) { score += 8; treffer++; }
+      if (satz && norm(f.feld) === satz) score += 6;
+      if (!treffer) return;
+      var key = f.pfad + '|' + f.feld;
+      if (gesehen[key]) return;
+      gesehen[key] = 1;
+      hits.push({ f: f, score: score + Math.min(treffer, 4), i: i, wert: wert });
+    });
+    hits.sort(function (a, b) { return b.score - a.score || a.i - b.i; });
+    return hits.slice(0, max || 8).map(function (x) {
+      var f = x.f, b = bereichVon(f.pfad);
+      return { pfad: f.pfad, feld: f.feld, bereich: f.bereich, gruppe: f.gruppe, firma: f.firma, art: f.art, sec: f.sec, nr: f.nr,
+        eintrag: b && b.eintrag || '', wert: x.wert };
+    });
+  }
+  /* Zum Feld springen: Bereich öffnen, zugeklappte Einträge aufklappen, Feld kurz markieren */
+  function zuFeld(sec, nr) {
+    if (!secById(sec)) return false;
+    go(sec);
+    var el = ui.main.querySelectorAll(FELD_SEL)[nr];
+    if (!el) return false;
+    for (var p = el; p && p !== ui.main; p = p.parentNode) {
+      if (p.classList && p.classList.contains('itm') && !p.classList.contains('is-open')) {
+        var t = p.querySelector('.itm__tog');
+        if (t) t.click();
+      }
+    }
+    D.body.classList.remove('nav-open');
+    setTimeout(function () {
+      el.scrollIntoView({ block: 'center' });
+      el.classList.add('is-ziel');
+      setTimeout(function () { el.classList.remove('is-ziel'); }, 2600);
+      var inp = el.classList.contains('itm') ? null : el.querySelector('textarea, select, input:not([type=checkbox]):not([type=color])');
+      if (inp) try { inp.focus({ preventScroll: true }); } catch (e) { /* egal */ }
+    }, 40);
+    return true;
+  }
+  function zuPfad(pfad) { var b = bereichVon(pfad); return b ? zuFeld(b.sec, b.nr) : false; }
+
+  /* Ansicht für Aufträge in der Mitte (statt eines Bereichs) */
+  function panel(titel, unter) {
+    if (secById(S.sec)) S.vorher = S.sec;
+    S.sec = 'auftrag';
+    [].forEach.call(ui.side.querySelectorAll('.nav__a'), function (a) { a.classList.remove('is-on'); });
+    ui.main.textContent = '';
+    var box = h('div', { class: 'auf' });
+    ui.main.appendChild(h('div', null, [
+      h('div', { class: 'sec__h' }, [h('h1', { text: titel }), btn('Zurück', function () { go(S.vorher || 'start'); }, 'btn--sm btn--ghost')]),
+      unter ? h('p', { class: 'sec__firm', text: unter }) : null, box]));
+    ui.main.scrollTop = 0;
+    D.body.classList.remove('nav-open');
+    return box;
+  }
+  /* Neue Inhalte übernehmen (z.B. vom Assistenten). Gibt eine Funktion zum Rückgängigmachen zurück. */
+  function uebernehmen(neu) {
+    var alt = S.c;
+    function setzen(c) {
+      S.c = c;
+      VZ = null;
+      renderNav();
+      if (secById(S.sec)) show(S.sec, true);
+      changed();
+    }
+    setzen(neu);
+    return function () { setzen(alt); };
+  }
+  function vorschauZu(pfad) {
+    var b = bereichVon(pfad), sec = b && secById(b.sec);
+    if (sec && sec.page) { preview(sec.page, sec.ziel); if (W.innerWidth < 1200) { D.body.classList.add('pv-open'); setTimeout(fit, 30); } }
+  }
+
+  var HELFER = {
+    h: h, btn: btn, icn: icn, toast: toast, dialog: dialog, grp: grp,
+    name: NAME, kurz: KURZ, mail: MAIL,
+    inhalt: function () { return S.c; },
+    kopie: function () { return clone(S.c); },
+    verzeichnis: function () { return verzeichnis(); },
+    bereiche: function () { return SECS.map(function (s) { return { id: s.id, label: s.label, gruppe: s.group, firma: firmOf(s.id) }; }); },
+    aktuell: function () { var s = secById(S.sec === 'auftrag' ? S.vorher : S.sec); return s ? { id: s.id, label: s.label, gruppe: s.group, firma: firmOf(s.id) } : null; },
+    bereichVon: bereichVon, zuPfad: zuPfad, vorschau: vorschauZu, suchen: suchen, holen: holen, wertText: wertText,
+    panel: panel, uebernehmen: uebernehmen,
+    speichern: function () { save(); }, ungespeichert: function () { return dirty(); },
+    text: function () { return ui.suchIn ? ui.suchIn.value : ''; },
+    leeren: function () { if (ui.suchIn) { ui.suchIn.value = ''; ui.suchIn.dispatchEvent(new Event('input')); } }
+  };
+
+  /* Feld oben im Inhaltsverzeichnis */
+  function suchBox() {
+    var ta = h('textarea', { class: 'in such__in', id: 'such-in', rows: 2, spellcheck: 'true', autocomplete: 'off',
+      placeholder: 'z.B. Telefon, Störungsdienst oder «Neue Leistung Boilerentkalkung bei Haustechnik»', 'aria-describedby': 'such-h' });
+    ui.suchIn = ta;
+    var liste = h('div', { class: 'such__treffer', hidden: true, 'aria-live': 'polite' });
+    var ext = BACKEND && typeof BACKEND.assistent === 'function' ? BACKEND.assistent(HELFER) : null;
+    var hinweis = h('p', { class: 'such__h', id: 'such-h', text: ext && ext.hinweis ? ext.hinweis : 'Findet das passende Feld. Klicken springt hin.' });
+    var tmr = 0, letzte = [];
+    function zeichnen() {
+      var q = ta.value.trim();
+      liste.textContent = '';
+      letzte = q ? suchen(q, 6) : [];
+      liste.hidden = !q;
+      if (!q) return;
+      if (!letzte.length) { liste.appendChild(h('p', { class: 'such__leer', text: 'Kein passendes Feld gefunden.' + (ext ? ' Claude findet es trotzdem.' : '') })); return; }
+      liste.appendChild(h('p', { class: 'such__kopf', text: 'Im Inhaltsverzeichnis' }));
+      letzte.forEach(function (x) {
+        var ort = (x.firma ? KURZ[x.firma] + ' › ' : '') + x.bereich + (x.eintrag && x.eintrag !== x.feld ? ' › ' + x.eintrag : '');
+        var w = x.wert ? (x.wert.length > 70 ? x.wert.slice(0, 68) + ' …' : x.wert) : '';
+        liste.appendChild(h('button', { type: 'button', class: 'such__t', onclick: function () { zuFeld(x.sec, x.nr); } }, [
+          h('b', { text: x.feld || x.bereich }), h('span', { text: ort }), w ? h('small', { text: w }) : null]));
+      });
+    }
+    ta.addEventListener('input', function () {
+      clearTimeout(tmr);
+      tmr = setTimeout(zeichnen, 160);
+      ta.style.height = 'auto';
+      ta.style.height = Math.min(ta.scrollHeight + 2, 220) + 'px';
+    });
+    ta.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape') { HELFER.leeren(); return; }
+      if (e.key !== 'Enter' || e.shiftKey || e.isComposing) return;
+      e.preventDefault();
+      if (ext && ext.enter) { ext.enter(); return; }
+      clearTimeout(tmr); zeichnen();
+      if (letzte[0]) zuFeld(letzte[0].sec, letzte[0].nr);
+    });
+    return h('div', { class: 'such' }, [
+      h('label', { class: 'such__l', for: 'such-in', text: 'Was brauchst du?' }), ta,
+      ext && ext.knoepfe && ext.knoepfe.length ? h('div', { class: 'such__btns' }, ext.knoepfe) : null,
+      hinweis, liste]);
+  }
+
   var wired = false;
   function wire() {
     if (wired) return;
@@ -2218,7 +2512,8 @@
     ui.status = h('div', { class: 'top__status', 'aria-live': 'polite' }, [h('span', { class: 'dot', 'aria-hidden': 'true' }), ui.statusT]);
     ui.save = btn('Speichern', save, '', 'save');
     ui.chkN = h('span', { class: 'chk-n' });
-    ui.side = h('nav', { class: 'side', 'aria-label': 'Bereiche' });
+    ui.nav = h('div', { class: 'side__nav' });
+    ui.side = h('nav', { class: 'side', 'aria-label': 'Bereiche' }, [suchBox(), ui.nav]);
     ui.main = h('main', { class: 'main' });
     ui.frame = h('iframe', { class: 'pv__frame', title: 'Vorschau der Website' });
     ui.load = h('div', { class: 'pv__load', text: 'Vorschau lädt …' });

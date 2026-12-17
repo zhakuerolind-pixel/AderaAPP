@@ -27,7 +27,7 @@ MAX_DATEIEN = 512
 MAX_GROESSE = 32 * 1024 * 1024
 SEITEN = [('index.html', 'startseite.html'), ('haustechnik.html', 'haustechnik.html'), ('immobilien.html', 'immobilien.html'),
           ('impressum.html', 'impressum.html'), ('datenschutz.html', 'datenschutz.html')]
-PROGRAMM_JS = ['speicher.js', 'backend.js', 'seite.js']
+PROGRAMM_JS = ['speicher.js', 'backend.js', 'assistent.js', 'seite.js']
 TITEL = 'Adera Website bearbeiten'
 SUCHE = ('Programm zum Bearbeiten der Websites von Adera Partner GmbH (Haustechnik) und Adera Immobilien AG. '
          'Links die Bereiche mit Texten, Bildern und Einstellungen, rechts die Vorschau für Computer und Handy. '
@@ -193,7 +193,8 @@ def main():
     h = ersetzen(h, 'href="admin.css"', 'href="admin/admin.css"', 'admin/index.html')
     h = ersetzen(h, '<script src="../content/content.js"></script>',
                  '<script src="content/content.js"></script>\n<script src="programm/fotos.js"></script>\n'
-                 '<script src="programm/speicher.js"></script>\n<script src="programm/backend.js"></script>', 'admin/index.html')
+                 '<script src="programm/speicher.js"></script>\n<script src="programm/backend.js"></script>\n'
+                 '<script src="programm/assistent.js"></script>', 'admin/index.html')
     h = ersetzen(h, '<script src="admin.js"></script>', '<script src="admin/admin.js"></script>', 'admin/index.html')
     h = ersetzen(h, 'Admin wird geladen …', 'Programm wird geladen …', 'admin/index.html')
     schreiben('index.html', h)

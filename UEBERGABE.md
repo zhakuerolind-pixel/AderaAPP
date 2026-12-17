@@ -22,6 +22,7 @@ Stand: 16.12.2026. Für den Informatiker, der die zwei Websites online bringt un
 - Sagt die Firma Claude «übernehmen», kommen die Änderungen in `website-neu/content/content.js` (Zweig `claude/jolly-einstein-koiwsa`). Hochgeladene Bilder werden dabei normale Dateien in `website-neu/assets/img/`, ohne EXIF und GPS.
 - Nach dem Livegang wird nur noch im Admin auf dem Server geändert. Dort gespeicherte Inhalte gehen vor `content.js`.
 - Code des Programms: `werkzeuge/programm/`. Der normale Admin bleibt gleich: Ohne `window.ADERA_BACKEND` läuft er wie bisher.
+- Oben im Inhaltsverzeichnis des Admins steht «Was brauchst du?»: ein Suchfeld über alle Felder, mit einem Klick springt man zum Feld (auch auf dem Server). Nur im Claude-Programm gibt es dazu «Erledigen» (Claude schlägt Änderungen an den Inhalten vor, die Firma prüft und übernimmt) und «An Claude» (grössere Aufträge an Claude im Chat). Auf dem Server gibt es diese zwei Knöpfe nicht, dort braucht es keinen Schlüssel und keine KI.
 
 ## Was noch zu tun ist (der Reihe nach)
 
