@@ -1,0 +1,13 @@
+/* Zahlen mit Masslinie (zahlen.js) */
+.z-kopf { position: absolute; left: 96px; right: 96px; top: 290px; }
+.z-kopf .titel { margin-top: 28px; font-size: 96px; }
+.z-zeile { position: absolute; left: 96px; right: 96px; display: flex; align-items: flex-start; gap: 36px; }
+.z-zahl { flex: none; width: 310px; font-size: 136px; font-weight: 700; line-height: .86; letter-spacing: -.03em; color: #2b2f33; white-space: nowrap; }
+.z-rest { color: #009ee3; }
+.z-text { padding-top: 6px; }
+.z-titel { font-size: 40px; font-weight: 700; color: #2b2f33; }
+.z-unter { font-size: 28px; line-height: 1.36; color: #4b555d; margin-top: 10px; }
+.z-mass { position: absolute; left: 0; }
+.z-fuss { position: absolute; left: 96px; right: 96px; font-size: 30px; line-height: 1.38; color: #7b858d; }
+.z-fuss--wichtig { color: #4b555d; }
+.firma-immobilien .z-zahl { width: 230px; }

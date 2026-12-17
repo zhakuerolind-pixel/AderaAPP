@@ -1,0 +1,91 @@
+{
+  "partner": {
+    "firma": "Adera Partner GmbH",
+    "ordner": "Adera-Partner-Social-Media",
+    "mail": "info@aderapartner.ch",
+    "beitraege": [
+      {
+        "name": "Stoerungsdienst",
+        "seite": "partner/stoerungsdienst.html",
+        "titel": "Störungsdienst rund um die Uhr",
+        "wo": "Story, Reel, WhatsApp-Status",
+        "text": "Störung an Heizung, Lüftung oder Sanitär? Unser Störungsdienst ist rund um die Uhr erreichbar: 056 402 10 00. Bei Wasser im Haus oder ohne Heizung sofort anrufen.",
+        "tags": "#störungsdienst #haustechnik #heizung #sanitär #lüftung #spreitenbach #aargau"
+      },
+      {
+        "name": "Zahlen",
+        "seite": "partner/zahlen.html",
+        "titel": "Unsere Leistungen in Zahlen",
+        "wo": "Story, Reel, WhatsApp-Status",
+        "text": "Seit der Gründung 2022 haben wir die Haustechnik von 178 Wohnungen und Einfamilienhäusern ausgeführt. 215 sind in Auftrag, 17 Wohnungen in eigener Bauleitung, und über 550 kleinere Serviceaufträge sind erledigt. Danke für das Vertrauen.",
+        "tags": "#haustechnik #gebäudetechnik #heizung #lüftung #sanitär #spreitenbach #aargau"
+      },
+      {
+        "name": "Lehrstelle",
+        "seite": "partner/lehrstelle.html",
+        "titel": "Lehrstelle und Schnupperlehre",
+        "wo": "Story, Reel, WhatsApp-Status",
+        "text": "Wir sind ein Lehrbetrieb. Du suchst eine Lehrstelle als Sanitärinstallateur/in EFZ, Heizungsinstallateur/in EFZ oder Lüftungsanlagenbauer/in EFZ? Komm zuerst bei uns schnuppern. Melde dich unter info@aderapartner.ch oder 056 402 10 00.",
+        "tags": "#lehrstelle #schnupperlehre #sanitärinstallateur #heizungsinstallateur #lüftungsanlagenbauer #gebäudetechnik #aargau"
+      },
+      {
+        "name": "Rohbau-Karussell",
+        "seite": "partner/rohbau-karussell.html",
+        "titel": "Rohbau: Was später niemand mehr sieht",
+        "wo": "Feed (Beitrag mit 6 Bildern zum Wischen, 4:5)",
+        "text": "Leitungen in Decken und Wänden verschwinden im Beton. Darum legen wir sie nach Plan und kontrollieren sie, bevor betoniert wird. Alle Fotos sind von unseren Baustellen.",
+        "tags": "#rohbau #haustechnik #sanitär #heizung #baustelle #gebäudetechnik #aargau"
+      },
+      {
+        "name": "Festtage-2026-Story",
+        "film": "unterlagen/festtage-2026/Adera-Partner-Festtage-2026-Story.mp4",
+        "bild": "unterlagen/festtage-2026/Adera-Partner-Festtage-2026-Story.png",
+        "titel": "Festtage 2026 (Story)",
+        "wo": "Story, Reel, WhatsApp-Status",
+        "text": "Schöne Festtage! Herzlichen Dank für das Vertrauen und die gute Zusammenarbeit im vergangenen Jahr. Unsere Betriebsferien dauern vom 18.12.2026 bis und mit 4.1.2027, ab 5. Januar 2027 sind wir wieder für Sie im Einsatz. Im Notfall: 056 402 10 00",
+        "tags": "#festtage #betriebsferien #haustechnik #spreitenbach"
+      },
+      {
+        "name": "Festtage-2026-Feed",
+        "karte": "unterlagen/festtage-2026/Adera-Partner-Festtage-2026.png",
+        "titel": "Festtage 2026 (Feed)",
+        "wo": "Feed (Bild 4:5), auch für Facebook und LinkedIn",
+        "text": "Schöne Festtage! Herzlichen Dank für das Vertrauen und die gute Zusammenarbeit im vergangenen Jahr. Unsere Betriebsferien dauern vom 18.12.2026 bis und mit 4.1.2027, ab 5. Januar 2027 sind wir wieder für Sie im Einsatz. Im Notfall: 056 402 10 00",
+        "tags": "#festtage #betriebsferien #haustechnik #spreitenbach"
+      }
+    ]
+  },
+  "immobilien": {
+    "firma": "Adera Immobilien AG",
+    "ordner": "Adera-Immobilien-Social-Media",
+    "mail": "info@aderaimmobilien.ch",
+    "beitraege": [
+      {
+        "name": "Zahlen",
+        "seite": "immobilien/zahlen.html",
+        "titel": "Unsere Immobilien in Zahlen",
+        "wo": "Story, Reel, WhatsApp-Status",
+        "text": "31 verkaufte Wohnungen und Einfamilienhäuser, 17 Einheiten im Bestand und 17 in Entwicklung. Die Zahlen umfassen sämtliche privaten und geschäftlichen Immobilienaktivitäten unserer Familie.",
+        "tags": "#immobilien #neubau #eigentumswohnung #einfamilienhaus #aargau #spreitenbach"
+      },
+      {
+        "name": "Verkaufen",
+        "seite": "immobilien/verkaufen.html",
+        "titel": "Sie möchten verkaufen?",
+        "wo": "Story, Reel, WhatsApp-Status",
+        "text": "Grundstück, Einfamilienhaus oder Mehrfamilienhaus, auch mit Sanierungsbedarf: Wir prüfen jedes Angebot. Möglich sind Verkauf, Zusammenarbeit oder Neubau. Melden Sie sich unter info@aderaimmobilien.ch oder 056 402 10 00. Ihre Angaben behandeln wir vertraulich.",
+        "tags": "#grundstück #liegenschaft #mehrfamilienhaus #immobilien #aargau",
+        "hinweis": "Der Situationsplan ist ein Beispiel und im Bild so beschriftet."
+      },
+      {
+        "name": "Festtage-2026",
+        "seite": "immobilien/festtage.html",
+        "titel": "Festtage 2026",
+        "wo": "Story, Reel, WhatsApp-Status",
+        "text": "Schöne Festtage! Herzlichen Dank für das Vertrauen und die gute Zusammenarbeit im vergangenen Jahr. Wir wünschen Ihnen schöne und erholsame Festtage und einen guten Rutsch ins neue Jahr.",
+        "tags": "#festtage #immobilien #aargau",
+        "hinweis": "Der Schnee ist dazugerechnet. Darum steht «Visualisierung auf Basis eigener Fotos» im Bild, das bleibt stehen."
+      }
+    ]
+  }
+}

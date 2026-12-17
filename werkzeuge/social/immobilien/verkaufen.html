@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<title>Adera Immobilien AG – Sie möchten verkaufen? (Story)</title>
+<link rel="stylesheet" href="../basis.css">
+<style>
+  .kopf { position: absolute; left: 96px; right: 96px; top: 290px; }
+  .kopf .titel { margin-top: 28px; font-size: 100px; }
+  .plan { position: absolute; left: 96px; top: 580px; width: 888px; height: 622px; background: #fff; box-shadow: 0 0 0 2px #e6e2db; }
+  .plan svg { display: block; width: 888px; height: 622px; }
+  .sp :is(path, circle) { fill: none; stroke: #2b2f33; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
+  .sp-t { fill: #2b2f33; font: 700 11px Arial, "Liberation Sans", sans-serif; letter-spacing: .06em; }
+  .sp-t--leise { fill: #8a8f93; }
+  .sp .sp-grenze { stroke: #8a8f93; stroke-width: 1.2; stroke-dasharray: 6 5; }
+  .sp .sp-feld { fill: rgba(0, 158, 227, .08); stroke: none; }
+  .sp .sp-haus { stroke: #00729b; stroke-width: 2.5; }
+  .sp .sp-nord path { fill: #2b2f33; stroke: none; }
+  .sp .sp-gespann :is(circle, path) { stroke: #00729b; stroke-width: 1.5; }
+  .sp .sp-gespann circle { fill: #fff; }
+  .unten { position: absolute; left: 96px; right: 96px; top: 1240px; }
+  .unten .text { font-size: 36px; }
+  .weg { margin-top: 34px; font-size: 32px; line-height: 1.42; color: #4b555d; }
+  .weg b { color: #2b2f33; }
+  .weg span { color: #009ee3; font-weight: 700; }
+</style>
+</head>
+<body>
+<script>window.BEITRAG = { firma: 'immobilien', format: 'story', dauer: 12, stand: 8 };</script>
+<script src="../basis.js"></script>
+<script>
+(function () {
+  var A = ADERA, el = A.el;
+  /* Texte wie auf der Website (immobilien.band, immobilien.verkaufen) */
+  var kopf = el('div', { class: 'kopf' }, [el('div', { class: 'kicker' }, 'Ankauf'), A.woerter(el('div', { class: 'titel' }), 'Sie möchten verkaufen?')]);
+  document.body.appendChild(kopf);
+
+  /* Situationsplan, Beispiel: gleiche Zeichnung wie auf der Website (situationsSvg in site.js) */
+  function L(d, k) { return '<path class="sp-l ' + k + '" pathLength="1" d="' + d + '"/>'; }
+  function T(x, y, t, k, a) { return '<text class="sp-t ' + k + '" x="' + x + '" y="' + y + '"' + (a ? ' text-anchor="' + a + '"' : '') + '>' + t + '</text>'; }
+  var innen = 'M106 102L468 78L508 300L128 316Z', haus = [[180, 130], [420, 130], [420, 280], [180, 280]];
+  var svg = '<svg class="sp" viewBox="0 0 600 420">' +
+    L('M0 372H600M0 408H600', 'sp1') + T(300, 394, 'Strasse', 'sp1 sp-t--leise', 'middle') +
+    L('M70 70L500 40L548 332L96 350Z', 'sp1') +
+    '<g class="sp1 sp-nord"><circle cx="556" cy="78" r="15"/><path d="M556 64l7 22l-7-5l-7 5z"/>' + T(556, 54, 'N', '', 'middle') + '</g>' +
+    L('M24 26H184M24 20V32M64 20V32M104 20V32M184 20V32', 'sp1') +
+    T(24, 46, '0', 'sp1', 'middle') + T(64, 46, '5', 'sp1', 'middle') + T(104, 46, '10', 'sp1', 'middle') + T(184, 46, '20 m', 'sp1', 'middle') +
+    '<path class="sp2 sp-grenze" d="' + innen + '"/>' + L('M83 214H117M83 208V220M117 208V220', 'sp2') + T(100, 204, '4.00', 'sp2', 'middle') +
+    '<path class="sp3 sp-feld" d="' + innen + '"/>' +
+    L('M180 130H420V280H180Z', 'sp4 sp-haus') + T(300, 210, 'Neubau · 3 Geschosse', 'sp4', 'middle') +
+    '<g class="sp5 sp-gespann">' + haus.map(function (q, i) {
+      var dx = i === 1 || i === 2 ? 12 : -12, dy = i < 2 ? -12 : 12;
+      return '<circle cx="' + q[0] + '" cy="' + q[1] + '" r="5"/><path d="M' + q[0] + ' ' + q[1] + 'l' + dx + ' ' + dy + '"/>';
+    }).join('') + '</g>' + T(194, 121, 'Baugespann', 'sp5', 'start') +
+    T(24, 356, 'Beispiel', 'sp1 sp-t--leise') + '</svg>';
+  var plan = el('div', { class: 'plan' });
+  plan.innerHTML = svg;
+  document.body.appendChild(plan);
+  var stufen = [1, 2, 3, 4, 5].map(function (k) {
+    return { linien: plan.querySelectorAll('.sp' + k + '.sp-l'), rest: plan.querySelectorAll('.sp' + k + ':not(.sp-l)') };
+  });
+
+  var unten = el('div', { class: 'unten' }, [
+    el('div', { class: 'text' }, 'Grundstück, Einfamilienhaus oder Mehrfamilienhaus, auch mit Sanierungsbedarf: Wir prüfen jedes Angebot. Möglich sind Verkauf, Zusammenarbeit oder Neubau.'),
+    el('div', { class: 'weg' })
+  ]);
+  unten.children[1].innerHTML = 'Ein paar Angaben genügen für eine erste Einschätzung: <span>info@aderaimmobilien.ch</span> oder <span>056 402 10 00</span>. <b>Ihre Angaben behandeln wir vertraulich.</b>';
+  document.body.appendChild(unten);
+  var abspann = A.abspann({ zeile: 'Grundstück oder Liegenschaft anbieten' });
+
+  function render(t) {
+    A.hoch(kopf.children[0], A.anteil(t, .1, .6), 30);
+    A.worteZeigen(kopf.children[1], A.anteil(t, .2, 1.1));
+    A.hoch(plan, A.anteil(t, .6, 1.2), 50);
+    stufen.forEach(function (st, i) {
+      var a = 1.2 + i * .75, p = A.inOut(A.anteil(t, a, a + .9));
+      st.linien.forEach(function (l) { l.style.strokeDasharray = '1'; l.style.strokeDashoffset = (1 - p).toFixed(4); });
+      st.rest.forEach(function (r) { r.style.opacity = A.anteil(t, a + .2, a + .8).toFixed(3); });
+    });
+    A.hoch(unten.children[0], A.anteil(t, 3.2, 3.9), 36);
+    A.hoch(unten.children[1], A.anteil(t, 4.0, 4.7), 30);
+    abspann.setzen(A.anteil(t, 10, 11.5));
+  }
+  A.start(render, [A.firma.logo]);
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<title>Adera Immobilien AG – Zahlen (Reel)</title>
+<link rel="stylesheet" href="../basis.css">
+<link rel="stylesheet" href="../zahlen.css">
+</head>
+<body>
+<script>window.BEITRAG = { firma: 'immobilien', format: 'story', dauer: 10, stand: 7.2 };</script>
+<script src="../basis.js"></script>
+<script src="../zahlen.js"></script>
+<script>
+/* Werte und Texte wie auf der Website (immobilien.zahlen, Stand Dezember 2026). Der Satz zur Familie bleibt immer darunter. */
+ADERA.zahlen({
+  kicker: 'Stand Dezember 2026',
+  titel: 'Unsere Immobilien in Zahlen.',
+  liste: [
+    { wert: '31', titel: 'Verkaufte Einheiten', text: 'Wohnungen und Einfamilienhäuser' },
+    { wert: '17', titel: 'Einheiten im Bestand', text: '' },
+    { wert: '17', titel: 'Einheiten in Entwicklung', text: '' }
+  ],
+  hinweis: 'Die Zahlen umfassen sämtliche privaten und geschäftlichen Immobilienaktivitäten unserer Familie.',
+  hinweisWichtig: true
+});
+</script>
+</body>
+</html>

@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<title>Adera Partner GmbH – Rohbau (Karussell 4:5)</title>
+<link rel="stylesheet" href="../basis.css">
+<style>
+  .folie { position: absolute; inset: 0; display: none; background: #fff; }
+  .folie.an { display: block; }
+  .bild { position: absolute; left: 22px; right: 22px; top: 22px; overflow: hidden; background: #e9ecee; }
+  .bild img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .bild::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 2px; background: #2b2f33; }
+  .feld { position: absolute; left: 72px; right: 72px; }
+  .nr { display: flex; align-items: center; gap: 18px; font-size: 26px; font-weight: 700; letter-spacing: .16em; color: #009ee3; }
+  .nr::before { content: ""; width: 44px; height: 4px; background: currentColor; }
+  .nr span { color: #7b858d; letter-spacing: .12em; }
+  .t { font-size: 72px; font-weight: 700; line-height: 1.04; letter-spacing: -.02em; color: #2b2f33; margin-top: 22px; }
+  .x { font-size: 34px; line-height: 1.4; color: #4b555d; margin-top: 20px; }
+  .weiter { position: absolute; right: 72px; bottom: 48px; font-size: 24px; font-weight: 700; letter-spacing: .14em; color: #7b858d; }
+  .titelfolie .t { font-size: 92px; }
+  .schluss { display: none; }
+  .schluss.an { display: flex; }
+  .folie .abspann, .schluss .abspann { visibility: visible; opacity: 1; }
+</style>
+</head>
+<body>
+<script>window.BEITRAG = { firma: 'partner', format: 'post', folien: 6, stand: 0 };</script>
+<script src="../basis.js"></script>
+<script>
+(function () {
+  var A = ADERA, el = A.el, IMG = A.ASSETS + 'img/';
+  /* Fotos und Texte wie auf der Website (haustechnik.rohbau), alle Fotos von eigenen Baustellen */
+  var liste = [
+    { bild: 'rohbau-decke-verteiler-1600.jpg', pos: '50% 50%', titel: 'Decke vor dem Betonieren', text: 'Armierung, Leitungen und Einlagen liegen, danach kommt der Beton.' },
+    { bild: 'rohbau-decke-rot-blau-1200.jpg', pos: '50% 45%', titel: 'Leitungen nach Plan', text: 'Jede Leitung hat ihren Platz, bevor die Decke zu ist.' },
+    { bild: 'rohbau-steigzone-1200.jpg', pos: '50% 40%', titel: 'Steigzone', text: 'Hier gehen die Leitungen von Geschoss zu Geschoss.' },
+    { bild: 'bad-marmor-schwarz-v2-1200.jpg', pos: '50% 55%', titel: 'Fertig', text: 'Am Schluss sieht man nur noch Armaturen, Apparate und Platten.' }
+  ];
+  var folien = [];
+  /* Titelfolie */
+  var f0 = el('div', { class: 'folie titelfolie' }, [
+    el('div', { class: 'bild' }, [el('img', { src: IMG + 'rohbau-decke-linien-1200.jpg', alt: '' })]),
+    el('div', { class: 'feld' }, [
+      el('div', { class: 'nr' }, 'Rohbau'),
+      el('div', { class: 't' }, 'Was später niemand mehr sieht.'),
+      el('div', { class: 'x' }, 'Leitungen in Decken und Wänden verschwinden im Beton. Darum legen wir sie nach Plan und kontrollieren sie, bevor betoniert wird.')
+    ]),
+    el('div', { class: 'weiter' }, 'WISCHEN →')
+  ]);
+  f0.children[0].style.height = '640px';
+  f0.children[0].querySelector('img').style.objectPosition = '50% 60%';
+  f0.children[1].style.top = '708px';
+  folien.push(f0);
+  liste.forEach(function (x, i) {
+    var f = el('div', { class: 'folie' }, [
+      el('div', { class: 'bild' }, [el('img', { src: IMG + x.bild, alt: '' })]),
+      el('div', { class: 'feld' }, [
+        el('div', { class: 'nr' }, [String(i + 1).padStart(2, '0') + ' ', el('span', null, '/ 0' + liste.length)]),
+        el('div', { class: 't' }, x.titel),
+        el('div', { class: 'x' }, x.text)
+      ])
+    ]);
+    f.children[0].style.height = '880px';
+    f.children[0].querySelector('img').style.objectPosition = x.pos;
+    f.children[1].style.top = '944px';
+    folien.push(f);
+  });
+  folien.forEach(function (f) { document.body.appendChild(f); });
+  /* Schlussfolie: Abspann */
+  var schluss = el('div', { class: 'folie' });
+  document.body.appendChild(schluss);
+  var ab = A.abspann({ in: schluss, zeile: 'Alle Fotos von unseren Baustellen' });
+  ab.setzen(1);
+  folien.push(schluss);
+  A.planrahmen();
+
+  function folie(i) {
+    i = Math.max(0, Math.min(folien.length - 1, Math.round(i)));
+    folien.forEach(function (f, k) { f.classList.toggle('an', k === i); });
+  }
+  A.start(folie, [IMG + 'rohbau-decke-linien-1200.jpg'].concat(liste.map(function (x) { return IMG + x.bild; }), [A.firma.logo]));
+})();
+</script>
+</body>
+</html>

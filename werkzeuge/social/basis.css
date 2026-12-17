@@ -1,0 +1,43 @@
+/* Grundlage für Beiträge (Instagram, WhatsApp-Status). Grösse aus basis.js (--b, --h), 1 px = 1 Bildpunkt. */
+html, body { margin: 0; padding: 0; }
+html { background: #fff; }
+body {
+  position: relative; width: var(--b); height: var(--h); overflow: hidden; background: #fff;
+  font-family: Arial, "Liberation Sans", Helvetica, sans-serif; color: #2b2f33;
+  -webkit-font-smoothing: antialiased; text-rendering: geometricPrecision;
+}
+.firma-immobilien body { background: #f5f3ef; }
+.ebene { position: absolute; inset: 0; }
+.planrahmen { position: absolute; left: 0; top: 0; z-index: 40; pointer-events: none; }
+
+/* Schrift: Titel gross, Text ruhig, Kicker mit Strich in Firmenfarbe */
+.kicker {
+  display: flex; align-items: center; gap: 20px;
+  font-size: 30px; font-weight: 700; letter-spacing: .17em; text-transform: uppercase; color: #009ee3;
+}
+.kicker::before { content: ""; width: 48px; height: 4px; background: currentColor; flex: none; }
+.titel { font-size: 104px; font-weight: 700; line-height: 1.02; letter-spacing: -.025em; color: #2b2f33; }
+.titel--mittel { font-size: 80px; }
+.text { font-size: 40px; line-height: 1.38; color: #4b555d; }
+.klein { font-size: 28px; line-height: 1.4; color: #7b858d; }
+.wort { display: inline-block; will-change: transform, opacity; }
+
+.hinweis {
+  position: absolute; z-index: 45; font-size: 22px; line-height: 1; color: #6f7a82;
+  background: rgba(255, 255, 255, .86); padding: 9px 14px; border-radius: 4px;
+}
+.hinweis--hell { color: #fff; background: rgba(20, 24, 27, .42); }
+
+/* Abspann */
+.abspann {
+  position: absolute; inset: 0; z-index: 60; visibility: hidden; opacity: 0; background: #fff;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center;
+}
+.abspann__logo { width: 600px; height: auto; display: block; }
+.abspann__linie { width: 420px; height: 4px; background: #009ee3; margin: 64px 0 56px; transform-origin: 50% 50%; }
+.abspann__zeile { font-size: 34px; color: #4b555d; margin-bottom: 26px; }
+.abspann__tel { font-size: 76px; font-weight: 700; letter-spacing: .01em; color: #2b2f33; }
+.abspann__mail { font-size: 40px; color: #009ee3; margin-top: 22px; }
+.abspann__adresse { font-size: 30px; color: #7b858d; margin-top: 18px; }
+.format-post .abspann__logo { width: 540px; }
+.format-post .abspann__linie { margin: 48px 0 42px; }

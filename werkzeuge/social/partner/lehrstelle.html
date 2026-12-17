@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<title>Adera Partner GmbH – Lehrstelle und Schnupperlehre (Story)</title>
+<link rel="stylesheet" href="../basis.css">
+<style>
+  .kopf { position: absolute; left: 96px; right: 96px; top: 290px; }
+  .kopf .titel { margin-top: 28px; font-size: 96px; }
+  .vignette { position: absolute; right: 96px; top: 262px; width: 132px; height: 132px; }
+  .foto { position: absolute; left: 96px; right: 96px; top: 572px; height: 520px; overflow: hidden; outline: 2px solid #2b2f33; outline-offset: 0; background: #e9ecee; }
+  .foto img { position: absolute; left: 0; top: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 55%; transform-origin: 50% 50%; }
+  .foto .notiz { position: absolute; left: 0; bottom: 0; background: #fff; padding: 12px 18px; font-size: 24px; font-weight: 700; letter-spacing: .1em; color: #2b2f33; }
+  .frage { position: absolute; left: 96px; right: 96px; top: 1130px; }
+  .berufe { position: absolute; left: 96px; right: 96px; top: 1262px; }
+  .beruf { display: flex; align-items: center; gap: 22px; font-size: 38px; font-weight: 700; color: #2b2f33; height: 62px; }
+  .beruf i { width: 22px; height: 22px; flex: none; }
+  .wie { position: absolute; left: 96px; right: 96px; top: 1478px; font-size: 32px; line-height: 1.4; color: #4b555d; }
+  .wie b { color: #009ee3; font-weight: 700; }
+</style>
+</head>
+<body>
+<script>window.BEITRAG = { firma: 'partner', format: 'story', dauer: 11, stand: 7.5 };</script>
+<script src="../basis.js"></script>
+<script>
+(function () {
+  var A = ADERA, el = A.el;
+  var FOTO = A.ASSETS + 'img/rohbau-decke-rot-blau-1200.jpg';
+  var VIGNETTE = A.ASSETS + 'img/vignette-lehrbetrieb.svg';
+  A.planrahmen();
+
+  /* Texte wie auf der Website (haustechnik.jobs) */
+  var kopf = el('div', { class: 'kopf' }, [el('div', { class: 'kicker' }, 'Lehre und Stellen'),
+    A.woerter(el('div', { class: 'titel' }), 'Wir sind ein Lehrbetrieb.')]);
+  document.body.appendChild(kopf);
+  var vignette = el('img', { class: 'vignette', src: VIGNETTE, alt: 'Lehrbetrieb' });
+  document.body.appendChild(vignette);
+  var bild = el('img', { src: FOTO, alt: '' });
+  var foto = el('div', { class: 'foto' }, [bild, el('div', { class: 'notiz' }, 'EINE UNSERER BAUSTELLEN')]);
+  document.body.appendChild(foto);
+  var frage = el('div', { class: 'frage text' }, 'Du suchst eine Lehrstelle in der Gebäudetechnik? Komm zuerst bei uns schnuppern.');
+  document.body.appendChild(frage);
+  var farben = [A.C.blau, A.C.rot, A.C.gruen];
+  var berufe = el('div', { class: 'berufe' }, ['Sanitärinstallateur/in EFZ', 'Heizungsinstallateur/in EFZ', 'Lüftungsanlagenbauer/in EFZ'].map(function (b, i) {
+    var ic = el('i'); ic.style.background = farben[i];
+    return el('div', { class: 'beruf' }, [ic, b]);
+  }));
+  document.body.appendChild(berufe);
+  var wie = el('div', { class: 'wie' });
+  wie.innerHTML = 'Bewerbung mit Lebenslauf und Zeugnissen an <b>info@aderapartner.ch</b>. Fragen beantworten wir dir auch am Telefon: <b>056 402 10 00</b>';
+  document.body.appendChild(wie);
+  var abspann = A.abspann({ zeile: 'Schnupperlehre und Lehrstelle' });
+
+  function render(t) {
+    A.hoch(kopf.children[0], A.anteil(t, .1, .6), 30);
+    A.worteZeigen(kopf.children[1], A.anteil(t, .2, 1.2));
+    var v = A.anteil(t, 1.0, 1.5), pop = v > 0 && v < 1 ? Math.sin(Math.PI * v) : 0;
+    vignette.style.opacity = v.toFixed(3);
+    vignette.style.transform = 'scale(' + (.6 + .4 * A.aus(v) + .08 * pop).toFixed(3) + ') rotate(' + (-12 * (1 - A.aus(v))).toFixed(2) + 'deg)';
+    /* Foto öffnet sich von oben, dann langsamer Zoom */
+    var f = A.inOut(A.anteil(t, .7, 1.6));
+    foto.style.clipPath = 'inset(0 0 ' + ((1 - f) * 100).toFixed(2) + '% 0)';
+    bild.style.transform = 'scale(' + (1.16 - .12 * A.anteil(t, .7, 9)).toFixed(4) + ')';
+    A.hoch(foto.children[1], A.anteil(t, 1.6, 2.0), 0);
+    A.hoch(frage, A.anteil(t, 1.7, 2.4), 36);
+    Array.prototype.forEach.call(berufe.children, function (b, i) { A.hoch(b, A.anteil(t, 2.4 + i * .35, 2.9 + i * .35), 30); });
+    A.hoch(wie, A.anteil(t, 3.7, 4.3), 30);
+    abspann.setzen(A.anteil(t, 9, 10.5));
+  }
+  A.start(render, [FOTO, VIGNETTE, A.firma.logo]);
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<title>Adera Immobilien AG – Festtage 2026 (Story)</title>
+<link rel="stylesheet" href="../basis.css">
+<style>
+  .kopf { position: absolute; left: 96px; right: 96px; top: 290px; }
+  .kopf .titel { margin-top: 28px; font-size: 108px; }
+  .foto { position: absolute; left: 96px; top: 520px; width: 888px; height: 780px; overflow: hidden; background: #2d3d52; }
+  .foto img { position: absolute; left: 0; top: 0; width: 100%; height: 100%; object-fit: cover; object-position: 72% 34%; transform-origin: 70% 16%; }
+  .foto svg { position: absolute; left: 0; top: 0; }
+  .foto .hinweis { position: absolute; left: 18px; bottom: 18px; }
+  .gruss { position: absolute; left: 96px; right: 96px; top: 1342px; font-size: 38px; }
+</style>
+</head>
+<body>
+<script>window.BEITRAG = { firma: 'immobilien', format: 'story', dauer: 12, stand: 8.2 };</script>
+<script src="../basis.js"></script>
+<script>
+(function () {
+  var A = ADERA, el = A.el, sv = A.sv;
+  var FOTO = A.ASSETS + 'wuerenlingen/04-abend-ecke.webp';
+  var kopf = el('div', { class: 'kopf' }, [el('div', { class: 'kicker' }, 'Jahresende 2026'), A.woerter(el('div', { class: 'titel' }), 'Schöne Festtage')]);
+  document.body.appendChild(kopf);
+
+  var bild = el('img', { src: FOTO, alt: '' });
+  var foto = el('div', { class: 'foto' }, [bild]);
+  document.body.appendChild(foto);
+  /* Schnee über dem Foto: weiche Flocken, fester Zufall */
+  var FW = 888, FH = 780;
+  var schnee = sv('svg', { width: FW, height: FH, viewBox: '0 0 ' + FW + ' ' + FH });
+  var defs = sv('defs');
+  var rg = sv('radialGradient', { id: 'flocke' });
+  rg.appendChild(sv('stop', { offset: 0, 'stop-color': '#fff', 'stop-opacity': 1 }));
+  rg.appendChild(sv('stop', { offset: .55, 'stop-color': '#fff', 'stop-opacity': .85 }));
+  rg.appendChild(sv('stop', { offset: 1, 'stop-color': '#fff', 'stop-opacity': 0 }));
+  defs.appendChild(rg);
+  schnee.appendChild(defs);
+  foto.appendChild(schnee);
+  var seed = 20261224;
+  function rnd() { seed = (seed * 1664525 + 1013904223) >>> 0; return seed / 4294967296; }
+  var flocken = [];
+  for (var i = 0; i < 170; i++) {
+    var nah = rnd() < .22;
+    var f = { x0: rnd() * FW, y0: rnd(), r: nah ? 5 + rnd() * 4 : 1.8 + rnd() * 2.6, v: nah ? 95 + rnd() * 40 : 45 + rnd() * 35,
+      amp: 4 + rnd() * 10, per: 3 + rnd() * 3, ph: rnd(), op: nah ? .9 : .55 + rnd() * .4 };
+    f.el = sv('circle', { r: f.r.toFixed(2), fill: 'url(#flocke)', opacity: f.op.toFixed(2) });
+    schnee.appendChild(f.el);
+    flocken.push(f);
+  }
+  foto.appendChild(A.hinweis('Visualisierung auf Basis eigener Fotos', { in: foto, links: 18, unten: 18 }));
+
+  var gruss = el('div', { class: 'gruss text' }, 'Herzlichen Dank für das Vertrauen und die gute Zusammenarbeit im vergangenen Jahr. Wir wünschen Ihnen schöne und erholsame Festtage und einen guten Rutsch ins neue Jahr.');
+  document.body.appendChild(gruss);
+  var abspann = A.abspann();
+
+  function render(t) {
+    A.hoch(kopf.children[0], A.anteil(t, .1, .6), 30);
+    A.worteZeigen(kopf.children[1], A.anteil(t, .2, 1.0));
+    var f = A.inOut(A.anteil(t, .5, 1.5));
+    foto.style.clipPath = 'inset(' + ((1 - f) * 50).toFixed(2) + '% 0 ' + ((1 - f) * 50).toFixed(2) + '% 0)';
+    bild.style.transform = 'scale(' + (1.3 - .1 * A.anteil(t, .5, 11)).toFixed(4) + ')';
+    var hoehe = FH + 24;
+    flocken.forEach(function (fl) {
+      var y = ((fl.y0 * hoehe + fl.v * t) % hoehe) - 12;
+      var x = fl.x0 + fl.amp * Math.sin(2 * Math.PI * (t / fl.per + fl.ph));
+      fl.el.setAttribute('cx', x.toFixed(1));
+      fl.el.setAttribute('cy', y.toFixed(1));
+    });
+    schnee.style.opacity = A.anteil(t, 1.0, 2.0).toFixed(3);
+    A.hoch(gruss, A.anteil(t, 1.8, 2.6), 36);
+    abspann.setzen(A.anteil(t, 10, 11.5));
+  }
+  A.start(render, [FOTO, A.firma.logo]);
+})();
+</script>
+</body>
+</html>

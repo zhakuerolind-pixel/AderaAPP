@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Instagram und WhatsApp – Adera</title>
+<meta name="claude:search" content="Galerie mit Filmen und Bildern für Instagram und den WhatsApp-Status von zwei Firmen, mit Text zum Beitrag und Hashtags zu jedem Beitrag. Man schaut die Filme an, wischt durch die Karussells, kopiert den Text und speichert einzelne Dateien. Heller Auftritt mit Firmenlogo und Karten im Hochformat wie auf dem Handy. Auch: Social-Media-Paket, Mediathek, Content-Übersicht.">
+<!-- Vorlage: bauen.py setzt die Liste der Beiträge bei const D ein und legt die Dateien unter partner/ und immobilien/ daneben. -->
+<style>
+:root{color-scheme:light;--bg:#fff;--ink:#2b2f33;--text:#4b555d;--grau:#7b858d;--linie:#dfe4e8;--feld:#f4f6f7;--cyan:#009ee3;--cyan2:#00729b}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Arial,"Liberation Sans",Helvetica,sans-serif;overflow-x:clip}
+button{font:inherit;color:inherit}
+a{color:var(--cyan2)}
+.wrap{max-width:1240px;margin:0 auto;padding:0 20px}
+header{border-bottom:1px solid var(--linie)}
+.kopf{display:flex;flex-wrap:wrap;gap:20px 40px;align-items:flex-end;justify-content:space-between;padding:28px 0 24px}
+.kopf img{height:46px;width:auto;display:block;margin-bottom:22px}
+h1{font-size:clamp(32px,5vw,50px);line-height:1.05;margin:0 0 10px;letter-spacing:-.01em}
+.unter{margin:0;color:var(--text);max-width:62ch}
+.wahl{display:flex;gap:6px;background:var(--feld);padding:6px;border-radius:12px}
+.wahl button{border:0;background:none;padding:12px 18px;border-radius:8px;cursor:pointer;font-weight:700;color:var(--grau);min-height:44px}
+.wahl button[aria-pressed=true]{background:#fff;color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.12)}
+.wahl button:focus-visible,.knopf:focus-visible,.pfeil:focus-visible{outline:3px solid var(--cyan);outline-offset:2px}
+.regeln{margin:56px 0 0;background:var(--feld);border-radius:12px;padding:18px 22px}
+.regeln h2{font-size:17px;margin:0 0 8px}
+.regeln ul{margin:0;padding-left:20px;color:var(--text);columns:2 380px;column-gap:40px}
+.regeln li{break-inside:avoid;margin:0 0 6px}
+.laden{color:var(--grau);font-size:14px;margin:8px 0 0}
+main{padding:32px 0 60px}
+.raster{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,330px),1fr));gap:44px 32px;align-items:start}
+.karte{display:flex;flex-direction:column;gap:12px}
+.bild{position:relative;border-radius:16px;overflow:hidden;background:var(--feld);border:1px solid var(--linie)}
+.bild video,.bild img{display:block;width:100%;height:100%;object-fit:cover}
+.r916{aspect-ratio:9/16}.r45{aspect-ratio:4/5}
+.streifen{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;height:100%;scrollbar-width:none}
+.streifen::-webkit-scrollbar{display:none}
+.streifen img{flex:0 0 100%;scroll-snap-align:start}
+.pfeil{position:absolute;top:50%;transform:translateY(-50%);width:44px;height:44px;border-radius:50%;border:0;background:rgba(255,255,255,.92);box-shadow:0 1px 4px rgba(0,0,0,.2);cursor:pointer;font-size:20px;line-height:1}
+.pfeil.l{left:10px}.pfeil.r{right:10px}
+.pfeil:disabled{opacity:0;pointer-events:none}
+.zaehler{position:absolute;right:12px;bottom:12px;background:rgba(43,47,51,.78);color:#fff;font-size:13px;padding:4px 10px;border-radius:20px}
+h3{font-size:21px;line-height:1.2;margin:0}
+.meta{margin:0;color:var(--grau);font-size:14px}
+.wo{margin:0;color:var(--text);font-size:15px}
+.hinweis{margin:0;font-size:14px;color:var(--text);background:#fff8e1;border-radius:8px;padding:8px 12px}
+.text{background:var(--feld);border-radius:12px;padding:14px 16px;font-size:15px;color:var(--ink)}
+.text p{margin:0 0 8px}
+.tags{color:var(--cyan2);word-spacing:3px}
+.knoepfe{display:flex;flex-wrap:wrap;gap:8px}
+.knopf{border:1px solid var(--linie);background:#fff;border-radius:10px;padding:10px 14px;min-height:44px;cursor:pointer;font-size:15px;font-weight:700}
+.knopf.voll{background:var(--cyan);border-color:var(--cyan);color:#fff}
+.knopf[hidden]{display:none}
+.meldung{font-size:14px;color:var(--cyan2);min-height:1.4em;margin:-4px 0 0}
+footer{border-top:1px solid var(--linie);color:var(--grau);font-size:14px;padding:22px 0 40px}
+@media (max-width:600px){.kopf{padding:20px 0 18px;gap:16px}.kopf img{height:36px;margin-bottom:16px}h1{font-size:32px}.unter{font-size:15px}.wahl{width:100%}.wahl button{flex:1;padding:10px 8px;font-size:15px}main{padding-top:24px}}
+@media (prefers-reduced-motion:reduce){.streifen{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <div class="kopf">
+      <div>
+        <img id="logo" src="logo/logo-adera-partner.svg" alt="Adera Partner GmbH">
+        <h1>Instagram und WhatsApp</h1>
+        <p class="unter" id="unter">Filme und Bilder für Story, Reel, Feed und WhatsApp-Status, mit Text zum Beitrag.</p>
+        <p class="laden" id="laden">Herunterladen: Die Dateien gibt es als ZIP-Ordner, einen pro Firma.</p>
+      </div>
+      <div class="wahl" role="group" aria-label="Firma">
+        <button type="button" id="w-partner" data-f="partner" aria-pressed="true">Adera Partner GmbH</button>
+        <button type="button" id="w-immobilien" data-f="immobilien" aria-pressed="false">Adera Immobilien AG</button>
+      </div>
+    </div>
+  </div>
+</header>
+<main>
+  <div class="wrap">
+    <div class="raster" id="raster"></div>
+    <section class="regeln" aria-labelledby="rg">
+      <h2 id="rg">So brauchen</h2>
+      <ul id="regeln"></ul>
+    </section>
+  </div>
+</main>
+<footer>
+  <div class="wrap" id="fuss"></div>
+</footer>
+<script>
+{
+const D = /*DATEN*/null;
+const FUSS = {
+  partner: 'Adera Partner GmbH · Industriestrasse 107, 8957 Spreitenbach · 056 402 10 00 · info@aderapartner.ch',
+  immobilien: 'Adera Immobilien AG · Industriestrasse 107, 8957 Spreitenbach · 056 402 10 00 · info@aderaimmobilien.ch'
+};
+const LOGO = { partner: 'logo/logo-adera-partner.svg', immobilien: 'logo/logo-adera-immobilien.svg' };
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
+let firma = 'partner', speichern = null;
+
+$('regeln').innerHTML = D.soBrauchen.map(s => '<li>' + esc(s) + '</li>').join('');
+$('unter').textContent = 'Filme und Bilder für Story, Reel, Feed und WhatsApp-Status, mit Text zum Beitrag. Stand ' + D.stand + '.';
+
+function format(g) { return g[1] > g[0] * 1.5 ? '9:16' : '4:5'; }
+function meta(b) {
+  if (b.art === 'film') return 'Film ' + Math.round(b.dauer) + ' s · ' + format(b.groesse) + ' · ohne Ton';
+  if (b.art === 'karussell') return b.bilder.length + ' Bilder zum Wischen · 4:5';
+  return 'Bild · 4:5';
+}
+function medien(f, b) {
+  const r = format(b.groesse) === '9:16' ? 'r916' : 'r45';
+  if (b.art === 'film') return '<div class="bild ' + r + '"><video src="' + esc(f + '/' + b.film) + '" poster="' + esc(f + '/' + b.titelbild) +
+    '" muted loop playsinline controls preload="none" aria-label="' + esc(b.titel) + '"></video></div>';
+  if (b.art === 'bild') return '<div class="bild ' + r + '"><img src="' + esc(f + '/' + b.bild) + '" alt="' + esc(b.titel) + '" loading="lazy"></div>';
+  return '<div class="bild ' + r + '" data-k><div class="streifen" tabindex="0" aria-label="' + esc(b.titel) + ', ' + b.bilder.length + ' Bilder">' +
+    b.bilder.map((p, i) => '<img src="' + esc(f + '/' + p) + '" alt="Bild ' + (i + 1) + ' von ' + b.bilder.length + '" loading="lazy">').join('') +
+    '</div><button class="pfeil l" type="button" aria-label="Vorheriges Bild" disabled>‹</button><button class="pfeil r" type="button" aria-label="Nächstes Bild">›</button>' +
+    '<span class="zaehler">1 / ' + b.bilder.length + '</span></div>';
+}
+function knoepfe(b, i) {
+  const k = ['<button class="knopf voll" type="button" data-kopie="' + i + '">Text kopieren</button>'];
+  if (b.art === 'film') k.push('<button class="knopf" type="button" data-sp="film" data-i="' + i + '" hidden>Film speichern</button>',
+    '<button class="knopf" type="button" data-sp="titelbild" data-i="' + i + '" hidden>Titelbild speichern</button>');
+  else if (b.art === 'bild') k.push('<button class="knopf" type="button" data-sp="bild" data-i="' + i + '" hidden>Bild speichern</button>');
+  else k.push('<button class="knopf" type="button" data-sp="folie" data-i="' + i + '" hidden>Dieses Bild speichern</button>');
+  return '<div class="knoepfe">' + k.join('') + '</div><p class="meldung" aria-live="polite"></p>';
+}
+function karte(f, b, i) {
+  return '<article class="karte" data-i="' + i + '">' + medien(f, b) +
+    '<h3>' + esc(b.titel) + '</h3>' +
+    '<p class="meta">' + esc('Nr. ' + String(b.nr).padStart(2, '0') + ' · ' + meta(b)) + '</p><p class="wo">' + esc('Wo: ' + b.wo) + '</p>' +
+    (b.hinweis ? '<p class="hinweis">' + esc(b.hinweis) + '</p>' : '') +
+    '<div class="text"><p>' + esc(b.text) + '</p>' + (b.tags ? '<div class="tags">' + esc(b.tags) + '</div>' : '') + '</div>' +
+    knoepfe(b, i) + '</article>';
+}
+
+let beobachter = null;
+function zeigen(f) {
+  if (!D.firmen[f]) f = 'partner';
+  firma = f;
+  for (const k of ['partner', 'immobilien']) $('w-' + k).setAttribute('aria-pressed', String(k === f));
+  $('logo').src = LOGO[f];
+  $('logo').alt = D.firmen[f].firma;
+  $('fuss').textContent = FUSS[f];
+  document.title = 'Instagram und WhatsApp – ' + D.firmen[f].firma;
+  $('raster').innerHTML = D.firmen[f].beitraege.map((b, i) => karte(f, b, i)).join('');
+  if (beobachter) beobachter.disconnect();
+  beobachter = new IntersectionObserver(es => {
+    for (const e of es) {
+      const v = e.target;
+      if (e.isIntersecting && e.intersectionRatio > .55) { v.preload = 'auto'; const p = v.play(); if (p) p.catch(() => {}); }
+      else v.pause();
+    }
+  }, { threshold: [0, .55, 1] });
+  document.querySelectorAll('video').forEach(v => beobachter.observe(v));
+  document.querySelectorAll('[data-k]').forEach(karussell);
+  if (speichern) document.querySelectorAll('[data-sp]').forEach(k => k.hidden = false);
+}
+function karussell(box) {
+  const st = box.querySelector('.streifen'), l = box.querySelector('.l'), r = box.querySelector('.r'), z = box.querySelector('.zaehler');
+  const n = st.children.length;
+  const jetzt = () => Math.round(st.scrollLeft / Math.max(1, st.clientWidth));
+  const gehe = i => st.scrollTo({ left: Math.max(0, Math.min(n - 1, i)) * st.clientWidth, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+  const neu = () => { const i = jetzt(); z.textContent = (i + 1) + ' / ' + n; l.disabled = i <= 0; r.disabled = i >= n - 1; };
+  l.addEventListener('click', () => gehe(jetzt() - 1));
+  r.addEventListener('click', () => gehe(jetzt() + 1));
+  st.addEventListener('scroll', neu, { passive: true });
+  st.addEventListener('keydown', e => {
+    if (e.key === 'ArrowLeft') { e.preventDefault(); gehe(jetzt() - 1); }
+    if (e.key === 'ArrowRight') { e.preventDefault(); gehe(jetzt() + 1); }
+  });
+  box.jetzt = jetzt;
+}
+
+function melden(karte, text) { const m = karte.querySelector('.meldung'); m.textContent = text; clearTimeout(m.t); m.t = setTimeout(() => m.textContent = '', 4000); }
+async function kopieren(knopf) {
+  const k = knopf.closest('.karte'), b = D.firmen[firma].beitraege[+knopf.dataset.kopie];
+  const t = b.text + (b.tags ? '\n\n' + b.tags : '');
+  try { await navigator.clipboard.writeText(t); melden(k, 'Text kopiert.'); }
+  catch (e) {
+    const r = document.createRange(); r.selectNodeContents(k.querySelector('.text'));
+    const s = getSelection(); s.removeAllRanges(); s.addRange(r);
+    melden(k, 'Text ist markiert, jetzt kopieren.');
+  }
+}
+async function sichern(knopf) {
+  const k = knopf.closest('.karte'), b = D.firmen[firma].beitraege[+knopf.dataset.i], ord = D.firmen[firma].ordner;
+  let pfad, name;
+  if (knopf.dataset.sp === 'film') { pfad = b.film; name = b.film; }
+  else if (knopf.dataset.sp === 'titelbild') { pfad = b.titelbild; name = b.titelbild; }
+  else if (knopf.dataset.sp === 'bild') { pfad = b.bild; name = b.bild; }
+  else { const i = k.querySelector('[data-k]').jetzt(); pfad = b.bilder[i]; name = pfad.replace('/', '-'); }
+  knopf.disabled = true;
+  try {
+    const r = await fetch(firma + '/' + pfad);
+    if (!r.ok) throw { code: 'fehlt' };
+    await speichern.save({ filename: ord + '-' + name, data: await r.blob() });
+    melden(k, 'Gespeichert.');
+  } catch (e) {
+    const c = e && e.code;
+    melden(k, c === 'declined' ? 'Nicht gespeichert.' : c === 'rate_limited' ? 'Bitte kurz warten und nochmals versuchen.' :
+      c === 'host_unavailable' ? 'Hier geht Speichern nicht. Im Browser oder am Computer öffnen.' : 'Speichern geht hier nicht. Die Datei ist im ZIP-Ordner.');
+  } finally { knopf.disabled = false; }
+}
+
+document.addEventListener('click', e => {
+  const w = e.target.closest('.wahl button');
+  if (w) { if (location.hash !== '#' + w.dataset.f) location.hash = w.dataset.f; else zeigen(w.dataset.f); return; }
+  const c = e.target.closest('[data-kopie]'); if (c) { kopieren(c); return; }
+  const s = e.target.closest('[data-sp]'); if (s && speichern) sichern(s);
+});
+addEventListener('hashchange', () => zeigen(location.hash.slice(1)));
+zeigen(location.hash.slice(1) || 'partner');
+
+if (window.claude && window.claude.use) {
+  window.claude.use('downloads').then(d => {
+    if (!d) return;
+    speichern = d;
+    document.querySelectorAll('[data-sp]').forEach(k => k.hidden = false);
+    $('laden').textContent = 'Herunterladen: einzelne Dateien mit «speichern», alles zusammen im ZIP-Ordner der Firma.';
+  }).catch(() => {});
+}
+}
+</script>
+</body>
+</html>

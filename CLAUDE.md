@@ -11,6 +11,7 @@ Zwei Firmen, nie vermischen:
 - `werkzeuge/`: Skripte. KI-Bilder und KI-Filme: Skill `ki-medien` (fal.ai oder Higgsfield).
 - `website-neu/assets/clips/`: kurze Filme (MP4) für den Startbereich und die Leistungskarten. Eingetragen in `hero.startfilm` und `leistungen.liste[i].film`.
 - `unterlagen/`: Referenzblätter, Bautafeln, Antwortvorlagen, Entwürfe der Google-Profile, Festtagskarte 2026 mit Mail (`festtage-2026/`) und `fragen-inhaber.md` (offene Fragen). Nicht auf der Website. Bauskripte in `werkzeuge/unterlagen/`.
+- `werkzeuge/social/`: Beiträge für Instagram und WhatsApp pro Firma (Filme 9:16, Karussells und Bilder 4:5), gezeichnet im Browser aus eigenen Fotos. Texte in `liste.json`, `bauen.py` macht MP4, Titelbilder, `Texte.txt`, ZIP pro Firma und die Galerie. Siehe `werkzeuge/social/LIESMICH.md`. Filme, Bilder und ZIPs nicht ins Repository.
 
 ## Regeln
 - Texte auf Deutsch (Schweiz): ss statt ß, Anführungszeichen «», sachlich und kurz, ohne Floskeln und ohne Werbesprache. Kein Schweizerdeutsch.
@@ -31,6 +32,10 @@ Zwei Firmen, nie vermischen:
 - Zum Teilen mit Leuten ausserhalb (16.12.2026): In beiden Vorschauen sind `favicon.ico` und das Firmenprofil-PDF entfernt, und `content/content.js` der Vorschau hat `firma.profilPdf` leer, weil Dateien, die claude.ai nicht prüfen kann, das Teilen nach aussen sperren. Beim nächsten Hochladen beides wieder weglassen. Teilen kann nur der Inhaber (Menü «Teilen» auf claude.ai). Ist eine Vorschau geteilt, bleibt der Link auf der geteilten Version, bis der Inhaber sie im Menü «Teilen» weiterschiebt, und jedes Hochladen braucht `shared_live`. Das Programm «Adera Website bearbeiten» nie teilen.
 - Stand 17.12.2026: Beide Vorschauen sind öffentlich (read = public, Link geht ohne Anmeldung). Jedes Hochladen braucht `shared_live: "public"` und `artifact_title` (genauer Titel aus `get_artifact`).
 
+## Instagram und WhatsApp (Claude-Artefakt, privat)
+- «Instagram und WhatsApp – Adera», Slug `0feb3f5e-8a58-4cb7-8448-6fe7afa6be37`: Galerie mit allen Beiträgen beider Firmen (Umschalter oben, `#partner` / `#immobilien`), Text kopieren, einzelne Dateien speichern (Fähigkeit `downloads`, nur für Angemeldete der eigenen Organisation, Gäste bekommen die ZIP-Ordner). Ohne ZIP und ohne `Texte.txt` im Artefakt, sonst geht Teilen nach aussen nicht.
+- Neu bauen: `python3 -I werkzeuge/social/bauen.py <ziel> --zip --galerie <ziel>/galerie`, dann nur geänderte Dateien mit `publish_files` hochladen. Ist die Galerie geteilt, braucht jedes Hochladen `shared_live`.
+
 ## Programm zum Selber-Ändern (Claude-Artefakt, privat)
 - «Adera Website bearbeiten», Slug `43124f28-0cb1-4d98-8cee-609d86e17add`. Das ist der Admin aus `website-neu/admin/` mit eigenem Speicher. Code in `werkzeuge/programm/`. Ohne `window.ADERA_BACKEND` läuft der normale Admin wie bisher.
 - Speicher (db): `inhalte/aktuell` (`{json, savedAt}`, `json` = ganzer Inhalt wie `content.js`), `sicherungen/stand-…` (die letzten 30 Stände), `dateien/a-…` (Name zu jeder hochgeladenen Datei), `bildfolgen/…`. Hochgeladene Dateien liegen im Artefakt unter `/_blob/<id>`. Bei Fotos sind EXIF und GPS beim Hochladen schon entfernt.
@@ -50,6 +55,7 @@ Zwei Firmen, nie vermischen:
 
 ## Offen (Stand 16.12.2026)
 - Entscheid 13.12.2026: nur eigene Fotos. KI nur, um eigene Fotos zu bewegen oder zu bereinigen, immer mit Hinweis «Visualisierung». Reine KI-Bilder, KI-Abläufe und KI-Filme bleiben ausgeschaltet.
+- Entscheid 17.12.2026 (Inhaber, zum Vorher/Nachher): KI darf auch für echt wirkende Bilder und Filme gebraucht werden, immer mit Hinweis «Visualisierung». Vorher/Nachher (Immobilien MFH saniert, Haustechnik Bad) ist vorbereitet, aber noch nicht gerechnet.
 - Erledigt 13.12.2026: Leistungskarten Haustechnik mit eigenen Fotos, Startfilm Immobilien (Würenlingen, nur die Wolken bewegen sich), Stuhl im Sanitär-Foto mit KI entfernt, Bewegung auf beiden Seiten. Startfilm Haustechnik und Filme in den Leistungskarten sind später wieder entfernt worden.
 - Erledigt 14.12.2026: Firmen auf den Seiten ganz getrennt (auch im Fuss kein Verweis auf die andere Firma), Handy-Korrekturen (Formular-Meldung, Tippflächen, Handy quer), Technik für den Livegang (`.htaccess`, 404, robots, sitemap, Icons pro Firma), echter Zeitraffer Klingnau statt KI-Film.
 - Livegang: Ausgeschaltete KI-Dateien kommen nicht auf den Server (Liste `NICHT_LIVE` in `werkzeuge/live/veroeffentlichen.sh`). Wird ein Ablauf im Admin wieder eingeschaltet, seinen Ordner dort aus der Liste nehmen.
