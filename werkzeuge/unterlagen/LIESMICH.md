@@ -12,4 +12,13 @@ Texte und Zahlen kommen aus `website-neu/content/content.js`. Ändern sich dort 
 - Dafür braucht es Arial in `<arbeitsordner>/schrift/` (nicht im Repository), Pillow, segno, PyMuPDF, zxing-cpp und Playwright.
 - Gestaltung: hell, Arial 10 pt für Text, Titel grösser. Keine Personen, keine fremden Marken.
 - Bei Immobilien steht der Satz zur Familie direkt unter den Zahlen.
+- Die Festtagskarte baut `festtage/bauen.py` (siehe unten).
 - Die Firmenprofile gehören nach `website-neu/assets/downloads/` (Feld `firma.profilPdf`), alles andere nach `unterlagen/pdf/`.
+
+## Festtagskarte (Adera Partner GmbH)
+
+`python3 -I werkzeuge/unterlagen/festtage/bauen.py unterlagen/festtage-2026`
+
+- Die Karte ist gezeichnet, nicht von der KI: ein Weihnachtsbaum aus einem Heizkreis der Fussbodenheizung (Vorlauf als Mäander, Rücklauf als Stamm, Verteiler als Fuss), Plankopf mit den Betriebsferien. Code in `festtage/karte.html`, Daten im Kopf, im Text und im Plankopf.
+- Der Text der Mail und die Abwesenheitsnotiz stehen oben in `bauen.py`. Für ein neues Jahr dort und in `karte.html` die Daten ändern und den Zielordner umbenennen.
+- Braucht Node mit Playwright, ffmpeg und Pillow. Das GIF in der Mail hat doppelte Auflösung (scharf am Handy), das GIF zum Einfügen 600 px.

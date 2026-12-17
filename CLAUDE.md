@@ -10,7 +10,7 @@ Zwei Firmen, nie vermischen:
 - `UEBERGABE.md`: Stand für den Informatiker (Livegang, Kosten, was echt ist und was nicht).
 - `werkzeuge/`: Skripte. KI-Bilder und KI-Filme: Skill `ki-medien` (fal.ai oder Higgsfield).
 - `website-neu/assets/clips/`: kurze Filme (MP4) für den Startbereich und die Leistungskarten. Eingetragen in `hero.startfilm` und `leistungen.liste[i].film`.
-- `unterlagen/`: Referenzblätter, Bautafeln, Antwortvorlagen, Entwürfe der Google-Profile und `fragen-inhaber.md` (offene Fragen). Nicht auf der Website. Bauskripte in `werkzeuge/unterlagen/`.
+- `unterlagen/`: Referenzblätter, Bautafeln, Antwortvorlagen, Entwürfe der Google-Profile, Festtagskarte 2026 mit Mail (`festtage-2026/`) und `fragen-inhaber.md` (offene Fragen). Nicht auf der Website. Bauskripte in `werkzeuge/unterlagen/`.
 
 ## Regeln
 - Texte auf Deutsch (Schweiz): ss statt ß, Anführungszeichen «», sachlich und kurz, ohne Floskeln und ohne Werbesprache. Kein Schweizerdeutsch.
