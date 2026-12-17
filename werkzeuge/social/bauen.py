@@ -13,6 +13,7 @@ Pro Firma kommt Texte.txt dazu: wo brauchen, Text zum Beitrag, Hashtags.
   --zip      pro Firma <ordner>.zip neben die Ordner.
   --galerie  Galerie-Seite (galerie.html mit allen Dateien) in <ordner>, zum Hochladen als Claude-Artefakt.
   --ohne-aufnahme  nichts neu aufnehmen, nur Texte, ZIP und Galerie aus dem letzten Lauf.
+  --firma immobilien  nur eine Firma ganz neu bauen, die andere bleibt wie im letzten Lauf.
              Ohne ZIP: Dateien, die claude.ai nicht prüfen kann, sperren das Teilen nach aussen.
 Filme, Bilder und ZIPs gehören nicht ins Repository (es ist öffentlich, und die Dateien sind gross).
 Aufnehmen braucht Playwright mit Chromium (NODE_PATH setzt das Skript selbst) und ffmpeg.
@@ -215,6 +216,7 @@ def main():
     ap.add_argument('--galerie', type=Path)
     ap.add_argument('--parallel', type=int, default=2)
     ap.add_argument('--ohne-aufnahme', action='store_true', help='nichts neu aufnehmen, nur Texte, ZIP und Galerie')
+    ap.add_argument('--firma', default='', help='nur diese Firma ganz neu bauen (partner oder immobilien), die andere bleibt')
     a = ap.parse_args()
     liste = json.loads((HIER / 'liste.json').read_text(encoding='utf-8'))
     nur = {x.strip() for x in a.nur.split(',') if x.strip()} or ({'-'} if a.ohne_aufnahme else set())
@@ -226,6 +228,8 @@ def main():
         with ThreadPoolExecutor(max_workers=max(1, a.parallel)) as pool:
             for firma, cfg in liste.items():
                 aus = ziel / cfg['ordner']
+                if a.firma and firma not in a.firma.split(','):
+                    continue
                 if not nur and aus.exists():
                     shutil.rmtree(aus)  # ganz neu bauen, damit keine alten Nummern liegen bleiben
                 aus.mkdir(parents=True, exist_ok=True)

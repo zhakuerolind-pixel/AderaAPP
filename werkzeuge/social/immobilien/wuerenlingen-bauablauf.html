@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<title>Adera Immobilien AG – Bauablauf Würenlingen (Reel)</title>
+<link rel="stylesheet" href="../basis.css">
+<style>
+  .kopf { position: absolute; left: 72px; right: 150px; top: 262px; }
+  .kopf .titel { margin-top: 18px; font-size: 64px; line-height: 1.04; letter-spacing: -.03em; }
+  .fenster { position: absolute; left: 0; top: 480px; width: 1080px; height: 810px; overflow: hidden; background: #e6e2db; }
+  .foto { position: absolute; inset: 0; }
+  .foto img { position: absolute; left: 0; top: 0; width: 1080px; height: 810px; display: block; will-change: transform; }
+  .kante { position: absolute; top: 0; bottom: 0; width: 4px; margin-left: -2px; background: #fff; z-index: 3; }
+  .fort { position: absolute; left: 72px; width: 858px; top: 1308px; height: 6px; display: flex; gap: 10px; }
+  .fort i { position: relative; flex: 1; background: #ddd7cd; border-radius: 3px; overflow: hidden; }
+  .fort i b { position: absolute; inset: 0; background: #009ee3; transform-origin: 0 50%; transform: scaleX(0); }
+  .schritt { position: absolute; left: 72px; right: 150px; top: 1336px; }
+  .schritt .zeile { display: flex; align-items: baseline; gap: 18px; font-size: 46px; font-weight: 700; line-height: 1.1; letter-spacing: -.015em; color: #2b2f33; }
+  .schritt .nr { color: #009ee3; }
+  .schritt .datum { font-size: 30px; font-weight: 400; color: #7b858d; letter-spacing: 0; }
+  .schritt .was { margin-top: 10px; font-size: 32px; line-height: 1.3; color: #4b555d; }
+</style>
+</head>
+<body>
+<script>window.BEITRAG = { firma: 'immobilien', format: 'reel', dauer: 15, stand: 12.6 };</script>
+<script src="../basis.js"></script>
+<script>
+(function () {
+  var A = ADERA, el = A.el;
+
+  /* Texte aus content.js: immobilien.bauablauf (Titel, Liste) und projekte.gruppen «Würenlingen» (Fakten) */
+  var SCHRITTE = [
+    { bild: '01-aushub', titel: 'Aushub', text: 'Die Baugrube wird ausgehoben.', fokus: '38% 48%' },
+    { bild: '02-fundamente', titel: 'Fundamente', text: 'Die Fundamente sind betoniert, die Armierung liegt bereit.', fokus: '55% 62%' },
+    { bild: '03-bodenplatte', titel: 'Bodenplatte', text: 'Die Armierung der Bodenplatte ist verlegt.', fokus: '50% 55%' },
+    { bild: '05-geruest', titel: 'Gerüst', text: 'Die Wände aus Beton und Backstein stehen, das Haus ist eingerüstet.', fokus: '50% 45%' },
+    { bild: '06-innenausbau', titel: 'Innenausbau', text: 'Als Nächstes werden Platten und Parkett verlegt.', fokus: '62% 50%' },
+    { bild: '07-fertig', titel: 'Fertig', datum: '2024', text: 'Das Mehrfamilienhaus ist fertig.', mehr: 'Bauzeit 12 Monate ab Bodenplatte · verkauft', fokus: '62% 38%' }
+  ];
+  var N = SCHRITTE.length;
+
+  var kopf = el('div', { class: 'kopf' }, [
+    el('div', { class: 'kicker' }, 'Bauablauf Würenlingen'),
+    A.woerter(el('div', { class: 'titel' }), 'So ist das Haus in Würenlingen entstanden.')
+  ]);
+  document.body.appendChild(kopf);
+  var kicker = kopf.children[0], titel = kopf.children[1];
+
+  var fenster = el('div', { class: 'fenster' });
+  var fotos = SCHRITTE.map(function (x) {
+    var img = el('img', { src: A.ASSETS + 'wuerenlingen-bau/' + x.bild + '.webp', alt: '' });
+    img.style.transformOrigin = x.fokus;
+    var d = el('div', { class: 'foto' }, [img]);
+    fenster.appendChild(d);
+    return { d: d, img: img };
+  });
+  var kante = el('div', { class: 'kante' });
+  fenster.appendChild(kante);
+  document.body.appendChild(fenster);
+
+  var fort = el('div', { class: 'fort' }, SCHRITTE.map(function () { return el('i', null, [el('b')]); }));
+  document.body.appendChild(fort);
+  var balken = [].slice.call(fort.querySelectorAll('b'));
+
+  var texte = SCHRITTE.map(function (x, i) {
+    var zeile = el('div', { class: 'zeile' }, [
+      el('span', { class: 'nr' }, (i < 9 ? '0' : '') + (i + 1)),
+      el('span', null, x.titel),
+      x.datum ? el('span', { class: 'datum' }, x.datum) : null
+    ]);
+    var d = el('div', { class: 'schritt' }, [zeile, el('div', { class: 'was' }, x.text), x.mehr ? el('div', { class: 'was' }, x.mehr) : null]);
+    if (x.mehr) d.lastChild.style.marginTop = '2px';
+    document.body.appendChild(d);
+    return d;
+  });
+
+  var abspann = A.abspann({ zeile: 'Projektentwicklung und Verkauf im Aargau' });
+
+  /* Ablauf: Schritt k (ab 1) wischt ab W(k) in 0.7 s von links herein */
+  var WISCH = 0.7, ENDE = 13.2;
+  function W(k) { return 1.2 + 2.0 * k; }
+  function render(s) {
+    A.hoch(kicker, A.anteil(s, 0.05, 0.45), 30);
+    A.worteZeigen(titel, A.anteil(s, 0.15, 1.05));
+    /* Fotos: das neue Foto wird von links aufgedeckt, jedes zoomt langsam */
+    var kx = -1;
+    fotos.forEach(function (f, k) {
+      var von = k ? W(k) : 0, bis = k < N - 1 ? W(k + 1) + WISCH : ENDE + 1.8;
+      var auf = k ? A.inOut(A.anteil(s, von, von + WISCH)) : 1;
+      var sicht = s >= von && s < bis + 0.001;
+      f.d.style.visibility = sicht ? 'visible' : 'hidden';
+      f.d.style.clipPath = auf >= 1 ? 'none' : 'inset(0 ' + ((1 - auf) * 100).toFixed(3) + '% 0 0)';
+      var z = 1 + 0.07 * A.klemm((s - von) / (bis - von));
+      f.img.style.transform = 'scale(' + z.toFixed(4) + ')';
+      if (k && auf > 0 && auf < 1) kx = auf * 1080;
+    });
+    kante.style.visibility = kx > 0 ? 'visible' : 'hidden';
+    kante.style.left = kx.toFixed(1) + 'px';
+    /* Fortschritt: der Balken des aktuellen Schritts füllt sich */
+    balken.forEach(function (b, k) {
+      var a = k ? W(k) + WISCH / 2 : 0.6, e = k < N - 1 ? W(k + 1) + WISCH / 2 : ENDE;
+      b.style.transform = 'scaleX(' + A.klemm((s - a) / (e - a)).toFixed(4) + ')';
+    });
+    fort.style.opacity = A.anteil(s, 0.3, 0.7).toFixed(3);
+    /* Text: wechselt in der Mitte des Wischens */
+    texte.forEach(function (d, k) {
+      var rein = k ? W(k) + WISCH * 0.45 : 0.5, raus = k < N - 1 ? W(k + 1) + WISCH * 0.2 : 1e9;
+      if (s < rein - 0.001 || s >= raus + 0.2) { d.style.visibility = 'hidden'; return; }
+      d.style.visibility = 'visible';
+      if (s >= raus) { d.style.opacity = (1 - A.anteil(s, raus, raus + 0.2)).toFixed(3); return; }
+      d.style.opacity = 1;
+      var kinder = d.children;
+      A.hoch(kinder[0], A.anteil(s, rein, rein + 0.4), 30);
+      A.hoch(kinder[1], A.anteil(s, rein + 0.08, rein + 0.48), 24);
+      if (kinder[2]) A.hoch(kinder[2], A.anteil(s, rein + 0.5, rein + 0.9), 20);
+    });
+    abspann.setzen(A.anteil(s, ENDE, ENDE + 1.3));
+  }
+  A.start(render, SCHRITTE.map(function (x) { return A.ASSETS + 'wuerenlingen-bau/' + x.bild + '.webp'; }).concat([A.firma.logo]));
+})();
+</script>
+</body>
+</html>

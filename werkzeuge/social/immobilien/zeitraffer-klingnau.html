@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<title>Adera Immobilien AG – Zeitraffer Klingnau (Reel)</title>
+<link rel="stylesheet" href="../basis.css">
+<style>
+  .kopf { position: absolute; left: 72px; right: 150px; top: 262px; }
+  .kopf .titel { margin-top: 18px; font-size: 70px; letter-spacing: -.03em; white-space: nowrap; }
+  .kopf .unter { margin-top: 12px; font-size: 34px; line-height: 1.3; color: #4b555d; }
+  .fenster { position: absolute; left: 0; top: 474px; width: 1080px; height: 810px; overflow: hidden; background: #e6e2db; }
+  .fenster canvas { display: block; }
+  .tag { position: absolute; left: 72px; top: 498px; z-index: 5; padding: 10px 18px; border-radius: 999px; background: rgba(255, 255, 255, .92);
+    box-shadow: 0 1px 6px rgba(30, 26, 20, .14); font-size: 24px; font-weight: 700; line-height: 1; color: #2b2f33; }
+  .phase { position: absolute; left: 72px; right: 150px; top: 1308px; }
+  .phase .monat { font-size: 40px; font-weight: 700; line-height: 1.1; letter-spacing: -.01em; color: #2b2f33; }
+  .phase .was { margin-top: 6px; font-size: 32px; line-height: 1.3; color: #4b555d; }
+  .leiste { position: absolute; left: 0; top: 1404px; }
+</style>
+</head>
+<body>
+<script>window.BEITRAG = { firma: 'immobilien', format: 'reel', dauer: 15.3, stand: 13.0 };</script>
+<script src="../basis.js"></script>
+<script>
+(function () {
+  var A = ADERA, C = A.C, el = A.el, sv = A.sv;
+  var FONT = 'Arial, "Liberation Sans", sans-serif';
+
+  /* Texte aus content.js: immobilien.story (Titel, Text) und story.kapitel «Klingnau» (Phasen, Hinweis «Zeitraffer») */
+  var PH = [
+    { monat: 'Dezember 2024', kurz: 'Dez 2024', text: 'Aushub der Baugrube.', bild: 'klingnau-zeitraffer/01-dezember-2024.webp' },
+    { monat: 'April 2025', kurz: 'Apr 2025', text: 'Die Wände im Untergeschoss stehen.', bild: 'klingnau-zeitraffer/02-april-2025.webp' },
+    { monat: 'September 2025', kurz: 'Sep 2025', text: 'Der Rohbau steht, rundherum das Gerüst.', bild: 'klingnau-zeitraffer/03-september-2025.webp' },
+    { monat: 'Dezember 2025', kurz: 'Dez 2025', text: 'Die Fassade ist fertig, jetzt folgt die Umgebung.', bild: 'klingnau-zeitraffer/04-dezember-2025.webp' },
+    { monat: 'März 2026', kurz: 'Mär 2026', text: 'Fertig. Gärten und Sichtschutz sind angelegt.', bild: 'klingnau-zeitraffer/05-maerz-2026.webp' }
+  ];
+  /* Lage der Phasen auf der Zeitleiste in Monaten ab Dezember 2024 */
+  var M = [0, 4, 9, 12, 15];
+
+  /* Bildfolge wie auf der Website: Film in 4 Teilen zu 20 Bildern (assets/filme/klingnau-zeitraffer/d), Teil k geht von
+     Phase k zu Phase k+1. Das erste und letzte Bild eines Teils ist das scharfe Phasenbild, darum hier die Phasenbilder. */
+  var folge = [A.ASSETS + PH[0].bild];
+  for (var teil = 1; teil <= 4; teil++) {
+    for (var j = 2; j <= 19; j++) folge.push(A.ASSETS + 'filme/klingnau-zeitraffer/d/' + teil + '-' + (j < 10 ? '0' : '') + j + '.webp');
+    folge.push(A.ASSETS + PH[teil].bild);
+  }
+
+  var kopf = el('div', { class: 'kopf' }, [
+    el('div', { class: 'kicker' }, 'Referenz'),
+    A.woerter(el('div', { class: 'titel' }), 'Reihenhäuser in Klingnau.'),
+    el('div', { class: 'unter' }, 'Fertig 2026 und verkauft.')
+  ]);
+  document.body.appendChild(kopf);
+  var kicker = kopf.children[0], titel = kopf.children[1], unter = kopf.children[2];
+
+  var fenster = el('div', { class: 'fenster' });
+  var cv = el('canvas', { width: 1080, height: 810 });
+  fenster.appendChild(cv);
+  document.body.appendChild(fenster);
+  var cx = cv.getContext('2d');
+  cx.imageSmoothingEnabled = true;
+  cx.imageSmoothingQuality = 'high';
+  var tag = el('div', { class: 'tag' }, 'Zeitraffer');
+  document.body.appendChild(tag);
+
+  var phase = el('div', { class: 'phase' }, [el('div', { class: 'monat' }), el('div', { class: 'was' })]);
+  document.body.appendChild(phase);
+  var pMonat = phase.children[0], pWas = phase.children[1];
+
+  /* Zeitleiste: ein Strich pro Monat, die fünf Phasen beschriftet */
+  var X0 = 128, PX = 49.6, YL = 22;
+  function xm(m) { return X0 + m * PX; }
+  var ls = sv('svg', { class: 'leiste', width: 1080, height: 96, viewBox: '0 0 1080 96' });
+  document.body.appendChild(ls);
+  var spur = sv('line', { x1: xm(0), y1: YL, x2: xm(15), y2: YL, stroke: '#d3cdc3', 'stroke-width': 3, 'stroke-linecap': 'round' });
+  ls.appendChild(spur);
+  var monatsStriche = [];
+  for (var m = 0; m <= 15; m++) {
+    if (M.indexOf(m) > -1) continue;
+    var st = sv('line', { x1: xm(m), y1: YL - 7, x2: xm(m), y2: YL + 7, stroke: '#cbc4b9', 'stroke-width': 2 });
+    ls.appendChild(st);
+    monatsStriche.push(st);
+  }
+  var fuell = sv('line', { x1: xm(0), y1: YL, x2: xm(0), y2: YL, stroke: C.cyan, 'stroke-width': 5, 'stroke-linecap': 'round' });
+  ls.appendChild(fuell);
+  var marken = M.map(function (mm, i) {
+    var g = sv('g');
+    var s = sv('line', { x1: xm(mm), y1: YL - 13, x2: xm(mm), y2: YL + 13, 'stroke-width': 3 });
+    var t = sv('text', { x: xm(mm), y: YL + 52, 'text-anchor': 'middle', 'font-size': 26, 'font-family': FONT }, PH[i].kurz);
+    g.appendChild(s); g.appendChild(t);
+    ls.appendChild(g);
+    return { g: g, s: s, t: t };
+  });
+  var punkt = sv('circle', { cx: xm(0), cy: YL, r: 12, fill: '#fff', stroke: C.cyan, 'stroke-width': 5 });
+  ls.appendChild(punkt);
+
+  var abspann = A.abspann({ zeile: 'Projektentwicklung und Verkauf im Aargau' });
+
+  /* Ablauf: erster Halt mit Titel, dann vier Läufe (19 Bilder zu 0.1 s, hart geschnitten wie eine Zeitrafferkamera)
+     mit je 1 s Halt auf dem Phasenbild */
+  var T0 = 1.6, LAUF = 1.9, HALT = 1.0, BILD = 0.1;
+  function laufStart(r) { return T0 + r * (LAUF + HALT); }
+  function lage(s) {
+    if (s < T0) return { i: 0, m: 0 };
+    for (var r = 0; r < 4; r++) {
+      var a = laufStart(r);
+      if (s < a + LAUF) {
+        var j = Math.min(19, Math.floor((s - a) / BILD + 1e-6) + 1);
+        return { i: r * 19 + j, m: A.mix(M[r], M[r + 1], A.klemm((s - a) / (LAUF - BILD))) };
+      }
+      if (r === 3 || s < a + LAUF + HALT) return { i: (r + 1) * 19, m: M[r + 1] };
+    }
+  }
+  /* Text einer Phase: kommt kurz bevor ihr Bild steht, geht kurz nach dem Start des nächsten Laufs */
+  function textZeit(k) {
+    return [k === 0 ? 0.55 : laufStart(k - 1) + LAUF - BILD - 0.15, k === 4 ? 1e9 : laufStart(k) + 0.25];
+  }
+
+  var bilder = null;
+  function render(s) {
+    /* Kopf */
+    A.hoch(kicker, A.anteil(s, 0.05, 0.45), 30);
+    A.worteZeigen(titel, A.anteil(s, 0.15, 0.95));
+    A.hoch(unter, A.anteil(s, 0.6, 1.05), 24);
+    /* Film */
+    var L = lage(s), z = 1 + 0.04 * (1 - A.aus(A.anteil(s, 0, T0)));
+    var im = bilder[L.i], w = 1080 * z, h = 810 * z;
+    cx.drawImage(im, (1080 - w) / 2, (810 - h) / 2, w, h);
+    A.hoch(tag, A.anteil(s, 0.3, 0.7), 16);
+    /* Phase */
+    var k = -1, p = 0;
+    for (var i = 0; i < PH.length; i++) {
+      var tz = textZeit(i);
+      if (s >= tz[0] && s < tz[1] + 0.3) { k = i; p = Math.min(A.anteil(s, tz[0], tz[0] + 0.3), 1 - A.anteil(s, tz[1], tz[1] + 0.3)); }
+    }
+    if (k > -1) {
+      if (pMonat.textContent !== PH[k].monat) { pMonat.textContent = PH[k].monat; pWas.textContent = PH[k].text; }
+      var rein = s < textZeit(k)[0] + 0.3;
+      if (rein) { A.hoch(pMonat, p, 22); A.hoch(pWas, A.anteil(s, textZeit(k)[0] + 0.06, textZeit(k)[0] + 0.36), 22); }
+      else { pMonat.style.opacity = pWas.style.opacity = p.toFixed(3); pMonat.style.transform = pWas.style.transform = 'none'; }
+      phase.style.visibility = 'visible';
+    } else phase.style.visibility = 'hidden';
+    /* Zeitleiste */
+    var pl = A.inOut(A.anteil(s, 0.35, 1.15));
+    spur.setAttribute('x2', A.mix(xm(0), xm(15), pl).toFixed(1));
+    monatsStriche.forEach(function (st, i) { st.style.opacity = A.anteil(s, 0.45 + i * 0.04, 0.7 + i * 0.04).toFixed(3); });
+    var xp = xm(L.m);
+    fuell.setAttribute('x2', xp.toFixed(1));
+    fuell.style.opacity = punkt.style.opacity = A.anteil(s, 0.9, 1.2).toFixed(3);
+    punkt.setAttribute('cx', xp.toFixed(1));
+    marken.forEach(function (mk, i) {
+      var da = L.m >= M[i] - 0.001;
+      mk.g.style.opacity = A.anteil(s, 0.55 + i * 0.1, 0.85 + i * 0.1).toFixed(3);
+      mk.s.setAttribute('stroke', da ? C.cyan : '#b9b1a5');
+      mk.t.setAttribute('fill', da ? C.ink : C.grau);
+      mk.t.setAttribute('font-weight', da ? 700 : 400);
+    });
+    abspann.setzen(A.anteil(s, 13.5, 14.8));
+  }
+
+  A.laden(folge).then(function (ims) {
+    bilder = ims;
+    A.start(render, [A.firma.logo]);
+  }, function (e) { window.fehler = String(e && e.message || e); });
+})();
+</script>
+</body>
+</html>

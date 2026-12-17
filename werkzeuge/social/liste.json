@@ -43,7 +43,8 @@
         "titel": "Festtage 2026 (Story)",
         "wo": "Story, Reel, WhatsApp-Status",
         "text": "Schöne Festtage! Herzlichen Dank für das Vertrauen und die gute Zusammenarbeit im vergangenen Jahr. Unsere Betriebsferien dauern vom 18.12.2026 bis und mit 4.1.2027, ab 5. Januar 2027 sind wir wieder für Sie im Einsatz. Im Notfall: 056 402 10 00",
-        "tags": "#festtage #betriebsferien #haustechnik #spreitenbach"
+        "tags": "#festtage #betriebsferien #haustechnik #spreitenbach",
+        "hinweis": "Am 17. oder 18.12.2026 posten, die Betriebsferien beginnen am 18.12."
       },
       {
         "name": "Festtage-2026-Feed",
@@ -51,7 +52,8 @@
         "titel": "Festtage 2026 (Feed)",
         "wo": "Feed (Bild 4:5), auch für Facebook und LinkedIn",
         "text": "Schöne Festtage! Herzlichen Dank für das Vertrauen und die gute Zusammenarbeit im vergangenen Jahr. Unsere Betriebsferien dauern vom 18.12.2026 bis und mit 4.1.2027, ab 5. Januar 2027 sind wir wieder für Sie im Einsatz. Im Notfall: 056 402 10 00",
-        "tags": "#festtage #betriebsferien #haustechnik #spreitenbach"
+        "tags": "#festtage #betriebsferien #haustechnik #spreitenbach",
+        "hinweis": "Am 17. oder 18.12.2026 posten, die Betriebsferien beginnen am 18.12."
       }
     ]
   },
@@ -60,6 +62,49 @@
     "ordner": "Adera-Immobilien-Social-Media",
     "mail": "info@aderaimmobilien.ch",
     "beitraege": [
+      {
+        "name": "Zeitraffer-Klingnau",
+        "seite": "immobilien/zeitraffer-klingnau.html",
+        "titel": "Zeitraffer Klingnau",
+        "wo": "Reel, Story, WhatsApp-Status",
+        "text": "Die Reihenhäuser in Klingnau im Zeitraffer, von der Baugrube im Dezember 2024 bis zu den fertigen Häusern im März 2026. Die Häuser sind fertig und verkauft.",
+        "tags": "#immobilien #neubau #zeitraffer #klingnau #aargau",
+        "hinweis": "Echte Bilder der Baustellenkamera, im Bild mit «Zeitraffer» beschriftet."
+      },
+      {
+        "name": "Vom-Plan-zum-Haus",
+        "seite": "immobilien/vom-plan-zum-haus.html",
+        "titel": "Vom Grundstück bis zum Verkauf",
+        "wo": "Reel, Story, WhatsApp-Status",
+        "text": "Vom Grundstück bis zum Verkauf: was wir bei eigenen Bauprojekten tun, gezeigt an einem Modell. Am Schluss das Mehrfamilienhaus in Würenlingen, fertig 2024 und verkauft.",
+        "tags": "#immobilien #projektentwicklung #neubau #würenlingen #aargau",
+        "hinweis": "Das Modell ist ein Beispiel und im Bild so beschriftet. Am Schluss kommt das echte Foto aus Würenlingen."
+      },
+      {
+        "name": "Zeitlinse-Klingnau",
+        "seite": "immobilien/zeitlinse.html",
+        "titel": "Zeitlinse Klingnau",
+        "wo": "Reel, Story, WhatsApp-Status",
+        "text": "Ein Standort, neun Monate: die Reihenhäuser in Klingnau. Unter der Linse sehen Sie denselben Ort einige Monate früher, vom Rohbau im Juli 2025 bis zu Wegen und Gärten im Februar 2026.",
+        "tags": "#immobilien #neubau #reihenhaus #klingnau #aargau",
+        "hinweis": "Im Bild steht: «Bilder der Baustellenkamera. Fremde Schriftzüge und Logos sind wegretuschiert.» Das bleibt stehen."
+      },
+      {
+        "name": "Bauablauf-Wuerenlingen",
+        "seite": "immobilien/wuerenlingen-bauablauf.html",
+        "titel": "Bauablauf Würenlingen",
+        "wo": "Reel, Story, WhatsApp-Status",
+        "text": "So ist das Mehrfamilienhaus in Würenlingen entstanden, vom Aushub bis zum fertigen Haus. Ab der Bodenplatte dauerte der Bau 12 Monate. Das Haus ist verkauft.",
+        "tags": "#immobilien #neubau #mehrfamilienhaus #würenlingen #aargau"
+      },
+      {
+        "name": "Wuerenlingen-Karussell",
+        "seite": "immobilien/wuerenlingen-karussell.html",
+        "titel": "Würenlingen in sechs Schritten",
+        "wo": "Feed (Beitrag mit 8 Bildern zum Wischen, 4:5)",
+        "text": "Vom Aushub bis zum fertigen Mehrfamilienhaus in Würenlingen, in sechs Schritten. Ab der Bodenplatte dauerte der Bau 12 Monate. Alle Fotos sind von unserer Baustelle.",
+        "tags": "#immobilien #bauablauf #mehrfamilienhaus #würenlingen #aargau"
+      },
       {
         "name": "Zahlen",
         "seite": "immobilien/zahlen.html",
@@ -84,7 +129,7 @@
         "wo": "Story, Reel, WhatsApp-Status",
         "text": "Schöne Festtage! Herzlichen Dank für das Vertrauen und die gute Zusammenarbeit im vergangenen Jahr. Wir wünschen Ihnen schöne und erholsame Festtage und einen guten Rutsch ins neue Jahr.",
         "tags": "#festtage #immobilien #aargau",
-        "hinweis": "Der Schnee ist dazugerechnet. Darum steht «Visualisierung auf Basis eigener Fotos» im Bild, das bleibt stehen."
+        "hinweis": "Der Schnee ist dazugerechnet. Darum steht «Visualisierung auf Basis eigener Fotos» im Bild, das bleibt stehen. Bis Weihnachten posten."
       }
     ]
   }

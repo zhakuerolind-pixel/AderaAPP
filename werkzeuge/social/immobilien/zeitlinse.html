@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<title>Adera Immobilien AG – Zeitlinse Klingnau (Reel)</title>
+<link rel="stylesheet" href="../basis.css">
+<style>
+  .kopf { position: absolute; left: 72px; right: 150px; top: 288px; }
+  .kopf .titel { margin-top: 18px; font-size: 66px; letter-spacing: -.03em; white-space: nowrap; }
+  .rahmen { position: absolute; left: 0; top: 442px; width: 1080px; height: 810px; overflow: hidden; background: #e6e2db; }
+  .rahmen img { position: absolute; left: 0; top: 0; width: 1080px; height: 810px; display: block; }
+  .linse { position: absolute; inset: 0; }
+  .linse img { opacity: 0; }
+  .ring { position: absolute; left: 0; top: 0; border-radius: 50%; z-index: 4;
+    box-shadow: 0 0 0 3px #fff, 0 0 0 10px rgba(255, 255, 255, .3), 0 16px 44px rgba(30, 26, 20, .22); }
+  .ring::before, .ring::after { content: ""; position: absolute; }
+  .ring::before { left: 50%; top: -14px; bottom: -14px; width: 3px; margin-left: -1.5px; background: linear-gradient(#fff 0 14px, transparent 14px calc(100% - 14px), #fff calc(100% - 14px)); }
+  .ring::after { top: 50%; left: -14px; right: -14px; height: 3px; margin-top: -1.5px; background: linear-gradient(90deg, #fff 0 14px, transparent 14px calc(100% - 14px), #fff calc(100% - 14px)); }
+  .pille { position: absolute; z-index: 5; padding: 10px 18px; border-radius: 999px; background: rgba(255, 255, 255, .94); white-space: nowrap;
+    box-shadow: 0 1px 6px rgba(30, 26, 20, .14); font-size: 24px; font-weight: 700; line-height: 1; letter-spacing: .06em; text-transform: uppercase; color: #2b2f33; }
+  .marke { left: 0; top: 0; }
+  .jetzt { left: 72px; top: 466px; }
+  .unten { position: absolute; left: 72px; width: 858px; top: 1270px; }
+  .hinw { font-size: 22px; line-height: 1.35; color: #7b858d; }
+  .leiste { position: relative; margin-top: 16px; height: 70px; display: grid; grid-template-columns: repeat(9, 1fr); }
+  .leiste .linie { position: absolute; top: 9px; height: 3px; left: calc(100% / 18); right: calc(100% / 18); background: #d3cdc3; }
+  .leiste .fuell { position: absolute; top: 9px; height: 3px; right: calc(100% / 18); background: #009ee3; }
+  .m { position: relative; padding-top: 30px; text-align: center; font-size: 24px; line-height: 1; color: #7b858d; white-space: nowrap; }
+  .m small { font-size: 19px; color: #a39b8f; margin-left: 3px; }
+  .m i { position: absolute; left: 50%; top: 4px; width: 3px; height: 14px; margin-left: -1.5px; background: #d3cdc3; }
+  .m.an { color: #2b2f33; font-weight: 700; }
+  .m.an i { top: -1px; width: 24px; height: 24px; margin-left: -12px; border-radius: 50%; background: #fff; box-shadow: inset 0 0 0 4px #009ee3; }
+  .m.heute { color: #2b2f33; font-weight: 700; }
+  .m.heute i { top: 1px; height: 18px; background: #2b2f33; }
+  .text { margin-top: 12px; font-size: 32px; line-height: 1.3; color: #4b555d; }
+  .text b { display: block; font-size: 34px; color: #2b2f33; }
+</style>
+</head>
+<body>
+<script>window.BEITRAG = { firma: 'immobilien', format: 'reel', dauer: 14.4, stand: 5.2 };</script>
+<script src="../basis.js"></script>
+<script>
+(function () {
+  var A = ADERA, el = A.el;
+
+  /* Texte aus content.js: immobilien.zeitlinse (Kicker, Titel, Monate, Hinweis); für März 2026 der Text der Phase aus story.kapitel «Klingnau» */
+  var MONATE = [
+    { bild: '2025-07', monat: 'Juli 2025', kurz: ['Jul', '25'], text: 'Der Rohbau wächst.', p: [300, 340] },
+    { bild: '2025-08', monat: 'August 2025', kurz: ['Aug', '25'], text: 'Der Rohbau ist fast fertig.', p: [380, 330] },
+    { bild: '2025-09', monat: 'September 2025', kurz: ['Sep', '25'], text: 'Der Rohbau steht, rundherum das Gerüst.', p: [470, 350] },
+    { bild: '2025-10', monat: 'Oktober 2025', kurz: ['Okt', '25'], text: 'Die Fassade wird gedämmt.', p: [540, 350] },
+    { bild: '2025-11', monat: 'November 2025', kurz: ['Nov', '25'], text: 'Der Verputz ist fertig, das Gerüst kommt weg.', p: [620, 380] },
+    { bild: '2025-12', monat: 'Dezember 2025', kurz: ['Dez', '25'], text: 'Die Fassade ist fertig, jetzt folgt die Umgebung.', p: [740, 470] },
+    { bild: '2026-01', monat: 'Januar 2026', kurz: ['Jan', '26'], text: 'Arbeiten an der Umgebung.', p: [800, 515] },
+    { bild: '2026-02', monat: 'Februar 2026', kurz: ['Feb', '26'], text: 'Wege und Gärten entstehen.', p: [820, 530] }
+  ];
+  var HEUTE = { bild: '2026-03', monat: 'März 2026', kurz: ['Mär', '26'], text: 'Fertig. Gärten und Sichtschutz sind angelegt.' };
+  var N = MONATE.length;
+  function src(b) { return A.ASSETS + 'zeitlinse/' + b + '-1600.webp'; }
+
+  var kopf = el('div', { class: 'kopf' }, [
+    el('div', { class: 'kicker' }, 'Zeitlinse Klingnau'),
+    A.woerter(el('div', { class: 'titel' }), 'Ein Standort, neun Monate.')
+  ]);
+  document.body.appendChild(kopf);
+  var kicker = kopf.children[0], titel = kopf.children[1];
+
+  var linse = el('div', { class: 'linse' }, MONATE.map(function (x) { return el('img', { src: src(x.bild), alt: '' }); }));
+  var ring = el('div', { class: 'ring' });
+  var marke = el('div', { class: 'pille marke' });
+  var rahmen = el('div', { class: 'rahmen' }, [el('img', { src: src(HEUTE.bild), alt: '' }), linse, ring, marke]);
+  document.body.appendChild(rahmen);
+  var linsenBilder = [].slice.call(linse.children);
+  var jetzt = el('div', { class: 'pille jetzt' }, HEUTE.monat);
+  document.body.appendChild(jetzt);
+
+  var alle = MONATE.concat([HEUTE]);
+  var leiste = el('div', { class: 'leiste' }, [el('div', { class: 'linie' }), el('div', { class: 'fuell' })].concat(alle.map(function (x, i) {
+    var m = el('div', { class: 'm' + (i === N ? ' heute' : '') }, [el('i'), x.kurz[0]]);
+    m.appendChild(el('small', null, x.kurz[1]));
+    return m;
+  })));
+  var fuell = leiste.children[1], ms = [].slice.call(leiste.querySelectorAll('.m'));
+  var text = el('div', { class: 'text' });
+  var unten = el('div', { class: 'unten' }, [
+    el('div', { class: 'hinw' }, 'Bilder der Baustellenkamera. Fremde Schriftzüge und Logos sind wegretuschiert.'),
+    leiste, text
+  ]);
+  document.body.appendChild(unten);
+  var hinw = unten.children[0];
+
+  var abspann = A.abspann({ zeile: 'Projektentwicklung und Verkauf im Aargau' });
+
+  /* Ablauf: Linse öffnet bei T0, pro Monat MS Sekunden, danach schliesst sie und März 2026 steht allein */
+  var T0 = 1.2, MS = 1.15, BLENDE = 0.3, R = 200;
+  var ZU = T0 + N * MS;            /* 10.4: Linse schliesst */
+  function mitte(i) { return T0 + (i + 0.5) * MS; }
+  /* Weg der Linse: Catmull-Rom durch die Punkte der Monate (Mitte jedes Monats). Die Punkte liegen in Bildpunkten des Fensters:
+     Juli bis November über der Fassade, Dezember bis Februar über Bagger und Garten. */
+  function weg(s) {
+    var P = MONATE.map(function (x) { return x.p; });
+    var u = (s - mitte(0)) / MS;
+    /* vor dem ersten und nach dem letzten Punkt geradeaus weiter (gleiche Richtung wie die Kurve dort) */
+    if (u <= 0) return [P[0][0] + (P[1][0] - P[0][0]) / 2 * u, P[0][1] + (P[1][1] - P[0][1]) / 2 * u];
+    if (u >= N - 1) { var v = u - (N - 1); return [P[N - 1][0] + (P[N - 1][0] - P[N - 2][0]) / 2 * v, P[N - 1][1] + (P[N - 1][1] - P[N - 2][1]) / 2 * v]; }
+    var i = Math.floor(u), t = u - i;
+    var p0 = P[Math.max(i - 1, 0)], p1 = P[i], p2 = P[i + 1], p3 = P[Math.min(i + 2, N - 1)];
+    function cr(a, b, c, d) { return 0.5 * (2 * b + (-a + c) * t + (2 * a - 5 * b + 4 * c - d) * t * t + (-a + 3 * b - 3 * c + d) * t * t * t); }
+    return [cr(p0[0], p1[0], p2[0], p3[0]), cr(p0[1], p1[1], p2[1], p3[1])];
+  }
+
+  function render(s) {
+    A.hoch(kicker, A.anteil(s, 0.05, 0.45), 30);
+    A.worteZeigen(titel, A.anteil(s, 0.15, 0.95));
+    A.hoch(jetzt, A.anteil(s, 0.3, 0.7), 16);
+    A.hoch(hinw, A.anteil(s, 0.5, 0.9), 16);
+    /* Monat in der Linse: jeder Monat blendet über den vorherigen, wenn er beginnt (Bilder liegen in der Reihenfolge übereinander) */
+    var kb = Math.max(0, Math.min(N - 1, Math.floor((s - T0) / MS)));
+    linsenBilder.forEach(function (im, i) {
+      var b = T0 + i * MS;
+      im.style.opacity = i ? A.weich(A.anteil(s, b - BLENDE / 2, b + BLENDE / 2)).toFixed(3) : 1;
+    });
+    /* Linse: öffnet, folgt dem Weg, schliesst */
+    var r = R * A.aus(A.anteil(s, T0 - 0.35, T0 + 0.25)) * (1 - A.inOut(A.anteil(s, ZU, ZU + 0.6)));
+    var p = weg(s), x = p[0], y = p[1];
+    linse.style.clipPath = 'circle(' + Math.max(r, 0).toFixed(2) + 'px at ' + x.toFixed(2) + 'px ' + y.toFixed(2) + 'px)';
+    linse.style.visibility = r > 0.5 ? 'visible' : 'hidden';
+    ring.style.visibility = r > 0.5 ? 'visible' : 'hidden';
+    ring.style.width = ring.style.height = (2 * r).toFixed(2) + 'px';
+    ring.style.transform = 'translate(' + (x - r).toFixed(2) + 'px,' + (y - r).toFixed(2) + 'px)';
+    ring.style.opacity = A.anteil(r, 20, 80).toFixed(3);
+    /* Marke unter der Linse mit dem Monat */
+    var mk = s < ZU ? MONATE[kb] : MONATE[N - 1];
+    if (marke.textContent !== mk.monat) marke.textContent = mk.monat;
+    var mw = marke.offsetWidth;
+    marke.style.transform = 'translate(' + (x - mw / 2).toFixed(1) + 'px,' + (y + r + 18).toFixed(1) + 'px)';
+    marke.style.opacity = (A.anteil(s, T0 - 0.05, T0 + 0.3) * (1 - A.anteil(s, ZU - 0.1, ZU + 0.2))).toFixed(3);
+    /* Zeitleiste: aktiver Monat, Füllung vom Monat bis heute */
+    var akt = s < ZU + 0.3 ? kb : N;
+    leiste.style.opacity = A.anteil(s, 0.6, 1.1).toFixed(3);
+    ms.forEach(function (m, i) { m.classList.toggle('an', i === akt && i < N); });
+    var spalte = 858 / (N + 1);
+    fuell.style.left = (spalte * (akt + 0.5)).toFixed(1) + 'px';
+    fuell.style.opacity = akt < N ? 1 : 0;
+    /* Text zum Monat: kommt mit dem Monat, geht kurz vor dem nächsten */
+    var tx = akt < N ? MONATE[akt] : HEUTE;
+    var html = '<b>' + tx.monat + '</b>' + tx.text;
+    if (text.innerHTML !== html) text.innerHTML = html;
+    var von = akt === 0 ? T0 - 0.1 : akt < N ? T0 + akt * MS : ZU + 0.3;
+    var bis = akt < N - 1 ? T0 + (akt + 1) * MS : akt === N - 1 ? ZU + 0.3 : 1e9;
+    A.hoch(text, A.anteil(s, von, von + 0.3), 14);
+    if (s > bis - 0.14) text.style.opacity = (1 - A.anteil(s, bis - 0.14, bis)).toFixed(3);
+    abspann.setzen(A.anteil(s, 12.6, 13.9));
+  }
+  A.start(render, alle.map(function (x) { return src(x.bild); }).concat([A.firma.logo]));
+})();
+</script>
+</body>
+</html>

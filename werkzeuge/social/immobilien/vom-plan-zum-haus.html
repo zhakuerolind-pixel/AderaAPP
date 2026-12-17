@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<title>Adera Immobilien AG – Vom Plan zum Haus (Reel)</title>
+<link rel="stylesheet" href="../basis.css">
+<style>
+  .kopf { position: absolute; left: 72px; right: 150px; top: 262px; }
+  .kopf .titel { margin-top: 18px; font-size: 72px; line-height: 1.03; letter-spacing: -.03em; }
+  .fenster { position: absolute; left: 0; top: 494px; width: 1080px; height: 720px; overflow: hidden; background: #f3f1ed; }
+  .fenster .b { position: absolute; inset: 0; opacity: 0; }
+  .fenster img { position: absolute; left: 0; top: 0; width: 1080px; height: 720px; display: block; object-fit: cover; will-change: transform; }
+  .fort { position: absolute; left: 72px; width: 858px; top: 1230px; height: 6px; display: flex; gap: 10px; }
+  .fort i { position: relative; flex: 1; background: #ddd7cd; border-radius: 3px; overflow: hidden; }
+  .fort i b { position: absolute; inset: 0; background: #009ee3; transform-origin: 0 50%; transform: scaleX(0); }
+  .hinw { position: absolute; left: 72px; right: 150px; top: 1250px; font-size: 22px; line-height: 1.3; color: #7b858d; white-space: nowrap; }
+  .stufe { position: absolute; left: 72px; right: 150px; top: 1298px; }
+  .stufe .zeile { display: flex; align-items: baseline; gap: 18px; font-size: 48px; font-weight: 700; line-height: 1.1; letter-spacing: -.015em; color: #2b2f33; }
+  .stufe .nr { color: #009ee3; }
+  .stufe .was { margin-top: 10px; font-size: 32px; line-height: 1.3; color: #4b555d; }
+</style>
+</head>
+<body>
+<script>window.BEITRAG = { firma: 'immobilien', format: 'reel', dauer: 15.6, stand: 8.8 };</script>
+<script src="../basis.js"></script>
+<script>
+(function () {
+  var A = ADERA, el = A.el;
+
+  /* Texte aus content.js: immobilien.planhaus (Kicker, Titel, Stufen, Hinweis, Foto, fotoHinweis, fotoText).
+     Bilder: assets/planhaus/stufe-1 … 5 (Modell) und das echte Foto wuerenlingen-bau/07-fertig.webp */
+  var STUFEN = [
+    { titel: 'Grundstück', text: 'Wir prüfen Lage, Bauzone und Ausnützung, dann kaufen wir das Grundstück.', bild: 'planhaus/stufe-1-1600.webp' },
+    { titel: 'Projektentwicklung', text: 'Innerhalb der Grenzabstände planen wir das Haus: Volumen, Geschosse und Wohnungen.', bild: 'planhaus/stufe-2-1600.webp' },
+    { titel: 'Bewilligung', text: 'Während der öffentlichen Auflage zeigt das Baugespann, wie gross das Haus wird. Danach erteilt die Gemeinde die Baubewilligung.', bild: 'planhaus/stufe-3-1600.webp' },
+    { titel: 'Bau', text: 'Baugrube, Untergeschoss, dann Geschoss um Geschoss. In Würenlingen war das Haus ab der Bodenplatte in 12 Monaten fertig.', bild: 'planhaus/stufe-4-1600.webp' },
+    { titel: 'Fertig', text: 'Fassade, Fenster und Umgebung sind fertig. Die Wohnungen sind bezugsbereit.', bild: 'planhaus/stufe-5-1600.webp' },
+    { titel: 'Verkauft', text: 'Das Mehrfamilienhaus in Würenlingen: fertig 2024 und verkauft.', bild: 'wuerenlingen-bau/07-fertig.webp', foto: true, fokus: '50% 30%' }
+  ];
+  var N = STUFEN.length;
+  var HINWEIS = 'Modell: Beispiel, nicht massstäblich.';
+  var FOTO = 'Foto · Würenlingen · Mehrfamilienhaus · fertig 2024 · verkauft';
+
+  var kopf = el('div', { class: 'kopf' }, [
+    el('div', { class: 'kicker' }, 'Vom Plan zum Haus'),
+    el('div', { class: 'titel' }, [A.woerter(el('div'), 'Vom Grundstück bis'), A.woerter(el('div'), 'zum Verkauf.')])
+  ]);
+  document.body.appendChild(kopf);
+  var kicker = kopf.children[0], titel = kopf.children[1];
+
+  var fenster = el('div', { class: 'fenster' });
+  var ebenen = STUFEN.map(function (x) {
+    var img = el('img', { src: A.ASSETS + x.bild, alt: '' });
+    if (x.fokus) { img.style.objectPosition = x.fokus; img.style.transformOrigin = x.fokus; }
+    var d = el('div', { class: 'b' }, [img]);
+    fenster.appendChild(d);
+    return { d: d, img: img };
+  });
+  document.body.appendChild(fenster);
+
+  var fort = el('div', { class: 'fort' }, STUFEN.map(function () { return el('i', null, [el('b')]); }));
+  document.body.appendChild(fort);
+  var balken = [].slice.call(fort.querySelectorAll('b'));
+  var hinw = el('div', { class: 'hinw' }, HINWEIS);
+  document.body.appendChild(hinw);
+
+  var texte = STUFEN.map(function (x, i) {
+    var d = el('div', { class: 'stufe' }, [
+      el('div', { class: 'zeile' }, [el('span', { class: 'nr' }, '0' + (i + 1)), el('span', null, x.titel)]),
+      el('div', { class: 'was' }, x.text)
+    ]);
+    document.body.appendChild(d);
+    return d;
+  });
+
+  var abspann = A.abspann({ zeile: 'Projektentwicklung und Verkauf im Aargau' });
+
+  /* Stufe k beginnt bei B[k]; Bilder blenden um den Beginn herum über (BL), Texte wechseln am Beginn */
+  var B = [0, 2.6, 4.6, 7.2, 9.8, 11.7], ENDE = 13.8, BL = 0.6;
+  function render(s) {
+    A.hoch(kicker, A.anteil(s, 0.05, 0.45), 30);
+    A.worteZeigen(titel, A.anteil(s, 0.15, 1.0));
+    ebenen.forEach(function (e, k) {
+      var auf = k ? A.weich(A.anteil(s, B[k] - BL / 2, B[k] + BL / 2)) : 1;
+      var naechst = k < N - 1 ? A.anteil(s, B[k + 1] + BL / 2, B[k + 1] + BL / 2 + 0.01) : 0;
+      e.d.style.opacity = (naechst >= 1 ? 0 : auf).toFixed(3);
+      var von = k ? B[k] - BL / 2 : 0, bis = k < N - 1 ? B[k + 1] + BL / 2 : ENDE + 1.8;
+      var z = 1 + 0.05 * A.klemm((s - von) / (bis - von));
+      e.img.style.transform = 'scale(' + z.toFixed(4) + ')';
+    });
+    /* Fortschritt */
+    balken.forEach(function (b, k) {
+      var a = k ? B[k] : 0.5, e = k < N - 1 ? B[k + 1] : ENDE;
+      b.style.transform = 'scaleX(' + A.klemm((s - a) / (e - a)).toFixed(4) + ')';
+    });
+    fort.style.opacity = A.anteil(s, 0.3, 0.7).toFixed(3);
+    /* Hinweis: Modell, beim Foto «Foto» mit Ort und Fakten */
+    var istFoto = s >= B[N - 1];
+    var h = istFoto ? FOTO : HINWEIS;
+    if (hinw.textContent !== h) hinw.textContent = h;
+    A.hoch(hinw, istFoto ? A.anteil(s, B[N - 1], B[N - 1] + 0.4) : A.anteil(s, 0.4, 0.8), 10);
+    if (!istFoto && s > B[N - 1] - 0.2) hinw.style.opacity = (1 - A.anteil(s, B[N - 1] - 0.2, B[N - 1])).toFixed(3);
+    /* Texte */
+    texte.forEach(function (d, k) {
+      var rein = k ? B[k] : 0.5, raus = k < N - 1 ? B[k + 1] : 1e9;
+      if (s < rein || s >= raus) { d.style.visibility = 'hidden'; return; }
+      d.style.visibility = 'visible';
+      A.hoch(d.children[0], A.anteil(s, rein, rein + 0.4), 30);
+      A.hoch(d.children[1], A.anteil(s, rein + 0.1, rein + 0.5), 24);
+      if (s > raus - 0.16) d.style.opacity = (1 - A.anteil(s, raus - 0.16, raus)).toFixed(3);
+      else d.style.opacity = 1;
+    });
+    abspann.setzen(A.anteil(s, ENDE, ENDE + 1.3));
+  }
+  A.start(render, STUFEN.map(function (x) { return A.ASSETS + x.bild; }).concat([A.firma.logo]));
+})();
+</script>
+</body>
+</html>
