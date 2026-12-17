@@ -1,0 +1,450 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<title>Adera Partner GmbH – Festtage 2026, Story 9:16</title>
+<style>
+  html, body { margin: 0; padding: 0; background: #fff; }
+  svg { display: block; }
+  text { font-family: Arial, "Liberation Sans", Helvetica, sans-serif; }
+</style>
+</head>
+<body>
+<svg id="k" xmlns="http://www.w3.org/2000/svg" width="1080" height="1920" viewBox="0 0 600 1066.667"></svg>
+<script>
+/* Festtagskarte als Story im Format 9:16 (1080 × 1920) für Instagram und den WhatsApp-Status.
+   Gleiche Zeichnung wie karte.html: Weihnachtsbaum aus einem Heizkreis, Rücklauf als Stamm, Verteiler als Fuss.
+   Der Film zeigt die Inbetriebnahme: Das warme Wasser steigt vom Verteiler durch den Mäander, die Lichter gehen
+   nacheinander an, dann der Stern, danach füllt sich der Rücklauf und das Wasser fliesst weiter. Es schneit die ganze Zeit.
+   render(t) zeichnet den Zustand für t in [0,1] der ganzen Dauer (DAUER Sekunden).
+   Oben und unten bleiben rund 14 % frei, dort liegen die Leisten von Instagram und WhatsApp. */
+(function () {
+  var NS = 'http://www.w3.org/2000/svg';
+  var W = 600, H = 1066.667;
+  var DAUER = 12;
+  var LOGO = '../../../website-neu/assets/img/logo-adera-partner.svg';
+
+  var C = {
+    ink: '#2b2f33', text: '#4b555d', grau: '#7b858d', linie: '#c4ccd2',
+    cyan: '#009ee3', rot: '#e2001a', blau: '#1d3fdc', gelb: '#f2b705',
+    himmelOben: '#b4d4ea', himmel: '#d4e8f4', huegel: '#e7f1f8', leer: '#c9d3da'
+  };
+  /* Die Szene hat die Koordinaten der Karte und wird in der Story grösser gezeigt */
+  var SK = 1.22, SY = 200;
+  var TS = 'translate(300 ' + SY + ') scale(' + SK + ') translate(-300 -96)';
+  function sy(y) { return SY + SK * (y - 96); }
+
+  function el(tag, at, kids) {
+    var e = document.createElementNS(NS, tag);
+    if (at) for (var k in at) e.setAttribute(k, at[k]);
+    (kids || []).forEach(function (c) { if (c) e.appendChild(c); });
+    return e;
+  }
+  function tx(x, y, s, at) {
+    var e = el('text', Object.assign({ x: x, y: y }, at || {}));
+    e.textContent = s;
+    return e;
+  }
+  /* Zufall mit festem Startwert, damit jedes Bild gleich wird */
+  var seed = 20261218;
+  function rnd() { seed = (seed * 1664525 + 1013904223) >>> 0; return seed / 4294967296; }
+
+  var svg = document.getElementById('k');
+  var defs = el('defs');
+  svg.appendChild(defs);
+
+  /* ---------- Verläufe ---------- */
+  function lin(id, x1, y1, x2, y2, stops) {
+    var g = el('linearGradient', { id: id, gradientUnits: 'userSpaceOnUse', x1: x1, y1: y1, x2: x2, y2: y2 });
+    stops.forEach(function (s) { g.appendChild(el('stop', { offset: s[0], 'stop-color': s[1], 'stop-opacity': s[2] == null ? 1 : s[2] })); });
+    defs.appendChild(g);
+  }
+  function rad(id, stops) {
+    var g = el('radialGradient', { id: id });
+    stops.forEach(function (s) { g.appendChild(el('stop', { offset: s[0], 'stop-color': s[1], 'stop-opacity': s[2] == null ? 1 : s[2] })); });
+    defs.appendChild(g);
+  }
+  rad('glanz', [[0, '#fff3c4', .95], [.35, '#ffd75a', .55], [1, '#ffd75a', 0]]);
+  rad('waerme', [[0, '#fff4dc', .75], [.55, '#fff4dc', .28], [1, '#fff4dc', 0]]);
+  rad('licht', [[0, '#fff6d6', 1], [.4, '#ffcf3f', .75], [1, '#ffcf3f', 0]]);
+  lin('himmelVerlauf', 0, 0, 0, sy(372), [[0, C.himmelOben], [1, C.himmel]]);
+
+  /* Himmel über die ganze Fläche */
+  svg.appendChild(el('rect', { x: 0, y: 0, width: W, height: H, fill: 'url(#himmelVerlauf)' }));
+
+  /* ---------- Baum: Geometrie (wie karte.html) ---------- */
+  var CX = 300, N = 12, Y0 = 396, S = 21, HW0 = 148, HWT = 18;
+  function yR(i) { return Y0 - i * S; }
+  function hw(i) { return HW0 - (HW0 - HWT) * i / (N - 1); }
+  function xl(i) { return CX - hw(i); }
+  function xr(i) { return CX + hw(i); }
+  var VB = { x1: 248, x2: 352, yv: 424, yr: 437 };
+  var K = 0.667 * S;
+
+  var d = 'M ' + VB.x1 + ' ' + VB.yv + ' H ' + xl(0);
+  var kl = 0.667 * (VB.yv - yR(0));
+  d += ' C ' + (xl(0) - kl) + ' ' + VB.yv + ' ' + (xl(0) - kl) + ' ' + yR(0) + ' ' + xl(0) + ' ' + yR(0);
+  var lichter = [], kappen = [];
+  for (var i = 0; i < N; i++) {
+    var y = yR(i), lr = (i % 2 === 0);
+    var xa = lr ? xl(i) : xr(i), xb = lr ? xr(i) : xl(i);
+    if (i === N - 1) xb = CX + 7;
+    d += ' H ' + xb;
+    kappen.push([Math.min(xa, xb), Math.max(xa, xb), y]);
+    if (i < N - 1) {
+      var xn = lr ? xr(i + 1) : xl(i + 1), sgn = lr ? 1 : -1, y2 = yR(i + 1);
+      d += ' C ' + (xb + sgn * K) + ' ' + y + ' ' + (xn + sgn * K) + ' ' + y2 + ' ' + xn + ' ' + y2;
+      lichter.push([(xb + xn) / 2 + sgn * (0.75 * K + 4.5), (y + y2) / 2]);
+    }
+  }
+  var mDach = d;
+  var yTop = yR(N - 1);
+  var dStamm = 'M ' + (CX + 7) + ' ' + yTop + ' Q ' + CX + ' ' + yTop + ' ' + CX + ' ' + (yTop + 7) + ' V ' + VB.yr;
+  var kreuz = [];
+  for (i = 0; i < N - 1; i++) kreuz.push(yR(i));
+  kreuz.push(VB.yv);
+
+  /* ---------- Szene ---------- */
+  var gSzene = el('g', { transform: TS });
+  gSzene.appendChild(el('path', { d: 'M12 392 C 70 372 120 368 176 382 S 262 404 300 400 S 380 380 432 384 S 540 362 588 372 V 470 H 12 Z', fill: C.huegel }));
+  [[40, 384, 13], [152, 381, 10], [166, 384, 8], [448, 383, 11], [566, 372, 12]].forEach(function (t) {
+    var x = t[0], yb = t[1], h = t[2];
+    gSzene.appendChild(el('path', { d: 'M' + x + ' ' + (yb - h) + ' L ' + (x + h * .42) + ' ' + yb + ' H ' + (x - h * .42) + ' Z', fill: '#c6dae7' }));
+  });
+  function haus(x, yb, w, hh, dach, fenster) {
+    var g = el('g', { stroke: '#8fa6b6', 'stroke-width': .9, 'stroke-linejoin': 'round' });
+    g.appendChild(el('path', { d: 'M' + x + ' ' + yb + ' V ' + (yb - hh) + ' L ' + (x + w / 2) + ' ' + (yb - hh - dach) + ' L ' + (x + w) + ' ' + (yb - hh) + ' V ' + yb + ' Z', fill: '#f8fbfd' }));
+    g.appendChild(el('path', { d: 'M' + (x - 1.5) + ' ' + (yb - hh + .8) + ' L ' + (x + w / 2) + ' ' + (yb - hh - dach - .6) + ' L ' + (x + w + 1.5) + ' ' + (yb - hh + .8), fill: 'none', stroke: '#ffffff', 'stroke-width': 2.6, 'stroke-linecap': 'round' }));
+    fenster.forEach(function (f) { g.appendChild(el('rect', { x: x + f[0], y: yb - hh + f[1], width: 3.6, height: 4.2, fill: '#ffc94a', stroke: 'none' })); });
+    gSzene.appendChild(g);
+  }
+  /* Häuser etwas näher zur Mitte als auf der Karte, damit sie im Rahmen bleiben */
+  haus(80, 380, 26, 15, 10, [[4, 4], [11.2, 4], [18.4, 4]]);
+  haus(114, 377, 18, 12, 8, [[3, 3.5], [11, 3.5]]);
+  haus(478, 377, 24, 15, 9, [[4, 4], [10.5, 4], [17, 4]]);
+  haus(508, 374, 17, 12, 7, [[3, 3.4], [10.4, 3.4]]);
+  var waerme = el('ellipse', { cx: 300, cy: 300, rx: 230, ry: 190, fill: 'url(#waerme)', opacity: .3 });
+  gSzene.appendChild(waerme);
+  svg.appendChild(gSzene);
+
+  /* ---------- Baum zeichnen ---------- */
+  var gBaum = el('g', { transform: TS });
+  var mask = el('mask', { id: 'stammMaske', maskUnits: 'userSpaceOnUse', x: 0, y: 0, width: W, height: H });
+  mask.appendChild(el('rect', { x: 0, y: 0, width: W, height: H, fill: '#fff' }));
+  kreuz.forEach(function (yk) { mask.appendChild(el('rect', { x: CX - 6, y: yk - 4.7, width: 12, height: 9.4, fill: '#000' })); });
+  defs.appendChild(mask);
+
+  var heiss = C.rot, kalt = C.blau;
+  lin('vlVerlauf', 0, VB.yv, 0, yTop, [[0, heiss], [1, '#c4002f']]);
+
+  /* Stamm (Rücklauf): zuerst leer, dann füllt er sich von oben */
+  gBaum.appendChild(el('path', { d: dStamm, fill: 'none', stroke: C.leer, 'stroke-width': 6, 'stroke-linecap': 'round', mask: 'url(#stammMaske)' }));
+  var stamm = el('path', { d: dStamm, fill: 'none', stroke: kalt, 'stroke-width': 6, 'stroke-linecap': 'round', mask: 'url(#stammMaske)', visibility: 'hidden' });
+  gBaum.appendChild(stamm);
+  gBaum.appendChild(el('path', { d: dStamm, fill: 'none', stroke: '#ffffff', 'stroke-opacity': .45, 'stroke-width': 1.4, 'stroke-linecap': 'round', mask: 'url(#stammMaske)' }));
+
+  /* Verteiler */
+  var gV = el('g');
+  gV.appendChild(el('line', { x1: VB.x1, y1: VB.yr, x2: VB.x2, y2: VB.yr, stroke: C.leer, 'stroke-width': 7, 'stroke-linecap': 'round' }));
+  var rlBalken = el('line', { x1: VB.x1, y1: VB.yr, x2: VB.x2, y2: VB.yr, stroke: kalt, 'stroke-width': 7, 'stroke-linecap': 'round', opacity: 0 });
+  gV.appendChild(rlBalken);
+  gV.appendChild(el('line', { x1: VB.x1, y1: VB.yv, x2: VB.x2, y2: VB.yv, stroke: heiss, 'stroke-width': 7, 'stroke-linecap': 'round' }));
+  [VB.yv, VB.yr].forEach(function (yb) { gV.appendChild(el('line', { x1: VB.x1, y1: yb - 1.2, x2: VB.x2, y2: yb - 1.2, stroke: '#ffffff', 'stroke-opacity': .45, 'stroke-width': 1.3, 'stroke-linecap': 'round' })); });
+  [270, 300, 330].forEach(function (x) {
+    gV.appendChild(el('rect', { x: x - 3, y: VB.yv - 13, width: 6, height: 9, rx: 1.4, fill: '#eef6fb', stroke: '#6c7d89', 'stroke-width': .8 }));
+    gV.appendChild(el('rect', { x: x - 1.2, y: VB.yv - 10.5, width: 2.4, height: 4, fill: heiss }));
+  });
+  [270, 330].forEach(function (x) { gV.appendChild(el('circle', { cx: x, cy: VB.yr + 6.5, r: 2.6, fill: '#ffffff', stroke: '#6c7d89', 'stroke-width': .8 })); });
+  [VB.yv, VB.yr].forEach(function (yb) {
+    gV.appendChild(el('rect', { x: VB.x2 + 3, y: yb - 3, width: 5, height: 6, rx: 1, fill: '#9aa7b0' }));
+    gV.appendChild(el('rect', { x: VB.x1 - 8, y: yb - 3, width: 5, height: 6, rx: 1, fill: '#9aa7b0' }));
+  });
+  gV.appendChild(el('path', { d: 'M' + (VB.x1 + 2) + ' ' + (VB.yv - 4.6) + ' H ' + (VB.x2 - 2), stroke: '#fff', 'stroke-width': 3.2, 'stroke-linecap': 'round' }));
+
+  /* Mäander: leer (grau), darüber das warme Wasser, das vom Verteiler her steigt */
+  gBaum.appendChild(el('path', { d: mDach, fill: 'none', stroke: C.leer, 'stroke-width': 6, 'stroke-linecap': 'round', 'stroke-linejoin': 'round' }));
+  var pipe = el('path', { d: mDach, fill: 'none', stroke: 'url(#vlVerlauf)', 'stroke-width': 6, 'stroke-linecap': 'round', 'stroke-linejoin': 'round', visibility: 'hidden' });
+  gBaum.appendChild(pipe);
+  gBaum.appendChild(el('path', { d: mDach, fill: 'none', stroke: '#ffffff', 'stroke-opacity': .42, 'stroke-width': 1.4, 'stroke-linecap': 'round' }));
+  gBaum.appendChild(gV);
+
+  /* Fluss: heller Puls entlang der Leitung, sobald alles gefüllt ist */
+  var puls = el('path', { d: mDach, fill: 'none', stroke: '#fff3cf', 'stroke-width': 3.2, 'stroke-linecap': 'round', opacity: 0 });
+  gBaum.appendChild(puls);
+  var pulsStamm = el('path', { d: dStamm, fill: 'none', stroke: '#e6ecff', 'stroke-width': 3, 'stroke-linecap': 'round', opacity: 0, mask: 'url(#stammMaske)' });
+  gBaum.appendChild(pulsStamm);
+
+  /* Schnee auf den Bahnen */
+  kappen.forEach(function (k) {
+    var a = k[0] + 2.5, b = k[1] - 2.5, y = k[2];
+    if (b - a < 6) return;
+    var unten = y - 2.2, oben = y - 6.6, pts = [], schritte = Math.max(3, Math.round((b - a) / 9));
+    for (var j = 0; j <= schritte; j++) {
+      var x = a + (b - a) * j / schritte;
+      var rand = (j === 0 || j === schritte) ? 1.6 : 0;
+      pts.push([x, oben - (rnd() * 1.8) + rand]);
+    }
+    var dd = 'M' + a + ' ' + unten + ' C ' + (a - 2.4) + ' ' + unten + ' ' + (a - 2) + ' ' + (pts[0][1]) + ' ' + pts[0][0] + ' ' + pts[0][1];
+    for (j = 1; j < pts.length; j++) {
+      var m = (pts[j - 1][0] + pts[j][0]) / 2;
+      dd += ' Q ' + m + ' ' + (Math.min(pts[j - 1][1], pts[j][1]) - 1.3) + ' ' + pts[j][0] + ' ' + pts[j][1];
+    }
+    dd += ' C ' + (b + 2) + ' ' + pts[pts.length - 1][1] + ' ' + (b + 2.4) + ' ' + unten + ' ' + b + ' ' + unten + ' Z';
+    gBaum.appendChild(el('path', { d: dd, fill: '#b7cfdf', opacity: .5, transform: 'translate(0 .9)' }));
+    gBaum.appendChild(el('path', { d: dd, fill: '#ffffff' }));
+  });
+
+  /* Kugeln in Firmenfarbe und Gold */
+  [[1, -1, 30, C.cyan], [2, 1, 38, C.gelb], [3, -1, 50, C.gelb], [4, 1, 30, C.cyan], [5, 0, -52, C.cyan], [6, 1, 46, C.gelb],
+   [7, -1, 26, C.gelb], [8, 0, 36, C.cyan], [2, -1, 20, C.cyan], [6, -1, 70, C.cyan]].forEach(function (k) {
+    var i = k[0], seite = k[1], off = k[2], farbe = k[3], y = yR(i);
+    var x = seite < 0 ? xl(i) + off : seite > 0 ? xr(i) - off : CX + off;
+    gBaum.appendChild(el('line', { x1: x, y1: y + 3, x2: x, y2: y + 6, stroke: '#8a96a0', 'stroke-width': .7 }));
+    gBaum.appendChild(el('circle', { cx: x, cy: y + 9, r: 3.2, fill: farbe }));
+    gBaum.appendChild(el('circle', { cx: x - 1, cy: y + 8, r: 1, fill: '#ffffff', opacity: .75 }));
+  });
+
+  /* Wasserfront: Glanz an der Spitze des warmen Wassers */
+  var front = el('circle', { r: 11, fill: 'url(#licht)', opacity: 0 });
+  gBaum.appendChild(front);
+
+  /* Lichter an den Bögen: aus, bis das warme Wasser vorbei ist */
+  var gLichter = el('g');
+  var lichtEls = lichter.map(function (p) {
+    var g = el('g', { transform: 'translate(' + p[0] + ' ' + p[1] + ')' });
+    var halo = el('circle', { r: 10, fill: 'url(#licht)', opacity: 0 });
+    g.appendChild(halo);
+    g.appendChild(el('circle', { r: 2.8, fill: '#eef2f5', stroke: '#aab6bf', 'stroke-width': .7 }));
+    var an = el('circle', { r: 2.8, fill: '#fff8e1', stroke: '#e8a600', 'stroke-width': .7, opacity: 0 });
+    g.appendChild(an);
+    gLichter.appendChild(g);
+    return { halo: halo, an: an, phase: rnd(), x: p[0], y: p[1], len: 0 };
+  });
+  gBaum.appendChild(gLichter);
+
+  /* Stern: grau, bis das Wasser oben ist */
+  function stern(cx, cy, R, r) {
+    var p = [];
+    for (var k = 0; k < 10; k++) {
+      var a = -Math.PI / 2 + k * Math.PI / 5, rr = k % 2 ? r : R;
+      p.push((cx + rr * Math.cos(a)).toFixed(2) + ',' + (cy + rr * Math.sin(a)).toFixed(2));
+    }
+    return p.join(' ');
+  }
+  var SX = CX, SYS = yTop - 25;
+  var sternGlanz = el('circle', { cx: SX, cy: SYS, r: 34, fill: 'url(#glanz)', opacity: 0 });
+  gBaum.appendChild(sternGlanz);
+  var gStrahlen = el('g', { stroke: '#ffcf3f', 'stroke-width': 1.5, 'stroke-linecap': 'round', opacity: 0 });
+  var strahlen = [];
+  for (var sk = 0; sk < 8; sk++) { var ln = el('line'); gStrahlen.appendChild(ln); strahlen.push({ el: ln, a: sk * Math.PI / 4 + Math.PI / 8 }); }
+  gBaum.appendChild(gStrahlen);
+  gBaum.appendChild(el('polygon', { points: stern(SX, SYS, 15, 6.2), fill: '#eef2f5', stroke: '#aab6bf', 'stroke-width': .8, 'stroke-linejoin': 'round' }));
+  var sternAn = el('g', { opacity: 0 });
+  sternAn.appendChild(el('polygon', { points: stern(SX, SYS, 15, 6.2), fill: C.gelb, stroke: '#d99a00', 'stroke-width': .8, 'stroke-linejoin': 'round' }));
+  sternAn.appendChild(el('polygon', { points: stern(SX - 1, SYS - 1.5, 6, 2.6), fill: '#fff3c4', opacity: .8 }));
+  gBaum.appendChild(sternAn);
+
+  /* Planangaben: Vorlauf, Rücklauf, Verlegeabstand */
+  var gPlan = el('g', { transform: TS, fill: '#51606b', 'font-size': 8.2, 'letter-spacing': .3 });
+  gPlan.appendChild(tx(VB.x1 - 70, VB.yv - 5, 'VL 35 °C', { fill: heiss, 'font-weight': 700 }));
+  gPlan.appendChild(tx(VB.x2 + 13, VB.yr + 3, 'RL 30 °C', { fill: kalt, 'font-weight': 700 }));
+  var xm = xr(6) + 20, ya = yR(6), yb2 = yR(5);
+  gPlan.appendChild(el('path', { d: 'M' + xm + ' ' + ya + ' V ' + yb2 + ' M' + (xm - 3) + ' ' + (ya + 3) + ' l 6 -6 M' + (xm - 3) + ' ' + (yb2 + 3) + ' l 6 -6', stroke: '#51606b', 'stroke-width': .7 }));
+  gPlan.appendChild(tx(xm + 5, (ya + yb2) / 2 + 2.8, 'VA 10', {}));
+  gPlan.appendChild(tx(xl(9) - 53, yR(9) + 2.8, 'HK 1', { 'font-weight': 700 }));
+  gPlan.appendChild(el('path', { d: 'M' + (xl(9) - 28) + ' ' + yR(9) + ' H ' + (xl(9) - 12), stroke: '#51606b', 'stroke-width': .7 }));
+
+  svg.appendChild(gBaum);
+
+  /* ---------- Schneeflocken (in Story-Koordinaten, über die ganze Breite) ---------- */
+  var BODEN = sy(452);
+  var gFlocken = el('g', { 'clip-path': 'url(#flockenClip)' });
+  var clip = el('clipPath', { id: 'flockenClip' });
+  clip.appendChild(el('rect', { x: 0, y: 0, width: W, height: BODEN + 8 }));
+  defs.appendChild(clip);
+  var flocken = [];
+  for (var f = 0; f < 190; f++) {
+    var gross = rnd() < .26;
+    var fl = {
+      x0: -6 + rnd() * 612, y0: rnd(), wrap: BODEN + 40 + rnd() * 300,
+      v: gross ? 74 + rnd() * 32 : 44 + rnd() * 28, amp: 2 + rnd() * 7, pend: 3.2 + rnd() * 3, ph: rnd(),
+      gross: gross, s: gross ? 3.8 + rnd() * 3.6 : 1.1 + rnd() * 1.9, op: .8 + rnd() * .2, rot: rnd() * 60, dreh: rnd() < .5 ? 1 : -1
+    };
+    var g = el('g');
+    if (gross) {
+      var arm = '';
+      for (var a = 0; a < 3; a++) {
+        var w = a * Math.PI / 3, cx = Math.cos(w) * fl.s, cy = Math.sin(w) * fl.s;
+        arm += 'M' + (-cx).toFixed(2) + ' ' + (-cy).toFixed(2) + ' L ' + cx.toFixed(2) + ' ' + cy.toFixed(2) + ' ';
+      }
+      g.appendChild(el('path', { d: arm, stroke: '#ffffff', 'stroke-width': 1.25, 'stroke-linecap': 'round', opacity: fl.op }));
+      g.appendChild(el('circle', { r: 1, fill: '#fff' }));
+    } else {
+      g.appendChild(el('circle', { r: fl.s, fill: '#ffffff', opacity: fl.op }));
+    }
+    fl.g = g;
+    gFlocken.appendChild(g);
+    flocken.push(fl);
+  }
+  svg.appendChild(gFlocken);
+  svg.appendChild(gPlan);
+
+  /* ---------- Boden (Schnee) und Papier für den Text ---------- */
+  svg.appendChild(el('rect', { x: 0, y: BODEN + 2, width: W, height: H - BODEN, fill: '#ffffff' }));
+  var gBoden = el('g', { transform: TS });
+  var bodenLinie = 'M12 452 C 90 440 170 446 236 448 S 330 452 372 449 S 500 438 588 444';
+  gBoden.appendChild(el('path', { d: bodenLinie + ' V 770 H 12 Z', fill: '#ffffff' }));
+  gBoden.appendChild(el('path', { d: bodenLinie, fill: 'none', stroke: '#c3d8e6', 'stroke-width': 1.3 }));
+  gBoden.appendChild(el('path', { d: 'M228 450 C 252 440 280 443 300 444 S 344 440 372 449 Z', fill: '#ffffff' }));
+  gBoden.appendChild(el('path', { d: 'M228 450 C 252 440 280 443 300 444 S 344 440 372 449', fill: 'none', stroke: '#d3e3ee', 'stroke-width': 1 }));
+  svg.appendChild(gBoden);
+
+  /* ---------- Kopf: Logo auf einer weissen Tafel ---------- */
+  var gKopf = el('g');
+  var tafel = { x: 168, y: 150, w: 264, h: 64 };
+  gKopf.appendChild(el('rect', { x: tafel.x, y: tafel.y + 2, width: tafel.w, height: tafel.h, rx: 7, fill: '#6f97b3', opacity: .22 }));
+  gKopf.appendChild(el('rect', { x: tafel.x, y: tafel.y, width: tafel.w, height: tafel.h, rx: 7, fill: '#ffffff' }));
+  gKopf.appendChild(el('image', { href: LOGO, x: tafel.x + 22, y: tafel.y + 8, width: tafel.w - 44, height: tafel.h - 16, preserveAspectRatio: 'xMidYMid meet' }));
+  svg.appendChild(gKopf);
+
+  /* ---------- Text ---------- */
+  var gText = el('g');
+  var yk = 684;
+  gText.appendChild(el('line', { x1: 36, y1: yk - 4.5, x2: 56, y2: yk - 4.5, stroke: C.cyan, 'stroke-width': 1.8 }));
+  gText.appendChild(tx(64, yk, 'JAHRESENDE 2026', { 'font-size': 12, 'font-weight': 700, 'letter-spacing': 2, fill: C.cyan }));
+  gText.appendChild(tx(33, yk + 56, 'Schöne Festtage', { 'font-size': 58, 'font-weight': 700, fill: C.ink, 'letter-spacing': -.8 }));
+  gText.appendChild(tx(36, yk + 92, 'Herzlichen Dank für das Vertrauen und die gute', { 'font-size': 18.5, fill: C.text }));
+  gText.appendChild(tx(36, yk + 117, 'Zusammenarbeit im vergangenen Jahr.', { 'font-size': 18.5, fill: C.text }));
+
+  /* Plankopf */
+  var px = 36, pw = 528, py = yk + 140, r1 = 64, r2 = 34;
+  var cols = [0, 206, 392, pw];
+  var gP = el('g');
+  gP.appendChild(el('rect', { x: px, y: py, width: pw, height: r1 + r2, fill: '#ffffff', stroke: C.ink, 'stroke-width': 1 }));
+  gP.appendChild(el('line', { x1: px, y1: py + r1, x2: px + pw, y2: py + r1, stroke: C.ink, 'stroke-width': .7 }));
+  [cols[1], cols[2]].forEach(function (c) { gP.appendChild(el('line', { x1: px + c, y1: py, x2: px + c, y2: py + r1, stroke: C.ink, 'stroke-width': .7 })); });
+  var lab = { 'font-size': 9, 'font-weight': 700, 'letter-spacing': 1.2, fill: C.grau };
+  var val = { 'font-size': 18, 'font-weight': 700, fill: C.ink };
+  [['BETRIEBSFERIEN', '18.12.2026 – 4.1.2027', null], ['WIEDER FÜR SIE IM EINSATZ', 'ab 5. Januar 2027', null], ['NOTFALLKONTAKT', '056 402 10 00', C.rot]].forEach(function (z, n) {
+    var x0 = px + cols[n] + 11;
+    gP.appendChild(tx(x0, py + 19, z[0], lab));
+    gP.appendChild(tx(x0, py + 48, z[1], Object.assign({}, val, z[2] ? { fill: z[2] } : {})));
+  });
+  gP.appendChild(tx(px + 11, py + r1 + 21.5, 'HINWEIS', lab));
+  gP.appendChild(tx(px + 80, py + r1 + 21.5, 'E-Mails werden in dieser Zeit nicht bearbeitet oder weitergeleitet.', { 'font-size': 12.4, fill: C.ink }));
+  gText.appendChild(gP);
+  svg.appendChild(gText);
+
+  /* ---------- Planrahmen mit Zonen ---------- */
+  var gR = el('g');
+  gR.appendChild(el('rect', { x: 12, y: 12, width: 576, height: H - 24, fill: 'none', stroke: C.ink, 'stroke-width': 1 }));
+  var zl = { 'font-size': 6.6, fill: '#8d969b', 'text-anchor': 'middle', 'font-weight': 700 };
+  for (var c = 0; c < 6; c++) {
+    var xc = 12 + 96 * c;
+    if (c) { gR.appendChild(el('line', { x1: xc, y1: 6, x2: xc, y2: 12, stroke: '#8d969b', 'stroke-width': .6 })); gR.appendChild(el('line', { x1: xc, y1: H - 12, x2: xc, y2: H - 6, stroke: '#8d969b', 'stroke-width': .6 })); }
+    gR.appendChild(tx(xc + 48, 9.6, String(c + 1), zl));
+    gR.appendChild(tx(xc + 48, H - 3.8, String(c + 1), zl));
+  }
+  var rows = 'ABCDEFGH';
+  for (var rr = 0; rr < 8; rr++) {
+    var yc = 12 + (H - 24) / 8 * rr;
+    if (rr) { gR.appendChild(el('line', { x1: 6, y1: yc, x2: 12, y2: yc, stroke: '#8d969b', 'stroke-width': .6 })); gR.appendChild(el('line', { x1: W - 12, y1: yc, x2: W - 6, y2: yc, stroke: '#8d969b', 'stroke-width': .6 })); }
+    gR.appendChild(tx(7.6, yc + (H - 24) / 16 + 2.3, rows[rr], zl));
+    gR.appendChild(tx(W - 7.6, yc + (H - 24) / 16 + 2.3, rows[rr], zl));
+  }
+  svg.appendChild(gR);
+
+  /* ---------- Bewegung ---------- */
+  var L = pipe.getTotalLength();
+  var lenStamm = stamm.getTotalLength();
+  pipe.setAttribute('stroke-dasharray', L.toFixed(2) + ' ' + (L + 20).toFixed(2));
+  stamm.setAttribute('stroke-dasharray', lenStamm.toFixed(2) + ' ' + (lenStamm + 20).toFixed(2));
+  /* Wo jedes Licht an der Leitung sitzt (Länge ab Verteiler) */
+  var proben = [];
+  for (var q = 0; q <= 1500; q++) { var pt = pipe.getPointAtLength(L * q / 1500); proben.push([pt.x, pt.y, L * q / 1500]); }
+  lichtEls.forEach(function (l) {
+    var best = 1e9;
+    proben.forEach(function (p) { var dd = (p[0] - l.x) * (p[0] - l.x) + (p[1] - l.y) * (p[1] - l.y); if (dd < best) { best = dd; l.len = p[2]; } });
+  });
+
+  var TAU = Math.PI * 2;
+  function klemm(v) { return v < 0 ? 0 : v > 1 ? 1 : v; }
+  function weich(v) { v = klemm(v); return v * v * (3 - 2 * v); }
+  var T = { start: .6, steigen: 3.4, stamm: .9 };
+  var tStern = T.start + T.steigen;              /* Wasser oben: Stern geht an */
+  var tStamm = tStern + .15;                     /* Rücklauf füllt sich */
+  var tFluss = tStamm + T.stamm + .15;           /* danach fliesst es */
+
+  window.DAUER = DAUER;
+  window.render = function (t) {
+    var s = t * DAUER;
+    flocken.forEach(function (fl) {
+      var y = -14 + ((fl.y0 * fl.wrap + fl.v * s) % fl.wrap);
+      var x = fl.x0 + fl.amp * Math.sin(TAU * (s / fl.pend + fl.ph));
+      var rot = fl.gross ? ' rotate(' + (fl.rot + fl.dreh * 14 * s).toFixed(2) + ')' : '';
+      fl.g.setAttribute('transform', 'translate(' + x.toFixed(2) + ' ' + y.toFixed(2) + ')' + rot);
+    });
+
+    /* Vorlauf: das warme Wasser steigt */
+    var u = klemm((s - T.start) / T.steigen);
+    var fv = .45 * u + .55 * weich(u);
+    var lv = fv * L;
+    if (fv <= 0) pipe.setAttribute('visibility', 'hidden');
+    else { pipe.setAttribute('visibility', 'visible'); pipe.setAttribute('stroke-dashoffset', (L - lv).toFixed(2)); }
+    if (fv > 0 && fv < 1) {
+      var p = pipe.getPointAtLength(lv);
+      front.setAttribute('cx', p.x.toFixed(2));
+      front.setAttribute('cy', p.y.toFixed(2));
+      front.setAttribute('opacity', Math.min(1, fv * 25, (1 - fv) * 25).toFixed(3));
+    } else front.setAttribute('opacity', 0);
+    waerme.setAttribute('opacity', (.3 + .7 * fv).toFixed(3));
+
+    /* Lichter gehen an, wenn das Wasser vorbei ist */
+    lichtEls.forEach(function (l) {
+      var an = klemm((lv - l.len) / 140);
+      var pop = an > 0 && an < 1 ? Math.sin(Math.PI * an) : 0;
+      var blink = .55 + .45 * Math.sin(TAU * (s / 2.1 + l.phase));
+      l.an.setAttribute('opacity', an.toFixed(3));
+      l.halo.setAttribute('opacity', Math.min(1, an * (.35 + .6 * blink) + .6 * pop).toFixed(3));
+      l.halo.setAttribute('r', (10 * (1 + .8 * pop)).toFixed(2));
+    });
+
+    /* Stern */
+    var st = klemm((s - tStern) / .45), sp = klemm((s - tStern) / .9);
+    var popS = sp > 0 && sp < 1 ? Math.sin(Math.PI * sp) : 0;
+    sternAn.setAttribute('opacity', st.toFixed(3));
+    var sc = 1 + .3 * popS;
+    sternAn.setAttribute('transform', 'translate(' + SX + ' ' + SYS + ') scale(' + sc.toFixed(3) + ') translate(' + (-SX) + ' ' + (-SYS) + ')');
+    sternGlanz.setAttribute('opacity', (st * (.82 + .18 * Math.sin(TAU * (s - tStern) / 4.2))).toFixed(3));
+    sternGlanz.setAttribute('r', (34 * (1 + .55 * popS)).toFixed(2));
+    gStrahlen.setAttribute('opacity', (sp > 0 && sp < 1 ? (1 - sp) : 0).toFixed(3));
+    strahlen.forEach(function (r) {
+      var r1 = 19 + 10 * sp, r2 = 24 + 28 * sp;
+      r.el.setAttribute('x1', (SX + r1 * Math.cos(r.a)).toFixed(2)); r.el.setAttribute('y1', (SYS + r1 * Math.sin(r.a)).toFixed(2));
+      r.el.setAttribute('x2', (SX + r2 * Math.cos(r.a)).toFixed(2)); r.el.setAttribute('y2', (SYS + r2 * Math.sin(r.a)).toFixed(2));
+    });
+
+    /* Rücklauf füllt sich von oben */
+    var fs = weich((s - tStamm) / T.stamm);
+    if (fs <= 0) stamm.setAttribute('visibility', 'hidden');
+    else { stamm.setAttribute('visibility', 'visible'); stamm.setAttribute('stroke-dashoffset', (lenStamm * (1 - fs)).toFixed(2)); }
+    rlBalken.setAttribute('opacity', klemm((s - (tStamm + T.stamm - .2)) / .4).toFixed(3));
+
+    /* danach fliesst es */
+    var ff = klemm((s - tFluss) / .6), dt = Math.max(0, s - tFluss);
+    var seg = 26, gap = L / 2 - seg;
+    puls.setAttribute('stroke-dasharray', seg + ' ' + gap.toFixed(2));
+    puls.setAttribute('stroke-dashoffset', (-(L / 2) * dt / 4.2).toFixed(2));
+    puls.setAttribute('opacity', (.85 * ff).toFixed(3));
+    var segS = 18, gapS = lenStamm - segS;
+    pulsStamm.setAttribute('stroke-dasharray', segS + ' ' + gapS.toFixed(2));
+    pulsStamm.setAttribute('stroke-dashoffset', (-lenStamm * dt / 4.2).toFixed(2));
+    pulsStamm.setAttribute('opacity', (.8 * ff).toFixed(3));
+  };
+  window.STAND = 10 / DAUER;                     /* Standbild: alles an */
+  window.render(window.STAND);
+  window.bereit = true;
+})();
+</script>
+</body>
+</html>

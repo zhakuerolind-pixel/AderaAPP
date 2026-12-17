@@ -1,15 +1,18 @@
 """Festtagskarte und Mail der Adera Partner GmbH bauen.
 
-    python3 -I werkzeuge/unterlagen/festtage/bauen.py <ziel>
+    python3 -I werkzeuge/unterlagen/festtage/bauen.py <ziel> [--nur-story]
 
 Schreibt nach <ziel>:
-- Adera-Partner-Festtage-2026.png  1200 x 1540, 192 dpi: Outlook setzt es mit 600 px Breite ein
-- Adera-Partner-Festtage-2026.gif  600 x 770 mit fallendem Schnee, zum Einfügen in eine eigene Mail
-- Adera-Partner-Festtage-2026.eml  Outlook (Windows) öffnet es als neue Mail mit Karte und Text
-- mail-text.md                     Betreff, Text, Abwesenheitsnotiz und Hinweise zum Versand
+- Adera-Partner-Festtage-2026.png        1200 x 1540, 192 dpi: Outlook setzt es mit 600 px Breite ein
+- Adera-Partner-Festtage-2026.gif        600 x 770 mit fallendem Schnee, zum Einfügen in eine eigene Mail
+- Adera-Partner-Festtage-2026.eml        Outlook (Windows) öffnet es als neue Mail mit Karte und Text
+- Adera-Partner-Festtage-2026-Story.mp4  9:16, 1080 x 1920, 12 s ohne Ton: Instagram-Story, WhatsApp-Status
+- Adera-Partner-Festtage-2026-Story.png  dasselbe als Bild
+- mail-text.md                           Betreff, Text, Abwesenheitsnotiz, Text zur Story und Hinweise
 
-Braucht Node mit Playwright, ffmpeg und Pillow. Die Karte selbst steht in karte.html
-(Daten im Kopf, im Text und im Plankopf), der Text der Mail hier unten.
+--nur-story baut nur die Story und mail-text.md neu (die .eml bekäme sonst neue Trennzeilen).
+Braucht Node mit Playwright, ffmpeg und Pillow. Die Karte steht in karte.html, die Story in story.html
+(Daten im Text und im Plankopf), der Text der Mail hier unten.
 """
 import html
 import io
@@ -28,6 +31,9 @@ HIER = Path(__file__).resolve().parent
 NAME = 'Adera-Partner-Festtage-2026'
 BILDER = 60          # Filmbilder pro Durchlauf
 TAKT = '100/7'       # 7 Hundertstel pro Bild, ein Durchlauf dauert 4.2 s
+STORY = NAME + '-Story'
+STORY_BILDER = 360   # 12 s mit 30 Bildern pro Sekunde (DAUER in story.html)
+STORY_TAKT = 30
 
 BETREFF = 'Schöne Festtage – Betriebsferien vom 18.12.2026 bis 4.1.2027'
 AN = 'info@aderapartner.ch'
@@ -48,6 +54,9 @@ FERIEN = [
     'Notfallkontakt: 056 402 10 00',
 ]
 GRUSS = ['Beste Grüsse', 'Ihr Adera Partner Team']
+STORY_TEXT = ('Schöne Festtage! Herzlichen Dank für das Vertrauen und die gute Zusammenarbeit im vergangenen Jahr. '
+              'Unsere Betriebsferien dauern vom 18.12.2026 bis und mit 4.1.2027, ab 5. Januar 2027 sind wir wieder '
+              'für Sie im Einsatz. Im Notfall: 056 402 10 00')
 FIRMA = ['Adera Partner GmbH', 'Industriestrasse 107', '8957 Spreitenbach', 'Telefon 056 402 10 00']
 MAIL, WEB = 'info@aderapartner.ch', 'www.aderapartner.ch'
 
@@ -65,12 +74,23 @@ def lauf(*befehl, **kw):
     subprocess.run(befehl, check=True, **kw)
 
 
-def aufnehmen(ordner, massstab, bilder):
+def aufnehmen(ordner, massstab, bilder, seite='karte.html', breite=600, hoehe=770):
     env = dict(os.environ)
     if not env.get('NODE_PATH'):
         env['NODE_PATH'] = subprocess.run(['npm', 'root', '-g'], check=True, capture_output=True,
                                           text=True).stdout.strip()
-    lauf('node', str(HIER / 'aufnehmen.js'), str(ordner), str(massstab), str(bilder), env=env)
+    lauf('node', str(HIER / 'aufnehmen.js'), str(ordner), str(massstab), str(bilder), seite, str(breite),
+         str(hoehe), env=env)
+
+
+def story(tmp, ziel):
+    aufnehmen(tmp / 'story', 1, 0, 'story.html', 1080, 1920)
+    Image.open(tmp / 'story' / 'story.png').convert('RGB').save(ziel / (STORY + '.png'), optimize=True)
+    aufnehmen(tmp / 'sf', 1, STORY_BILDER, 'story.html', 1080, 1920)
+    lauf('ffmpeg', '-v', 'error', '-y', '-framerate', str(STORY_TAKT), '-i', str(tmp / 'sf' / 'f%03d.png'),
+         '-c:v', 'libx264', '-preset', 'slow', '-crf', '17', '-pix_fmt', 'yuv420p', '-movflags', '+faststart',
+         str(ziel / (STORY + '.mp4')))
+    shutil.rmtree(tmp / 'sf')
 
 
 def gif(ordner, ziel):
@@ -147,6 +167,16 @@ def md(ziel):
             '- Anderes Mailprogramm: neue Mail, `%s.gif` als Bild einfügen, den Text darunter kopieren.' % NAME,
             '- `%s.png` ist dieselbe Karte ohne Bewegung, scharf zum Drucken oder für LinkedIn.' % NAME,
         ]),
+        '## Instagram und WhatsApp (Story 9:16)',
+        '\n'.join([
+            '- `%s.mp4`: Film 12 s, 1080 × 1920, ohne Ton. Für die Instagram-Story und den WhatsApp-Status. '
+            'Der Heizkreis füllt sich mit warmem Wasser, die Lichter gehen an, dann der Stern.' % STORY,
+            '- `%s.png`: dasselbe als Bild, wenn ein Film nicht geht.' % STORY,
+            '- Oben und unten ist Platz frei für die Leisten der Apps (Profil oben, Antwortfeld unten).',
+            '- Musik nur aus der App dazunehmen: Bei Firmenkonten zeigt Instagram nur Musik, die dafür freigegeben ist.',
+        ]),
+        '### Text zum Beitrag',
+        STORY_TEXT,
     ]
     ziel.write_text('\n\n'.join(teile) + '\n', encoding='utf-8')
 
@@ -170,18 +200,38 @@ def pruefen(ziel):
     texte.append((ziel / 'mail-text.md').read_text(encoding='utf-8'))
     for a in ('ß', 'Morgee'):
         assert not any(a in x for x in texte), a
+    pruefen_story(ziel)
     groessen = {f: (ziel / f).stat().st_size for f in sorted(os.listdir(ziel))}
     for f, s in groessen.items():
         print('%-36s %7.0f KB' % (f, s / 1024))
 
 
+def pruefen_story(ziel):
+    png = Image.open(ziel / (STORY + '.png'))
+    assert png.size == (1080, 1920), png.size
+    logo = png.convert('RGB').crop((300, 270, 780, 390))         # Tafel mit dem Logo
+    cyan = sum(1 for r, g, b in logo.get_flattened_data() if b > 180 and r < 60 and 120 < g < 190)
+    assert cyan > 3000, 'Logo fehlt in der Story (%d Pixel cyan)' % cyan
+    info = subprocess.run(['ffprobe', '-v', 'error', '-show_entries',
+                           'stream=codec_type,codec_name,width,height,pix_fmt,nb_frames', '-of', 'csv=p=0',
+                           str(ziel / (STORY + '.mp4'))], check=True, capture_output=True, text=True).stdout.split()
+    assert info == ['h264,video,1080,1920,yuv420p,%d' % STORY_BILDER], info     # ein Videostrom, kein Ton
+
+
 def main():
-    if len(sys.argv) != 2:
+    if len(sys.argv) not in (2, 3) or (len(sys.argv) == 3 and sys.argv[2] != '--nur-story'):
         sys.exit(__doc__)
     ziel = Path(sys.argv[1]).resolve()
     ziel.mkdir(parents=True, exist_ok=True)
+    if len(sys.argv) == 3:
+        with tempfile.TemporaryDirectory() as tmp:
+            story(Path(tmp), ziel)
+        md(ziel / 'mail-text.md')
+        pruefen(ziel)
+        return
     with tempfile.TemporaryDirectory() as tmp:
         tmp = Path(tmp)
+        story(tmp, ziel)
         aufnehmen(tmp / 'still', 2, 0)
         Image.open(tmp / 'still' / 'karte.png').convert('RGB').save(ziel / (NAME + '.png'), dpi=(192, 192),
                                                                      optimize=True)
