@@ -475,13 +475,15 @@
 [data-page="immobilien"] .ph--3d .ph__fotobox { transition: box-shadow .5s var(--ease-aus); }
 [data-page="immobilien"] .ph--3d.is-foto-gross .ph__fotobox { box-shadow: none; border-radius: 0; }
 [data-page="immobilien"] .ph--3d.is-foto-gross .ph__foto .ph__tag { top: calc(12px + (var(--header-h) + 4px) * var(--ph-g, 0)); right: calc(12px + (var(--gutter) - 12px) * var(--ph-g, 0)); }
-[data-page="immobilien"] .ph--3d.is-foto-gross .ph__foto figcaption { opacity: 0; }
+[data-page="immobilien"] .ph--3d.is-foto-da.is-foto-gross .ph__foto figcaption { opacity: 0; }   /* stärker als .is-foto-da … :is(.ph__tag, figcaption) */
 [data-page="immobilien"] .ph--3d .ph__hinweis { transition: opacity .4s var(--ease-aus); }
 [data-page="immobilien"] .ph--3d.is-foto .ph__hinweis { opacity: 0; }
 [data-page="immobilien"] .ph--3d .ph__hinweis { top: calc(var(--header-h) + 16px); right: var(--gutter); }
 [data-page="immobilien"] .ph--3d .ph__unten { position: absolute; z-index: 4; left: 0; right: 0; bottom: 0; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr);
   align-items: end; gap: 20px clamp(32px, 5vw, 96px); padding: 56px var(--rand) clamp(18px, 3.4vh, 40px);
   background: linear-gradient(rgba(255, 255, 255, 0), rgba(255, 255, 255, .9) 34%, #fff 70%); pointer-events: none; }
+/* Runde 34: über dem grossen Foto ist der Grund unter Titel und Text früher ganz weiss (Text auf Fotos nur auf weisser Fläche) */
+[data-page="immobilien"] .ph--3d.is-foto-gross .ph__unten { background: linear-gradient(rgba(255, 255, 255, 0), rgba(255, 255, 255, .96) 24%, #fff 46%); }
 [data-page="immobilien"] .ph--3d .ph__unten > * { pointer-events: auto; }
 [data-page="immobilien"] .ph--3d .ph__texte { pointer-events: none; }
 /* Beschriftungen im Modell (mono wie auf den Plänen) */
