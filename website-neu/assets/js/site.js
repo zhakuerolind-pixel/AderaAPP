@@ -4568,8 +4568,15 @@
   /* ---------- Fuss ---------- */
   function addr(f) { return '<address>' + esc(f.name) + '<br>' + esc(f.strasse) + '<br>' + esc(f.plz + ' ' + f.ort) + '</address>'; }
   function legalLinks() { return '<nav aria-label="Rechtliches"><a href="impressum.html">Impressum</a><a href="datenschutz.html">Datenschutz</a></nav>'; }
-  /* ganz unten das ADERA-Zeichen aus dem Logo über die ganze Breite, sehr hell (nur Schmuck) */
-  function ftrMarke() { return '<div class="ftr__marke" aria-hidden="true">' + MARK.replace('class="brand__mark"', 'class="ftr__mark" focusable="false"') + '</div>'; }
+  /* R36 Fuss (Gestaltung): ganz unten die Telefonnummer der Firma über die ganze Breite, als Link zum Anrufen
+     (feinschliff.js passt die Grösse an die Breite an). Ersetzt das hell umgefärbte ADERA-Zeichen: das Logo wird nie
+     umgefärbt oder nachgezeichnet. Startseite ohne (dort stehen beide Firmen). Name bleibt ftrMarke für die Aufrufe. */
+  function ftrMarke() {
+    var k = PAGE === 'haustechnik' || PAGE === 'immobilien' ? PAGE : null, f = k && C[k] && C[k].firma;
+    if (!f || !f.telefon) return '';
+    return '<div class="ftr__finale"><a class="ftr__tel" href="' + telHref(f.telefon) + '" aria-label="' + esc(f.name + ' anrufen: ' + f.telefon) + '">' +
+      esc(f.telefon) + '</a></div>';
+  }
   function footer(key, co, basis) {
     var year = new Date().getFullYear();
     if (!co) {
@@ -5102,6 +5109,9 @@
      Verhalten
      ====================================================================== */
   function initHeader() {
+    /* R36 Kopf (Gestaltung): Firma am <html>, damit Schrift und Töne je Firma auch auf Impressum und Datenschutz gelten */
+    var fk = PAGE === 'haustechnik' || PAGE === 'immobilien' ? PAGE : (PAGE === 'impressum' || PAGE === 'datenschutz') && FIRMA ? FIRMA : '';
+    if (fk) D.documentElement.setAttribute('data-firma', fk); else D.documentElement.removeAttribute('data-firma');
     var hdr = D.querySelector('.hdr');
     if (!hdr) return;
     var last = W.scrollY, ticking = false;

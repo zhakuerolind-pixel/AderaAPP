@@ -7,9 +7,9 @@
 /* ---------- Einblick ---------- */
 /* Runde 34: Wörter mit dem engen Ausschnitt des Fotos, Fahrt durch einen Buchstaben aufs ganze Haus. Keine Karte über
    dem Foto: Titel, Text und Knöpfe stehen darunter auf Weiss (.eb__unten). Ohne Ecken und ohne Liste am Rand. */
-.eb { position: relative; height: 240vh; height: 240svh; padding: 0; overflow: clip; background: #fff; }   /* .hero hat overflow: hidden, das hält sticky auf; clip nicht */
+.eb { position: relative; height: 240vh; height: 240svh; padding: 0; overflow: clip; background: var(--bg); }   /* Runde 36: Ton des Abschnitts statt Weiss */   /* .hero hat overflow: hidden, das hält sticky auf; clip nicht */
 .eb::before { content: none; }   /* heller Kreis von .hero: ragte rechts hinaus (seitlicher Überlauf) */
-.eb__buehne { position: sticky; top: 0; height: 100vh; height: 100svh; overflow: hidden; isolation: isolate; background: #fff; }
+.eb__buehne { position: sticky; top: 0; height: 100vh; height: 100svh; overflow: hidden; isolation: isolate; background: var(--bg); }
 .eb__foto { position: absolute; inset: 0; z-index: 0; overflow: hidden; background: #dfe6ea; }
 /* Rahmen für Foto und Film: geht beim Scrollen vom engen Ausschnitt (data-fokus, data-nah) aufs ganze Haus */
 .eb__zoom { position: absolute; inset: 0; transform-origin: 50% 60%; will-change: transform; }
@@ -33,7 +33,7 @@
 .eb__unterschrift { position: absolute; z-index: 3; left: var(--gutter); bottom: clamp(16px, 3vh, 28px); max-width: calc(100% - 2 * var(--gutter) - 300px); margin: 0; padding: 5px 10px; border-radius: 999px;
   background: rgba(255, 255, 255, .94); font: 500 13px/1.2 var(--font); color: var(--ink); opacity: 0; pointer-events: none; }
 /* Titel, Text und Knöpfe unter dem Foto, auf Weiss (deckt den Bau, der dahinter fest steht) */
-.eb__unten { position: relative; z-index: 2; background: #fff; padding: clamp(44px, 6vw, 104px) 0 clamp(56px, 7.5vw, 128px); }
+.eb__unten { position: relative; z-index: 2; background: var(--bg); padding: clamp(44px, 6vw, 104px) 0 clamp(56px, 7.5vw, 128px); }
 .eb__unten-in { display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: clamp(32px, 6vw, 112px); row-gap: clamp(24px, 3vw, 44px); align-items: end; }
 /* Titel: 112 px am PC; am Handy so gross, dass «Schlüsselübergabe» noch auf eine Zeile passt (ohne Trennung) */
 .eb__unten h1 { grid-column: 1 / -1; margin: 0; max-width: 15em; font-size: clamp(34px, 10.4vw, 112px); }
@@ -123,8 +123,10 @@
 }
 
 /* ---------- grössere Schrift (beide Firmen; nicht in den Karten vom Bau) ---------- */
-:is([data-page="haustechnik"], [data-page="immobilien"]) h2:where(:not(.bau h2)) { font-size: clamp(40px, 6.2vw, 108px); line-height: .94; letter-spacing: -.055em; }
+/* Runde 36: Grösse, Breite, Gewicht und Laufweite aus den Schrift-Variablen (gestaltung.css «Schrift») */
+:is([data-page="haustechnik"], [data-page="immobilien"]) h2:where(:not(.bau h2)) { font-size: var(--t-h2); line-height: var(--t-zeile); letter-spacing: var(--t-spur); }
 :is([data-page="haustechnik"], [data-page="immobilien"]) .sec-head h2 { max-width: 13ch; }
+[data-page="haustechnik"] .sec-head h2 { max-width: 14ch; }
 
 /* Galerie über den Leitungen links (initStrang), die Leitungen laufen hinter den Fotos durch */
 .rb.is-pinned .rb__pin { z-index: 4; }
@@ -142,8 +144,11 @@
     linear-gradient(135deg, transparent 46%, var(--ink) 46%, var(--ink) 54%, transparent 54%) -5px 2px / 11px 11px no-repeat,
     linear-gradient(135deg, transparent 46%, var(--ink) 46%, var(--ink) 54%, transparent 54%) calc(100% + 5px) 2px / 11px 11px no-repeat;
   transform-origin: 0 50%; }
-.zahl__wert, .zahlen__liste[data-n="4"] .zahl__wert { margin: 0 0 22px; font-size: clamp(78px, 15vw, 232px); font-weight: 700; line-height: .8; letter-spacing: -.07em; color: var(--ink); }
+.zahl__wert, .zahlen__liste[data-n="4"] .zahl__wert { margin: 0 0 22px; font-size: clamp(78px, 15vw, 232px); font-weight: var(--t-zahl-gewicht); font-stretch: var(--t-zahl-breite); line-height: .8; letter-spacing: -.07em; color: var(--ink); }
 .zahlen__liste[data-n="3"] .zahl__wert { font-size: clamp(78px, 13vw, 210px); }
+/* Haustechnik: breite Ziffern, darum etwas kleiner (sonst ragt «550+» aus der Spalte) */
+[data-page="haustechnik"] :is(.zahl__wert, .zahlen__liste[data-n="4"] .zahl__wert) { font-size: clamp(72px, 12vw, 196px); letter-spacing: -.05em; }
+[data-page="immobilien"] :is(.zahl__wert, .zahlen__liste .zahl__wert) { letter-spacing: -.06em; }
 .zahl__titel { font-size: clamp(18px, 1.5vw, 23px); }
 @supports (animation-timeline: view()) {
   @media (prefers-reduced-motion: no-preference) {
@@ -161,10 +166,11 @@
 .band { padding: 0; }
 .band > .wrap { max-width: none; padding: 0; }
 .band__box { border-radius: 0; padding: clamp(64px, 9vw, 150px) var(--rand); }
-.band__box h2 { max-width: 14ch; font-size: clamp(40px, 6.2vw, 108px); line-height: .94; letter-spacing: -.055em; }
+.band__box h2 { max-width: 14ch; font-size: var(--t-h2); line-height: var(--t-zeile); letter-spacing: var(--t-spur); }
 .band__box p { font-size: clamp(16px, 1.3vw, 19px); }
 .band__act { padding-top: clamp(28px, 3.4vw, 48px); }
-.band__tel { font-size: clamp(44px, 10.6vw, 176px); font-weight: 700; letter-spacing: -.065em; line-height: .86; }
+.band__tel { font-size: clamp(44px, 10.6vw, 176px); font-weight: var(--t-zahl-gewicht); font-stretch: var(--t-zahl-breite); letter-spacing: -.065em; line-height: .86; }
+[data-page="haustechnik"] .band__tel { font-size: clamp(40px, 9.4vw, 160px); letter-spacing: -.045em; }
 .band__tel .i { width: clamp(28px, 4vw, 64px); height: clamp(28px, 4vw, 64px); stroke-width: 1.6; }
 @media (max-width: 760px) { .band__tel { font-size: clamp(40px, 12.4vw, 64px); } }
 
@@ -175,9 +181,9 @@
 .values { position: relative; padding-top: 46px; }
 .values::before { content: ""; position: absolute; left: 0; right: 0; top: 6px; height: 2px; background: linear-gradient(90deg, var(--brand), var(--brand) 60%, var(--warm)); transform-origin: 0 50%; }
 .value { position: relative; padding-top: 0; border-top: 0; }
-.value::after { content: ""; position: absolute; left: 0; top: -46px; width: 14px; height: 14px; border: 2px solid var(--brand); border-radius: 50%; background: #fff; }
+.value::after { content: ""; position: absolute; left: 0; top: -46px; width: 14px; height: 14px; border: 2px solid var(--brand); border-radius: 50%; background: var(--bg); }
 .value:last-child::after { border-color: var(--warm); }
-.value::before { margin-bottom: 18px; font: 700 clamp(64px, 7.6vw, 124px)/.82 var(--font); letter-spacing: -.07em; color: var(--ink); }
+.value::before { margin-bottom: 18px; font: var(--t-zahl-gewicht) clamp(64px, 7.6vw, 124px)/.82 var(--font); font-stretch: var(--t-zahl-breite); letter-spacing: -.07em; color: var(--ink); }
 @supports (animation-timeline: view()) {
   @media (prefers-reduced-motion: no-preference) {
     .values::before { animation: auf-linie linear both; animation-timeline: view(); animation-range: entry 15% cover 45%; }
@@ -195,13 +201,13 @@
 .leist__text h3 { font-size: clamp(30px, 3.6vw, 60px); font-weight: 700; line-height: .98; letter-spacing: -.05em; }
 
 /* Titel neben einem Bild oder Formular: etwas kleiner, damit sie nicht einzelne Wörter umbrechen */
-[data-page] .team h2, [data-page] #kontakt h2 { font-size: clamp(36px, 4.4vw, 72px); line-height: .96; letter-spacing: -.05em; }
+[data-page] .team h2, [data-page] #kontakt h2 { font-size: clamp(36px, 4.4vw, 72px); line-height: .96; letter-spacing: var(--t-spur); }
 
 /* ---------- Bodenaufbau in 3D (Startbereich Haustechnik, hero.effekt = 'schichten') ----------
    Oberflächen aus eigenen Fotos, an den Seiten der Schnitt wie auf dem Plan. Masse und Lage setzt initSchichten(). */
-.sch { position: relative; height: 250vh; height: 250svh; margin-top: calc(-1 * var(--header-h)); padding: 0; overflow: clip; background: #fff; --w: 300px; }   /* beginnt unter der Kopfzeile wie .flug */
+.sch { position: relative; height: 250vh; height: 250svh; margin-top: calc(-1 * var(--header-h)); padding: 0; overflow: clip; background: var(--bg); --w: 300px; }   /* beginnt unter der Kopfzeile wie .flug */
 .sch::before { content: none; }
-.sch__buehne { position: sticky; top: 0; height: 100vh; height: 100svh; overflow: hidden; isolation: isolate; background: #fff; }
+.sch__buehne { position: sticky; top: 0; height: 100vh; height: 100svh; overflow: hidden; isolation: isolate; background: var(--bg); }   /* Runde 36: Planpapier (Ton) */
 /* Planrahmen mit Zonen */
 .sch__raster { position: absolute; z-index: 0; left: calc(var(--gutter) / 2); right: calc(var(--gutter) / 2); top: calc(var(--header-h) + 10px); bottom: 12px;
   border: 1px solid var(--line-2); pointer-events: none; }
@@ -274,7 +280,7 @@
 .sch__marke em { display: block; margin-top: 2px; font-style: normal; font-size: 13.5px; line-height: 1.4; color: var(--muted); }
 /* Plankopf */
 .sch__kopf { position: absolute; z-index: 3; right: calc(var(--gutter) / 2); bottom: 12px; display: grid; grid-template-columns: auto auto; max-width: 440px;
-  border-left: 1px solid var(--line-2); border-top: 1px solid var(--line-2); background: #fff; font: 500 10.5px/1.35 var(--mono); letter-spacing: .06em;
+  border-left: 1px solid var(--line-2); border-top: 1px solid var(--line-2); background: var(--bg); font: 500 10.5px/1.35 var(--mono); letter-spacing: .06em;
   text-transform: uppercase; color: var(--muted); pointer-events: none; }
 .sch__kopf > * { padding: 7px 12px; border-right: 1px solid var(--line-2); border-bottom: 1px solid var(--line-2); }
 .sch__kopf b { grid-column: 1 / -1; font-weight: 600; color: var(--ink); }
@@ -309,7 +315,7 @@
 /* Handy: Nummern am Boden, Tabelle unten wie die Legende auf dem Plan */
 .sch__nummern { display: none; }
 .sch--stapel .sch__nummern { display: block; position: absolute; z-index: 3; inset: 0; pointer-events: none; }
-.sch--stapel .sch__nummern span { position: absolute; left: 0; top: 0; padding: 1px 4px; border: 1px solid var(--ink); background: #fff;
+.sch--stapel .sch__nummern span { position: absolute; left: 0; top: 0; padding: 1px 4px; border: 1px solid var(--ink); background: var(--bg);
   font: 600 11px/14px var(--mono); letter-spacing: .04em; color: var(--brand-ink); opacity: 0; will-change: transform, opacity; }
 .sch--stapel .sch__legende { inset: auto var(--gutter) clamp(14px, 2.6vh, 26px); display: grid; }
 .sch--stapel .sch__marke { position: relative; width: auto; grid-template-columns: 30px minmax(0, 1fr); padding: 7px 0; border-top: 1px solid var(--line); }
@@ -344,7 +350,7 @@
 .sch--vor:not(.sch--stapel) .sch__text { width: min(calc(var(--sch-h1) * 8.6), calc(40vw - var(--rand) - var(--vor-pad))); }
 .sch--vor:not(.sch--stapel) .sch__box { position: relative; }
 .sch--vor:not(.sch--stapel) .sch__box::before { content: ""; position: absolute; z-index: -1; left: -100vw; right: calc(-1 * var(--vor-pad));
-  top: calc(-1 * var(--vor-pad)); bottom: calc(-1 * var(--vor-pad)); background: #fff; opacity: var(--vor-o, 1); pointer-events: none; }
+  top: calc(-1 * var(--vor-pad)); bottom: calc(-1 * var(--vor-pad)); background: var(--bg); opacity: var(--vor-o, 1); pointer-events: none; }
 .sch--vor:not(.sch--stapel) .sch__box .lead { max-width: 40ch; font-size: clamp(16px, 1.15vw, 19px); }
 .sch--vor:not(.sch--stapel) .sch__box .lead:last-child { margin-bottom: 0; }
 /* Handy: der Hinweis zum Bodenaufbau kommt erst, wenn das Foto gelandet ist */
