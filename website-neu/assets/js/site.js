@@ -1046,6 +1046,17 @@
      Die Rückwand ist schräg aufgenommen, die Waagrechten laufen zum Fluchtpunkt (1970 | 874), Augenhöhe 1538 mm.
      u = mm entlang der Wand ab dem linken Bildrand, h = mm über Fertigboden. Beispiel, Leitungsführung vereinfacht. */
   var WAND_BILD = 'assets/img/bad-rundspiegel-dusche-v3';
+  /* Dasselbe Bad im Rohbau (Visualisierung auf Basis des Fotos, liegt genau darüber). Mit wand.rohbau zeigt es die Lupe statt der Zeichnung. */
+  var WAND_ROHBAU = 'assets/img/wand-rohbau';
+  /* Stellen im Rohbau (Koordinaten des Fotos, 1200 × 2134) und ihre Namen. Die Namen sind im Admin änderbar
+     (wand.rohbauTeile, eine Zeile pro Stelle, gleiche Reihenfolge), die Stellen gehören fest zum Bild. */
+  var WAND_PUNKTE = [[600, 1170], [250, 1200], [420, 1460], [800, 1040], [860, 1400]];
+  var WAND_TEILE = ['WC-Element mit Spülkasten', 'Anschlüsse für den Waschtisch', 'Kalt- und Warmwasser, Abwasser',
+    'Unterputz-Armatur der Dusche', 'Duschrinne und Abdichtung'];
+  function wandTeile(Wd) {
+    var t = String(Wd.rohbauTeile || '').split('\n').map(function (z) { return z.trim(); });
+    return WAND_PUNKTE.map(function (p, i) { return t[i] || WAND_TEILE[i] || ''; });
+  }
   function wandZeichnung() {
     var r1 = function (v) { return Math.round(v * 10) / 10; };
     var X = function (u) { return 1970 - 5.93e6 / (u + 3010); };
@@ -1111,22 +1122,32 @@
   function wand(co) {
     var Wd = co.wand;
     if (!Wd || Wd.aktiv === false) return '';
+    var roh = Wd.rohbau === true;
     var leg = [['g', 'PWC', 'Trinkwasser kalt'], ['r', 'PWH', 'Trinkwasser warm'], ['o', 'PWH-C', 'Zirkulation'], ['v', 'MW', 'Mischwasser'],
       ['b', 'WAS', 'Schmutzabwasser'], ['y', 'ABL', 'Abluft']];
-    return '<section class="sec hw" id="wand" aria-labelledby="wand-titel"><div class="wrap hw__grid">' +
+    var hinweis = roh ? (Wd.rohbauHinweis || 'In der Lupe: Visualisierung auf Basis eigener Fotos.') : Wd.hinweis;
+    /* im Rohbau statt der Farblegende die Teile in der Wand: ein Klick führt die Lupe hin */
+    var teile = roh ? '<ul class="hw__teile" aria-label="' + esc(Wd.teileTitel || 'Was in der Wand steckt') + '">' +
+      wandTeile(Wd).map(function (t, i) {
+        return t ? '<li><button type="button" class="hw__teil" data-i="' + i + '" aria-pressed="false">' + esc(t) + '</button></li>' : '';
+      }).join('') + '</ul>' : '';
+    return '<section class="sec hw' + (roh ? ' hw--rohbau' : '') + '" id="wand" aria-labelledby="wand-titel"><div class="wrap hw__grid">' +
       '<div class="hw__text">' + kicker(Wd.kicker) + '<h2 id="wand-titel">' + esc(Wd.titel) + '</h2>' +
         (Wd.text ? '<p class="lead">' + esc(Wd.text) + '</p>' : '') +
-        '<ul class="hw__legende" aria-label="Legende">' + leg.map(function (l) { return '<li><i class="hw-l hw-l--' + l[0] + '"></i><b>' + l[1] + '</b><span>' + l[2] + '</span></li>'; }).join('') + '</ul>' +
+        (roh ? teile : '<ul class="hw__legende" aria-label="Legende">' + leg.map(function (l) { return '<li><i class="hw-l hw-l--' + l[0] + '"></i><b>' + l[1] + '</b><span>' + l[2] + '</span></li>'; }).join('') + '</ul>') +
         '<button type="button" class="btn btn--ghost hw__knopf" aria-pressed="false" data-zu="' + esc(Wd.knopfZu || 'Wand schliessen') + '" data-auf="' + esc(Wd.knopf || 'Wand öffnen') + '">' + esc(Wd.knopf || 'Wand öffnen') + '</button>' +
       '</div>' +
-      '<figure class="hw__bild"><div class="hw__rahmen" data-hw>' +
+      '<figure class="hw__bild"><div class="hw__rahmen" data-hw="' + (roh ? 'rohbau' : 'zeichnung') + '">' +
         '<div class="hw__innen">' + pic(WAND_BILD + '-900.jpg', Wd.alt || '', '(max-width: 900px) 92vw, 52vw', false, true) +
-          '<div class="hw__linse" aria-hidden="true"><div class="hw__roentgen"><img src="' + WAND_BILD + '-1200.jpg" alt="" loading="lazy" decoding="async">' + wandZeichnung() + '</div></div>' +
+          '<div class="hw__linse" aria-hidden="true"><div class="hw__roentgen">' +
+            (roh ? pic(WAND_ROHBAU + '-900.jpg', '', '(max-width: 900px) 150vw, 78vw', false, true)
+              : '<img src="' + WAND_BILD + '-1200.jpg" alt="" loading="lazy" decoding="async">' + wandZeichnung()) + '</div></div>' +
         '</div>' +
         '<div class="hw__ring" aria-hidden="true"><span>' + esc(Wd.lupe || 'Hinter der Wand') + '</span></div>' +
+        (roh ? '<span class="hero__tag hw__tag">' + esc(Wd.rohbauTag || 'In der Lupe: Visualisierung') + '</span>' : '') +
       '</div>' +
       '<figcaption><span class="hw__tipp" data-maus="' + esc(Wd.tippMaus || 'Maus über das Bad bewegen.') + '" data-finger="' + esc(Wd.tippFinger || 'Lupe mit dem Finger verschieben.') + '"></span>' +
-        (Wd.hinweis ? '<span class="hw__hinweis">' + esc(Wd.hinweis) + '</span>' : '') + '</figcaption></figure>' +
+        (hinweis ? '<span class="hw__hinweis">' + esc(hinweis) + '</span>' : '') + '</figcaption></figure>' +
     '</div></section>';
   }
 
@@ -1586,29 +1607,66 @@
     var g = VG_GROESSE[art];
     return { src: b + '-' + g[0] + '.webp', set: g.map(function (w) { return b + '-' + w + '.webp ' + w + 'w'; }).join(', ') };
   }
-  function vgBild(s, hoch) {
+  /* o.sizes: Bildbreite (Unterseite neben dem Ablauf oder im Kopf schmaler), o.kopf: im Kopf sofort laden */
+  function vgBild(s, hoch, o) {
+    o = o || {};
     var q = vgQuelle(s.bild, 'quer'), h = hoch ? vgQuelle(s.bildHoch, 'hoch') : null;
     if (!q) return '';
     return '<picture>' + (h ? '<source media="(max-width: 720px)" srcset="' + esc(h.set || h.src) + '"' + (h.set ? ' sizes="100vw"' : '') + '>' : '') +
-      '<img src="' + esc(q.src) + '"' + (q.set ? ' srcset="' + esc(q.set) + '" sizes="(max-width: 720px) 100vw, (max-width: 1400px) 92vw, 1280px"' : '') +
-      ' alt="' + esc(s.alt || s.name || '') + '" loading="lazy" decoding="async"></picture>';
+      '<img src="' + esc(q.src) + '"' + (q.set ? ' srcset="' + esc(q.set) + '" sizes="' + esc(o.sizes || '(max-width: 720px) 100vw, (max-width: 1400px) 92vw, 1280px') + '"' : '') +
+      ' alt="' + esc(s.alt || s.name || '') + '"' + (o.kopf ? ' fetchpriority="high"' : ' loading="lazy"') + ' decoding="async"></picture>';
   }
-  /* Ruhestellung der Grenzen in Prozent der Breite: halb-halb, bei drei Stufen je ein Drittel */
-  function vgRuhe(n) { var r = []; for (var j = 1; j < n; j++) r.push(Math.round(j / n * 1000) / 10); return r; }
-  function vergleich(co) {
-    var V = co.vergleich;
+  /* Ruhestellung der Grenzen in Prozent der Breite: halb-halb, bei drei Stufen je ein Drittel. Am Handy bei drei Stufen
+     die ersten zwei je halb, die dritte holt man mit der Grenze am rechten Rand herein (ein Drittel ist dort zu schmal). */
+  function vgSchmal() { return !!(W.matchMedia && W.matchMedia('(max-width: 720px)').matches); }
+  /* M: wo das Modell im Bild steht (freigestellt, in Prozent der Breite), sonst die ganze Breite. Die Grenzen teilen
+     dann das Modell, nicht das weisse Blatt daneben. */
+  function vgRuhe(n, schmal, M) {
+    var l = M ? M[0] : 0, w = (M ? M[1] : 100) - l, r = [];
+    if (schmal && n === 3) return [Math.round((l + w / 2) * 10) / 10, l + w];
+    for (var j = 1; j < n; j++) r.push(Math.round((l + w * j / n) * 10) / 10);
+    return r;
+  }
+  /* Freigestellte Bilder: Spalten und Zeilen mit genug dunklen Punkten (Helligkeit unter 200, mindestens 3 % der Höhe
+     bzw. Breite) gehören zum Modell; der weiche Schatten und das weisse Blatt nicht.
+     Gibt [links, rechts, oben, unten] in Prozent oder null. */
+  function vgModell(img) {
+    try {
+      var w = 160, h = Math.max(1, Math.round(w * img.naturalHeight / img.naturalWidth));
+      var c = D.createElement('canvas'); c.width = w; c.height = h;
+      var x = c.getContext('2d', { willReadFrequently: true });
+      x.drawImage(img, 0, 0, w, h);
+      var d = x.getImageData(0, 0, w, h).data, sp = new Array(w + 1).join('0').split('').map(Number), ze = new Array(h + 1).join('0').split('').map(Number);
+      for (var j = 0; j < h; j++) for (var i = 0; i < w; i++) {
+        var k = (j * w + i) * 4;
+        if (.299 * d[k] + .587 * d[k + 1] + .114 * d[k + 2] < 200) { sp[i]++; ze[j]++; }
+      }
+      var rand = function (a, min) { var u = -1, o = -1; a.forEach(function (z, i) { if (z >= min) { if (u < 0) u = i; o = i + 1; } }); return [u, o]; };
+      var lr = rand(sp, Math.max(2, h * .03)), tb = rand(ze, Math.max(2, w * .03));
+      return lr[0] < 0 || lr[1] - lr[0] < w * .2 || tb[0] < 0 ? null : [lr[0] / w * 100, lr[1] / w * 100, tb[0] / h * 100, tb[1] / h * 100];
+    } catch (e) { return null; }    /* fremde Quelle ohne Freigabe: ganze Breite */
+  }
+  /* opt.teil: nur Bild, Masskette und Film-Knopf, ohne Abschnitt, Titel und Leiste (Unterseiten: im Kopf oder neben dem Ablauf).
+     opt.sizes und opt.kopf gehen an vgBild. */
+  function vergleich(co, opt) {
+    var V = co.vergleich, teil = !!(opt && opt.teil);
     if (!V || V.aktiv === false) return '';
     var st = list(V.stufen).filter(function (s) { return String(s.bild || '').trim(); }).slice(0, 3);
     if (st.length < 2) return '';
-    var n = st.length, ruhe = vgRuhe(n), name = function (s, i) { return String(s.name || '').trim() || 'Stufe ' + (i + 1); };
+    var n = st.length, ruhe = vgRuhe(n, vgSchmal()), name = function (s, i) { return String(s.name || '').trim() || 'Stufe ' + (i + 1); };
     var hoch = st.every(function (s) { return String(s.bildHoch || '').trim(); });
     var hw = String(V.hinweis || '').trim(), film = String(V.film || '').trim();
     var lagen = st.map(function (s, i) {
-      return '<div class="vg__lage" data-vg-lage="' + i + '"' + (i ? ' style="clip-path: inset(0 0 0 ' + ruhe[i - 1] + '%)"' : '') + '>' + vgBild(s, hoch) + '</div>';
+      return '<div class="vg__lage" data-vg-lage="' + i + '"' + (i ? ' style="clip-path: inset(0 0 0 ' + ruhe[i - 1] + '%)"' : '') + '>' + vgBild(s, hoch, opt) + '</div>';
     }).join('');
-    var namen = st.map(function (s, i) {
-      return '<span class="vg__name' + (i === n - 1 ? ' vg__name--r' : '') + '" data-vg-name="' + i + '"' + (i && i < n - 1 ? ' style="left: calc(' + ruhe[i - 1] + '% + 14px)"' : '') + '>' + esc(name(s, i)) + '</span>';
-    }).join('');
+    /* Masskette unter dem Bild: Striche an den Rändern und an jeder Grenze, der Name jeder Stufe mitten in ihrem Teil.
+       Sie geht mit den Grenzen mit (initVergleich). Für Screenreader stehen die Namen an den Grenzen und in der Leiste. */
+    var mass = '<div class="vg__mass" aria-hidden="true"><i class="vg__strich" data-vg-ende="0" style="left: 0%"></i>' +
+      st.slice(1).map(function (s, j) { return '<i class="vg__strich" data-vg-strich="' + j + '" style="left: ' + ruhe[j] + '%"></i>'; }).join('') +
+      '<i class="vg__strich" data-vg-ende="1" style="left: 100%"></i>' + st.map(function (s, i) {
+        var a = i ? ruhe[i - 1] : 0, b = i < n - 1 ? ruhe[i] : 100;
+        return '<span class="vg__name' + (b - a < 1 ? ' is-weg' : '') + '" data-vg-name="' + i + '" style="left: ' + (a + b) / 2 + '%">' + esc(name(s, i)) + '</span>';
+      }).join('') + '</div>';
     var grenzen = st.slice(1).map(function (s, j) {
       return '<div class="vg__grenze" data-vg-grenze="' + j + '" role="slider" tabindex="0" aria-orientation="horizontal" aria-valuemin="0" aria-valuemax="100" aria-valuenow="' + Math.round(ruhe[j]) + '"' +
         ' aria-label="' + esc('Grenze zwischen ' + name(st[j], j) + ' und ' + name(s, j + 1)) + '" style="left: ' + ruhe[j] + '%">' +
@@ -1618,17 +1676,19 @@
       return '<li><button type="button" class="vg__stufe" data-vg-stufe="' + i + '" aria-pressed="false"><span class="vg__nr">' + pad(i + 1) + '</span>' +
         '<span class="vg__st"><b>' + esc(name(s, i)) + '</b>' + (s.text ? '<span>' + esc(s.text) + '</span>' : '') + '</span></button></li>';
     }).join('') + '</ol>';
-    var knoepfe = '<div class="vg__knoepfe"><button type="button" class="btn btn--ghost btn--sm vg__alle" data-vg-alle aria-pressed="true">' + esc(V.knopfVergleich || 'Vergleich') + '</button>' +
-      (film ? '<button type="button" class="btn btn--sm vg__film" data-vg-film aria-pressed="false" data-film="' + esc(film) + '"' + (V.filmHoch ? ' data-hoch="' + esc(V.filmHoch) + '"' : '') +
+    var filmKnopf = film ? '<button type="button" class="btn btn--sm vg__film" data-vg-film aria-pressed="false" data-film="' + esc(film) + '"' + (V.filmHoch ? ' data-hoch="' + esc(V.filmHoch) + '"' : '') +
         (V.filmBild ? ' data-bild="' + esc(V.filmBild) + '"' : '') + ' data-auf="' + esc(V.filmKnopf || 'Umbau als Film') + '" data-zu="' + esc(V.filmKnopfZu || 'Zurück zum Vergleich') + '">' +
-        '<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l11-6.5z"/></svg><span>' + esc(V.filmKnopf || 'Umbau als Film') + '</span></button>' : '') + '</div>';
+        '<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l11-6.5z"/></svg><span>' + esc(V.filmKnopf || 'Umbau als Film') + '</span></button>' : '';
+    var knoepfe = '<div class="vg__knoepfe"><button type="button" class="btn btn--ghost btn--sm vg__alle" data-vg-alle aria-pressed="true">' + esc(V.knopfVergleich || 'Vergleich') + '</button>' + filmKnopf + '</div>';
     var format = VG_FORMAT[V.format] || VG_FORMAT['16:9'];
-    return '<section class="sec vg vg--' + n + (hoch ? ' vg--hoch' : '') + '" id="vorher-nachher" aria-labelledby="vg-titel"><div class="wrap">' +
+    var cls = 'vg vg--' + n + (hoch ? ' vg--hoch' : '') + (V.freigestellt === true ? ' vg--frei' : '') + (teil ? ' vg--teil' : '');
+    var bild = '<figure class="vg__bild"><div class="vg__rahmen" data-vg data-n="' + n + '" style="--vg-format: ' + format + '">' + lagen + grenzen +
+        (hw ? '<span class="hero__tag vg__tag">' + esc(hw) + '</span>' : '') + '</div>' + mass +
+        (V.unterschrift ? '<figcaption class="vg__unter">' + esc(V.unterschrift) + '</figcaption>' : '') + '</figure>';
+    if (teil) return '<div class="' + cls + '">' + bild + (film ? '<div class="vg__leiste"><div class="vg__knoepfe">' + filmKnopf + '</div></div>' : '') + '</div>';
+    return '<section class="sec ' + cls + '" id="vorher-nachher" aria-labelledby="vg-titel"><div class="wrap">' +
       '<div class="vg__kopf">' + kicker(V.kicker) + '<h2 id="vg-titel">' + esc(V.titel || 'Vorher – nachher.') + '</h2>' + (V.text ? '<p class="lead">' + esc(V.text) + '</p>' : '') + '</div>' +
-      '<figure class="vg__bild"><div class="vg__rahmen" data-vg data-n="' + n + '" style="--vg-format: ' + format + '">' + lagen + namen + grenzen +
-        (hw ? '<span class="hero__tag vg__tag">' + esc(hw) + '</span>' : '') + '</div>' +
-        (V.unterschrift ? '<figcaption class="vg__unter">' + esc(V.unterschrift) + '</figcaption>' : '') + '</figure>' +
-      '<div class="vg__leiste">' + leiste + knoepfe + '</div>' +
+      bild + '<div class="vg__leiste">' + leiste + knoepfe + '</div>' +
     '</div></section>';
   }
 
@@ -6381,8 +6441,24 @@
     var tipp = sec.querySelector('.hw__tipp');
     var maus = !!(W.matchMedia && W.matchMedia('(pointer: fine)').matches);
     if (tipp) tipp.textContent = tipp.getAttribute(maus ? 'data-maus' : 'data-finger');
-    /* Stellen für die Fahrt, in Koordinaten des Fotos (1200 × 2134) */
-    var STELLEN = [[606, 1180], [726, 760], [800, 1060], [300, 1130], [610, 640], [560, 1430]];
+    /* Stellen für die Fahrt, in Koordinaten des Fotos (1200 × 2134); im Rohbau die Teile aus WAND_PUNKTE mit ihren Namen */
+    var roh = rahmen.getAttribute('data-hw') === 'rohbau';
+    var STELLEN = roh ? WAND_PUNKTE : [[606, 1180], [726, 760], [800, 1060], [300, 1130], [610, 640], [560, 1430]];
+    var teile = [].slice.call(sec.querySelectorAll('.hw__teil')), name = ring.querySelector('span');
+    var NAMEN = STELLEN.map(function (p, i) { var b = sec.querySelector('.hw__teil[data-i="' + i + '"]'); return b ? b.textContent : ''; });
+    var nameStd = name ? name.textContent : '', aktiv = -1;
+    /* zeigt, welches Teil unter der Lupe liegt: Name am Ring und markierter Knopf */
+    function markieren(i) {
+      if (i === aktiv) return;
+      aktiv = i;
+      if (name) name.textContent = i >= 0 && NAMEN[i] ? NAMEN[i] : nameStd;
+      teile.forEach(function (b) { var an = +b.getAttribute('data-i') === i; b.classList.toggle('is-an', an); b.setAttribute('aria-pressed', an ? 'true' : 'false'); });
+    }
+    function naechstes(px, py) {
+      var best = -1, d = Infinity;
+      STELLEN.forEach(function (p, i) { if (!NAMEN[i]) return; var q = bild(p), e = Math.hypot(q[0] - px, q[1] - py); if (e < d) { d = e; best = i; } });
+      return d < Math.max(zr * 0.8, 40) ? best : -1;
+    }
     var x = 0, y = 0, zx = 0, zy = 0, r = 0, zr = 0, m = 1, zm = 1, offen = false, selbst = !REDUCED && !PREVIEW, sichtbar = false;
     var raf = 0, stelle = 0, naechste = 0, fb = { w: 1, h: 1, ox: 0, oy: 0, s: 1 };
     function masse() {
@@ -6393,12 +6469,18 @@
       if (!r) { r = zr; m = zm; }
     }
     function bild(p) { return [fb.ox + p[0] * fb.s, fb.oy + p[1] * fb.s]; }
-    function ziel(px, py) { zx = clamp(px, 0, fb.w); zy = clamp(py, 0, fb.h); los(); }
+    /* Stelle im Rahmen, die Lupe ganz sichtbar (für die Fahrt und die Knöpfe; die Maus darf bis an den Rand) */
+    function stelleIm(p) {
+      var q = bild(p), rr = Math.min(zr, fb.w / 2, fb.h / 2);
+      return [clamp(q[0], rr, fb.w - rr), clamp(q[1], rr, fb.h - rr)];
+    }
+    function ziel(px, py) { zx = clamp(px, 0, fb.w); zy = clamp(py, 0, fb.h); if (roh && !offen) markieren(naechstes(zx, zy)); los(); }
     function zeichnen(t) {
       raf = 0;
       if (selbst && sichtbar && !offen && t >= naechste) {
-        var p = bild(STELLEN[stelle % STELLEN.length]); stelle++; naechste = t + 2600;
+        var i0 = stelle % STELLEN.length, p = stelleIm(STELLEN[i0]); stelle++; naechste = t + 2600;
         zx = p[0]; zy = p[1];
+        if (roh) markieren(i0);
       }
       var k = REDUCED ? 1 : 0.12;
       x += (zx - x) * k; y += (zy - y) * k; r += (zr - r) * (REDUCED ? 1 : 0.14); m += (zm - m) * (REDUCED ? 1 : 0.14);
@@ -6427,8 +6509,19 @@
     on(rahmen, 'pointerup', function () { ziehen = false; });
     on(rahmen, 'pointercancel', function () { ziehen = false; });
     on(rahmen, 'touchmove', function (ev) { if (ziehen) ev.preventDefault(); }, { passive: false });
+    /* Knopf eines Teils: Lupe fährt hin (eine offene Wand geht dafür zu) */
+    teile.forEach(function (b) {
+      on(b, 'click', function () {
+        var i = +b.getAttribute('data-i');
+        stopSelbst();
+        if (offen) knopf.click();
+        var p = stelleIm(STELLEN[i]); zx = p[0]; zy = p[1];
+        markieren(i); los();
+      });
+    });
     on(knopf, 'click', function () {
       offen = !offen; stopSelbst();
+      if (roh) markieren(-1);
       knopf.setAttribute('aria-pressed', offen ? 'true' : 'false');
       knopf.textContent = knopf.getAttribute(offen ? 'data-zu' : 'data-auf');
       rahmen.classList.toggle('is-offen', offen);
@@ -6441,7 +6534,8 @@
     }
     on(W, 'resize', function () { masse(); x = zx = clamp(zx, 0, fb.w); y = zy = clamp(zy, 0, fb.h); los(); });
     masse();
-    var st = bild(STELLEN[0]); x = zx = st[0]; y = zy = st[1];
+    var st = stelleIm(STELLEN[0]); x = zx = st[0]; y = zy = st[1];
+    if (roh) markieren(0);
     zeichnen(0);
   }
 
@@ -6558,23 +6652,31 @@
      Film vom Umbau. Beim ersten Hereinscrollen gleitet die Grenze einmal von «Vorher» in die Ruhestellung. */
   function initVergleich() {
     [].slice.call(D.querySelectorAll('[data-vg]')).forEach(function (rahmen) {
-      var sec = rahmen.closest('.vg'), n = +rahmen.getAttribute('data-n') || 2;
+      var sec = rahmen.closest('.vg'), fig = rahmen.parentNode, n = +rahmen.getAttribute('data-n') || 2;
       var lagen = [].slice.call(rahmen.querySelectorAll('[data-vg-lage]'));
       var grenzen = [].slice.call(rahmen.querySelectorAll('[data-vg-grenze]'));
-      var namen = [].slice.call(rahmen.querySelectorAll('[data-vg-name]'));
+      var namen = [].slice.call(fig.querySelectorAll('[data-vg-name]'));     /* Masskette unter dem Bild */
+      var striche = [].slice.call(fig.querySelectorAll('[data-vg-strich]')), enden = [].slice.call(fig.querySelectorAll('[data-vg-ende]'));
+      var massEl = fig.querySelector('.vg__mass'), frei = sec.classList.contains('vg--frei'), M = [0, 100], modellSetzen = null;
       var stufen = [].slice.call(sec.querySelectorAll('[data-vg-stufe]'));
       var alle = sec.querySelector('[data-vg-alle]'), filmK = sec.querySelector('[data-vg-film]');
-      var ruhe = vgRuhe(n), L = ruhe.slice(), anim = 0, breite = 1, nameB = [], gesehen = !!(REDUCED || PREVIEW), video = null;
+      var schmal = vgSchmal(), ruhe = vgRuhe(n, schmal), L = ruhe.slice(), anim = 0, breite = 1, nameB = [], gesehen = !!(REDUCED || PREVIEW), video = null;
       var namenTxt = namen.map(function (x) { return x.textContent; });
       [].slice.call(rahmen.querySelectorAll('img')).forEach(function (im) { im.draggable = false; });
       function messen() { breite = rahmen.clientWidth || 1; nameB = namen.map(function (x) { return x.offsetWidth; }); }
       /* welche Stufe ganz zu sehen ist; -2 = Ruhestellung, -1 = irgendwo dazwischen */
-      function stufeGanz() {
+      /* Ganze Stufe: alle Grenzen am Rand des Bildes, freigestellt am Rand des Modells (M), sonst stünde die Linie im leeren Weiss */
+      function ganzVon(A) {
         for (var s = 0; s < n; s++) {
           var ganz = true;
-          for (var j = 0; j < n - 1; j++) if (j < s ? L[j] > .5 : L[j] < 99.5) { ganz = false; break; }
+          for (var j = 0; j < n - 1; j++) if (j < s ? A[j] > M[0] + .5 : A[j] < M[1] - .5) { ganz = false; break; }
           if (ganz) return s;
         }
+        return -1;
+      }
+      function stufeGanz() {
+        var s = ganzVon(L);
+        if (s >= 0) return s;
         for (var k = 0; k < n - 1; k++) if (Math.abs(L[k] - ruhe[k]) > .5) return -1;
         return -2;
       }
@@ -6588,18 +6690,23 @@
           g.classList.toggle('is-links', p < 3);
           g.classList.toggle('is-rechts', p > 97);
         });
+        /* Masskette über dem Modell (M): Striche an den Enden und an den Grenzen, jeder Name mitten im Teil seiner Stufe,
+           der auf dem Modell liegt; ist der Teil zu schmal, fehlt der Name */
+        striche.forEach(function (el, j) { el.style.left = clamp(L[j], M[0], M[1]) + '%'; });
         namen.forEach(function (el, i) {
-          var a = i ? L[i - 1] : 0, b = i < n - 1 ? L[i] : 100;
-          el.classList.toggle('is-weg', (b - a) / 100 * breite < (nameB[i] || 70) + 28);
-          if (i && i < n - 1) el.style.left = 'calc(' + a + '% + 14px)';
+          var a = Math.max(i ? L[i - 1] : 0, M[0]), b = Math.min(i < n - 1 ? L[i] : 100, M[1]), hb = (nameB[i] || 70) / 2;
+          el.style.left = clamp((a + b) / 200 * breite, hb, Math.max(hb, breite - hb)) + 'px';   /* nie über den Rand */
+          el.classList.toggle('is-weg', (b - a) / 100 * breite < (nameB[i] || 70) + 20);
         });
         var g = stufeGanz();
         stufen.forEach(function (b, i) { b.setAttribute('aria-pressed', String(g === i)); });
         if (alle) alle.setAttribute('aria-pressed', String(g === -2));
       }
+      var animZiel = null;
       function halt() { if (anim) cancelAnimationFrame(anim); anim = 0; }
       function nach(ziel, dauer) {
         halt();
+        animZiel = ziel;
         if (REDUCED || !dauer) { L = ziel.slice(); zeigen(); return; }
         var von = L.slice(), t0 = 0;
         function schritt(t) {
@@ -6611,7 +6718,7 @@
         }
         anim = requestAnimationFrame(schritt);
       }
-      function stufeZiel(s) { var z = []; for (var j = 0; j < n - 1; j++) z.push(j < s ? 0 : 100); return z; }
+      function stufeZiel(s) { var z = []; for (var j = 0; j < n - 1; j++) z.push(j < s ? M[0] : M[1]); return z; }
       /* eine Grenze setzen, ohne die Nachbarn zu überholen */
       function grenzeBei(j, p) { return clamp(p, j ? L[j - 1] : 0, j < n - 2 ? L[j + 1] : 100); }
 
@@ -6713,8 +6820,70 @@
       });
       if (alle) on(alle, 'click', function () { filmZu(); gesehen = true; nach(ruhe, 700); });
 
+      /* Von aussen eine Stufe zeigen (Unterseite: der Schritt in der Mitte des Fensters, unterseiten.js) */
+      on(rahmen, 'vg:stufe', function (e) {
+        var i = e.detail | 0;
+        if (video || i < 0 || i >= n) return;
+        gesehen = true;
+        /* läuft gerade die Einführung (zur Ruhe), gilt ihr Ziel, nicht der Stand */
+        if ((anim ? ganzVon(animZiel) : stufeGanz()) !== i) nach(stufeZiel(i), 700);
+      });
+
       offs.push(halt);
-      on(W, 'resize', function () { messen(); zeigen(); });
+      /* neue Ruhestellung (Handy quer und zurück, Modell gemessen): steht der Vergleich in Ruhe, geht er mit */
+      /* Neue Ruhe (und neues Modell Mneu): Stand die Linie in Ruhe oder auf einer ganzen Stufe (oder lief sie dorthin),
+         geht sie mit; hat jemand gezogen, bleibt sie, wo sie ist */
+      function ruheNeu(Mneu) {
+        var zurRuhe = anim ? animZiel === ruhe : stufeGanz() === -2, g0 = zurRuhe ? -1 : ganzVon(anim ? animZiel : L);
+        if (Mneu) M = Mneu;
+        ruhe = vgRuhe(n, schmal, M);
+        var neu = zurRuhe ? ruhe : g0 >= 0 ? stufeZiel(g0) : null;
+        if (neu) { if (anim) nach(neu, 900); else L = neu.slice(); }
+        if (massEl) { massEl.style.setProperty('--vg-l', M[0] + '%'); massEl.style.setProperty('--vg-r', (100 - M[1]) + '%'); }
+        enden.forEach(function (el, i) { el.style.left = M[i] + '%'; });
+      }
+      on(W, 'resize', function () {
+        var s2 = vgSchmal();
+        if (s2 !== schmal) { schmal = s2; ruheNeu(); }
+        if (modellSetzen) modellSetzen();   /* Rahmen kann ein anderes Format haben (Handy, neben dem Ablauf) */
+        messen(); zeigen();
+      });
+      /* Freigestellt: das Modell in allen Bildern messen (zusammen), bei jedem neuen Bild (quer oder hoch) nochmals.
+         Am Handy schneidet der Rahmen dann das leere Weiss über und unter dem Modell weg (--vg-zu, --vg-y). */
+      if (frei) {
+        var bilder = lagen.map(function (l) { return l.querySelector('img'); }).filter(Boolean), roh = null;
+        /* Mass in Prozent des Bildes, alle Stufen zusammen; neu bei jedem geladenen Bild (quer oder hoch) */
+        var rohMessen = function () {
+          var u = null;
+          bilder.forEach(function (im) {
+            var m = im.complete && im.naturalWidth ? vgModell(im) : null;
+            if (m) u = u ? [Math.min(u[0], m[0]), Math.max(u[1], m[1]), Math.min(u[2], m[2]), Math.max(u[3], m[3])] : m;
+          });
+          roh = u;
+        };
+        modellSetzen = function () {
+          if (!roh) return;
+          var u = roh, im0 = bilder[0], iw = im0.naturalWidth, ih = im0.naturalHeight;
+          var hoch = schmal && sec.classList.contains('vg--hoch') && ih > iw;
+          var t = Math.max(0, u[2] / 100 - .05), f = Math.min(1, u[3] / 100 + .05) - t;
+          if (hoch && f < .92) {
+            rahmen.classList.add('vg--zu');
+            rahmen.style.setProperty('--vg-zu', String(Math.round(iw / ih / f * 1000) / 1000));
+            rahmen.style.setProperty('--vg-y', Math.round(t / (1 - f) * 1000) / 10 + '%');
+          } else {
+            rahmen.classList.remove('vg--zu');
+            rahmen.style.removeProperty('--vg-zu'); rahmen.style.removeProperty('--vg-y');
+          }
+          /* Bild im Rahmen mit object-fit: cover (Mitte): ist das Bild breiter als der Rahmen (z.B. 16:9 im Rahmen 4:3
+             neben dem Ablauf), fehlt links und rechts je ein Teil; die Grenzen rechnen in Prozent des Rahmens */
+          var fw = rahmen.clientWidth, fh = rahmen.clientHeight, v = fw && fh && iw / ih > fw / fh ? (fw / fh) / (iw / ih) : 1, o = (1 - v) / 2;
+          var x = function (p) { return Math.round(clamp((p / 100 - o) / v * 100, 0, 100) * 10) / 10; };
+          ruheNeu([x(u[0]), x(u[1])]); messen(); zeigen();
+        };
+        var neuGeladen = function () { rohMessen(); modellSetzen(); };
+        bilder.forEach(function (im) { on(im, 'load', neuGeladen); });
+        neuGeladen();
+      }
       if (!gesehen && 'IntersectionObserver' in W) {
         L = stufeZiel(0);   /* bis man hinschaut, steht alles auf «Vorher» */
         var io = new IntersectionObserver(function (es) {

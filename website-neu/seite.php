@@ -834,6 +834,60 @@ function us_grundgeruest(string $html, string $slug, string $root): string
     return is_string($r) ? $r : $html;
 }
 /** Erste Fundstelle ersetzen ($wie: 'statt', 'vor' oder 'nach'), ohne dass $ oder \ im Text etwas bedeuten */
+/* Vorher – nachher im Kopf (wie unterseiten.js, Runde 34): Leistung oder Gebiet mit «vergleich», ohne Stufe bei einem
+   Schritt (sonst steht der Vergleich neben dem Ablauf). Gibt die Stufen mit Bild zurück (2 oder 3), sonst []. */
+function us_vg_kopf(array $co, array $s): array
+{
+    if (($s['vergleich'] ?? null) !== true || us_typ($s) === 'referenz') {
+        return [];
+    }
+    $V = $co['vergleich'] ?? null;
+    if (!is_array($V) || ($V['aktiv'] ?? null) === false) {
+        return [];
+    }
+    foreach (is_array($s['ablauf'] ?? null) ? $s['ablauf'] : [] as $x) {
+        if (is_array($x) && (us_t($x['titel'] ?? '') !== '' || us_t($x['text'] ?? '') !== '')
+            && isset($x['stufe']) && !is_bool($x['stufe']) && preg_match('~^\s*\+?\d~', (string) $x['stufe'])) {
+            return [];
+        }
+    }
+    $st = array_values(array_filter(is_array($V['stufen'] ?? null) ? $V['stufen'] : [], function ($x) {
+        return is_array($x) && us_t($x['bild'] ?? '') !== '';
+    }));
+    return count($st) < 2 ? [] : array_slice($st, 0, 3);
+}
+/* srcset eines Vergleichsbilds wie vgQuelle() in site.js; '' = nur eine Datei */
+function us_vg_set(string $b, string $art): string
+{
+    if (preg_match('~^(assets/img/.+)-(600|900|1200)\.jpg$~', $b, $m)) {
+        return $m[1] . '-600.jpg 600w, ' . $m[1] . '-900.jpg 900w, ' . $m[1] . '-1200.jpg 1200w';
+    }
+    if (preg_match('~^(assets/vergleich/.+)-\d{3,4}\.webp$~', $b, $m)) {
+        $b = $m[1];
+    } elseif (preg_match('~\.[a-z0-9]{3,4}$~i', $b) || strpos($b, '/_blob/') === 0) {
+        return '';
+    }
+    $g = $art === 'hoch' ? [800, 1200] : [1200, 2000];
+    return $b . '-' . $g[0] . '.webp ' . $g[0] . 'w, ' . $b . '-' . $g[1] . '.webp ' . $g[1] . 'w';
+}
+/* Preload der Vergleichsbilder im Kopf: quer ab 721 px, hoch (4:5) am Handy, wenn alle Stufen ein Bild hoch haben */
+function us_vg_vorladen(array $st): string
+{
+    $hoch = count(array_filter($st, function ($x) { return us_t($x['bildHoch'] ?? '') !== ''; })) === count($st);
+    $pre = '';
+    foreach ($st as $x) {
+        $teile = [[us_t($x['bild']), 'quer', '(max-width: 900px) 92vw, 50vw', $hoch ? '(min-width: 721px)' : '']];
+        if ($hoch) {
+            $teile[] = [us_t($x['bildHoch']), 'hoch', '100vw', '(max-width: 720px)'];
+        }
+        foreach ($teile as [$b, $art, $gr, $media]) {
+            $set = us_vg_set($b, $art);
+            $pre .= '<link rel="preload" as="image" ' . ($set !== '' ? 'imagesrcset="' . us_h($set) . '" imagesizes="' . us_h($gr) . '"' : 'href="' . us_h($b) . '"') .
+                ($media !== '' ? ' media="' . $media . '"' : '') . ' fetchpriority="high">' . "\n";
+        }
+    }
+    return $pre;
+}
 function us_setzen(string $html, string $muster, string $neu, string $wie = 'statt'): string
 {
     $r = preg_replace_callback($muster, function ($m) use ($neu, $wie) {
@@ -966,7 +1020,11 @@ if ($slug === '') {
     }
     // Preload: statt des Startbilds der Firmenseite das grosse Foto der Unterseite
     $html = preg_replace('~(?:[ \t]*<!--[^\n]*?vorladen[^\n]*?-->\R)?[ \t]*<link rel="preload" as="image"[^>]*>\R?~', '', $html) ?? $html;
-    if ($bild !== '') {
+    $vgKopf = us_vg_kopf($co, $s);
+    if ($vgKopf) {
+        // Im Kopf steht der Vergleich statt des grossen Fotos: dessen Bilder vorladen
+        $html = us_setzen($html, '~<link rel="preload" href="assets/fonts/~', us_vg_vorladen($vgKopf), 'vor');
+    } elseif ($bild !== '') {
         $groesse = us_typ($s) === 'referenz' ? US_GR_REF : US_GR_KOPF;
         if (preg_match('~^(assets/img/.+)-(600|900|1200)\.jpg$~', $bild, $m) && is_file(__DIR__ . '/' . $m[1] . '-1200.avif')) {
             $set = $m[1] . '-600.avif 600w, ' . $m[1] . '-900.avif 900w, ' . $m[1] . '-1200.avif 1200w';

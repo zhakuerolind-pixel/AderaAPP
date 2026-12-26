@@ -181,8 +181,9 @@
     var x = -200, y = -200, rx = -200, ry = -200, art = '', sicht = false, raf = 0, feldAlt = '';
     var TEXT = { foto: 'Ansehen', ziehen: 'Ziehen' };
     zeiger = el;
-    /* Runde 34: nur hier der eigene Zeiger, sonst der des Browsers */
-    var ZONE = '.sch, .pzb, .pzv, .gr, .ph__buehne, #haus3d, .band__plan, .ik__plan, [data-hw], [data-zl], [data-vg]';
+    /* Runde 34: nur hier der eigene Zeiger, sonst der des Browsers. Im Vorher – nachher gilt der Doppelpfeil des
+       Browsers (cursor: ew-resize in vergleich.css), er zeigt am deutlichsten, dass man ziehen kann. */
+    var ZONE = '.sch, .pzb, .pzv, .gr, .ph__buehne, #haus3d, .band__plan, .ik__plan, [data-hw], [data-zl]';
     function inZone(t) { return !!(t && t.nodeType === 1 && t.closest(ZONE)); }
 
     /* Planfeld wie im Rahmen des Startbereichs: 8 Spalten A–H über die Breite, 4 Zeilen unter dem Kopf */

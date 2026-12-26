@@ -3,9 +3,11 @@
    Leistung, Referenz und Gebiet aus content.<firma>.seiten. Lädt nur, wenn eine Unterseite gebraucht wird
    (site.js «R33 Unterseiten»: ohne PHP <firma>.html?seite=<slug>, live /<slug>/ über seite.php). Kopf, Fuss,
    Kontakt, Bilder und Grossansicht kommen aus site.js (Werkzeugkasten T), damit alles zur Hauptseite passt.
-   Gestaltung: assets/css/unterseiten.css. Haustechnik in der Sprache der eigenen Pläne (Zonenraster, Plankopf,
-   Masslinien, Masskette), Immobilien in der Sprache von Architektur und Situationsplan (Achsen, Passermarken,
-   Raumstempel).
+   Gestaltung: assets/css/unterseiten.css. Ruhig wie die Firmenseiten (Runde 34): Titel und Foto oben, die Eckdaten
+   als Zeile darunter, keine Zonen, kein Plankopf, keine Passermarken. Nummern nur, wo es eine Reihenfolge gibt
+   (Ablauf). Vorher – nachher (seiten[i].vergleich): mit Stufen bei den Schritten (ablauf[i].stufe) steht der Vergleich
+   am PC klebend neben dem Ablauf und zeigt die Stufe des Schritts in der Mitte des Fensters, sonst steht er im Kopf
+   statt des grossen Fotos.
    Die festen Titel («Überblick», «Häufige Fragen.» …) und das Format von Titel und Beschreibung stehen gleich in
    seite.php (Text für Suchmaschinen ohne JavaScript). Wer sie hier ändert, ändert sie dort auch.
    ========================================================================== */
@@ -111,93 +113,87 @@
       return '<div class="' + cls + '"><dt>' + T.esc(x.name) + '</dt><dd>' + T.esc(x.wert) + '</dd></div>';
     }).join('');
   }
-  function kickerNr(T, typ, pos) {
-    return '<p class="kicker us-kopf__k">' + T.esc(TYP_KICKER[typ]) + (pos ? ' <span class="us-kopf__pos">' + T.pad(pos.i + 1) + ' / ' + T.pad(pos.n) + '</span>' : '') + '</p>';
+  function kickerTyp(T, typ) { return '<p class="kicker us-kopf__k">' + T.esc(TYP_KICKER[typ]) + '</p>'; }
+  /* Eckdaten als ruhige Zeile unter dem Kopf (alle Arten) */
+  function faktenZeile(T, F) {
+    return F.length ? '<dl class="us-fakten" style="--n:' + F.length + '">' + zellen(T, F, 'us-fakten__z') + '</dl>' : '';
   }
+  /* Stufe im Vergleich, zu der ein Schritt gehört (ablauf[i].stufe, Zahl oder Text aus dem Admin), sonst -1 */
+  function stufeVon(x) { var n = parseInt(x && x.stufe, 10); return isFinite(n) && n >= 0 ? n : -1; }
 
-  /* ---------- Kopf Haustechnik: Planblatt mit Zonenraster, Foto mit Masslinie, Plankopf über die ganze Breite ---------- */
-  function kopfPlan(T, s, ctx) {
-    var typ = typVon(s), K = ctx.karte, f = T.co.firma, F = fakten(s);
-    var zonen = '<div class="us-raster" aria-hidden="true"><div class="us-zonen us-zonen--o">' + 'ABCDEFGH'.split('').map(function (z) { return '<span>' + z + '</span>'; }).join('') +
-      '</div><div class="us-zonen us-zonen--l"><span>1</span><span>2</span><span>3</span><span>4</span></div></div>';
-    var mass = K && K.x.bild === s.bild ? t(K.x.bildtext) : '';
-    var foto = mitBild(s)
+  /* ---------- Kopfbild (Leistung und Gebiet): der Vergleich (ctx.vgKopf), das Foto mit Bildtext darunter oder das Zeichen ---------- */
+  function kopfBild(T, s, ctx) {
+    if (ctx.vgKopf) return '<div class="us-kopf__foto us-kopf__foto--vg">' + ctx.vgKopf + '</div>';
+    var K = ctx.karte, unter = K && K.x.bild === s.bild ? t(K.x.bildtext) : '';
+    return mitBild(s)
       ? '<figure class="us-kopf__foto"><div class="us-kopf__bild" data-us-held>' + bild(T, s.bild, s.alt, GR_KOPF, true, true) +
         (t(s.hinweis) ? '<span class="hero__tag">' + T.esc(s.hinweis) + '</span>' : '') + '</div>' +
-        (mass ? '<figcaption class="us-mass"><span class="us-mass__t">' + T.esc(mass) + '</span></figcaption>' : '<div class="us-mass us-mass--leer" aria-hidden="true"></div>') + '</figure>'
-      : '<div class="us-kopf__foto us-kopf__foto--leer" aria-hidden="true"><span class="us-kopf__symbol">' + T.icon((K && K.x.icon) || 'planung') + '</span></div>';
-    var hw = t(f.hinweis);
-    var felder = F.slice();
-    if (ctx.pos) felder.push({ name: 'Blatt', wert: T.pad(ctx.pos.i + 1) + ' / ' + T.pad(ctx.pos.n), nr: true });
-    var logo = t(T.co.design && T.co.design.logo);
-    var pk = felder.length ? '<div class="us-pk"><div class="us-pk__logo">' + (logo ? '<img src="' + T.esc(logo) + '"' + (T.LOGO_MASS[logo] || '') + ' alt="">' : '') + '</div>' +
-      '<dl class="us-pk__felder" style="--n:' + felder.length + '">' + felder.map(function (x) {
-        return '<div class="us-pk__zelle' + (x.nr ? ' us-pk__zelle--nr' : '') + '"><dt>' + T.esc(x.name) + '</dt><dd>' + T.esc(x.wert) + '</dd></div>';
-      }).join('') + '</dl></div>' : '';
-    return '<section class="us-kopf us-kopf--plan" id="start" aria-labelledby="us-titel">' + zonen + '<div class="wrap us-kopf__in">' + pfad(T, s, ctx.basis) +
-      '<div class="us-kopf__grid"><div class="us-kopf__text">' + kickerNr(T, typ, ctx.pos) + '<h1 id="us-titel">' + T.esc(s.titel) + '</h1>' +
+        (unter ? '<figcaption class="us-kopf__bildtext">' + T.esc(unter) + '</figcaption>' : '') + '</figure>'
+      : '<div class="us-kopf__foto us-kopf__foto--leer" aria-hidden="true"><span class="us-kopf__symbol">' + T.icon((K && K.x.icon) || (T.key === 'haustechnik' ? 'planung' : 'pin')) + '</span></div>';
+  }
+  /* ---------- Kopf Leistung und Gebiet: Titel, Text und Knopf links, das Bild rechts, darunter die Eckdaten ---------- */
+  function kopfLeistung(T, s, ctx) {
+    var hw = T.key === 'haustechnik' ? t(T.co.firma.hinweis) : '';
+    return '<section class="us-kopf us-kopf--' + (T.key === 'haustechnik' ? 'plan' : 'bau') + (ctx.vgKopf ? ' us-kopf--vg' : '') + '" id="start" aria-labelledby="us-titel">' +
+      '<div class="wrap us-kopf__in">' + pfad(T, s, ctx.basis) +
+      '<div class="us-kopf__grid"><div class="us-kopf__text">' + kickerTyp(T, typVon(s)) + '<h1 id="us-titel">' + T.esc(s.titel) + '</h1>' +
       (t(s.untertitel) ? '<p class="us-kopf__unter">' + T.esc(s.untertitel) + '</p>' : '') +
       (t(s.kurz) ? '<p class="lead">' + T.esc(s.kurz) + '</p>' : '') + knopf(T, s, ctx.thema) +
       (hw ? '<p class="us-kopf__hinweis"><span class="pulse" aria-hidden="true"></span>' + T.esc(hw) + '</p>' : '') +
-      '</div>' + foto + '</div>' + pk + '</div></section>';
+      '</div>' + kopfBild(T, s, ctx) + '</div>' + faktenZeile(T, fakten(s)) + '</div></section>';
   }
 
-  /* ---------- Kopf Immobilien: Achsen, Foto mit Passermarken, Raumstempel mit den Fakten ---------- */
-  function achsen() { return '<div class="plan-achsen us-achsen-bg" aria-hidden="true"><i><b>A</b></i><i><b>B</b></i><i><b>C</b></i><i><b>D</b></i></div>'; }
-  function kopfBau(T, s, ctx) {
-    var typ = typVon(s), F = fakten(s);
-    var stempel = F.length ? '<div class="us-stempel"><p class="us-stempel__k"><span>' + T.esc(s.titel) + '</span>' +
-      (ctx.pos ? '<span>' + T.pad(ctx.pos.i + 1) + ' / ' + T.pad(ctx.pos.n) + '</span>' : '') + '</p><dl>' + zellen(T, F, 'us-stempel__z') + '</dl></div>' : '';
-    var foto = mitBild(s)
-      ? '<div class="us-kopf__foto"><div class="us-kopf__bild us-marken" data-us-held>' + bild(T, s.bild, s.alt, GR_KOPF, true, true) +
-        (t(s.hinweis) ? '<span class="hero__tag">' + T.esc(s.hinweis) + '</span>' : '') + '</div>' + stempel + '</div>'
-      : '<div class="us-kopf__foto us-kopf__foto--leer">' + stempel + '</div>';
-    return '<section class="us-kopf us-kopf--bau" id="start" aria-labelledby="us-titel"><div class="wrap us-kopf__in mit-achsen">' + achsen() + pfad(T, s, ctx.basis) +
-      '<div class="us-kopf__grid"><div class="us-kopf__text">' + kickerNr(T, typ, ctx.pos) + '<h1 id="us-titel">' + T.esc(s.titel) + '</h1>' +
-      (t(s.untertitel) ? '<p class="us-kopf__unter">' + T.esc(s.untertitel) + '</p>' : '') +
-      (t(s.kurz) ? '<p class="lead">' + T.esc(s.kurz) + '</p>' : '') + knopf(T, s, ctx.thema) + '</div>' + foto + '</div></div></section>';
-  }
 
   /* ---------- Kopf Referenz: Titel und Text nebeneinander, darunter das grosse Foto und die Fakten als Leiste ---------- */
   function kopfReferenz(T, s, ctx) {
     var F = fakten(s), plan = T.key === 'haustechnik';
     return '<section class="us-kopf us-kopf--ref' + (plan ? ' us-kopf--ref-plan' : '') + '" id="start" aria-labelledby="us-titel"><div class="wrap us-kopf__in">' + pfad(T, s, ctx.basis) +
-      '<div class="us-ref__kopf"><div>' + kickerNr(T, 'referenz', ctx.pos) + '<h1 id="us-titel">' + T.esc(s.titel) + '</h1>' +
+      '<div class="us-ref__kopf"><div>' + kickerTyp(T, 'referenz') + '<h1 id="us-titel">' + T.esc(s.titel) + '</h1>' +
       (t(s.untertitel) ? '<p class="us-kopf__unter">' + T.esc(s.untertitel) + '</p>' : '') + '</div>' +
       '<div class="us-ref__text">' + (t(s.kurz) ? '<p class="lead">' + T.esc(s.kurz) + '</p>' : '') + knopf(T, s, ctx.thema) + '</div></div>' +
-      (mitBild(s) ? '<figure class="us-ref__foto"><div class="us-ref__bild us-marken" data-us-held>' + bild(T, s.bild, s.alt, GR_REF, true, true) +
-        (t(s.hinweis) ? '<span class="hero__tag">' + T.esc(s.hinweis) + '</span>' : '') + '</div></figure>' : '') +
-      (F.length ? '<dl class="us-fakten" style="--n:' + F.length + '">' + zellen(T, F, 'us-fakten__z') + '</dl>' : '') +
+      (mitBild(s) ? '<figure class="us-ref__foto"><div class="us-ref__bild" data-us-held>' + bild(T, s.bild, s.alt, GR_REF, true, true) +
+        (t(s.hinweis) ? '<span class="hero__tag">' + T.esc(s.hinweis) + '</span>' : '') + '</div></figure>' : '') + faktenZeile(T, F) +
       '</div></section>';
   }
 
-  /* ---------- Überblick: die Abschnitte als Positionen (Haustechnik) oder Achsen (Immobilien) ---------- */
+  /* ---------- Überblick: die Abschnitte untereinander, Zwischentitel links, Text rechts (keine Reihenfolge, keine Nummern) ---------- */
   function ueberblick(T, s) {
     var A = objs(s.abschnitte).filter(function (a) { return t(a.titel) || t(a.text) || zeilen(a.liste).length; });
     if (!A.length) return '';
-    var plan = T.key === 'haustechnik';
     return '<section class="sec us-ueberblick" id="ueberblick" aria-labelledby="us-ueberblick-k"><div class="wrap">' +
-      '<p class="kicker" id="us-ueberblick-k">Überblick</p><ol class="us-pos' + (plan ? '' : ' us-pos--achse') + '" role="list">' + A.map(function (a, i) {
+      '<p class="kicker" id="us-ueberblick-k">Überblick</p><div class="us-pos">' + A.map(function (a) {
         var L = zeilen(a.liste);
-        /* Immobilien: Achsen quer zu den Achsen A bis D der Seite, darum mit Zahlen wie im Plan */
-        var marke = plan ? '<span class="us-pos__nr" aria-hidden="true">Pos. ' + T.pad(i + 1) + '</span>' : '<span class="us-pos__achse" aria-hidden="true">' + (i + 1) + '</span>';
-        return '<li class="us-pos__z" data-us-rein>' + marke + (t(a.titel) ? '<h2>' + T.esc(a.titel) + '</h2>' : '<span></span>') +
-          '<div class="us-pos__text">' + absaetze(T, a.text) + (L.length ? '<ul class="us-pos__liste" role="list">' + L.map(function (x) { return '<li>' + T.esc(x) + '</li>'; }).join('') + '</ul>' : '') + '</div></li>';
-      }).join('') + '</ol></div></section>';
+        return '<div class="us-pos__z" data-us-rein>' + (t(a.titel) ? '<h2>' + T.esc(a.titel) + '</h2>' : '<span></span>') +
+          '<div class="us-pos__text">' + absaetze(T, a.text) + (L.length ? '<ul class="us-pos__liste" role="list">' + L.map(function (x) { return '<li>' + T.esc(x) + '</li>'; }).join('') + '</ul>' : '') + '</div></div>';
+      }).join('') + '</div></div></section>';
   }
 
-  /* ---------- Ablauf: Masskette (Haustechnik), Achsen (Immobilien) oder Fotos (mit Bildern, z.B. Bauablauf) ---------- */
-  function ablauf(T, s) {
-    var S = objs(s.ablauf).filter(function (x) { return t(x.titel) || t(x.text); });
+  /* ---------- Ablauf: Masskette (Haustechnik), Folge (Immobilien), Fotos (mit Bildern, z.B. Bauablauf) oder neben dem
+     Vergleich (vgTeil: am PC klebt der Vergleich rechts, der Schritt in der Mitte des Fensters wählt seine Stufe) ---------- */
+  function schritteListe(s) { return objs(s.ablauf).filter(function (x) { return t(x.titel) || t(x.text); }); }
+  function schrittBild(T, x, i, cls, sizes) {
+    return mitBild(x) ? '<button type="button" class="' + cls + '" data-us-foto="schritte" data-i="' + i + '">' + bild(T, x.bild, x.alt, sizes, false, false) +
+      (t(x.hinweis) ? '<span class="hero__tag">' + T.esc(x.hinweis) + '</span>' : '') + '<span class="sr"> Foto vergrössern</span></button>' : '';
+  }
+  function ablauf(T, s, vgTeil) {
+    var S = schritteListe(s);
     if (!S.length) return '';
     var fotos = S.some(mitBild), typ = typVon(s), plan = T.key === 'haustechnik';
     var kick = typ === 'referenz' ? 'Bauablauf' : 'Ablauf';
     var head = '<div class="sec-head"><div><p class="kicker">' + kick + '</p><h2 id="us-schritte-t">' + schritteTitel(S.length) + '</h2></div></div>';
     var body;
+    if (vgTeil) {
+      body = '<div class="us-sv"><div class="us-sv__vg">' + vgTeil + '</div><ol class="us-sv__liste" role="list">' + S.map(function (x, i) {
+        var st = stufeVon(x);
+        return '<li class="us-sv__s"' + (st >= 0 ? ' data-us-stufe="' + st + '"' : '') + ' data-us-rein><span class="us-sv__nr" aria-hidden="true">' + T.pad(i + 1) + '</span>' +
+          '<div class="us-sv__t"><h3><span class="sr">Schritt ' + (i + 1) + ': </span>' + T.esc(x.titel) + '</h3>' + absaetze(T, x.text) +
+          schrittBild(T, x, i, 'us-sv__bild', '(max-width: 999px) 92vw, 34vw') + '</div></li>';
+      }).join('') + '</ol></div>';
+      return '<section class="sec us-schritte us-schritte--vergleich" id="schritte" aria-labelledby="us-schritte-t"><div class="wrap">' + head + body + '</div></section>';
+    }
     if (fotos) {
       body = '<ol class="us-bau' + (S.length % 3 === 0 || S.length > 4 ? ' us-bau--drei' : '') + '" role="list">' + S.map(function (x, i) {
-        var b = mitBild(x) ? '<button type="button" class="us-bau__bild" data-us-foto="schritte" data-i="' + i + '">' + bild(T, x.bild, x.alt, '(max-width: 699px) 80vw, (max-width: 1099px) 46vw, 400px', false, false) +
-          '<span class="sr"> Foto vergrössern</span></button>' : '<span class="us-bau__bild us-bau__bild--leer" aria-hidden="true"></span>';
+        var b = schrittBild(T, x, i, 'us-bau__bild', '(max-width: 699px) 80vw, (max-width: 1099px) 46vw, 400px') || '<span class="us-bau__bild us-bau__bild--leer" aria-hidden="true"></span>';
         return '<li class="us-bau__s" data-us-rein><span class="us-bau__nr" aria-hidden="true">' + T.pad(i + 1) + '</span><h3><span class="sr">Schritt ' + (i + 1) + ': </span>' + T.esc(x.titel) + '</h3>' +
           absaetze(T, x.text) + b + '</li>';
       }).join('') + '</ol>';
@@ -237,17 +233,19 @@
     if (offen % 2) for (var i = a.length - 1; i >= 0; i--) if (!voll(a[i])) { a[i] += ' us-fotos__f--ende'; break; }
     return a;
   }
+  /* Sind alle Fotos hoch (galerie[i].format «hoch»), stehen sie nebeneinander im Hochformat, höchstens vier pro Reihe */
   function galerie(T, s) {
     var G = galerieListe(s);
     if (!G.length) return '';
     var vis = G.some(function (x) { return /visualisierung/i.test(t(x.hinweis)); });
-    var arten = galerieArten(G.length);
+    var hoch = G.every(function (x) { return t(x.format) === 'hoch'; }), sp = Math.min(G.length, 4);
+    var arten = hoch ? G.map(function (x, i) { return 'hoch' + (G.length % 2 && i === G.length - 1 ? ' us-fotos__f--ende' : ''); }) : galerieArten(G.length);
     return '<section class="sec us-fotos-sec" id="fotos" aria-labelledby="us-fotos-t"><div class="wrap">' +
       '<div class="sec-head"><div><p class="kicker">Fotos</p><h2 id="us-fotos-t">Eigene Fotos.</h2></div>' + (vis ? '<p class="lead">' + T.esc(HINWEIS_VIS) + '</p>' : '') + '</div>' +
-      '<ul class="us-fotos" role="list">' + G.map(function (x, i) {
+      '<ul class="us-fotos' + (hoch ? ' us-fotos--hoch" style="--sp:' + sp : '') + '" role="list">' + G.map(function (x, i) {
         var a = arten[i], gross = /^(gross|ganz)/.test(a), handyVoll = gross || / us-fotos__f--ende/.test(a);
         var sizes = (handyVoll ? '(max-width: 699px) 100vw, ' : '(max-width: 699px) 50vw, ') +
-          (a.indexOf('gross') === 0 ? '66vw' : a.indexOf('ganz') === 0 ? '1200px' : a.indexOf('halb') === 0 ? '50vw' : '33vw');
+          (hoch ? Math.round(100 / sp) + 'vw' : a.indexOf('gross') === 0 ? '66vw' : a.indexOf('ganz') === 0 ? '1200px' : a.indexOf('halb') === 0 ? '50vw' : '33vw');
         return '<li class="us-fotos__f us-fotos__f--' + a + '" data-us-rein><button type="button" class="us-foto" data-us-foto="fotos" data-i="' + i + '">' +
           bild(T, x.bild, x.alt, sizes, false, gross) +
           (t(x.hinweis) ? '<span class="hero__tag">' + T.esc(x.hinweis) + '</span>' : '') + '<span class="sr"> Foto vergrössern</span></button>' +
@@ -261,7 +259,7 @@
     if (!Q.length) return '';
     return '<section class="sec us-fragen-sec" id="fragen" aria-labelledby="us-fragen-t"><div class="wrap us-fragen-grid">' +
       '<div class="sec-head"><div><p class="kicker">Fragen</p><h2 id="us-fragen-t">Häufige Fragen.</h2></div></div><div class="us-fragen">' + Q.map(function (x, i) {
-        return '<details class="us-frage" data-us-rein' + (i === 0 ? ' open' : '') + '><summary><span class="us-frage__nr" aria-hidden="true">' + T.pad(i + 1) + '</span>' +
+        return '<details class="us-frage" data-us-rein' + (i === 0 ? ' open' : '') + '><summary>' +
           '<span class="us-frage__t">' + T.esc(x.frage) + '</span><span class="us-frage__zu" aria-hidden="true"></span></summary>' +
           '<div class="us-frage__a">' + absaetze(T, x.antwort) + '</div></details>';
       }).join('') + '</div></div></section>';
@@ -289,12 +287,12 @@
       if (!v) return null;
       var an = T.seiteAn(v), typ = typVon(v), k = null, g = null;
       var o = { slug: slug, an: an, typ: typ, titel: t(v.titel) || slug, bild: '', alt: '', text: t(v.kurz) || t(v.untertitel), icon: '' };
-      if (an && frei(v.bild)) { o.bild = frei(v.bild); o.alt = t(v.alt); }
+      if (an && frei(v.bild)) { o.bild = frei(v.bild); o.alt = t(v.alt); o.hinweis = t(v.hinweis); }
       if (typ === 'referenz') {
         g = gruppeVon(T, v);
         if (g) {
           var fo = gruppenFotos(T, g.g).filter(function (x) { return frei(x.bild); })[0];
-          if (!o.bild && fo) { o.bild = t(fo.bild); o.alt = t(fo.alt); }
+          if (!o.bild && fo) { o.bild = t(fo.bild); o.alt = t(fo.alt); o.hinweis = t(fo.hinweis); }
           if (!o.text) o.text = String(g.g.fakten || '').split(/\s+·\s+/).map(t).filter(Boolean).join(', ');
         }
       } else {
@@ -315,15 +313,17 @@
     var V = verwandtListe(T, s, basis);
     if (!V.length) return '';
     /* Fotos nur, wenn jede Karte eines hat, sonst alle mit Zeichen (nicht gemischt) */
-    if (!V.every(function (o) { return o.bild; })) V.forEach(function (o) { o.bild = ''; });
+    if (!V.every(function (o) { return o.bild; })) V.forEach(function (o) { o.bild = ''; o.hinweis = ''; });
     var arten = V.map(function (o) { return o.typ === 'referenz' ? 'r' : 'l'; }).filter(function (x, i, a) { return a.indexOf(x) === i; });
     var titel = arten.length > 1 ? 'Weitere Seiten.' : arten[0] === 'r' ? 'Weitere Referenzen.' : 'Weitere Leistungen.';
     return '<section class="sec us-mehr-sec" id="mehr" aria-labelledby="us-mehr-t"><div class="wrap">' +
       '<div class="sec-head"><div><p class="kicker">Mehr dazu</p><h2 id="us-mehr-t">' + titel + '</h2></div></div>' +
-      '<ul class="us-karten us-karten--' + Math.min(V.length, 3) + (V.some(function (o) { return o.bild; }) ? '' : ' us-karten--zeichen') + '" role="list">' + V.map(function (o, i) {
-        var b = o.bild ? '<span class="us-karte__bild">' + bild(T, o.bild, o.alt, '(max-width: 699px) 92vw, 30vw', false, false) + '</span>'
+      '<ul class="us-karten us-karten--' + Math.min(V.length, 3) + (V.some(function (o) { return o.bild; }) ? '' : ' us-karten--zeichen') + '" role="list">' + V.map(function (o) {
+        /* KI-Bilder tragen auch auf der Karte den Hinweis (UWG), «Foto» steht nur auf der Seite selbst */
+        var vis = /visualisierung/i.test(o.hinweis || '') ? '<span class="hero__tag">' + T.esc(o.hinweis) + '</span>' : '';
+        var b = o.bild ? '<span class="us-karte__bild">' + bild(T, o.bild, o.alt, '(max-width: 699px) 92vw, 30vw', false, false) + vis + '</span>'
           : '<span class="us-karte__bild us-karte__bild--symbol" aria-hidden="true">' + T.icon(o.icon || (o.typ === 'referenz' ? 'pin' : 'doc')) + '</span>';
-        return '<li class="us-karte' + (o.an ? '' : ' us-karte--aus') + '" data-us-rein>' + b + '<span class="us-karte__nr" aria-hidden="true">' + T.pad(i + 1) + '</span>' +
+        return '<li class="us-karte' + (o.an ? '' : ' us-karte--aus') + '" data-us-rein>' + b +
           '<h3 class="us-karte__titel"><a class="us-karte__link" href="' + T.esc(o.href) + '">' + T.esc(o.titel) + '</a></h3>' +
           (o.text ? '<p class="us-karte__text">' + T.esc(o.text) + '</p>' : '') +
           '<span class="us-karte__mehr" aria-hidden="true">' + T.esc(o.mehr) + T.icon('arrow') + '</span></li>';
@@ -335,9 +335,7 @@
     var an = T.seitenVon(T.co).filter(T.seiteAn);
     var plan = T.key === 'haustechnik';
     return '<section class="us-kopf us-kopf--404' + (plan ? ' us-kopf--plan' : ' us-kopf--bau') + '" id="start" aria-labelledby="us-titel">' +
-      (plan ? '<div class="us-raster" aria-hidden="true"><div class="us-zonen us-zonen--o">' + 'ABCDEFGH'.split('').map(function (z) { return '<span>' + z + '</span>'; }).join('') +
-        '</div><div class="us-zonen us-zonen--l"><span>1</span><span>2</span><span>3</span><span>4</span></div></div>' : '') +
-      '<div class="wrap us-kopf__in' + (plan ? '' : ' mit-achsen') + '">' + (plan ? '' : achsen()) + '<div class="us-404">' +
+      '<div class="wrap us-kopf__in"><div class="us-404">' +
       '<p class="kicker">Fehler 404</p><h1 id="us-titel">Diese Seite gibt es nicht.</h1><p class="lead">Die Adresse hat sich vielleicht geändert. Auf der Startseite finden Sie alles.</p>' +
       '<div class="btns"><a class="btn" href="' + T.esc(basis) + '">Zur Startseite' + T.icon('arrow') + '</a></div>' +
       (an.length ? '<div class="us-404__liste"><p class="kicker">Mehr dazu</p><ul role="list">' + an.map(function (x) {
@@ -472,8 +470,8 @@
   function grossansicht(T, s) {
     var listen = {
       fotos: galerieListe(s).map(function (x) { return { bild: x.bild, alt: x.alt, titel: x.titel, hinweis: x.hinweis }; }),
-      schritte: objs(s.ablauf).filter(function (x) { return t(x.titel) || t(x.text); }).map(function (x, i) {
-        return { bild: x.bild, alt: x.alt, titel: T.pad(i + 1) + ' · ' + t(x.titel), hinweis: x.hinweis };
+      schritte: schritteListe(s).map(function (x, i) {
+        return { bild: x.bild, alt: x.alt, titel: (i + 1) + '. ' + t(x.titel), hinweis: x.hinweis };
       })
     };
     T.on(D, 'click', function (e) {
@@ -486,6 +484,46 @@
       if (L.length) T.lightbox(L.map(function (o) { return o.x; }), j, b);
     });
   }
+  /* Schritte neben dem Vergleich (nur am PC, wo der Vergleich klebt): der Schritt in der Mitte des Fensters wird
+     hervorgehoben und zeigt seine Stufe (Ereignis vg:stufe an initVergleich in site.js). Ziehen geht trotzdem.
+     Am Handy steht der Vergleich über den Schritten, dort springt nichts, während man liest. */
+  function stufenKoppeln(T) {
+    var sec = D.querySelector('#app .us-schritte--vergleich');
+    var rahmen = sec && sec.querySelector('[data-vg]');
+    var S = sec ? [].slice.call(sec.querySelectorAll('.us-sv__s[data-us-stufe]')) : [];
+    if (!rahmen || !S.length || !('IntersectionObserver' in W) || !W.matchMedia) return;
+    var mq = W.matchMedia('(min-width: 1000px)'), sichtbar = [], akt = null;
+    function setzen(el) {
+      if (el === akt) return;
+      if (akt) akt.classList.remove('is-aktiv');
+      akt = el;
+      if (!el) return;
+      el.classList.add('is-aktiv');
+      rahmen.dispatchEvent(new CustomEvent('vg:stufe', { detail: +el.getAttribute('data-us-stufe') }));
+    }
+    function waehlen() {
+      if (!mq.matches) { setzen(null); return; }
+      var mitte = (W.innerHeight || 800) * .45, best = null, bd = Infinity;
+      sichtbar.forEach(function (el) {
+        var r = el.getBoundingClientRect(), d = Math.abs((r.top + r.bottom) / 2 - mitte);
+        if (d < bd) { bd = d; best = el; }
+      });
+      if (best) setzen(best);
+    }
+    var io = new IntersectionObserver(function (en) {
+      en.forEach(function (e) {
+        var k = sichtbar.indexOf(e.target);
+        if (e.isIntersecting && k < 0) sichtbar.push(e.target);
+        else if (!e.isIntersecting && k > -1) sichtbar.splice(k, 1);
+      });
+      waehlen();
+    }, { rootMargin: '-40% 0px -50% 0px' });
+    S.forEach(function (el) { io.observe(el); });
+    var mqWechsel = function () { waehlen(); };
+    if (mq.addEventListener) mq.addEventListener('change', mqWechsel);
+    T.offs.push(function () { io.disconnect(); if (mq.removeEventListener) mq.removeEventListener('change', mqWechsel); setzen(null); });
+  }
+
   /* Formularart: setzt das Feld «art» im Formular (Auswahl, Optionsfelder oder verstecktes Feld), falls es eines gibt,
      und data-art am Formular. Beim Laden die Art der Seite, beim Klick auf einen Knopf mit data-art dessen Art. */
   function artWaehlen(art, klick) {
@@ -568,19 +606,20 @@
       };
     }
     var typ = typVon(s);
-    var K = typ === 'referenz' ? null : karteVon(T, s), G = typ === 'referenz' ? gruppeVon(T, s) : null;
-    var ctx = {
-      basis: basis,
-      karte: K,
-      pos: K ? { i: K.i, n: K.n } : G ? { i: G.i, n: G.n } : null,
-      thema: t(K && K.x.thema)
-    };
-    var kopf = typ === 'referenz' ? kopfReferenz(T, s, ctx) : T.key === 'haustechnik' ? kopfPlan(T, s, ctx) : kopfBau(T, s, ctx);
+    var K = typ === 'referenz' ? null : karteVon(T, s);
+    var ctx = { basis: basis, karte: K, thema: t(K && K.x.thema), vgKopf: '' };
+    /* Vorher – nachher der Firma, wenn bei der Unterseite eingeschaltet (und im Bereich selbst eingeschaltet):
+       Referenz: als eigener Abschnitt nach den Fotos. Leistung und Gebiet: mit Stufen bei den Schritten neben dem
+       Ablauf, gleich nach dem Kopf; sonst im Kopf statt des grossen Fotos (s.bild bleibt für Google und die Karten). */
+    var vgAn = s.vergleich === true && !!T.vergleich, vgNeben = '', vgAbschnitt = '';
+    if (vgAn && typ === 'referenz') vgAbschnitt = T.vergleich(co);
+    else if (vgAn && schritteListe(s).some(function (x) { return stufeVon(x) >= 0; })) vgNeben = T.vergleich(co, { teil: true, sizes: '(max-width: 999px) 92vw, 54vw' });
+    else if (vgAn) ctx.vgKopf = T.vergleich(co, { teil: true, kopf: true, sizes: '(max-width: 900px) 92vw, 50vw' });
+    var kopf = typ === 'referenz' ? kopfReferenz(T, s, ctx) : kopfLeistung(T, s, ctx);
     var aus = !T.seiteAn(s) ? '<div class="us-aus" role="note"><div class="wrap">Vorschau: Diese Unterseite ist ausgeschaltet. Online erscheint sie erst, wenn sie im Admin eingeschaltet ist.</div></div>' : '';
     /* Referenz: zuerst das fertige Haus (Fotos), dann der Bauablauf. Leistung und Gebiet: zuerst der Ablauf. */
-    /* Runde 34: Vorher – nachher der Firma, wenn bei der Unterseite eingeschaltet (und im Bereich selbst eingeschaltet) */
-    var vg = s.vergleich === true && T.vergleich ? T.vergleich(co) : '';
-    var teile = (typ === 'referenz' ? [ueberblick(T, s), galerie(T, s), vg, ablauf(T, s)] : [ueberblick(T, s), ablauf(T, s), vg, galerie(T, s)])
+    var teile = (typ === 'referenz' ? [ueberblick(T, s), galerie(T, s), vgAbschnitt, ablauf(T, s)]
+      : vgNeben ? [ablauf(T, s, vgNeben), ueberblick(T, s), galerie(T, s)] : [ueberblick(T, s), ablauf(T, s), galerie(T, s)])
       .concat([fragen(T, s), verwandt(T, s, basis)]).filter(Boolean);
     /* Weiss und Hellgrau abwechselnd, der Abschnitt vor dem Kontakt (hellgrau) ist weiss */
     teile = teile.map(function (h, i) { return (teile.length - 1 - i) % 2 ? h.replace('class="sec ', 'class="sec sec--soft ') : h; });
@@ -614,6 +653,7 @@
         artWaehlen(artVon(s));
         T.on(D, 'click', function (e) { var a = e.target.closest && e.target.closest('#app a[data-art]'); if (a) artWaehlen(a.getAttribute('data-art'), true); });
         einblenden(T);
+        stufenKoppeln(T);
         if (erstesMal && location.hash.length > 1) {
           var ziel = D.getElementById(decodeURIComponent(location.hash.slice(1)));
           if (ziel) setTimeout(function () { ziel.scrollIntoView(); }, 0);

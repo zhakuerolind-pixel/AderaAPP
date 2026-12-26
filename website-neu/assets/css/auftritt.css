@@ -352,7 +352,7 @@
 .hw__text .lead { margin: 0; max-width: 44ch; }
 .hw__legende { list-style: none; display: grid; grid-template-columns: repeat(2, minmax(0, max-content)); gap: 12px 28px; margin: 28px 0 30px; padding: 0; }
 .hw__legende li { display: grid; grid-template-columns: 34px auto; grid-template-rows: auto auto; column-gap: 12px; align-items: center; }
-.hw__legende b { font: 600 12.5px/1.2 var(--mono); letter-spacing: .04em; color: var(--ink); }
+.hw__legende b { font: 600 14px/1.2 var(--font); letter-spacing: .01em; color: var(--ink); }
 .hw__legende span { grid-column: 2; font-size: 14px; line-height: 1.3; color: var(--muted); }
 .hw-l { grid-row: span 2; display: block; width: 34px; height: 0; border-top: 3px solid; }
 .hw-l--g { border-color: #00933a; }
@@ -362,6 +362,16 @@
 .hw-l--r { --c: #e2001a; } .hw-l--o { --c: #f08a00; }
 .hw-l--y { height: 8px; border-top: 2px solid #f0b400; border-bottom: 2px solid #f0b400; background: linear-gradient(#f0b400, #f0b400) center / 100% 1px no-repeat; }
 .hw__knopf[aria-pressed="true"] { background: var(--ink); color: #fff; border-color: var(--ink); }
+/* Rohbau in der Lupe: Teile in der Wand statt Farblegende; ein Klick führt die Lupe hin */
+.hw__teile { list-style: none; max-width: 440px; margin: 28px 0 30px; padding: 0; border-top: 1px solid var(--line); }
+.hw__teile li { border-bottom: 1px solid var(--line); }
+.hw__teil { display: flex; align-items: center; gap: 14px; width: 100%; min-height: 48px; padding: 12px 0; border: 0; background: none;
+  font: 500 16px/1.35 var(--font); color: var(--muted); text-align: left; cursor: pointer; transition: color .2s; }
+.hw__teil::before { content: ""; flex: none; width: 14px; height: 14px; border-radius: 50%; border: 1.5px solid currentColor;
+  transition: background-color .2s, border-color .2s, transform .2s; }
+.hw__teil:hover, .hw__teil.is-an { color: var(--ink); }
+.hw__teil.is-an::before { background: var(--brand); border-color: var(--brand); transform: scale(1.15); }
+.hw__teil:focus-visible { outline: 2px solid var(--brand); outline-offset: 3px; }
 
 /* Ausschnitt aus dem Foto (1200 × 2134): links, oben, Breite, Höhe in Pixeln des Fotos */
 .hw__bild { margin: 0; --hw-x0: 0; --hw-y0: 470; --hw-cw: 1200; --hw-ch: 1100; }
@@ -373,6 +383,10 @@
 .hw__linse { position: absolute; inset: 0; clip-path: circle(0 at 50% 50%); }
 .hw__roentgen { position: absolute; inset: 0; transform-origin: 0 0; will-change: transform; background: #f4f7f9; }
 .hw__roentgen img { position: absolute; inset: 0; width: 100%; height: 100%; filter: grayscale(1) contrast(.42) brightness(1.5); }
+/* Rohbau statt Zeichnung: das Bild in Farbe, Hinweis «Visualisierung» fest in der Ecke */
+.hw--rohbau .hw__roentgen { background: #fff; }
+.hw--rohbau .hw__roentgen img { filter: none; }
+.hw__tag { top: 14px; right: 14px; z-index: 5; background: #fff; box-shadow: 0 0 0 1px var(--line); }
 .hw__plan { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible;
   background-image: linear-gradient(rgba(0, 114, 155, .08) 1px, transparent 1px), linear-gradient(90deg, rgba(0, 114, 155, .08) 1px, transparent 1px);
   background-size: 2.5% 1.406%; }
@@ -408,9 +422,9 @@
 .hw__ring::after { top: 50%; left: -10px; right: -10px; height: 1.5px; margin-top: -.75px;
   background: linear-gradient(90deg, #1a1d1f 0 10px, transparent 10px calc(100% - 10px), #1a1d1f calc(100% - 10px)); }
 .hw__ring span { position: absolute; left: 50%; top: 100%; transform: translate(-50%, 14px); padding: 6px 10px; border-radius: 999px; white-space: nowrap;
-  background: rgba(255, 255, 255, .94); font: 500 11px/1 var(--mono); letter-spacing: .08em; text-transform: uppercase; color: var(--ink); }
+  background: rgba(255, 255, 255, .94); font: 600 13px/1 var(--font); color: var(--ink); }
 .hw__rahmen.is-offen { cursor: default; }
-.hw__bild figcaption { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 6px 18px; margin-top: 12px; font: 500 12px/1.45 var(--mono); letter-spacing: .03em; color: var(--muted); }
+.hw__bild figcaption { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 6px 18px; margin-top: 12px; font: 400 14px/1.45 var(--font); color: var(--muted); }
 .hw__hinweis { color: var(--muted); }
 @media (max-width: 899px) {
   /* Handy: Bild gleich nach dem Text, Legende und Knopf darunter */
@@ -418,6 +432,7 @@
   .hw__text { display: contents; }
   .hw__bild { order: 2; margin-top: 28px; --hw-x0: 150; --hw-cw: 850; }
   .hw__legende { order: 3; margin: 26px 0 24px; gap: 10px 20px; }
+  .hw__teile { order: 3; max-width: none; margin: 24px 0 22px; }
   .hw__knopf { order: 4; justify-self: start; }
 }
 @media (max-width: 420px) { .hw__legende { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } }
