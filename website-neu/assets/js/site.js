@@ -360,10 +360,12 @@
       m.push({ href: '#kontakt', t: 'Kontakt' });
       return m;
     }
-    /* Haustechnik (Runde 34): in der Reihenfolge der Seite (companyPage), ohne Ablauf (story gibt es dort nicht mehr) */
+    /* Haustechnik (Runde 35): in der Reihenfolge der Seite (companyPage), ohne Ablauf (story gibt es dort nicht mehr).
+       «Service» führt zum Störungsdienst (Band), «Ausführung» (projekte.menu) zu den Fotos «Bäder und Küchen». */
     if (key === 'haustechnik') {
       var h = [{ href: '#angebot', t: 'Angebot' }];
-      if (co.projekte && co.projekte.aktiv && list(co.projekte.liste).length) h.push({ href: '#projekte', t: 'Projekte' });
+      if (co.band && co.band.aktiv) h.push({ href: '#band', t: String(co.band.menu || '').trim() || 'Service' });
+      if (co.projekte && co.projekte.aktiv && list(co.projekte.liste).length) h.push({ href: '#projekte', t: String(co.projekte.menu || '').trim() || 'Ausführung' });
       if (htOf(co, 'check').aktiv) h.push({ href: '#heizungsersatz', t: String(htOf(co, 'check').menu || '').trim() || 'Heizungsersatz' });
       if (co.team && co.team.aktiv) h.push({ href: '#unternehmen', t: 'Unternehmen' });
       if (co.jobs && co.jobs.aktiv) h.push({ href: '#jobs', t: 'Stellen' });
@@ -4490,6 +4492,46 @@
       (rest.length ? '<div class="jobs">' + rest.map(job).join('') + '</div>' : '') + '</div></section>';
   }
 
+  /* ---------- Kurzantworten (Runde 35) ----------
+     haustechnik.fragen: aktiv, kicker, titel, text, liste mit frage, antwort, link und linkText. Gleich gebaut wie die
+     Fragen auf den Unterseiten (unterseiten.css). Die Telefonnummer der Firma in einer Antwort wird zum Link. Link: https,
+     ein Abschnitt der Seite (#…) oder der Slug einer eingeschalteten Unterseite (z.B. «stoerungsdienst»), sonst keiner.
+     Dieselben Fragen und Antworten gehen als FAQPage in die strukturierten Daten (ldFragen). */
+  function htFragenListe(co) {
+    var F = htOf(co, 'fragen'), T = function (v) { return String(v || '').trim(); };
+    if (!F.aktiv) return [];
+    return list(F.liste).map(function (x) { return { frage: T(x.frage), antwort: T(x.antwort), link: T(x.link), linkText: T(x.linkText) }; })
+      .filter(function (x) { return x.frage && x.antwort; });
+  }
+  function htFrageLink(co, x) {
+    var l = x.link, href = '';
+    if (!l || !x.linkText) return '';
+    if (/^https:\/\/[^\s"'<>]+$/i.test(l) || /^#[\w-]+$/.test(l)) href = l;
+    else { var sl = seitenVon(co).filter(function (p) { return p.slug === l; })[0]; if (seiteAn(sl)) href = seiteHref('haustechnik', sl.slug); }
+    if (!href) return '';
+    var fremd = /^https:/i.test(href) && !/^https:\/\/www\.aderapartner\.ch\//i.test(href);
+    return '<p class="ht-frage__link"><a class="arrow-link" href="' + esc(href) + '"' + (fremd ? ' target="_blank" rel="noopener"' : '') + '>' + esc(x.linkText) +
+      (fremd ? '<span class="sr"> (öffnet in neuem Fenster)</span>' : '') + icon('arrow') + '</a></p>';
+  }
+  function fragenHaustechnik(co) {
+    var F = htOf(co, 'fragen'), Q = htFragenListe(co), tel = String(co.firma.telefon || '').trim();
+    if (!Q.length) return '';
+    var absatz = function (text) {
+      return text.split(/\r?\n+/).map(function (p) { return p.trim(); }).filter(Boolean).map(function (p) {
+        var h = esc(p);
+        if (tel && h.indexOf(esc(tel)) > -1) h = h.split(esc(tel)).join('<a href="' + telHref(tel) + '">' + esc(tel).replace(/ /g, '&nbsp;') + '</a>');
+        return '<p>' + h + '</p>';
+      }).join('');
+    };
+    return '<section class="sec us-fragen-sec ht-fragen" id="fragen" aria-labelledby="ht-fragen-t"><div class="wrap us-fragen-grid">' +
+      '<div class="sec-head"><div>' + (F.kicker ? '<p class="kicker">' + esc(F.kicker) + '</p>' : '') + '<h2 id="ht-fragen-t">' + esc(F.titel || 'Häufige Fragen.') + '</h2>' +
+        (F.text ? '<p class="lead">' + esc(F.text) + '</p>' : '') + '</div></div>' +
+      '<div class="us-fragen">' + Q.map(function (x, i) {
+        return '<details class="us-frage"' + (i === 0 ? ' open' : '') + '><summary><span class="us-frage__t">' + esc(x.frage) + '</span><span class="us-frage__zu" aria-hidden="true"></span></summary>' +
+          '<div class="us-frage__a">' + absatz(x.antwort) + htFrageLink(co, x) + '</div></details>';
+      }).join('') + '</div></div></section>';
+  }
+
   /* ---------- Kontakt: Anfrage als Planblatt ---------- */
   function htHeute() { var d = new Date(); return pad(d.getDate()) + '.' + pad(d.getMonth() + 1) + '.' + d.getFullYear(); }
   var KF_SCHRITTE = ['Nachricht', 'Vorname', 'Nachname', 'E-Mail', 'Datenschutz'];
@@ -4660,11 +4702,14 @@
        Zeitraffer) stehen nie direkt hintereinander. Das Menü folgt derselben Reihenfolge (navItems). */
     if (key === 'immobilien') return header(key, co) + '<main id="inhalt">' + hero(key, co) + ticker(co) + projects(co) + zahlen(co) + planhaus(co) + bauschritte(co) + story(key, co) + zeitlinse(co) +
       objekt3d(co) + vergleich(co) + services(co) + objects(co) + values(co) + bandImmobilien(co) + team(co) + jobs(co) + kontaktImmobilien(key, co) + '</main>' + footerImmobilien(key, co);
-    /* Haustechnik (Runde 34): nach dem Start die Zahlen, dann eigene Fotos (Rohbau, Vorher – nachher), das Angebot, das
-       Band, hinter der Wand, Bäder und Küchen, das Haus in 3D, der Heizungsersatz-Check, Werte, Unternehmen, Stellen und
-       Kontakt. Ist «Vorher – nachher» aus, stehen Rohbau (klebt am PC) und Angebot (klebendes Bild) direkt hintereinander. */
-    return header(key, co) + '<main id="inhalt">' + hero(key, co) + ticker(co) + zahlen(co) + rohbau(co) + vergleich(co) + services(co) + bandHaustechnik(co) +
-      wand(co) + projects(co) + durchblick(co) + checkHaustechnik(co) + values(co) + team(co) + jobsHaustechnik(co) + kontaktHaustechnik(key, co) + '</main>' + fussHaustechnik(key, co);
+    /* Haustechnik (Runde 35): Start (Planblatt mit Bodenaufbau, klebt), Zahlen, Haus in 3D (klebt), Angebot (klebt nicht),
+       Störungsdienst-Band, Rohbau (klebt am PC), Bäder und Küchen, Hinter der Wand, Heizungsersatz-Check, So arbeiten wir,
+       Unternehmen, Stellen, Kurzantworten und Kontakt. Zwischen zwei klebenden Bühnen steht immer ein Abschnitt, der nicht
+       klebt. Vorher – nachher ist auf der Firmenseite aus (steht auf der Unterseite Badumbau); wird es eingeschaltet,
+       kommt es nach dem Rohbau. Das Menü folgt derselben Reihenfolge (navItems). */
+    return header(key, co) + '<main id="inhalt">' + hero(key, co) + ticker(co) + zahlen(co) + durchblick(co) + services(co) + bandHaustechnik(co) +
+      rohbau(co) + vergleich(co) + projects(co) + wand(co) + checkHaustechnik(co) + values(co) + team(co) + jobsHaustechnik(co) + fragenHaustechnik(co) +
+      kontaktHaustechnik(key, co) + '</main>' + fussHaustechnik(key, co);
   }
 
   function startPage() {
@@ -8599,6 +8644,22 @@
     D.head.appendChild(s);
   }
 
+  /* Kurzantworten Haustechnik (Runde 35): FAQPage nur auf der Firmenseite, mit denselben Texten, die dort stehen.
+     Die Unterseiten haben ihre eigenen Fragen (unterseiten.js, ld-seite). */
+  function ldFragen(key, co, us) {
+    var alt = D.getElementById('ld-fragen');
+    if (alt) alt.parentNode.removeChild(alt);
+    var Q = key === 'haustechnik' && co && !us && !SEITE ? htFragenListe(co) : [];
+    if (!Q.length) return;
+    var s = D.createElement('script');
+    s.type = 'application/ld+json';
+    s.id = 'ld-fragen';
+    s.textContent = JSON.stringify({ '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: Q.map(function (x) {
+      return { '@type': 'Question', name: x.frage, acceptedAnswer: { '@type': 'Answer', text: x.antwort } };
+    }) });
+    D.head.appendChild(s);
+  }
+
   function meta(title, desc) {
     if (title) D.title = title;
     var m = D.querySelector('meta[name="description"]');
@@ -8991,6 +9052,7 @@
     else if (PAGE === 'datenschutz') meta('Datenschutzerklärung – Adera Partner GmbH und Adera Immobilien AG');
     else meta(C.start.seo && C.start.seo.titel, C.start.seo && C.start.seo.beschreibung);
     jsonld(key, co);
+    ldFragen(key, co, us);
     initHeader();
     initStories();
     initPhasen();

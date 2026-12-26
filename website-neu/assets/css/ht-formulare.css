@@ -302,6 +302,8 @@ svg.hs { display: block; width: 100%; height: auto; overflow: visible; }   /* nu
 .hc__regeln li span { display: block; font-size: 14.5px; line-height: 1.5; color: var(--text); }
 .hc__quelle { margin: 14px 0 0; font-size: 13.5px; line-height: 1.5; color: var(--muted); }
 .hc__quelle a { color: inherit; text-decoration: underline; }
+/* Runde 35: Link in einer Regel (z.B. Förderprogramm des Kantons) */
+.hc__regeln li .hc__regel-link { display: inline; color: var(--brand-ink); font-weight: 600; text-decoration: underline; text-underline-offset: 2px; }
 .hc__regeln--aus p { max-width: 62ch; margin: 0; }
 .hc__hinweis { display: flex; align-items: center; gap: 12px; margin: 0; padding: 12px 16px; border: 1px dashed var(--line-3); font: 500 14px/1.45 var(--font); letter-spacing: 0; color: var(--ink); }
 .hc__hinweis::before { content: "i"; flex: none; display: grid; place-items: center; width: 22px; height: 22px; border: 1.5px solid currentColor; border-radius: 50%; font: 700 12px/1 var(--font); }

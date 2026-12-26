@@ -270,8 +270,9 @@
    Plankopf. Hochformat: Modell oben, Text unten auf weissem Verlauf. Modi: db--pin (Scrollen), db--knopf (niedrige
    Fenster, Knöpfe), db--ruhig (ohne Bewegung), db--bild (ohne WebGL und im Admin: Bild und Liste). */
 .db { position: relative; overflow: clip; background: #fff; }
-.db--pin { height: 560vh; height: 560svh; }
-.db--pin.db--hoch { height: 470vh; height: 470svh; }
+/* Runde 35: kürzere Scrollstrecke (vorher 560 und 470), jeder der sechs Schritte bleibt gut eine halbe Fensterhöhe stehen */
+.db--pin { height: 440vh; height: 440svh; }
+.db--pin.db--hoch { height: 400vh; height: 400svh; }
 .db__buehne { position: relative; height: 100vh; height: 100svh; overflow: hidden; isolation: isolate; background: #fff; }
 .db--pin .db__buehne { position: sticky; top: 0; }
 .db--ruhig .db__buehne, .db--knopf .db__buehne { min-height: 360px; }

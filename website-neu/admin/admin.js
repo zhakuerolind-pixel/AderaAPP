@@ -110,8 +110,9 @@
     /* === R33 Haustechnik: neue Bereiche (Heizungsersatz, Formulare) und neue Felder (Störungsdienst, Lehre, Firmenprofil), solange sie noch nie gespeichert wurden === */
     var ht = c.haustechnik, dht = def && def.haustechnik;
     if (ht && dht) {
-      ['check', 'formulare'].forEach(function (n) { if (ht[n] === undefined && dht[n]) ht[n] = clone(dht[n]); });
-      [['band', ['jetzt', 'sofort', 'melden', 'meldenText', 'wartung']], ['jobs', ['berufe', 'schnupper']], ['firma', ['profilPdf']]].forEach(function (x) {
+      /* Runde 35: Kurzantworten (fragen) neu, im Startbereich der Link zum Check (hero.checkLink) */
+      ['check', 'formulare', 'fragen'].forEach(function (n) { if (ht[n] === undefined && dht[n]) ht[n] = clone(dht[n]); });
+      [['band', ['jetzt', 'sofort', 'melden', 'meldenText', 'wartung']], ['jobs', ['berufe', 'schnupper']], ['firma', ['profilPdf']], ['hero', ['checkLink']]].forEach(function (x) {
         var o = ht[x[0]], d = dht[x[0]];
         if (o && d) x[1].forEach(function (n) { if (o[n] === undefined && d[n] !== undefined) o[n] = clone(d[n]); });
       });
@@ -554,6 +555,7 @@
       def(k + '-werte', g, 'Werte', k, 'werte', function () { return buildWerte(k); }, { flag: 'werte' });
       def(k + '-unternehmen', g, 'Unternehmen', k, 'unternehmen', function () { return buildTeam(k); }, { flag: 'team' });
       if (k === 'haustechnik') def(k + '-jobs', g, 'Lehre und Stellen', k, 'jobs', function () { return buildJobs(k).concat(buildHtLehre(k)); }, { flag: 'jobs' });
+      if (k === 'haustechnik') def(k + '-fragen', g, 'Kurzantworten', k, 'fragen', function () { return buildHtFragen(k); }, { flag: 'fragen' });
       def(k + '-kontakt', g, 'Kontakt', k, 'kontakt', function () { return buildKontakt(k); });
       if (k === 'immobilien') def(k + '-wege', g, 'Kontakt: drei Wege', k, 'kontakt', function () { return buildImmoWege(k); });   /* R33 Immobilien */
       if (k === 'immobilien') def(k + '-verkaufen', g, 'Verkaufen', k, 'kontakt', function () { return buildImmoVerkaufen(k); }, { flag: 'verkaufen' });
@@ -1238,7 +1240,7 @@
     return [aktiv(b), grp(null, k === 'haustechnik' ? 'Auffälliger Streifen mit der Telefonnummer für Störungen.' : 'Auffälliger Streifen mit einem Hinweis und einem Button.', [
       txt(b, 'kicker', 'Kleine Zeile'), area(b, 'titel', 'Titel', { rows: 2 }), area(b, 'text', 'Text'), txt(b, 'button', 'Button'),
       pick(b, 'ziel', 'Der Button', [['telefon', 'ruft an (Telefonnummer der Firma)'], ['kontakt', 'führt zum Kontaktformular']])
-    ].concat(k === 'haustechnik' ? [] : [pick(b, 'thema', 'Thema im Formular', [['', '(kein Thema)']].concat(lines(S.c[k].kontakt && S.c[k].kontakt.themen).map(function (t) { return [t, t]; })),
+    ].concat(k === 'haustechnik' ? [txt(b, 'menu', 'Name im Menü', { ph: 'Service', hint: 'Führt am Computer im Menü oben zu diesem Streifen. Leer: «Service».' })] : [pick(b, 'thema', 'Thema im Formular', [['', '(kein Thema)']].concat(lines(S.c[k].kontakt && S.c[k].kontakt.themen).map(function (t) { return [t, t]; })),
       { hint: 'Führt der Button zum Kontaktformular, ist dort dieses Thema schon gewählt.' }),
       pick(b, 'zeichnung', 'Zeichnung', [['', 'keine'], ['situationsplan', 'Situationsplan (Beispiel), zeichnet sich beim Scrollen']], { redo: true })]))];
   }
@@ -1435,7 +1437,8 @@
      PLZ mit Wärmeverbund. «fall» sagt, wann eine Regel erscheint (gleich wie in ht-check.js). */
   var HT_FALL = [['immer', 'Immer'], ['erneuerbar', 'Immer (Wärmepumpe, Holz, Wärmenetz)'], ['luft', 'Immer (Luft-Wasser-Wärmepumpe)'], ['sonde', 'Immer (Erdwärmesonde)'],
     ['kaeltemittel', 'Immer (Kältemittel)'], ['fossil', 'Nur wer heute mit Öl oder Gas heizt'], ['elektro', 'Nur wer heute elektrisch heizt'],
-    ['warmwasser', 'Nur wer das Warmwasser mit einem Elektroboiler erwärmt'], ['verbund', 'Nur wenn an der PLZ ein Wärmeverbund liegt']];
+    ['warmwasser', 'Nur wer das Warmwasser mit einem Elektroboiler erwärmt'], ['verbund', 'Nur wenn an der PLZ ein Wärmeverbund liegt'],
+    ['foerderung', 'Nur wer heute mit Öl, Gas oder elektrisch heizt (Förderung)']];
   function buildHtCheck(k) {
     var K = obj(S.c[k], 'check');
     return [aktiv(K),
@@ -1455,7 +1458,9 @@
         hint: 'Erscheint beim Ergebnis, wenn die PLZ im Kanton Aargau liegt. Nur Regeln mit Quelle. Nach jeder Änderung unten den Stand anpassen.',
         title: function (it) { return val(it.titel).trim(); },
         make: function () { return { fall: 'immer', titel: '', text: '' }; },
-        fields: function (it) { return [pick(it, 'fall', 'Wann zeigen', HT_FALL), txt(it, 'titel', 'Titel'), area(it, 'text', 'Text', { rows: 3 })]; } }),
+        fields: function (it) { return [pick(it, 'fall', 'Wann zeigen', HT_FALL), txt(it, 'titel', 'Titel'), area(it, 'text', 'Text', { rows: 3 }),
+          txt(it, 'link', 'Link (optional)', { type: 'url', spell: false, ph: 'https://www.ag.ch/…', hint: 'Nur offizielle Seiten, zum Beispiel das Förderprogramm des Kantons. Öffnet in neuem Fenster.' }),
+          txt(it, 'linkText', 'Text des Links', { ph: 'Förderprogramm Energie, Kanton Aargau', hint: 'Ohne Text erscheint kein Link.' })]; } }),
       grp('Quelle', 'Steht unter den Regeln.', [
         area(K, 'quelle', 'Quelle', { rows: 2 }),
         txt(K, 'quelleLink', 'Link zur Quelle', { type: 'url', spell: false, ph: 'https://www.ag.ch/…' }),
@@ -1586,6 +1591,21 @@
     return [aktiv(J), grp('Text', null, [txt(J, 'kicker', 'Kleine Zeile'), area(J, 'titel', 'Titel', { rows: 2 }), area(J, 'text', 'Text')]),
       listEd(J, 'liste', 'Stellen', { item: 'Stelle', make: function () { return { art: 'Festanstellung', titel: '', text: '' }; },
         fields: function (it) { return [txt(it, 'art', 'Art', { list: ['Festanstellung', 'Teilzeit', 'Lehrstelle', 'Spontanbewerbung'] }), txt(it, 'titel', 'Titel'), area(it, 'text', 'Text')]; } })];
+  }
+  /* Kurzantworten (Runde 35, Haustechnik): Fragen vor dem Kontakt, gleich gebaut wie die Fragen der Unterseiten */
+  function buildHtFragen(k) {
+    var F = obj(S.c[k], 'fragen');
+    return [aktiv(F),
+      grp('Text', 'Steht vor dem Kontakt. Nur Antworten, die sicher stimmen: keine Preise, keine Reaktionszeit, kein Gebiet.', [
+        txt(F, 'kicker', 'Kleine Zeile', { ph: 'Kurzantworten' }), area(F, 'titel', 'Titel', { rows: 2, ph: 'Häufige Fragen.' }), area(F, 'text', 'Text (optional)')]),
+      listEd(F, 'liste', 'Fragen', { item: 'Frage', num: true,
+        hint: 'Die erste Frage ist offen. Die Telefonnummer der Firma in einer Antwort wird zum Link. Fragen und Antworten gehen auch als «Häufige Fragen» an Google.',
+        title: function (it) { return val(it.frage).trim(); },
+        make: function () { return { frage: '', antwort: '' }; },
+        fields: function (it) { return [txt(it, 'frage', 'Frage'), area(it, 'antwort', 'Antwort', { rows: 3 }),
+          txt(it, 'link', 'Link (optional)', { spell: false, ph: 'stoerungsdienst, #heizungsersatz oder https://…',
+            hint: 'Adresse einer eingeschalteten Unterseite, ein Abschnitt dieser Seite (#…) oder eine Seite mit https. Ohne Text erscheint kein Link.' }),
+          txt(it, 'linkText', 'Text des Links')]; } })];
   }
   function buildKontakt(k) {
     var co = S.c[k], x = obj(co, 'kontakt');
