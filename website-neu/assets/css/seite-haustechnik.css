@@ -72,81 +72,58 @@
   .values--bild .value__bild { order: 0; aspect-ratio: 4 / 3; margin-bottom: 22px; }
 }
 
-/* ---------- Angebot (Runde 34) ----------
-   PC: links ein grosses Foto 4:5 ohne Rahmen, bündig am linken Seitenrand und so hoch wie das Fenster (klebt, initLeist
-   wechselt es mit der Leistung), rechts pro Leistung Titel, zwei Sätze und «Mehr zu …». «Anfrage stellen» einmal am
-   Schluss. Ist das Fenster schmal und hoch, bleibt das Foto 4:5 und steht in der Mitte der Höhe. */
-.leist--ht { --lm-w: min(50vw, 80vh); --lm-w: min(50vw, 80svh); --lm-hh: min(100svh, var(--lm-w) * 1.25); }
-.leist--ht .leist__grid { display: grid; grid-template-columns: var(--lm-w) minmax(0, 1fr); gap: 0; align-items: start; margin-top: clamp(36px, 4.4vw, 72px); }
-.leist--ht .leist__media { position: sticky; z-index: 4; top: calc((100svh - var(--lm-hh)) / 2); width: var(--lm-w); height: var(--lm-hh); min-height: 0; max-height: none; aspect-ratio: auto;
-  border-radius: 0; background: var(--soft); }   /* z-index: über den Leitungen links (initStrang) */
-.leist--ht .leist__bild img { object-position: var(--fokus, 50% 50%); }
-.leist--ht .leist__bild { transform: none; transition: opacity .6s var(--ease), visibility 0s .6s; }
-.leist--ht .leist__bild.is-an { transition-delay: 0s; }
-.leist--ht .leist__spalte { min-width: 0; padding: 0 var(--rand) 0 clamp(40px, 6vw, 120px); }
-.leist--ht .leist__liste { border-top: 0; }
-.leist--ht .leist__item { display: flex; flex-direction: column; justify-content: center; min-height: 52vh; min-height: 52svh; padding: 48px 0; border-bottom: 1px solid var(--line); }
-.leist--ht .leist__item:first-child { justify-content: flex-start; min-height: 46svh; padding-top: clamp(24px, 8svh, 96px); }
-.leist--ht .leist__item:last-child { border-bottom: 0; }
-.leist--ht .leist__item::before { top: auto; bottom: -1px; }
-.leist--ht .leist__text h3 { margin: 0 0 16px; max-width: 16ch; font-size: var(--t-h3-gross); line-height: 1.02; }
-.leist--ht .leist__text p { margin: 0 0 18px; max-width: 44ch; font-size: clamp(16px, 1.15vw, 18px); line-height: 1.6; }
-.leist--ht .leist__text .arrow-link { font-size: 15px; }
-.leist--ht .leist__ende { margin: clamp(28px, 4vw, 56px) 0 0; }
-.leist__pille { position: absolute; z-index: 3; left: 16px; bottom: 16px; max-width: calc(100% - 32px); padding: 7px 12px; border-radius: 999px;
-  background: rgba(255, 255, 255, .95); font: 500 13px/1.25 var(--font); letter-spacing: 0; text-transform: none; color: var(--ink); }
-.leist__media:has(.leist__pille) .leist__zahl { display: none; }
-.leist--ht .leist__media .leist__bild--plan .hero__tag { top: auto; bottom: 16px; right: 16px; }
-.leist--ht .leist__media .pzb { padding: calc(var(--header-h) + 16px) 26px 64px; }
-.leist--ht .leist__media .pzb__gross { font: 500 13px/1 var(--font); letter-spacing: 0; }
-/* Handy und Tablet: eine Reihe zum Wischen, Foto 4:5 ohne Rahmen, Titel und ein Satz */
-@media (max-width: 900px) {
-  .leist--ht .leist__grid { display: block; margin-top: 28px; }
-  .leist--ht .leist__media { display: none; }
-  .leist--ht .leist__spalte { padding: 0; }
-  .leist--ht .leist__liste { display: flex; gap: 10px; overflow-x: auto; scroll-snap-type: x mandatory; scroll-padding: 0 var(--gutter); padding: 0 var(--gutter) 4px;
-    scrollbar-width: none; overscroll-behavior-x: contain; }
-  .leist--ht .leist__liste::-webkit-scrollbar { display: none; }
-  .leist--ht .leist__item, .leist--ht .leist__item:first-child { flex: 0 0 min(80vw, 400px); display: block; min-height: 0; padding: 0; border: 0; scroll-snap-align: start; }
-  .leist--ht .leist__item::before { display: none; }
-  .leist--ht .leist__bild-m { aspect-ratio: 4 / 5; margin: 0 0 14px; border-radius: 0; }
-  .leist--ht .leist__bild-m img { object-position: var(--fokus, 50% 50%); }
-  .leist--ht .leist__pille { display: none; }
-  .leist--ht .leist__text h3 { margin: 0 0 6px; max-width: none; font-size: 22px; line-height: 1.15; letter-spacing: -.02em; color: var(--ink); }
-  .leist--ht .leist__text p { margin: 0 0 10px; font-size: 15px; line-height: 1.5; }
-  .leist--ht .leist__s2 { display: none; }
-  .leist--ht .leist__ende { margin: 28px 0 0; padding: 0 var(--gutter); }
-  /* Planung: lesbarer Ausschnitt aus A-01, darunter der Knopf zur Grossansicht */
-  .leist--ht .leist__auszug { position: relative; background: #fff; box-shadow: inset 0 0 0 1px var(--line); }
-  .leist--ht .leist__auszug .pz { display: block; width: 100%; height: 100%; }
-  .leist--ht .leist__auszug .hero__tag { position: absolute; top: 12px; right: 12px; bottom: auto; left: auto; margin: 0; }
-  /* unten läuft die Zeichnung ins Weiss aus, damit der Knopf auf ruhigem Grund steht */
-  .leist--ht .leist__auszug::after { content: ""; position: absolute; z-index: 2; left: 1px; right: 1px; bottom: 1px; height: 96px; pointer-events: none;
-    background: linear-gradient(to top, #fff 0, #fff 52px, rgba(255, 255, 255, 0) 100%); }
-}
-.leist__plan-auf { position: absolute; z-index: 3; left: 12px; bottom: 12px; display: inline-flex; align-items: center; min-height: 44px; padding: 0 18px;
+/* ---------- Angebot (Runde 35) ----------
+   Sechs Karten, nichts klebt (site.js leistHaustechnik). PC drei Spalten, Tablet zwei: gerahmtes Foto 3:2, höchstens
+   440 px breit (die 1200er-Bilder bleiben auf Retina scharf), Bildzeile in Mono, Nummer, Titel, Text und Pfeil-Links.
+   Planung: Ausschnitt aus A-01 im selben Rahmen, «Planblatt öffnen» zeigt alle Blätter gross. Handy: Liste ohne Fotos. */
+.lk { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(44px, 4.4vw, 64px) clamp(20px, 2.4vw, 36px); margin: clamp(36px, 4.4vw, 64px) 0 0; padding: 0; list-style: none; }
+.lk__karte { display: flex; flex-direction: column; min-width: 0; }
+.lk__foto { position: relative; margin: 0 0 22px; overflow: hidden; aspect-ratio: 3 / 2; border-radius: var(--radius); background: var(--soft); }
+.lk__foto picture, .lk__foto img { display: block; width: 100%; height: 100%; }
+.lk__foto img { object-fit: cover; object-position: var(--fokus, 50% 50%); }
+.lk__pille { position: absolute; z-index: 3; left: 12px; bottom: 12px; max-width: calc(100% - 24px); padding: 7px 10px; border-radius: 999px;
+  background: rgba(255, 255, 255, .95); font: 500 11.5px/1.2 var(--mono); letter-spacing: .08em; text-transform: uppercase; color: var(--ink); }
+.lk__foto .hero__tag { top: 12px; right: 12px; bottom: auto; left: auto; margin: 0; }
+.lk__text { display: flex; flex-direction: column; flex: 1 1 auto; }
+.lk__nr { display: block; margin: 0 0 10px; font: 600 13px/1 var(--mono); letter-spacing: .06em; color: var(--brand-ink); }
+.lk__text h3 { margin: 0 0 12px; font-size: clamp(22px, 1.75vw, 30px); line-height: 1.08; letter-spacing: -.025em; color: var(--ink); }
+.lk__text p { margin: 0 0 14px; max-width: 46ch; color: var(--muted); font-size: 16px; line-height: 1.6; }
+.lk__text .lk__links { display: flex; flex-direction: column; align-items: flex-start; margin: auto 0 0; }
+.lk__links .arrow-link { min-height: 40px; font-size: 15px; }
+.lk__plan-link { padding: 0; border: 0; background: none; font: inherit; cursor: pointer; }
+.lk__ende, .lk__plan-link { display: none; }
+/* Planung: Ausschnitt aus A-01 auf Weiss, zeichnet sich, sobald die Karte zu sehen ist (initLeist) */
+.lk__plan { background: #fff; }
+.lk__plan::before { content: ""; position: absolute; z-index: 4; inset: 0; border: 1px solid var(--line); border-radius: inherit; pointer-events: none; }
+.lk__plan .pz { display: block; width: 100%; height: 100%; }
+.lk__plan.is-zu-sehen .pz.is-sicht .z { stroke-dashoffset: 0; }
+.lk__plan.is-zu-sehen .pz.is-sicht .s, .lk__plan.is-zu-sehen .pz.is-sicht .f { opacity: 1; }
+.lk__plan::after { content: ""; position: absolute; z-index: 2; left: 0; right: 0; bottom: 0; height: 72px; pointer-events: none;
+  background: linear-gradient(to top, #fff 0, #fff 30px, rgba(255, 255, 255, 0) 100%); }
+.leist__plan-auf { position: absolute; z-index: 3; left: 12px; bottom: 12px; display: inline-flex; align-items: center; min-height: 40px; padding: 0 16px;
   border: 1px solid var(--ink); border-radius: 999px; background: #fff; color: var(--ink); font: 600 14px/1 var(--font); cursor: pointer; }
-.leist__plan-auf:focus-visible { outline: 3px solid var(--brand-ink); outline-offset: 3px; }
-@media (min-width: 901px) { .leist__plan-auf { display: none; } }
-/* Planblatt im Quadrat: die Planliste wird zur Reiterzeile, damit das Blatt gross bleibt */
-.leist__media .pzb { padding: 56px 22px 22px; gap: 14px; }   /* oben Platz für den Hinweis «Beispielprojekt» */
-.leist__media .pzb__kopf { grid-template-columns: minmax(0, 1fr) auto; }
-.leist__media .pzb__tabs { display: flex; flex-wrap: wrap; gap: 6px; border: 0; }
-.leist__media .pzb__tab { display: inline-grid; grid-template-columns: auto auto; gap: 8px; width: auto; min-height: 30px; padding: 0 12px;
-  border: 1px solid var(--line); border-radius: 999px; background: #fff; }
-.leist__media .pzb__tab:hover { background: #fff; border-color: var(--ink); }
-.leist__media .pzb__tab[aria-pressed="true"] { border-color: var(--ink); box-shadow: inset 0 0 0 1px var(--ink); }
-.leist__media .pzb__tab::after { left: 12px; right: 12px; bottom: 3px; height: 1.5px; }
-.leist__media .pzb__tab-info { display: none; }
-.leist__media .pzb__blatt { max-height: calc(100% - 96px); }
-.leist .leist__bild--plan .hero__tag { top: 16px; right: 22px; }
-/* Handy und Tablet: der Hinweis steht unter dem Blatt (oben liegen die Reiter und «Vergrössern») */
-.leist .leist__bild-m--plan:not(.leist__auszug) .hero__tag { position: static; display: block; width: max-content; max-width: calc(100% - 24px); margin: 0 12px 12px auto; box-shadow: none; }
-/* Handy und Tablet: Planblatt zeichnen, sobald die Karte zu sehen ist */
-@media (max-width: 900px) {
-  .leist__bild-m.is-zu-sehen .pz.is-sicht .z { stroke-dashoffset: 0; }
-  .leist__bild-m.is-zu-sehen .pz.is-sicht .s, .leist__bild-m.is-zu-sehen .pz.is-sicht .f { opacity: 1; }
+.leist__plan-auf:hover { background: var(--ink); color: #fff; }
+.leist__plan-auf:focus-visible, .lk__plan-link:focus-visible { outline: 3px solid var(--brand-ink); outline-offset: 3px; }
+@media (max-width: 1099px) { .lk { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+/* Handy: alle sechs als Liste (Nummer, Titel, erster Satz, «Mehr zu …»); ohne Unterseite steht «Anfrage stellen» */
+@media (max-width: 760px) {
+  .lk { grid-template-columns: minmax(0, 1fr); gap: 0; margin-top: 28px; border-top: 1px solid var(--ink); }
+  .lk__karte { padding: 18px 0 14px; border-bottom: 1px solid var(--line); }
+  .lk__foto { display: none; }
+  .lk__text { display: grid; grid-template-columns: 38px minmax(0, 1fr); align-items: start; }
+  .lk__nr { grid-row: 1 / span 3; margin: 5px 0 0; }
+  .lk__text h3 { margin: 0 0 6px; font-size: 21px; line-height: 1.15; }
+  .lk__text p { margin: 0 0 4px; font-size: 15px; line-height: 1.5; }
+  .lk .leist__s2 { display: none; }
+  .lk__karte:has(.us-mehr) .lk__anfrage { display: none; }
+  .lk__plan-link { display: inline-flex; }
+  .lk__links .arrow-link { min-height: 44px; }
+  /* bricht «Mehr zu …» um (schmale Handys), steht der Pfeil hinter dem letzten Wort statt am rechten Rand */
+  .lk__links a.arrow-link { display: block; padding: 11px 0; line-height: 1.45; }
+  .lk__links a.arrow-link .i { margin-left: 8px; vertical-align: -.26em; }
+  .lk__ende { display: block; margin: 28px 0 0; }
 }
+/* Grossansicht der Planblätter: die Blätter liegen unsichtbar im Abschnitt (.lk__plaene), initPlanBlaetter holt sie dort */
 
 /* ---------- Start: Bodenaufbau in 3D ----------
    Der Starttitel ist der grösste Titel der Seite (vorher kleiner als jeder Abschnittstitel). Höchstens drei Zeilen. */
@@ -188,6 +165,49 @@
 /* Kicker im Band wie alle Kicker (die Regel für den Text im Band traf auch ihn: 18.7 statt 12.5 px) */
 .band__box p.kicker { font-size: 12.5px; max-width: none; margin-bottom: 18px; }
 
+/* ---------- Kopf: Störungsdienst (Runde 35) ----------
+   Am PC steht im Telefon-Knopf über der Nummer «Störungsdienst 24 h» (aus firma.hinweis, site.js htStoerKurz). Schmal ist
+   der Knopf ein Kreis mit dem Telefon (site.css), daran ein kleines «24 h». */
+.hdr__call--sd { position: relative; min-height: 48px; padding-right: 20px; }
+.hdr__sd { display: flex; flex-direction: column; align-items: flex-start; gap: 3px; line-height: 1.05; }
+.hdr__sd small { font: 500 10px/1 var(--mono); letter-spacing: .1em; text-transform: uppercase; color: rgba(255, 255, 255, .86); }
+.hdr__24 { display: none; }
+.nav a { white-space: nowrap; }
+/* Mit «Service» und «Störungsdienst 24 h» braucht das Menü am PC mehr Platz: bis 1279 px gilt das Handy-Menü (wie in
+   site.css bis 1080 px). Ab 1280 px passt alles in eine Zeile. */
+@media (min-width: 1081px) and (max-width: 1279px) {
+  .nav { display: none; } .burger { display: block; }
+  .hdr__call { width: 44px; margin-left: auto; padding: 0; justify-content: center; }
+  .hdr__call span { display: none; }
+  .hdr__call .i { width: 20px; height: 20px; }
+}
+@media (max-width: 1279px) {
+  .hdr__call--sd { min-height: 44px; padding: 0; }
+  .hdr__24 { display: block; position: absolute; top: -5px; right: -7px; padding: 3px 4px 2px; border: 1px solid var(--brand-ink); border-radius: 999px;
+    background: #fff; color: var(--brand-ink); font: 700 9px/1 var(--mono); letter-spacing: .02em; white-space: nowrap; pointer-events: none; }
+}
+
+/* ---------- Planpositionen und Abstände (Runde 35) ----------
+   Wie vor Runde 34: Kicker als Planposition, die Nummer (data-nr, setzt initStrang) in der Firmenfarbe, dann eine kurze
+   Linie und der Begriff in Mono-Grossbuchstaben («01 —— ANGEBOT»). Pfeile an Knöpfen und Links sind wieder da
+   («Offerte anfragen →», «Anfrage stellen →», «Mehr zu … →»). Die Vertrauenszeile und «Scrollen» im Start in Mono.
+   Weniger Luft zwischen den Abschnitten als bei Immobilien. Gilt nur hier (diese Datei lädt nur bei Haustechnik). */
+[data-page="haustechnik"] { --section: clamp(64px, 8vw, 128px); }
+.kicker { gap: 12px; margin-bottom: 22px; font: 500 12.5px/1.35 var(--mono); letter-spacing: .14em; text-transform: uppercase; color: var(--muted); }
+.kicker::before { content: ""; width: 22px; height: 1px; }
+.kicker[data-nr]::before { content: attr(data-nr); width: auto; height: auto; padding-right: 34px; color: var(--brand-ink); font-weight: 600; letter-spacing: .06em;
+  background: linear-gradient(var(--brand), var(--brand)) right center / 22px 1px no-repeat; }
+.is-angeschlossen .kicker[data-nr]::before { transition: color .4s .5s; }
+.i-arrow { display: inline-block; }
+.arrow-link { text-decoration: none; }
+.arrow-link:hover { text-decoration: underline; text-decoration-thickness: 1px; }
+.sch__punkte { font: 500 11.5px/1.3 var(--mono); letter-spacing: .1em; text-transform: uppercase; }
+.sch__scroll { font: 500 12.5px/1.3 var(--mono); letter-spacing: .14em; text-transform: uppercase; }
+/* Link zum Heizungsersatz-Check unter den Knöpfen (hero.checkLink) */
+.sch__check { margin: 14px 0 0; }
+.sch__check .arrow-link { min-height: 40px; font-size: 15px; }
+.sch--quer .sch__check { display: none; }
+
 /* ---------- Eine Schriftskala (Punkt 8) ----------
    Wenige Grössen: Titel 600, Zahlen 700, Kicker 12.5 px Mono. Der Starttitel steht oben (siehe «Start»). */
 :root {
@@ -212,26 +232,8 @@
    sonst steht sein Titel direkt unter der Linie (site.css: zwei weisse Abschnitte, ein Abstand) */
 .rb.is-pinned + .sec:not(.sec--soft):not([style*="margin-top"]) { padding-top: var(--section); }
 
-/* ---------- Zahlen (Runde 34): ruhig ----------
-   Keine grossen Zahlen und kein Hochzählen (initZahlen lässt die Haustechnik aus): vier Werte in einer Reihe, so gross wie
-   ein Untertitel (h3), darunter Titel und Satz. Die Masslinie wie auf dem Plan bleibt über jedem Wert. Handy: Zeilen. */
-#zahlen .zahlen__titel { max-width: 20ch; }
-#zahlen .zahlen__liste, #zahlen .zahlen__liste[data-n] { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 36px clamp(24px, 3vw, 56px); }
-#zahlen .zahlen__liste[data-n="3"] { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-#zahlen .zahlen__liste[data-n="2"] { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-#zahlen .zahl { padding-top: 34px; }
-#zahlen .zahl__wert, #zahlen .zahlen__liste[data-n] .zahl__wert { margin: 0 0 10px; font-size: clamp(22px, 1.95vw, 28px); font-weight: 600; line-height: 1.1; letter-spacing: -.02em; color: var(--ink); }
-#zahlen .zahl__titel { margin: 0 0 4px; font-size: 15px; font-weight: 600; line-height: 1.4; letter-spacing: 0; }
-#zahlen .zahl__text { max-width: 30ch; font-size: 15px; line-height: 1.5; }
-#zahlen .zahlen__hinweis { margin-top: clamp(28px, 3vw, 40px); font-size: 14px; }
-@media (min-width: 761px) and (max-width: 1000px) { #zahlen .zahlen__liste[data-n="4"] { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-@media (max-width: 760px) {
-  #zahlen .zahlen__liste, #zahlen .zahlen__liste[data-n] { grid-template-columns: minmax(0, 1fr); gap: 0; }
-  #zahlen .zahl { display: grid; grid-template-columns: 4.6em minmax(0, 1fr); gap: 0 14px; align-items: baseline; padding: 26px 0 16px; border: 0; }
-  #zahlen .zahl::before { top: 4px; }
-  #zahlen .zahl__wert, #zahlen .zahlen__liste[data-n] .zahl__wert { margin: 0; font-size: 22px; }
-  #zahlen .zahl:last-child { border-bottom: 0; }
-}
+/* Zahlen: Runde 35 wieder gross mit Masslinie und Hochzählen wie vor Runde 34 (auftritt.css «Zahlen», initZahlen).
+   Der ruhige Block von Runde 34 ist entfernt. */
 .ftr { border-top-color: var(--line-2); padding-top: calc(clamp(48px, 6vw, 80px) + 24px); }
 
 /* ---------- Hover mit Handschrift (Punkt 19, nur mit Maus) ---------- */
@@ -271,8 +273,9 @@
    Plankopf. Hochformat: Modell oben, Text unten auf weissem Verlauf. Modi: db--pin (Scrollen), db--knopf (niedrige
    Fenster, Knöpfe), db--ruhig (ohne Bewegung), db--bild (ohne WebGL und im Admin: Bild und Liste). */
 .db { position: relative; overflow: clip; background: #fff; }
-.db--pin { height: 560vh; height: 560svh; }
-.db--pin.db--hoch { height: 470vh; height: 470svh; }
+/* Runde 35: kürzere Scrollstrecke (vorher 560 und 470), jeder der sechs Schritte bleibt gut eine halbe Fensterhöhe stehen */
+.db--pin { height: 440vh; height: 440svh; }
+.db--pin.db--hoch { height: 400vh; height: 400svh; }
 .db__buehne { position: relative; height: 100vh; height: 100svh; overflow: hidden; isolation: isolate; background: #fff; }
 .db--pin .db__buehne { position: sticky; top: 0; }
 .db--ruhig .db__buehne, .db--knopf .db__buehne { min-height: 360px; }
@@ -788,12 +791,15 @@
 .hs--wisch .hs__film { position: absolute; inset: 0; display: block; width: 100%; height: 100%; object-fit: cover; opacity: 0; transition: opacity .6s ease; pointer-events: none; }
 .hs--wisch .hs__film.is-an { opacity: 1; }
 .hs__unter { display: flex; align-items: baseline; justify-content: space-between; gap: 16px; margin-top: 12px; font: 500 14px/1.45 var(--font); color: var(--ink); }
-.hs__marke { flex: none; font: 400 13px/1.45 var(--font); color: var(--muted); }
+.hs__marke { flex: none; max-width: 100%; font: 400 13px/1.45 var(--font); color: var(--muted); }
 /* langer Hinweis (z.B. «Visualisierung auf Basis eigener Fotos»): der Hinweis rutscht unter den Titel statt den Titel zu
    quetschen; Karten mit Film halten zwei Zeilen frei, damit nichts springt, wenn der Hinweis wechselt */
-.hs__unter { flex-wrap: wrap; row-gap: 2px; }
+.hs__unter { flex-wrap: wrap; align-content: flex-start; row-gap: 2px; }
 .hs__unter > span { flex: 1 1 14em; min-width: 0; }
 .hs__fig[data-film] .hs__unter { min-height: 2.9em; }
+/* Runde 35: Angaben zur Referenz (nur wenn ausgefüllt) auf eigener Zeile, in Mono wie im Plankopf */
+.hs__ref { flex: 1 0 100%; order: 3; font: 500 12px/1.5 var(--mono); letter-spacing: .04em; color: var(--muted); }
+.hs__ref i { font-style: normal; }
 .hs--wisch .hs__fuss { display: flex; align-items: center; gap: clamp(16px, 2vw, 28px); margin: clamp(22px, 2.6vw, 36px) var(--rand) 0; }
 .hs--wisch .hs__bar { flex: 1; height: 1px; margin: 0; border-radius: 0; }
 .hs--wisch .hs__nav { flex: none; margin: 0; gap: 8px; }
@@ -811,6 +817,9 @@
 @media (max-width: 760px) and (orientation: landscape), (max-height: 520px) {
   .hs--wisch { --hs-h: clamp(220px, 64svh, 420px); }
   .hs--wisch .hs__fig { width: calc(var(--hs-h) * .75); }
+  /* Handy quer: die Karten sind schmaler als der lange Hinweis, er bricht um. Platz für zwei Zeilen Titel und zwei Zeilen
+     Hinweis, damit nichts springt, wenn nach dem Film «Foto» steht */
+  .hs__fig[data-film] .hs__unter { min-height: 5.8em; }
 }
 @media (prefers-reduced-motion: reduce) { .hs--wisch .hs__film { display: none; } }
 @media print { .hs--wisch .hs__film { display: none !important; } }

@@ -271,8 +271,10 @@
       noten.push('Je tiefer die Vorlauftemperatur, desto effizienter arbeitet eine Wärmepumpe. Bei Heizkörpern prüfen wir, ob sie dafür reichen.');
       if (!verbund) noten.push('Wärmeverbund: Ob es an Ihrer Adresse einen gibt oder einer geplant ist, weiss die Gemeinde.');
       /* Regeln nach Antworten */
+      /* foerderung (Runde 35): nur wer heute mit Öl, Gas oder elektrisch heizt (Ersatz durch eine Wärmepumpe) */
       var fall = { immer: 1, erneuerbar: 1, luft: 1, sonde: 1, kaeltemittel: 1, fossil: A.heizung === 'oel' || A.heizung === 'gas',
-        elektro: A.heizung === 'elektro' || A.heizung === 'elektro-zentral', warmwasser: A.warmwasser === 'elektro', verbund: verbund };
+        elektro: A.heizung === 'elektro' || A.heizung === 'elektro-zentral', warmwasser: A.warmwasser === 'elektro', verbund: verbund,
+        foerderung: ['oel', 'gas', 'elektro', 'elektro-zentral'].indexOf(A.heizung) > -1 };
       var R = ctx.list(K.regeln).filter(function (r) { return trim(r.text) && fall[r.fall || 'immer']; });
       var kw = '';
       if (L.art === 'verbrauch' && L.gueltig) {
@@ -290,8 +292,13 @@
           : 'Mit diesen Angaben ist keine Schätzung möglich. Die Methode gilt für kleinere Wohnbauten bis etwa 100 kW, darüber braucht es eine Berechnung.') + '</p></div>';
       }
       var kanton = A.kanton === 'ZH' ? 'im Kanton Zürich' : 'ausserhalb des Kantons Aargau';
+      /* Regel mit Link (Runde 35, z.B. Förderprogramm des Kantons): nur https, öffnet in neuem Fenster */
+      var regelLink = function (r) {
+        var u = trim(r.link), t = trim(r.linkText);
+        return /^https:\/\/[^\s"'<>]+$/i.test(u) && t ? ' <a class="hc__regel-link" href="' + esc(u) + '" target="_blank" rel="noopener">' + esc(t) + '<span class="sr"> (öffnet in neuem Fenster)</span></a>' : '';
+      };
       var regeln = ag ? '<div class="hc__regeln"><h4>Im Kanton Aargau gilt</h4><ol>' + R.map(function (r) {
-          return '<li><b>' + esc(r.titel) + '</b><span>' + esc(r.text) + '</span></li>';
+          return '<li><b>' + esc(r.titel) + '</b><span>' + esc(r.text) + regelLink(r) + '</span></li>';
         }).join('') + '</ol><p class="hc__quelle">Quelle: ' + (trim(K.quelleLink) ? '<a href="' + esc(K.quelleLink) + '" target="_blank" rel="noopener">' + esc(K.quelle) + '<span class="sr"> (öffnet in neuem Fenster)</span></a>' : esc(K.quelle)) +
           (trim(K.stand) ? '. Stand ' + esc(K.stand) : '') + '.</p></div>'
         : '<div class="hc__regeln hc__regeln--aus"><h4>Vorschriften</h4><p>Ihre PLZ liegt ' + kanton + '. Die Übersicht der Vorschriften gibt es hier nur für den Kanton Aargau.</p></div>';

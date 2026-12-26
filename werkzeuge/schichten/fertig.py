@@ -1,4 +1,5 @@
 # Fertige Dateien aus den entzerrten Flächen: Oberflächen -echt-400/600/1000.jpg, Schnitte schnitt-<art>-vorn/links.jpg
+# und fürs Handy schnitt-<art>-vorn/links-400.webp
 # Aufruf: python3 -I fertig.py <flaechen> <ziel>. Zuschnitt (ZU) und Flicken gelten für das Bild vom 26.12.2026:
 # bei einem neuen Bild jede Fläche bei 100 % ansehen und die Werte anpassen.
 import sys, os
@@ -27,6 +28,8 @@ for a, (zo, zr, zu, zl) in ZU.items():
         im = im.crop(box).resize((W, H), Image.LANCZOS)
         p = os.path.join(ziel, 'schnitt-%s-%s.jpg' % (a, f))
         im.save(p, quality=80, optimize=True, progressive=True); gesamt += os.path.getsize(p)
+        # Handy: 400 px breit als WebP (SCH_ECHT in site.js, dritte und vierte Angabe)
+        im.resize((400, max(1, round(H * 400 / W))), Image.LANCZOS).save(os.path.join(ziel, 'schnitt-%s-%s-400.webp' % (a, f)), quality=80, method=6)
 for a in ('unterlagsboden', 'daemmung'):
     im = lade('%s-oben.png' % a); W, H = im.size
     im = im.crop((6, 6, W - 6, H - 6)).resize((1000, 1000), Image.LANCZOS)

@@ -73,6 +73,7 @@ window.ADERA_CONTENT = {
       "titel": "Heizung, Lüftung und Sanitär aus Spreitenbach.",
       "text": "Wir planen, installieren und warten die Haustechnik für Private und Firmen im Limmattal. Zudem ersetzen wir alte Heizungen durch Wärmepumpen und bauen Bäder um.",
       "button": "Offerte anfragen",
+      "checkLink": "Heizung ersetzen? Zum Check",
       "buehne": false,
       "ablauf": "Rohinstallation",
       "ganzeSeite": true,
@@ -96,7 +97,7 @@ window.ADERA_CONTENT = {
       "bild2": "assets/img/heizraum-v3-900.jpg",
       "bild3": "assets/img/kueche-armatur-schwarz-v2-900.jpg",
       "bild4": "assets/img/wanne-marmor-v2-900.jpg",
-      "punkte": "Mitglied bei suissetec\nLehrbetrieb\nFamilienbetrieb, gegründet\u00a02022",
+      "punkte": "Störungsdienst rund um die Uhr\nMitglied bei suissetec\nLehrbetrieb\nFamilienbetrieb, gegründet\u00a02022",
       "hinweis": "",
       "alt": {
         "assets/img/bad-marmor-schwarz-v2-900.jpg": "Bad mit dunklen Wandplatten in Marmoroptik, Waschtisch mit langem Becken, schwarzem Wand-WC und Glasdusche",
@@ -115,11 +116,11 @@ window.ADERA_CONTENT = {
         "hinweis": "Visualisierung auf Basis eigener Fotos. Beispiel, nicht massstäblich.",
         "echt": true,
         "vorspann": {
-          "bild": "assets/schichten/decke-voll-1600.jpg",
-          "bildHandy": "assets/schichten/decke-voll-hoch-720.jpg",
+          "bild": "",
+          "bildHandy": "",
           "alt": "Decke vor dem Betonieren mit Armierung, blauen Lüftungsleitungen, zwei Lüftungsverteilern aus Blech und einer roten Leitung",
-          "film": "assets/clips/haustechnik-decke-pc.mp4",
-          "filmHandy": "assets/clips/haustechnik-decke-handy.mp4",
+          "film": "",
+          "filmHandy": "",
           "hinweis": "Foto"
         },
         "liste": [
@@ -223,6 +224,14 @@ window.ADERA_CONTENT = {
       "text": "Leitungen in Decken und Wänden verschwinden im Beton. Darum legen wir sie nach Plan und kontrollieren sie, bevor betoniert wird. Alle Fotos stammen von unseren Baustellen.",
       "liste": [
         {
+          "bild": "assets/img/rohbau-decke-verteiler-1200.jpg",
+          "format": "quer",
+          "titel": "Die ganze Decke vor dem Betonieren",
+          "text": "Lüftungsleitungen und Verteiler liegen auf der Armierung, bevor der Beton kommt.",
+          "alt": "Decke vor dem Betonieren mit Armierung, blauen Lüftungsleitungen, zwei Lüftungsverteilern aus Blech und einer roten Leitung",
+          "hinweis": "Foto"
+        },
+        {
           "bild": "assets/img/rohbau-decke-rot-blau-1200.jpg",
           "format": "hoch",
           "titel": "Rote und blaue Leitungen auf der Armierung",
@@ -270,14 +279,14 @@ window.ADERA_CONTENT = {
       "rohbauHinweis": "In der Lupe: Visualisierung auf Basis eigener Fotos."
     },
     "vergleich": {
-      "aktiv": true,
+      "aktiv": false,
       "freigestellt": true,
       "kicker": "Badumbau",
       "titel": "Vorher, Rohbau, nachher.",
       "text": "Dasselbe Bad in drei Schritten. Ziehen Sie die Linien: links das alte Bad, in der Mitte der Rohbau mit der Vorwand und den neuen Leitungen, rechts das fertige Bad.",
       "format": "16:9",
       "hinweis": "Visualisierung",
-      "unterschrift": "Beispiel, keine Referenz. Bilder mit KI erstellt.",
+      "unterschrift": "Visualisierung. Beispiel, keine Referenz.",
       "knopfVergleich": "Vergleich",
       "filmKnopf": "Umbau als Film",
       "filmKnopfZu": "Zurück zum Vergleich",
@@ -378,7 +387,8 @@ window.ADERA_CONTENT = {
       "sofort": "Bei Wasser im Haus oder ohne Heizung sofort anrufen.",
       "melden": "Störung melden",
       "meldenText": "Kein Notfall? Melden Sie die Störung mit Fotos.",
-      "wartung": "Wartung anmelden"
+      "wartung": "Wartung anmelden",
+      "menu": "Service"
     },
     "check": {
       "aktiv": true,
@@ -453,6 +463,13 @@ window.ADERA_CONTENT = {
           "fall": "warmwasser",
           "titel": "Elektroboiler",
           "text": "Auch der Ersatz eines Elektroboilers ist meldepflichtig. In Wohnbauten darf das Warmwasser danach nicht mehr nur direkt elektrisch erwärmt werden: in der Heizperiode mit der Heizung oder zu mindestens 50 % mit erneuerbarer Energie oder Abwärme."
+        },
+        {
+          "fall": "foerderung",
+          "titel": "Förderbeiträge",
+          "text": "Der Kanton Aargau fördert den Ersatz einer Öl-, Gas- oder Elektroheizung durch eine Wärmepumpe; Beträge und Bedingungen stehen im Förderprogramm des Kantons.",
+          "link": "https://www.ag.ch/de/themen/umwelt-natur/energie",
+          "linkText": "Förderprogramm Energie, Kanton Aargau"
         }
       ]
     },
@@ -476,7 +493,8 @@ window.ADERA_CONTENT = {
       "aktiv": true,
       "kicker": "Projekte",
       "titel": "Bäder und Küchen.",
-      "text": "Alle Fotos stammen aus unseren eigenen Projekten.",
+      "text": "Fotos aus unseren eigenen Projekten. Die zwei Filme sind Visualisierungen auf Basis dieser Fotos.",
+      "menu": "Ausführung",
       "liste": [
         { "bild": "assets/img/waschtisch-blau-led-v2-900.jpg", "titel": "Waschtisch mit Lichtband", "film": "assets/clips/bad-waschtisch-blau-licht.mp4", "filmHinweis": "Visualisierung auf Basis eigener Fotos", "filmBild": "assets/clips/bad-waschtisch-blau-licht-start.webp" },
         { "bild": "assets/img/dusche-armatur-bronze-v2-900.jpg", "titel": "Duscharmatur in Bronze" },
@@ -533,6 +551,41 @@ window.ADERA_CONTENT = {
       ],
       "berufe": "Sanitärinstallateur/in EFZ\nHeizungsinstallateur/in EFZ\nLüftungsanlagenbauer/in EFZ",
       "schnupper": "Schnupperlehre anfragen"
+    },
+    "fragen": {
+      "aktiv": true,
+      "kicker": "Kurzantworten",
+      "titel": "Häufige Fragen.",
+      "liste": [
+        {
+          "frage": "Wann erreiche ich den Störungsdienst?",
+          "antwort": "Rund um die Uhr, unter 056 402 10 00.",
+          "link": "stoerungsdienst",
+          "linkText": "Was Sie bis dahin selbst tun können"
+        },
+        {
+          "frage": "Bildet Adera Partner Lernende aus?",
+          "antwort": "Ja, wir sind ein Lehrbetrieb. Schnuppern kann man bei uns als Sanitärinstallateur/in EFZ, Heizungsinstallateur/in EFZ oder Lüftungsanlagenbauer/in EFZ.",
+          "link": "#jobs",
+          "linkText": "Lehre und Stellen"
+        },
+        {
+          "frage": "Ist Adera Partner Mitglied bei suissetec?",
+          "antwort": "Ja. suissetec ist der Schweizerisch-Liechtensteinische Gebäudetechnikverband."
+        },
+        {
+          "frage": "Muss ich den Ersatz der Heizung melden?",
+          "antwort": "Ja, im Kanton Aargau seit dem 1. April 2025. Die Meldung mit dem Nachweis EN-103-AG geht vor Baubeginn an die Gemeinde. Die technischen Angaben zur Anlage erhalten Sie von uns.",
+          "link": "#heizungsersatz",
+          "linkText": "Zum Heizungsersatz-Check"
+        },
+        {
+          "frage": "Gibt es Förderbeiträge für eine Wärmepumpe?",
+          "antwort": "Der Kanton Aargau fördert den Ersatz einer Öl-, Gas- oder Elektroheizung durch eine Wärmepumpe; Beträge und Bedingungen stehen im Förderprogramm des Kantons.",
+          "link": "https://www.ag.ch/de/themen/umwelt-natur/energie",
+          "linkText": "Förderprogramm Energie, Kanton Aargau"
+        }
+      ]
     },
     "kontakt": {
       "kicker": "Kontakt",
@@ -1269,6 +1322,95 @@ window.ADERA_CONTENT = {
         "verwandt": [
           "heizung-waermepumpen",
           "lueftung",
+          "sanitaer"
+        ],
+        "knopf": {
+          "text": "Störung melden",
+          "ziel": "#kontakt",
+          "art": "stoerung"
+        }
+      },
+      {
+        "slug": "stoerungsdienst",
+        "typ": "leistung",
+        "aktiv": true,
+        "titel": "Heizung ausgefallen oder Wasserschaden – was tun?",
+        "untertitel": "Was Sie sofort selbst tun können und wie es danach weitergeht.",
+        "kurz": "Störungsdienst rund um die Uhr unter 056 402 10 00. Was Sie bei ausgefallener Heizung oder Wasser im Haus sofort selbst tun können.",
+        "bild": "assets/img/heizraum-v3-900.jpg",
+        "alt": "Heizungsraum mit zwei Speichern, blauem Ausdehnungsgefäss und gedämmten Leitungen",
+        "hinweis": "Foto",
+        "abschnitte": [
+          {
+            "titel": "Die Heizung ist ausgefallen",
+            "text": "Prüfen Sie zuerst, was Sie ohne Werkzeug sehen. Öffnen Sie die Anlage nicht.",
+            "liste": [
+              "Strom: Ist der Schalter der Heizung eingeschaltet? Ist im Sicherungskasten eine Sicherung ausgelöst?",
+              "Druck: Lesen Sie den Wert am Manometer der Heizung ab und notieren Sie ihn.",
+              "Fehlercode: Zeigt die Anlage eine Meldung oder einen Code? Schreiben Sie ihn auf oder fotografieren Sie die Anzeige.",
+              "Quittieren: Eine Störung höchstens einmal zurücksetzen. Kommt sie wieder, nicht immer wieder quittieren, sondern anrufen."
+            ]
+          },
+          {
+            "titel": "Wasser im Haus",
+            "text": "Stoppen Sie zuerst das Wasser. Danach rufen Sie uns an.",
+            "liste": [
+              "Hauptwasserhahn schliessen. Er sitzt meist beim Wasserzähler.",
+              "Strom: Steht Wasser in einem Raum mit Steckdosen oder Geräten, betreten Sie ihn nicht. Schalten Sie die Sicherung für diesen Raum aus, wenn Sie den Sicherungskasten trocken und gefahrlos erreichen.",
+              "Fotos: Fotografieren Sie den Schaden, bevor Sie aufräumen. Die Versicherung braucht die Bilder."
+            ]
+          },
+          {
+            "titel": "Muss die Heizung ersetzt werden?",
+            "text": "Im Kanton Aargau ist der Ersatz eines Wärmeerzeugers seit dem 1. April 2025 meldepflichtig. Die Meldung mit dem Nachweis EN-103-AG geht vor Baubeginn an die Gemeinde. Die technischen Angaben zur Anlage erhalten Sie von uns.",
+            "liste": []
+          }
+        ],
+        "ablauf": [
+          {
+            "titel": "Anrufen",
+            "text": "056 402 10 00, rund um die Uhr."
+          },
+          {
+            "titel": "Am Telefon klären",
+            "text": "Was ist passiert, seit wann, und welche Meldung zeigt die Anlage? Wir sagen Ihnen, was Sie sofort tun können."
+          },
+          {
+            "titel": "Vor Ort beheben oder sichern",
+            "text": "Wir suchen die Ursache und beheben die Störung oder sichern die Anlage, bis das Ersatzteil da ist."
+          }
+        ],
+        "fakten": [
+          {
+            "name": "Störungsdienst",
+            "wert": "rund um die Uhr"
+          },
+          {
+            "name": "Telefon",
+            "wert": "056 402 10 00"
+          },
+          {
+            "name": "Gewerke",
+            "wert": "Heizung, Lüftung, Sanitär"
+          }
+        ],
+        "fragen": [
+          {
+            "frage": "Wann soll ich sofort anrufen?",
+            "antwort": "Wenn Wasser ausläuft oder die Heizung ausgefallen ist. Der Störungsdienst ist rund um die Uhr erreichbar, unter 056 402 10 00."
+          },
+          {
+            "frage": "Was soll ich am Telefon bereithalten?",
+            "antwort": "Was passiert ist und seit wann, die Meldung oder den Fehlercode der Anlage und den Druck am Manometer. Ein Foto hilft uns, das richtige Material mitzunehmen."
+          },
+          {
+            "frage": "Kein Notfall: Kann ich eine Störung auch schriftlich melden?",
+            "antwort": "Ja, mit dem Formular «Störung melden», auf Wunsch mit Fotos. Bei Wasser im Haus oder ohne Heizung rufen Sie bitte an."
+          }
+        ],
+        "verwandt": [
+          "service",
+          "heizung-waermepumpen",
           "sanitaer"
         ],
         "knopf": {

@@ -16,6 +16,8 @@ Die Seiten der fünf Schichten im «Bodenaufbau in 3D» zeigen echte Schnitte st
 5. `python3 -I werkzeuge/schichten/fertig.py <flaechen> website-neu/assets/schichten`: schneidet die Kanten weg, flickt
    Fehler im Bild und schreibt `schnitt-<art>-vorn/links.jpg` sowie die neuen Oberflächen `unterlagsboden-echt-*.jpg` und
    `daemmung-echt-*.jpg`. Die Werte gelten für das Bild vom 26.12.2026; bei einem neuen Bild jede Fläche bei 100 % prüfen.
+   Dazu kommt für das Handy je `schnitt-<art>-vorn/links-400.webp` (400 px breit). Die von Runde 35 sind aus den fertigen
+   JPEG verkleinert (Lanczos, WebP Qualität 80, ohne Metadaten), weil die entzerrten Flächen nicht im Repository liegen.
 
 Oben bleiben die eigenen Fotos von Belag, Bodenheizung und Rohdecke. Die Seiten passen zu den Dicken in `SCHNITT`
 (`site.js`). Werden die Dicken geändert, die Schnitte neu rechnen. Hinweis auf der Seite: «Visualisierung auf Basis
