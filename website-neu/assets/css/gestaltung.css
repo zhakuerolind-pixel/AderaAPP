@@ -26,36 +26,186 @@
    Haustechnik: Tusche statt Grau-Grün, ruhige Flächen wie Beton (weniger blau). Immobilien: seite-immobilien.css. */
 [data-page="haustechnik"] { --ink: #23272a; --text: #23272a; --soft: #eef1f2; }
 
-/* ---------- Schrift ---------- */
+/* ==========================================================================
+   Töne (Runde 36): jeder Abschnitt hat einen Farbton
+   Gesetzt mit data-ton="<name>" an der <section> (oder am Fuss #fuss). Hier stehen die Farben und was ein Ton im
+   Abschnitt umstellt (Grund, Text, Linien, Akzent, Knöpfe). Gemalt wird in feinschliff.css, die weichen Übergänge
+   an den Grenzen rechnet feinschliff.js (Abschnitt «Töne»). Ohne data-ton gilt der Standardton der Firma.
+   Namen je Ton: --ton-<name>-bg, -soft (Fläche im Abschnitt), -fg (Titel und Text), -muted (Nebentext), -line,
+   -line-2, -line-3 (Linien, -line-3 für Feldränder mit 3:1), -akzent (Links, Akzente), -knopf und -knopf-fg.
+   Im Abschnitt selbst gelten dieselben Werte kurz: --ton-bg, --ton-fg, --ton-muted, --ton-line, --ton-akzent …,
+   dazu sind --bg, --soft, --ink, --text, --muted, --line*, --brand-ink und --knopf* umgestellt; Bauteile, die diese
+   Variablen nutzen, passen also von selbst.
+   Kontrast (werkzeuge-frei geprüft, WCAG): fg auf bg mindestens 9.8:1, muted und akzent auf bg und soft mindestens
+   4.6:1, Knopf-Schrift auf Knopf mindestens 5.5:1, line-3 auf bg mindestens 3.4:1.
+   Haustechnik: papier (Standard, Planpapier), beton (Sichtbeton), blaupause (dunkel, Planblau), wasser, waerme.
+   Immobilien: putz (Standard, Kalkputz), stein, eiche, abend (dunkel, Himmel der Abendfotos), anthrazit (dunkel,
+   Fensterrahmen). Dunkel sind blaupause, abend und anthrazit (feinschliff.js setzt dort zusätzlich data-ton-dunkel).
+   ========================================================================== */
+:root {
+  /* Haustechnik */
+  --ton-papier-bg: #f3f5f5; --ton-papier-soft: #e7ebec; --ton-papier-fg: #1b2125; --ton-papier-muted: #535b60;
+  --ton-papier-line: #d6dcdf; --ton-papier-line-2: #b9c2c6; --ton-papier-line-3: #7d878c; --ton-papier-akzent: #00709a;
+  --ton-papier-knopf: #00709a; --ton-papier-knopf-fg: #fff;
+  --ton-beton-bg: #dee0dc; --ton-beton-soft: #d2d5d0; --ton-beton-fg: #1b2125; --ton-beton-muted: #464d51;
+  --ton-beton-line: #c6cac5; --ton-beton-line-2: #aab0ab; --ton-beton-line-3: #6a7275; --ton-beton-akzent: #005d80;
+  --ton-beton-knopf: #005d80; --ton-beton-knopf-fg: #fff;
+  --ton-blaupause-bg: #0c2840; --ton-blaupause-soft: #12324f; --ton-blaupause-fg: #eef6fb; --ton-blaupause-muted: #a6c0d2;
+  --ton-blaupause-line: #26445e; --ton-blaupause-line-2: #3a5b77; --ton-blaupause-line-3: #7f9fb8; --ton-blaupause-akzent: #6ccff7;
+  --ton-blaupause-knopf: #eef6fb; --ton-blaupause-knopf-fg: #0c2840;
+  --ton-wasser-bg: #dbebf2; --ton-wasser-soft: #cde1ea; --ton-wasser-fg: #122330; --ton-wasser-muted: #405565;
+  --ton-wasser-line: #bed4de; --ton-wasser-line-2: #a2bdca; --ton-wasser-line-3: #647e8d; --ton-wasser-akzent: #005d80;
+  --ton-wasser-knopf: #005d80; --ton-wasser-knopf-fg: #fff;
+  --ton-waerme-bg: #f2e2da; --ton-waerme-soft: #e9d5cb; --ton-waerme-fg: #221b19; --ton-waerme-muted: #5a4c47;
+  --ton-waerme-line: #e0c9bf; --ton-waerme-line-2: #ccb0a4; --ton-waerme-line-3: #8a7167; --ton-waerme-akzent: #005d80;
+  --ton-waerme-knopf: #005d80; --ton-waerme-knopf-fg: #fff;
+  /* Immobilien */
+  --ton-putz-bg: #edece8; --ton-putz-soft: #e3e1dc; --ton-putz-fg: #2b3034; --ton-putz-muted: #565b60;
+  --ton-putz-line: #d9d7d1; --ton-putz-line-2: #c2bfb8; --ton-putz-line-3: #787b7e; --ton-putz-akzent: #006890;
+  --ton-putz-knopf: #2b3034; --ton-putz-knopf-fg: #fff;
+  --ton-stein-bg: #deddd7; --ton-stein-soft: #d3d1cb; --ton-stein-fg: #2b3034; --ton-stein-muted: #4a4f54;
+  --ton-stein-line: #c9c7c0; --ton-stein-line-2: #b0ada6; --ton-stein-line-3: #6e7178; --ton-stein-akzent: #005d80;
+  --ton-stein-knopf: #2b3034; --ton-stein-knopf-fg: #fff;
+  --ton-eiche-bg: #e6d9c6; --ton-eiche-soft: #dccdb7; --ton-eiche-fg: #29241f; --ton-eiche-muted: #53493f;
+  --ton-eiche-line: #d2c2ab; --ton-eiche-line-2: #bcab93; --ton-eiche-line-3: #786a59; --ton-eiche-akzent: #005878;
+  --ton-eiche-knopf: #29241f; --ton-eiche-knopf-fg: #fff;
+  --ton-abend-bg: #1b2a40; --ton-abend-soft: #22344d; --ton-abend-fg: #f3f1ec; --ton-abend-muted: #b3bdcb;
+  --ton-abend-line: #314259; --ton-abend-line-2: #485a73; --ton-abend-line-3: #8494aa; --ton-abend-akzent: #f4b972;
+  --ton-abend-knopf: #f4b972; --ton-abend-knopf-fg: #1b2a40;
+  --ton-anthrazit-bg: #2b2f32; --ton-anthrazit-soft: #34393d; --ton-anthrazit-fg: #f1f0ec; --ton-anthrazit-muted: #b4b8bb;
+  --ton-anthrazit-line: #43484c; --ton-anthrazit-line-2: #5a6064; --ton-anthrazit-line-3: #8d9398; --ton-anthrazit-akzent: #8fd3f2;
+  --ton-anthrazit-knopf: #f1f0ec; --ton-anthrazit-knopf-fg: #2b2f32;
+}
+[data-ton="papier"] { --ton-bg: var(--ton-papier-bg); --ton-soft: var(--ton-papier-soft); --ton-fg: var(--ton-papier-fg); --ton-muted: var(--ton-papier-muted);
+  --ton-line: var(--ton-papier-line); --ton-line-2: var(--ton-papier-line-2); --ton-line-3: var(--ton-papier-line-3); --ton-akzent: var(--ton-papier-akzent);
+  --ton-knopf: var(--ton-papier-knopf); --ton-knopf-fg: var(--ton-papier-knopf-fg); }
+[data-ton="beton"] { --ton-bg: var(--ton-beton-bg); --ton-soft: var(--ton-beton-soft); --ton-fg: var(--ton-beton-fg); --ton-muted: var(--ton-beton-muted);
+  --ton-line: var(--ton-beton-line); --ton-line-2: var(--ton-beton-line-2); --ton-line-3: var(--ton-beton-line-3); --ton-akzent: var(--ton-beton-akzent);
+  --ton-knopf: var(--ton-beton-knopf); --ton-knopf-fg: var(--ton-beton-knopf-fg); }
+[data-ton="blaupause"] { --ton-bg: var(--ton-blaupause-bg); --ton-soft: var(--ton-blaupause-soft); --ton-fg: var(--ton-blaupause-fg); --ton-muted: var(--ton-blaupause-muted);
+  --ton-line: var(--ton-blaupause-line); --ton-line-2: var(--ton-blaupause-line-2); --ton-line-3: var(--ton-blaupause-line-3); --ton-akzent: var(--ton-blaupause-akzent);
+  --ton-knopf: var(--ton-blaupause-knopf); --ton-knopf-fg: var(--ton-blaupause-knopf-fg); --ton-tint: #14385a; --ton-tint-2: #1b4770; }
+[data-ton="wasser"] { --ton-bg: var(--ton-wasser-bg); --ton-soft: var(--ton-wasser-soft); --ton-fg: var(--ton-wasser-fg); --ton-muted: var(--ton-wasser-muted);
+  --ton-line: var(--ton-wasser-line); --ton-line-2: var(--ton-wasser-line-2); --ton-line-3: var(--ton-wasser-line-3); --ton-akzent: var(--ton-wasser-akzent);
+  --ton-knopf: var(--ton-wasser-knopf); --ton-knopf-fg: var(--ton-wasser-knopf-fg); }
+[data-ton="waerme"] { --ton-bg: var(--ton-waerme-bg); --ton-soft: var(--ton-waerme-soft); --ton-fg: var(--ton-waerme-fg); --ton-muted: var(--ton-waerme-muted);
+  --ton-line: var(--ton-waerme-line); --ton-line-2: var(--ton-waerme-line-2); --ton-line-3: var(--ton-waerme-line-3); --ton-akzent: var(--ton-waerme-akzent);
+  --ton-knopf: var(--ton-waerme-knopf); --ton-knopf-fg: var(--ton-waerme-knopf-fg); }
+[data-ton="putz"] { --ton-bg: var(--ton-putz-bg); --ton-soft: var(--ton-putz-soft); --ton-fg: var(--ton-putz-fg); --ton-muted: var(--ton-putz-muted);
+  --ton-line: var(--ton-putz-line); --ton-line-2: var(--ton-putz-line-2); --ton-line-3: var(--ton-putz-line-3); --ton-akzent: var(--ton-putz-akzent);
+  --ton-knopf: var(--ton-putz-knopf); --ton-knopf-fg: var(--ton-putz-knopf-fg); }
+[data-ton="stein"] { --ton-bg: var(--ton-stein-bg); --ton-soft: var(--ton-stein-soft); --ton-fg: var(--ton-stein-fg); --ton-muted: var(--ton-stein-muted);
+  --ton-line: var(--ton-stein-line); --ton-line-2: var(--ton-stein-line-2); --ton-line-3: var(--ton-stein-line-3); --ton-akzent: var(--ton-stein-akzent);
+  --ton-knopf: var(--ton-stein-knopf); --ton-knopf-fg: var(--ton-stein-knopf-fg); }
+[data-ton="eiche"] { --ton-bg: var(--ton-eiche-bg); --ton-soft: var(--ton-eiche-soft); --ton-fg: var(--ton-eiche-fg); --ton-muted: var(--ton-eiche-muted);
+  --ton-line: var(--ton-eiche-line); --ton-line-2: var(--ton-eiche-line-2); --ton-line-3: var(--ton-eiche-line-3); --ton-akzent: var(--ton-eiche-akzent);
+  --ton-knopf: var(--ton-eiche-knopf); --ton-knopf-fg: var(--ton-eiche-knopf-fg); }
+[data-ton="abend"] { --ton-bg: var(--ton-abend-bg); --ton-soft: var(--ton-abend-soft); --ton-fg: var(--ton-abend-fg); --ton-muted: var(--ton-abend-muted);
+  --ton-line: var(--ton-abend-line); --ton-line-2: var(--ton-abend-line-2); --ton-line-3: var(--ton-abend-line-3); --ton-akzent: var(--ton-abend-akzent);
+  --ton-knopf: var(--ton-abend-knopf); --ton-knopf-fg: var(--ton-abend-knopf-fg); --ton-tint: #26395a; --ton-tint-2: #2f4569; }
+[data-ton="anthrazit"] { --ton-bg: var(--ton-anthrazit-bg); --ton-soft: var(--ton-anthrazit-soft); --ton-fg: var(--ton-anthrazit-fg); --ton-muted: var(--ton-anthrazit-muted);
+  --ton-line: var(--ton-anthrazit-line); --ton-line-2: var(--ton-anthrazit-line-2); --ton-line-3: var(--ton-anthrazit-line-3); --ton-akzent: var(--ton-anthrazit-akzent);
+  --ton-knopf: var(--ton-anthrazit-knopf); --ton-knopf-fg: var(--ton-anthrazit-knopf-fg); --ton-tint: #363c41; --ton-tint-2: #41484e; }
+/* Was ein Ton im Abschnitt umstellt (gilt für alle Töne). Helle Flächen in Markenblau (--brand-tint: Kästen, Symbole,
+   Etiketten) gehen in hellen Tönen in die dunklere Stufe des Tons über (Ton in Ton), in dunklen Tönen in ein dunkles Blau. */
+[data-ton] {
+  --bg: var(--ton-bg); --soft: var(--ton-soft); --ink: var(--ton-fg); --text: var(--ton-fg); --muted: var(--ton-muted);
+  --line: var(--ton-line); --line-2: var(--ton-line-2); --line-3: var(--ton-line-3);
+  --brand-ink: var(--ton-akzent); --knopf: var(--ton-knopf); --knopf-fg: var(--ton-knopf-fg);
+  --brand-tint: var(--ton-tint, var(--ton-soft)); --brand-tint-2: var(--ton-tint-2, var(--ton-line));
+  color: var(--text);
+}
+:is([data-ton="blaupause"], [data-ton="abend"], [data-ton="anthrazit"]) { color-scheme: dark; --shadow: 0 18px 44px rgba(0, 0, 0, .34); --shadow-s: 0 4px 18px rgba(0, 0, 0, .24); }
+/* Seitengrund und Standardton der Firma (auch Kopf, Fenster zwischen Abschnitten, Handy-Menü). Helle Flächen in einem
+   dunklen Ton (Hinweise, weisse Knöpfe, Bühnen mit eigenem Weiss) bekommen von feinschliff.js die Klasse ton-hell und
+   damit wieder die dunkle Schrift des Standardtons. */
+[data-page="haustechnik"], html[data-firma="haustechnik"] body {
+  --bg: var(--ton-papier-bg); --firma-ton: var(--ton-papier-bg);
+  --ton-hell-fg: var(--ton-papier-fg); --ton-hell-muted: var(--ton-papier-muted); --ton-hell-line: var(--ton-papier-line);
+  --ton-hell-line-2: var(--ton-papier-line-2); --ton-hell-line-3: var(--ton-papier-line-3); --ton-hell-akzent: var(--ton-papier-akzent);
+  --ton-hell-knopf: var(--ton-papier-knopf); --ton-hell-knopf-fg: var(--ton-papier-knopf-fg);
+}
+[data-page="immobilien"], html[data-firma="immobilien"] body {
+  --bg: var(--ton-putz-bg); --firma-ton: var(--ton-putz-bg);
+  --ton-hell-fg: var(--ton-putz-fg); --ton-hell-muted: var(--ton-putz-muted); --ton-hell-line: var(--ton-putz-line);
+  --ton-hell-line-2: var(--ton-putz-line-2); --ton-hell-line-3: var(--ton-putz-line-3); --ton-hell-akzent: var(--ton-putz-akzent);
+  --ton-hell-knopf: var(--ton-putz-knopf); --ton-hell-knopf-fg: var(--ton-putz-knopf-fg);
+  --knopf: var(--ton-putz-knopf); --knopf-fg: var(--ton-putz-knopf-fg);
+}
+/* Impressum und Datenschutz (laden die Stildatei der Firma nicht): dieselben Flächen wie auf der Seite der Firma,
+   ohne Firma (neutrale Adresse) wie die Startseite */
+html[data-firma="haustechnik"] body:is([data-page="impressum"], [data-page="datenschutz"]) { --soft: #eef1f2; }
+html[data-firma="immobilien"] body:is([data-page="impressum"], [data-page="datenschutz"]) { --soft: #eeedea; }
+html:not([data-firma]) body:is([data-page="impressum"], [data-page="datenschutz"]) { --bg: #eff1f0; --soft: #e6e9e8; }
+.ton-hell { --ink: var(--ton-hell-fg, #1b2125); --text: var(--ton-hell-fg, #1b2125); --muted: var(--ton-hell-muted, #535b60);
+  --line: var(--ton-hell-line, #d6dcdf); --line-2: var(--ton-hell-line-2, #b9c2c6); --line-3: var(--ton-hell-line-3, #7d878c);
+  --brand-ink: var(--ton-hell-akzent, #00709a); --knopf: var(--ton-hell-knopf, #00709a); --knopf-fg: var(--ton-hell-knopf-fg, #fff);
+  --brand-tint: #e8f6fb; --brand-tint-2: #d2eef8; color-scheme: light; }
+:where(.ton-hell) { color: var(--text); }
+
+/* ==========================================================================
+   Schrift (Runde 36): Titel als Bild
+   Haustechnik breit und kräftig wie eine grosse Planbeschriftung (font-stretch 110 % am Handy, 118 bis 122 % am PC).
+   Immobilien normale Breite, ruhig, sehr gross und fein (Gewicht 300 bis 360). Die Grössen stehen in Variablen,
+   die Firmenseiten nutzen sie für ihre eigenen Titel: --t-h1, --t-h2, --t-h3, --t-lead, --t-zahl, dazu Breite,
+   Gewicht, Laufweite und Zeilenhöhe der Titel (--t-breite, --t-gewicht, --t-spur, --t-zeile) und der Zahlen.
+   ========================================================================== */
+:root {
+  --t-h1: clamp(42px, 7.8vw, 128px); --t-h2: clamp(36px, 6vw, 104px); --t-h3: clamp(21px, 1.8vw, 27px);
+  --t-lead: clamp(18px, 1.35vw, 21px); --t-zahl: clamp(64px, 13vw, 210px);
+  --t-breite: 100%; --t-gewicht: 600; --t-spur: -.045em; --t-zeile: .96;
+  --t-h3-breite: 100%; --t-h3-gewicht: 600; --t-kicker-breite: 100%; --t-kicker-gewicht: 500;
+  --t-zahl-breite: 100%; --t-zahl-gewicht: 700;
+}
+[data-page="haustechnik"], html[data-firma="haustechnik"] {
+  --t-h1: clamp(40px, 7.6vw, 136px); --t-h2: clamp(34px, 6.1vw, 108px);
+  --t-breite: 110%; --t-gewicht: 720; --t-spur: -.03em; --t-zeile: .92;
+  --t-h3-breite: 106%; --t-h3-gewicht: 660; --t-kicker-breite: 112%; --t-kicker-gewicht: 600;
+  --t-zahl-breite: 112%; --t-zahl-gewicht: 780;
+}
+@media (min-width: 900px) { [data-page="haustechnik"], html[data-firma="haustechnik"] { --t-breite: 118%; --t-h3-breite: 110%; --t-zahl-breite: 125%; } }
+@media (min-width: 1400px) { [data-page="haustechnik"], html[data-firma="haustechnik"] { --t-breite: 122%; } }
+[data-page="immobilien"], html[data-firma="immobilien"] {
+  --t-h1: clamp(46px, 8.8vw, 160px); --t-h2: clamp(38px, 6.6vw, 120px); --t-lead: clamp(18px, 1.4vw, 22px);
+  --t-breite: 100%; --t-gewicht: 330; --t-spur: -.05em; --t-zeile: .95;
+  --t-h3-breite: 100%; --t-h3-gewicht: 520; --t-kicker-breite: 100%; --t-kicker-gewicht: 500;
+  --t-zahl-breite: 100%; --t-zahl-gewicht: 300;
+}
 body { font-size: 17px; letter-spacing: -.006em; font-feature-settings: "liga", "calt"; text-rendering: optimizeLegibility; }
-h1, h2, h3, h4 { font-weight: 600; }
-h1 { font-size: clamp(44px, 7.8vw, 124px); letter-spacing: -.045em; line-height: .98; }
-h2 { font-size: clamp(36px, 5.3vw, 88px); letter-spacing: -.04em; line-height: 1; }
-h3 { font-size: clamp(22px, 1.95vw, 28px); letter-spacing: -.02em; }
+h1, h2 { font-stretch: var(--t-breite); font-weight: var(--t-gewicht); letter-spacing: var(--t-spur); line-height: var(--t-zeile); }
+h3, h4 { font-stretch: var(--t-h3-breite); font-weight: var(--t-h3-gewicht); }
+h1 { font-size: var(--t-h1); }
+h2 { font-size: var(--t-h2); }
+h3 { font-size: var(--t-h3); letter-spacing: -.02em; line-height: 1.14; }
 h1, h2, h3 { text-wrap: balance; }
 .zahl, .zahlen, td, .tabular { font-variant-numeric: tabular-nums; }
-.lead { font-size: clamp(18px, 1.35vw, 21px); line-height: 1.5; letter-spacing: -.012em; }
+.lead { font-size: var(--t-lead); line-height: 1.5; letter-spacing: -.012em; max-width: 56ch; }
 p, li, figcaption { text-wrap: pretty; }
 b, strong { font-weight: 600; }
+[data-page="immobilien"] :is(b, strong) { font-weight: 560; }
 
 /* Kicker (Runde 34): ein ruhiger Begriff über dem Titel, in normaler Schreibweise, ohne Nummer und ohne Linie.
-   Nummern gibt es nur noch dort, wo der Inhalt eine Abfolge ist (Rohbau, Bauablauf, Schritte, Stufen). */
-.kicker { gap: 10px; margin-bottom: 18px; font: 500 15px/1.35 var(--font); letter-spacing: -.005em; text-transform: none; color: var(--muted); }
+   Nummern gibt es nur noch dort, wo der Inhalt eine Abfolge ist (Rohbau, Bauablauf, Schritte, Stufen).
+   Runde 36: Haustechnik breit wie die Beschriftung im Plankopf, Immobilien ruhig. */
+.kicker { gap: 10px; margin-bottom: 18px; font: var(--t-kicker-gewicht) 15px/1.35 var(--font); font-stretch: var(--t-kicker-breite); letter-spacing: -.005em; text-transform: none; color: var(--muted); }
 .kicker::before { content: none; }
 .band__box .kicker:has(.pulse)::before { display: none; }
 
-/* Knöpfe: ruhig. Pfeile (icon('arrow') → .i-arrow) gibt es nur noch bei «Weiter» in einer Abfolge; Links sind
-   unterstrichen statt mit Pfeil. */
+/* Knöpfe (Runde 36): Farbe aus --knopf und --knopf-fg (site.css), im Ton des Abschnitts. Beim Darüberfahren füllt
+   sich der Knopf von links (Haustechnik, seite-haustechnik.css) oder wird dunkler; beim Drücken gibt er nach.
+   Pfeile (icon('arrow') → .i-arrow) gibt es nur noch bei «Weiter» in einer Abfolge; Links sind unterstrichen. */
 .btn { min-height: 52px; padding: 0 26px; font: 600 16px/1.15 var(--font); letter-spacing: -.01em; }
+[data-page="haustechnik"] .btn { font-stretch: 108%; letter-spacing: 0; }
 .btn .i { transition: transform .35s var(--ease-aus); }
 .btn:hover .i:last-child { transform: translateX(3px); }
 .i-arrow { display: none; }
 :is(.db__weiter, [data-hc-weiter]) .i-arrow { display: inline-block; }
-.arrow-link { font-weight: 600; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: .26em; }
-.arrow-link:hover { text-decoration-thickness: 2px; }
+.arrow-link { font-weight: 600; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: .26em; transition: text-underline-offset .3s var(--ease-aus), text-decoration-color .3s; }
+.arrow-link:hover { text-decoration-thickness: 2px; text-underline-offset: .34em; }
 
 /* ---------- Kopf ---------- */
 .nav a { font-weight: 500; letter-spacing: -.01em; }
+[data-page="haustechnik"] .nav a { font-stretch: 106%; letter-spacing: 0; }
 .hdr__call { font-weight: 600; letter-spacing: -.005em; }
 .mnav a:not(.btn) { font-weight: 600; letter-spacing: -.02em; font-size: 24px; }
 
@@ -549,7 +699,7 @@ b, strong { font-weight: 600; }
 .hs__item { border-radius: var(--radius); }
 /* Verlauf unter der Bildzeile: weich auslaufend (ease-in-out), damit auf hellen Wänden keine Kante entsteht */
 .hs__item::after { content: ""; position: absolute; z-index: 1; left: 0; right: 0; bottom: 0; height: 58%; background: linear-gradient(rgba(10, 16, 20, 0) 0%, rgba(10, 16, 20, 0.008) 8.1%, rgba(10, 16, 20, 0.03) 15.5%, rgba(10, 16, 20, 0.064) 22.5%, rgba(10, 16, 20, 0.108) 29%, rgba(10, 16, 20, 0.161) 35.3%, rgba(10, 16, 20, 0.218) 41.2%, rgba(10, 16, 20, 0.279) 47.1%, rgba(10, 16, 20, 0.341) 52.9%, rgba(10, 16, 20, 0.402) 58.8%, rgba(10, 16, 20, 0.459) 64.7%, rgba(10, 16, 20, 0.511) 71%, rgba(10, 16, 20, 0.556) 77.5%, rgba(10, 16, 20, 0.59) 84.5%, rgba(10, 16, 20, 0.612) 91.9%, rgba(10, 16, 20, 0.62) 100%); pointer-events: none; }
-.hs__cap { z-index: 2; left: 18px; right: 18px; bottom: 16px; padding: 0; border-radius: 0; background: none; box-shadow: none; color: #fff; font: 500 12px/1.45 var(--mono); letter-spacing: .07em; text-transform: uppercase; }
+.hs__cap { z-index: 2; left: 18px; right: 18px; bottom: 16px; padding: 0; border-radius: 0; background: none; box-shadow: none; color: #fff; font: 500 13.5px/1.4 var(--font); letter-spacing: 0; text-transform: none; }   /* Runde 36: Mono nur für Planangaben */
 .hs__item .hero__tag { z-index: 3; }
 .hs.is-pinned .hs__item { height: min(60vh, 660px); }
 .hs__bar { height: 1px; }
@@ -562,7 +712,7 @@ b, strong { font-weight: 600; }
 .hs__nr { display: flex; align-items: center; gap: 12px; font: 600 12.5px/1 var(--mono); letter-spacing: .06em; color: var(--brand-ink); }
 .hs__nr::after { content: ""; flex: 1; height: 1px; background: var(--line); }
 .hs__kapitel h3 { margin: auto 0 18px; font-size: clamp(28px, 2.6vw, 42px); letter-spacing: -.045em; line-height: 1; -webkit-hyphens: none; hyphens: none; overflow-wrap: normal; }
-.hs__fakten { margin: 0; padding: 0; list-style: none; border-top: 1px solid var(--ink); font: 500 12px/1.4 var(--mono); letter-spacing: .07em; text-transform: uppercase; color: var(--muted); }
+.hs__fakten { margin: 0; padding: 0; list-style: none; border-top: 1px solid var(--ink); font: 500 13.5px/1.4 var(--font); letter-spacing: 0; text-transform: none; color: var(--muted); }
 .hs__fakten li { padding: 9px 0; border-bottom: 1px solid var(--line); }
 .hs__fakten li:first-child { color: var(--ink); }
 @media (max-width: 700px) {
@@ -614,13 +764,60 @@ b, strong { font-weight: 600; }
 .check label { font-size: 15px; }
 .contact__list a, .contact__list div { font-weight: 600; }
 
-/* ---------- Fuss: grosses ADERA-Zeichen über die ganze Breite ---------- */
+/* ---------- Fuss ----------
+   Runde 36: statt des hell umgefärbten ADERA-Zeichens steht am Ende die Telefonnummer über die ganze Breite
+   (feinschliff.css «Fuss», site.js ftrMarke). Titel der Spalten ruhig, Links unterstrichen beim Darüberfahren. */
 .ftr { background: var(--soft); border-top: 1px solid var(--line); padding-bottom: 0; }
-.ftr__bottom { padding-bottom: 8px; }
-.ftr__marke { overflow: hidden; padding: clamp(28px, 4vw, 64px) var(--rand) 0; }
-.ftr__mark { display: block; width: 100%; height: auto; margin-bottom: -.6%; color: #e3e9ed; }
-.ftr__mark .m-icon { fill: #d3e9f3; }
+.ftr .ftr__titel { font-stretch: var(--t-kicker-breite); font-weight: var(--t-kicker-gewicht); color: var(--muted); }
+.ftr__bottom { padding-bottom: 8px; font-size: 13.5px; }
+[data-page="haustechnik"] .ftr__bottom { font-stretch: 106%; }
 
-/* Startseite */
+/* ==========================================================================
+   Startseite (Runde 36): zwei Firmen, zwei Schriften
+   Oben der Titel, kleiner als bisher, darunter die zwei Türen über den Rest des ersten Bildschirms. Jede Tür in der
+   Schrift ihrer Firma: Haustechnik breit und kräftig, Immobilien fein und gross. Mit der Maus wird die Tür unter dem
+   Zeiger breiter (nicht bei «Bewegung reduzieren»). Am Handy untereinander, das Foto oben, der Text darunter.
+   ========================================================================== */
+[data-page="start"] { --bg: #eff1f0; --soft: #e6e9e8; }
+[data-page="start"] .hdr { --hdr-bg: rgba(239, 241, 240, .9); }
+.intro__grid { align-items: end; }
+.intro h1 { font-size: clamp(36px, min(4.9vw, 7vh), 80px); font-weight: 600; letter-spacing: -.05em; line-height: .96; max-width: 16ch; }
+.intro .lead { max-width: 42ch; }
+.intro__tel .i { background: var(--ink); }
 .door__body h2 { font-weight: 600; letter-spacing: -.04em; }
 .door { border-radius: var(--radius-l); }
+.door__body .kicker { font-size: 14px; }
+.door[data-firma="haustechnik"] .door__body h2 { font-stretch: 116%; font-weight: 740; letter-spacing: -.03em; line-height: .9; }
+.door[data-firma="haustechnik"] .door__body .kicker { font-stretch: 112%; font-weight: 600; }
+.door[data-firma="immobilien"] .door__body h2 { font-stretch: 100%; font-weight: 320; letter-spacing: -.055em; line-height: .92; }
+.door__go { gap: 14px; text-decoration: underline; text-decoration-color: transparent; text-underline-offset: .3em; transition: text-decoration-color .3s; }
+.door:hover .door__go { text-decoration-color: currentColor; }
+@media (min-width: 901px) {
+  .intro { padding: clamp(24px, 2.6vw, 44px) 0 clamp(18px, 2vw, 28px); }
+  .split { gap: 16px; max-width: none; padding: 0 var(--gutter); }
+  /* die Türen füllen den Rest des ersten Bildschirms */
+  .door--foto { min-height: clamp(420px, calc(100svh - var(--header-h) - 330px), 820px); border-radius: 4px; }
+  .door--foto .door__body { padding: 0 clamp(26px, 3vw, 48px) clamp(26px, 2.8vw, 44px); }
+  .door[data-firma="haustechnik"] .door__body h2 { font-size: clamp(52px, 6.4vw, 124px); }
+  .door[data-firma="immobilien"] .door__body h2 { font-size: clamp(58px, 7.4vw, 140px); }
+  .door--foto .door__body p { max-width: 38ch; }
+  /* Tür unter der Maus wird breiter */
+  @media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+    .door { transition: flex-grow .9s var(--ease-aus), box-shadow .3s var(--ease); }
+    .split:hover .door:hover { flex-grow: 1.34; }
+  }
+}
+@media (max-width: 900px) {
+  .door { border-radius: 4px; }
+  .door[data-firma="haustechnik"] .door__body h2 { font-size: clamp(40px, 11vw, 64px); }
+  .door[data-firma="immobilien"] .door__body h2 { font-size: clamp(44px, 12.4vw, 72px); }
+  .door[data-firma="haustechnik"] { background: var(--ton-papier-soft); }
+  .door[data-firma="immobilien"] { background: var(--ton-putz-soft); }
+}
+/* Kontakt der zwei Firmen: zwei Spalten mit Linie statt Karten */
+.twin { gap: 0 clamp(28px, 5vw, 80px); }
+.twin__card { padding: 26px 0 0; border: 0; border-top: 2px solid var(--ink); border-radius: 0; background: none; }
+.twin__card h3 { font-size: clamp(22px, 2vw, 30px); }
+.twin__card:first-child h3 { font-stretch: 112%; font-weight: 700; letter-spacing: -.02em; }
+.twin__card:last-child h3 { font-weight: 400; letter-spacing: -.035em; }
+@media (max-width: 860px) { .twin { gap: 44px; } }

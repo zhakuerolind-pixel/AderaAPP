@@ -120,4 +120,158 @@ html.fs-zeiger [data-page="immobilien"] :is(.hs__item, .bauschritt__zoom)::befor
    Bodenaufbau als Liste: Beschreibungen, die umbrechen, in der eigenen Zeilenhöhe (sonst gilt die des Absatzes, 27 px). */
 .sch--stapel .sch__marke > span { line-height: 18px; }
 
-@media print { .fz, .fs-fort { display: none !important; } }
+/* ==========================================================================
+   8. Töne (Runde 36): jeder Abschnitt in seinem Farbton
+   Farben und was ein Ton umstellt: gestaltung.css «Töne». Gemalt wird auf der Seitenfläche: feinschliff.js legt einen
+   Verlauf über das ganze Dokument an <body> (unter allem), jeder Abschnitt an seiner Stelle in seinem Ton, an den
+   Grenzen die Übergänge. Dann (html.fs-flaeche) sind die Abschnitte selbst durchsichtig; ihre Hintergrundbilder
+   bleiben. Vorher und mit der Bühne über die ganze Seite (.seite-ganz) malt jeder Abschnitt seinen Ton selbst.
+   Eigene Flächen in einem Abschnitt (Bühnen, Kästen) machen die Seiten durchsichtig oder setzen sie auf var(--bg).
+   Bewegung gibt es keine: die Farbe fliesst, weil der Übergang beim Scrollen durch das Bild läuft.
+   ========================================================================== */
+:is(#inhalt > [data-ton], #fuss[data-ton]) { background-color: var(--ton-bg); }
+:where(html.fs-flaeche:not(.seite-ganz)) :is(#inhalt > [data-ton], #fuss[data-ton]) { background-color: transparent; }
+:where(html.seite-ganz) :is(#inhalt > [data-ton], #fuss[data-ton]):is([style*="--n-o"], [style*="--n-u"]) { background-image: var(--n-o, none), var(--n-u, none); }
+/* Zwei weisse Abschnitte teilen sich in site.css einen Abstand. Wechselt der Ton, braucht jeder seinen eigenen. */
+.sec:not(.sec--soft) + .sec:not(.sec--soft)[data-ton-wechsel]:not([style*="margin-top"]):not(.is-pinned) { padding-top: var(--section); }
+
+/* Dunkle Töne: Felder, Auswahl, Fokus. Text, Linien, Links und Knöpfe stellt der Ton selbst um (Variablen). */
+:is([data-ton="blaupause"], [data-ton="abend"], [data-ton="anthrazit"]) :is(.field input, .field select, .field textarea):not(.ton-hell *) {
+  background: rgba(255, 255, 255, .06); color: var(--ton-fg); border-color: var(--ton-line-3); }
+:is([data-ton="blaupause"], [data-ton="abend"], [data-ton="anthrazit"]) :is(.field input, .field textarea)::placeholder { color: var(--ton-muted); opacity: 1; }
+:is([data-ton="blaupause"], [data-ton="abend"], [data-ton="anthrazit"]) ::selection { background: var(--ton-line-2); color: var(--ton-fg); }
+:is([data-ton="blaupause"], [data-ton="abend"], [data-ton="anthrazit"]) :focus-visible { outline-color: var(--ton-akzent); }
+:is([data-ton="blaupause"], [data-ton="abend"], [data-ton="anthrazit"]) .ton-hell :focus-visible { outline-color: var(--ton-hell-akzent, #00709a); }
+
+/* ==========================================================================
+   9. Kopf (Runde 36)
+   Glas im hellen Ton des Abschnitts darunter (feinschliff.js setzt --hdr-bg), sonst im Standardton der Firma.
+   Fährt beim Scrollen nach unten weg und kommt beim Scrollen nach oben zurück (site.js initHeader), die feine
+   Fortschrittslinie bleibt am oberen Rand.
+   ========================================================================== */
+[data-page="haustechnik"] .hdr { --hdr-bg: rgba(243, 245, 245, .9); }
+[data-page="immobilien"] .hdr { --hdr-bg: rgba(237, 236, 232, .9); }
+.hdr.is-scrolled { box-shadow: 0 1px 0 rgba(20, 30, 38, .06), 0 10px 30px -12px rgba(20, 30, 38, .14); }
+.nav-open .hdr { --hdr-bg: var(--firma-ton, #fff); }
+/* Menüpunkte: der Strich zieht von links, beim aktuellen Abschnitt bleibt er stehen */
+.nav a::after { height: 1.5px; bottom: 9px; transition: transform .45s var(--ease-aus); }
+[data-page="haustechnik"] .nav a::after { height: 2px; background: linear-gradient(90deg, var(--brand), var(--brand) 70%, var(--warm)); }
+.burger { transition: background-color .25s, border-color .25s, scale .18s var(--ease-aus); }
+.burger:hover { background: rgba(0, 0, 0, .04); border-color: var(--line-3); }
+@media (hover: hover) and (pointer: fine) { .burger:active, .hdr__call:active { scale: .94; } }
+@media (prefers-reduced-motion: reduce) { .burger:active, .hdr__call:active { scale: none; } }
+
+/* ---------- Handy-Menü (Runde 36): Haustechnik faltet sich wie ein Planblatt von oben auf, Immobilien geht von
+   der Mitte aus auf wie ein Fenster. Bei «Bewegung reduzieren» nur ein- und ausblenden (site.css). ---------- */
+@media (prefers-reduced-motion: no-preference) {
+  html.fs .mnav { opacity: 1; transform: none; transition: clip-path .45s var(--ease-wisch), visibility 0s linear .45s; }
+  html.fs .mnav.is-open { transition: clip-path .62s var(--ease-wisch), visibility 0s; }
+  html.fs [data-page="haustechnik"] .mnav { clip-path: inset(0 0 100% 0); }
+  html.fs [data-page="immobilien"] .mnav { clip-path: inset(0 50% 0 50%); }
+  html.fs [data-page] .mnav.is-open { clip-path: inset(0 0 0 0); }
+  /* Haustechnik: eine Leitung läuft beim Öffnen an der Kante mit nach unten */
+  html.fs [data-page="haustechnik"] .mnav::after { content: ""; position: fixed; left: 0; right: 0; top: var(--header-h); z-index: 1; height: 2px; pointer-events: none;
+    background: linear-gradient(90deg, var(--brand), var(--brand) 70%, var(--warm)); opacity: 0; }
+  html.fs [data-page="haustechnik"] .mnav.is-open::after { animation: fs-menu-linie .62s var(--ease-wisch) both; }
+}
+@keyframes fs-menu-linie { 0% { opacity: 1; transform: translateY(0); } 85% { opacity: 1; } 100% { opacity: 0; transform: translateY(calc(100vh - var(--header-h))); } }
+
+/* ==========================================================================
+   10. Intro (Runde 36, feinschliff.js «Intro»): einmal pro Sitzung, 1.2 s
+   ========================================================================== */
+.fs-intro { position: fixed; inset: 0; z-index: 2147483000; pointer-events: none; contain: strict; }
+.fs-intro i, .fs-intro b { position: absolute; display: block; }
+/* Haustechnik: Blatt im Papierton, Rahmen, Zonen, Plankopf mit dem Logo */
+.fs-intro--plan { background: var(--ton-papier-bg); }
+.fs-intro__blatt { position: absolute; }
+.fs-intro__l { background: var(--ton-papier-fg); }
+.fs-intro__l--o { left: 0; top: 0; width: 100%; height: 1px; transform-origin: 0 0; }
+.fs-intro__l--li { left: 0; top: 0; width: 1px; height: 100%; transform-origin: 0 0; }
+.fs-intro__l--u { right: 0; bottom: 0; width: 100%; height: 1px; transform-origin: 100% 0; }
+.fs-intro__l--r { right: 0; bottom: 0; width: 1px; height: 100%; transform-origin: 0 100%; }
+.fs-intro__zonen { position: absolute; display: flex; font: 500 10px/1 var(--mono); letter-spacing: .1em; color: var(--ton-papier-muted); }
+.fs-intro__zonen span { flex: 1; display: flex; align-items: center; justify-content: center; }
+.fs-intro__zonen--o { left: 0; right: 0; top: 0; height: 18px; box-shadow: inset 0 -1px 0 var(--ton-papier-line-2); }
+.fs-intro__zonen--o span + span { box-shadow: inset 1px 0 0 var(--ton-papier-line-2); }
+.fs-intro__zonen--l { top: 18px; bottom: 0; left: 0; width: 18px; flex-direction: column; box-shadow: inset -1px 0 0 var(--ton-papier-line-2); }
+.fs-intro__zonen--l span + span { box-shadow: inset 0 1px 0 var(--ton-papier-line-2); }
+.fs-intro__kopf { position: absolute; right: 0; bottom: 0; display: flex; align-items: center; gap: 18px; padding: 14px 18px; background: var(--ton-papier-bg);
+  box-shadow: inset 0 0 0 1px var(--ton-papier-fg); }
+.fs-intro__kopf img { width: auto; height: 38px; }
+.fs-intro__zeile { display: flex; flex-direction: column; gap: 4px; padding-left: 18px; box-shadow: inset 1px 0 0 var(--ton-papier-line-2);
+  font: 500 11px/1.2 var(--mono); letter-spacing: .06em; color: var(--ton-papier-muted); white-space: nowrap; }
+.fs-intro__zeile b { position: static; font: 600 12px/1.2 var(--mono); letter-spacing: .04em; color: var(--ton-papier-fg); }
+.fs-intro--plan .fs-intro__l { transform: scale(0); }
+.fs-intro--plan.is-los .fs-intro__l { transform: none; transition: transform .46s var(--ease-wisch) .04s; }
+.fs-intro--plan .fs-intro__zonen span { opacity: 0; translate: 0 3px; }
+.fs-intro--plan.is-los .fs-intro__zonen span { opacity: 1; translate: none; transition: opacity .22s ease, translate .3s var(--ease-aus); transition-delay: calc(.26s + var(--i) * 26ms); }
+.fs-intro--plan .fs-intro__zonen--o, .fs-intro--plan .fs-intro__zonen--l { opacity: 0; }
+.fs-intro--plan.is-los .fs-intro__zonen--o, .fs-intro--plan.is-los .fs-intro__zonen--l { opacity: 1; transition: opacity .2s ease .22s; }
+.fs-intro--plan .fs-intro__kopf { clip-path: inset(0 0 0 100%); }
+.fs-intro--plan.is-los .fs-intro__kopf { clip-path: inset(0 0 0 0); transition: clip-path .42s var(--ease-wisch) .4s; }
+.fs-intro--plan .fs-intro__kopf img, .fs-intro--plan .fs-intro__zeile { opacity: 0; translate: 10px 0; }
+.fs-intro--plan.is-los .fs-intro__kopf img, .fs-intro--plan.is-los .fs-intro__zeile { opacity: 1; translate: none; transition: opacity .3s ease .62s, translate .5s var(--ease-aus) .62s; }
+.fs-intro--plan.is-los { opacity: 0; transition: opacity .3s ease .9s; }
+@media (max-width: 760px) {
+  .fs-intro__kopf { left: 0; right: 0 !important; justify-content: space-between; }
+  .fs-intro__kopf img { height: 30px; }
+}
+/* Immobilien: Wand im Putzton mit einem Fenster (Rahmen anthrazit wie die Fensterrahmen der Häuser). Die zwei
+   Flügel gehen nach innen auf, dann wird die Öffnung grösser als der Bildschirm, als ginge man durchs Fenster.
+   Wand und Rahmen sind Flächen über den ganzen Bildschirm mit einem Loch (clip-path, evenodd): keine grossen Ebenen. */
+.fs-intro--fenster { --fw: min(40vw, 500px); --fh: min(62vh, 620px); --r: 8px; --rahmen: #2b2f32; perspective: 1400px; }
+@media (max-width: 760px) { .fs-intro--fenster { --fw: 66vw; --fh: 48vh; --r: 6px; } }
+/* Mitte des Fensters: über dem Film des Starts (am PC rechts, feinschliff.js setzt --cx und --cy), sonst in der Mitte */
+.fs-intro--fenster { --x1: calc(var(--cx, 50%) - var(--fw) / 2); --x2: calc(var(--cx, 50%) + var(--fw) / 2); --y1: calc(var(--cy, 50%) - var(--fh) / 2); --y2: calc(var(--cy, 50%) + var(--fh) / 2); }
+.fs-intro__wand, .fs-intro__rahmen { inset: 0; }
+.fs-intro__wand { background: var(--ton-putz-bg);
+  clip-path: polygon(evenodd, 0 0, 100% 0, 100% 100%, 0 100%, 0 0, var(--x1) var(--y1), var(--x2) var(--y1), var(--x2) var(--y2), var(--x1) var(--y2), var(--x1) var(--y1)); }
+.fs-intro__rahmen { background: var(--rahmen);
+  clip-path: polygon(evenodd, calc(var(--x1) - var(--r)) calc(var(--y1) - var(--r)), calc(var(--x2) + var(--r)) calc(var(--y1) - var(--r)), calc(var(--x2) + var(--r)) calc(var(--y2) + var(--r)),
+    calc(var(--x1) - var(--r)) calc(var(--y2) + var(--r)), calc(var(--x1) - var(--r)) calc(var(--y1) - var(--r)),
+    var(--x1) var(--y1), var(--x2) var(--y1), var(--x2) var(--y2), var(--x1) var(--y2), var(--x1) var(--y1)); }
+/* Flügel: je die halbe Öffnung, Glas hell und leicht spiegelnd, aussen angeschlagen */
+.fs-intro__fluegel { top: var(--y1); height: var(--fh); width: calc(var(--fw) / 2); box-sizing: border-box; border: 6px solid var(--rahmen);
+  background: linear-gradient(118deg, rgba(255, 255, 255, .5), rgba(226, 231, 234, .26) 36%, rgba(255, 255, 255, .44) 64%, rgba(226, 231, 234, .3)); backface-visibility: hidden; }
+.fs-intro__fluegel--l { left: var(--x1); transform-origin: 0 50%; border-right-width: 3px; }
+.fs-intro__fluegel--r { left: var(--cx, 50%); transform-origin: 100% 50%; border-left-width: 3px; }
+.fs-intro--fenster.is-los .fs-intro__fluegel { opacity: 0; transition: transform .72s var(--ease-wisch) .08s, opacity .28s ease .58s; }
+.fs-intro--fenster.is-los .fs-intro__fluegel--l { transform: rotateY(-100deg); }
+.fs-intro--fenster.is-los .fs-intro__fluegel--r { transform: rotateY(100deg); }
+.fs-intro--fenster.is-los .fs-intro__wand { transition: clip-path .8s var(--ease-wisch) .34s;
+  clip-path: polygon(evenodd, 0 0, 100% 0, 100% 100%, 0 100%, 0 0, -12% -12%, 112% -12%, 112% 112%, -12% 112%, -12% -12%); }
+.fs-intro--fenster.is-los .fs-intro__rahmen { transition: clip-path .8s var(--ease-wisch) .34s;
+  clip-path: polygon(evenodd, calc(-12% - var(--r)) calc(-12% - var(--r)), calc(112% + var(--r)) calc(-12% - var(--r)), calc(112% + var(--r)) calc(112% + var(--r)),
+    calc(-12% - var(--r)) calc(112% + var(--r)), calc(-12% - var(--r)) calc(-12% - var(--r)), -12% -12%, 112% -12%, 112% 112%, -12% 112%, -12% -12%); }
+
+/* ==========================================================================
+   11. Bilder erscheinen (Runde 36, feinschliff.js «Bilder erscheinen»)
+   Bis das Bild in den Blick kommt, ist es unsichtbar (nur Bilder, die beim Laden unter dem Bildschirm liegen).
+   Haustechnik: von oben nach unten, mit der Linie .fs-plotter. Immobilien: von der Mitte aus. Versteckt wird mit
+   opacity, nicht mit clip-path: ein ganz beschnittenes Bild gilt für den Browser als unsichtbar und lädt mit
+   loading="lazy" nie. Die Bewegung selbst (clip-path) setzt feinschliff.js beim Erscheinen.
+   ========================================================================== */
+.fs-bild--plan, .fs-bild--fenster { opacity: 0; }
+.fs-plotter { position: absolute; z-index: 5; height: 2px; margin-top: -1px; pointer-events: none; transform-origin: 0 50%; transform: scaleX(0);
+  background: linear-gradient(90deg, var(--brand), var(--brand) 74%, var(--warm)); box-shadow: 0 0 0 .5px rgba(255, 255, 255, .5); }
+@media (prefers-reduced-motion: reduce) { .fs-bild--plan, .fs-bild--fenster { opacity: 1; } .fs-plotter { display: none; } }
+
+/* ==========================================================================
+   12. Fuss (Runde 36): Grundform für beide Firmen
+   Die Telefonnummer der Firma steht am Ende über die ganze Breite (feinschliff.js passt sie genau ein) und ist ein
+   Link zum Anrufen. Haustechnik breit und kräftig wie die Titel, Immobilien fein.
+   ========================================================================== */
+.ftr__finale { padding: clamp(36px, 6vw, 96px) var(--gutter) max(clamp(20px, 2.2vw, 36px), env(safe-area-inset-bottom)); overflow: hidden; }
+.ftr__tel { display: block; width: max-content; max-width: none; font-size: clamp(44px, 11.6vw, 300px); font-weight: var(--t-zahl-gewicht); font-stretch: var(--t-zahl-breite);
+  line-height: .8; letter-spacing: -.045em; color: var(--ink); white-space: nowrap; font-variant-numeric: tabular-nums;
+  text-decoration: none; background: linear-gradient(currentColor, currentColor) 0 100% / 0 .045em no-repeat; padding-bottom: .06em;
+  transition: color .4s ease, background-size .7s var(--ease-aus); }
+.ftr__tel:hover { text-decoration: none; color: var(--brand-ink); background-size: 100% .045em; }
+.ftr__tel:focus-visible { outline-offset: 6px; }
+[data-page="immobilien"] .ftr__tel { letter-spacing: -.055em; }
+@media (prefers-reduced-motion: reduce) { .ftr__tel { transition: none; } }
+.ftr__bottom a { position: relative; }
+.ftr .ftr__links a { text-decoration: underline; text-decoration-color: transparent; text-underline-offset: .28em; transition: text-decoration-color .25s, color .25s; }
+.ftr .ftr__links a:hover { text-decoration-color: currentColor; color: var(--brand-ink); }
+
+@media print { .fz, .fs-fort, .fs-intro, .fs-plotter { display: none !important; } .fs-bild--plan, .fs-bild--fenster { opacity: 1 !important; } }
