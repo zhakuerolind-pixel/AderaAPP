@@ -629,13 +629,10 @@ function us_text_seite(array $co, string $key, array $s, string $root): string
     $typ = us_typ($s);
     $url = $root . us_t($s['slug']) . '/';
     $f = $co['firma'];
-    $K = $typ === 'referenz' ? null : us_karte_von($co, $s);
-    $G = $typ === 'referenz' ? us_gruppe_von($co, $s) : null;
-    $pos = $K !== null ? [$K[1], $K[2]] : ($G !== null ? [$G[1], $G[2]] : null);
     $knopf = is_array($s['knopf'] ?? null) ? $s['knopf'] : [];
     $h = '<nav aria-label="Brotkrumen"><ol><li><a href="' . us_h($root) . '">' . us_h(us_t($f['name'] ?? '')) . '</a></li><li aria-current="page">'
         . us_h(us_t($s['titel'] ?? '') ?: us_t($s['slug'])) . '</li></ol></nav>';
-    $h .= '<section id="start"><p>' . US_TYP_KICKER[$typ] . ($pos !== null ? ' ' . us_pad($pos[0] + 1) . ' / ' . us_pad($pos[1]) : '') . '</p>'
+    $h .= '<section id="start"><p>' . US_TYP_KICKER[$typ] . '</p>'
         . '<h1>' . us_h(us_t($s['titel'] ?? '')) . '</h1>'
         . (us_t($s['untertitel'] ?? '') !== '' ? '<p>' . us_h(us_t($s['untertitel'])) . '</p>' : '')
         . (us_t($s['kurz'] ?? '') !== '' ? '<p>' . us_h(us_t($s['kurz'])) . '</p>' : '')

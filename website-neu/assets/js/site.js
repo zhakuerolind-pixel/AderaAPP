@@ -6388,7 +6388,8 @@
       STELLEN.forEach(function (p, i) { if (!NAMEN[i]) return; var q = bild(p), e = Math.hypot(q[0] - px, q[1] - py); if (e < d) { d = e; best = i; } });
       return d < Math.max(zr * 0.8, 40) ? best : -1;
     }
-    var x = 0, y = 0, zx = 0, zy = 0, r = 0, zr = 0, m = 1, zm = 1, offen = false, selbst = !REDUCED && !PREVIEW, sichtbar = false;
+    /* x, y: Mitte der Lupe; fx, fy: Stelle im Bild, die vergrössert in der Mitte steht (bei Teilen am Rand nicht dieselbe) */
+    var x = 0, y = 0, zx = 0, zy = 0, fx = 0, fy = 0, zfx = 0, zfy = 0, r = 0, zr = 0, m = 1, zm = 1, offen = false, selbst = !REDUCED && !PREVIEW, sichtbar = false;
     var raf = 0, stelle = 0, naechste = 0, fb = { w: 1, h: 1, ox: 0, oy: 0, s: 1 };
     function masse() {
       var rw = rahmen.clientWidth, rh = rahmen.clientHeight, iw = innen.offsetWidth, ih = innen.offsetHeight;
@@ -6403,24 +6404,31 @@
       var q = bild(p), rr = Math.min(zr, fb.w / 2, fb.h / 2);
       return [clamp(q[0], rr, fb.w - rr), clamp(q[1], rr, fb.h - rr)];
     }
-    function ziel(px, py) { zx = clamp(px, 0, fb.w); zy = clamp(py, 0, fb.h); if (roh && !offen) markieren(naechstes(zx, zy)); los(); }
+    /* Lupe zu einer Stelle der Fahrt oder einem Teil: ganz im Rahmen, das Teil selbst in der Mitte der Lupe */
+    function hin(i) {
+      var p = stelleIm(STELLEN[i]), q = bild(STELLEN[i]);
+      zx = p[0]; zy = p[1]; zfx = clamp(q[0], 0, fb.w); zfy = clamp(q[1], 0, fb.h);
+    }
+    function ziel(px, py) { zx = zfx = clamp(px, 0, fb.w); zy = zfy = clamp(py, 0, fb.h); if (roh && !offen) markieren(naechstes(zx, zy)); los(); }
     function zeichnen(t) {
       raf = 0;
       if (selbst && sichtbar && !offen && t >= naechste) {
-        var i0 = stelle % STELLEN.length, p = stelleIm(STELLEN[i0]); stelle++; naechste = t + 2600;
-        zx = p[0]; zy = p[1];
+        var i0 = stelle % STELLEN.length; stelle++; naechste = t + 2600;
+        hin(i0);
         if (roh) markieren(i0);
       }
       var k = REDUCED ? 1 : 0.12;
-      x += (zx - x) * k; y += (zy - y) * k; r += (zr - r) * (REDUCED ? 1 : 0.14); m += (zm - m) * (REDUCED ? 1 : 0.14);
-      /* Lupe in Koordinaten von .hw__innen; vergrössert wird um die Mitte der Lupe */
-      var lx = x - fb.ox, ly = y - fb.oy;
+      x += (zx - x) * k; y += (zy - y) * k; fx += (zfx - fx) * k; fy += (zfy - fy) * k;
+      r += (zr - r) * (REDUCED ? 1 : 0.14); m += (zm - m) * (REDUCED ? 1 : 0.14);
+      /* Lupe in Koordinaten von .hw__innen; die Stelle fx, fy erscheint vergrössert in der Mitte der Lupe */
+      var lx = x - fb.ox, ly = y - fb.oy, px = fx - fb.ox, py = fy - fb.oy;
       linse.style.clipPath = 'circle(' + r.toFixed(1) + 'px at ' + lx.toFixed(1) + 'px ' + ly.toFixed(1) + 'px)';
-      roe.style.transform = 'translate(' + lx.toFixed(1) + 'px,' + ly.toFixed(1) + 'px) scale(' + m.toFixed(3) + ') translate(' + (-lx).toFixed(1) + 'px,' + (-ly).toFixed(1) + 'px)';
+      roe.style.transform = 'translate(' + lx.toFixed(1) + 'px,' + ly.toFixed(1) + 'px) scale(' + m.toFixed(3) + ') translate(' + (-px).toFixed(1) + 'px,' + (-py).toFixed(1) + 'px)';
       ring.style.transform = 'translate3d(' + (x - r).toFixed(1) + 'px,' + (y - r).toFixed(1) + 'px,0)';
       ring.style.width = ring.style.height = (2 * r).toFixed(1) + 'px';
       ring.style.opacity = offen && r > Math.min(fb.w, fb.h) ? '0' : '';
-      var weiter = Math.abs(zx - x) > 0.3 || Math.abs(zy - y) > 0.3 || Math.abs(zr - r) > 0.3 || Math.abs(zm - m) > 0.002;
+      var weiter = Math.abs(zx - x) > 0.3 || Math.abs(zy - y) > 0.3 || Math.abs(zfx - fx) > 0.3 || Math.abs(zfy - fy) > 0.3 ||
+        Math.abs(zr - r) > 0.3 || Math.abs(zm - m) > 0.002;
       if (weiter || (selbst && sichtbar && !offen)) raf = requestAnimationFrame(zeichnen);
     }
     function los() { if (!raf) raf = requestAnimationFrame(zeichnen); }
@@ -6444,26 +6452,36 @@
         var i = +b.getAttribute('data-i');
         stopSelbst();
         if (offen) knopf.click();
-        var p = stelleIm(STELLEN[i]); zx = p[0]; zy = p[1];
+        hin(i);
         markieren(i); los();
       });
     });
+    /* mit der Tastatur auf einem Teil: die Fahrt hält an, damit die Lupe beim gewählten Teil bleibt */
+    var liste = sec.querySelector('.hw__teile');
+    if (liste) on(liste, 'focusin', stopSelbst);
     on(knopf, 'click', function () {
       offen = !offen; stopSelbst();
       if (roh) markieren(-1);
       knopf.setAttribute('aria-pressed', offen ? 'true' : 'false');
       knopf.textContent = knopf.getAttribute(offen ? 'data-zu' : 'data-auf');
       rahmen.classList.toggle('is-offen', offen);
-      masse(); if (offen) { zx = fb.w / 2; zy = fb.h / 2; }
+      masse(); if (offen) { zx = zfx = fb.w / 2; zy = zfy = fb.h / 2; }
       los();
     });
     if ('IntersectionObserver' in W) {
       var io = new IntersectionObserver(function (e) { sichtbar = e[0].isIntersecting; if (sichtbar) { naechste = 0; los(); } }, { threshold: 0.35 });
       io.observe(rahmen); offs.push(function () { io.disconnect(); });
     }
-    on(W, 'resize', function () { masse(); x = zx = clamp(zx, 0, fb.w); y = zy = clamp(zy, 0, fb.h); los(); });
+    /* neue Grösse (auch Handy gedreht): beim gewählten Teil bleiben, sonst nur im Rahmen halten */
+    on(W, 'resize', function () {
+      masse();
+      if (offen) { zx = zfx = fb.w / 2; zy = zfy = fb.h / 2; }
+      else if (aktiv >= 0) hin(aktiv);
+      else { zx = zfx = clamp(zx, 0, fb.w); zy = zfy = clamp(zy, 0, fb.h); }
+      x = zx; y = zy; fx = zfx; fy = zfy; los();
+    });
     masse();
-    var st = stelleIm(STELLEN[0]); x = zx = st[0]; y = zy = st[1];
+    hin(0); x = zx; y = zy; fx = zfx; fy = zfy;
     if (roh) markieren(0);
     zeichnen(0);
   }

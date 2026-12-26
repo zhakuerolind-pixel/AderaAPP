@@ -2300,7 +2300,7 @@ window.ADERA_CONTENT = {
           },
           {
             "titel": "Für Mietinteressenten",
-            "text": "Freie Wohnungen finden Sie auf dieser Website unter «Objekte». Ist nichts frei, tragen Sie sich in die Interessentenliste ein. Für die Bewerbung brauchen wir in der Regel das Anmeldeformular, einen aktuellen Auszug aus dem Betreibungsregister und einen Nachweis des Einkommens.",
+            "text": "Freie Wohnungen schreiben wir auf dieser Website aus. Ist nichts frei, tragen Sie sich in die Interessentenliste ein. Für die Bewerbung brauchen wir in der Regel das Anmeldeformular, einen aktuellen Auszug aus dem Betreibungsregister und einen Nachweis des Einkommens.",
             "liste": []
           },
           {
