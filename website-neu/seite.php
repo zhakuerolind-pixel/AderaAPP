@@ -1184,7 +1184,7 @@ function us_text_projekt(array $co, array $s, string $root): string
     }
     return $h . us_pj_fragen_mehr($co, $s, $root) . '<aside><p>' . us_h(US_PJ_VORBEHALT) . '</p></aside>' . us_kontakt($co);
 }
-/** JSON-LD: das Projekt mit Gemeinde und Kanton («Musterwil AG»), ohne Strasse, ohne Angebote und Preise */
+/** JSON-LD: das Projekt mit Gemeinde und Kanton («Gemeinde AG»), ohne Strasse, ohne Angebote und Preise */
 function us_r35_ld_about(array $s, string $titel): array
 {
     $gem = us_t($s['gemeinde'] ?? '');
