@@ -102,6 +102,7 @@
     }
     var l = c.immobilien && c.immobilien.leistungen, dl = def && def.immobilien && def.immobilien.leistungen;
     if (l && dl && l.ansichten === undefined && dl.ansichten) l.ansichten = cp(dl.ansichten);
+    if (l && dl && l.modell === undefined && dl.modell) l.modell = cp(dl.modell);
   }
   /* Mehrere Abläufe pro Seite (story.kapitel). Ältere Inhalte haben nur die Liste «phasen»:
      Sind darin eigene, hochgeladene Bilder, wird sie zum ersten Ablauf. Sonst gelten die Abläufe aus content.js.
@@ -3564,10 +3565,21 @@
         '<img src="' + esc(bild) + '"' + (gross ? ' srcset="' + esc(bild) + ' 1200w, ' + esc(gross) + ' 2000w" sizes="(max-width: 1000px) 100vw, 50vw"' : '') +
         ' alt="' + esc(a.alt || '') + '" loading="lazy" decoding="async"></picture><span class="gr__tag">' + esc(note) + '</span></div>';
     }).join('') + '</div><figcaption class="gr__unter"><span data-gr-name>' + esc(GR_RAUM[V[0].i].n) + '</span><span>Beispielwohnung, Bilder mit KI erstellt</span></figcaption></figure>' : '';
+    /* Grundriss in 3D (Runde 34, leistungen.modell): dieselbe Wohnung als Modell, im Blatt über dem Plan. Der Umschalter
+       steht in der Zeile unter dem Plan. Bild mit -1600.webp im Namen: site.js setzt -960 und -2400 dazu. */
+    var M = L.modell || {}, mBild = String(M.bild || '').trim(), mGross = /-1600\.webp$/.test(mBild);
+    var modell = mBild ? '<div class="gr__modell" aria-hidden="true"><img src="' + esc(mBild) + '"' +
+      (mGross ? ' srcset="' + esc(mBild.replace(/-1600\.webp$/, '-960.webp')) + ' 960w, ' + esc(mBild) + ' 1600w, ' + esc(mBild.replace(/-1600\.webp$/, '-2400.webp')) + ' 2400w"' +
+        ' sizes="(max-width: 1000px) 100vw, 50vw"' : '') +
+      ' alt="' + esc(M.alt || '') + '" loading="lazy" decoding="async"><span class="gr__tag">' + esc(String(M.hinweis || '').trim() || 'Visualisierung') + '</span></div>' : '';
+    var art = mBild ? '<span class="gr__art" role="group" aria-label="Ansicht des Grundrisses">' +
+      '<button type="button" class="gr__art-knopf is-an" data-art="plan" aria-pressed="true">Plan</button>' +
+      '<button type="button" class="gr__art-knopf" data-art="modell" aria-pressed="false">3D</button></span>' : '';
     return '<section class="sec gr-sec" id="angebot"><div class="wrap">' + head(L) +
-      '<div class="gr' + (V.length ? ' gr--blicke' : '') + '" data-gr><figure class="gr__plan"><div class="gr__blatt">' + grundrissSvg() +
-        '<div class="gr__marken" aria-hidden="true">' + marken + '</div>' + blicke + '</div>' +
-        '<figcaption class="gr__unter"><span>Beispiel-Grundriss, ohne Massstab</span><span class="gr__tipp" data-maus="Raum anklicken" data-finger="Raum antippen"></span></figcaption></figure>' +
+      '<div class="gr' + (V.length ? ' gr--blicke' : '') + (mBild ? ' gr--modell' : '') + '" data-gr><figure class="gr__plan"><div class="gr__blatt">' + grundrissSvg() +
+        '<div class="gr__marken" aria-hidden="true">' + marken + '</div>' + blicke + modell + '</div>' +
+        '<figcaption class="gr__unter">' + art + '<span data-gr-art-text data-plan="Beispiel-Grundriss, ohne Massstab" data-modell="' + esc(String(M.text || '').trim() || 'Dieselbe Wohnung als Modell') + '">Beispiel-Grundriss, ohne Massstab</span>' +
+        '<span class="gr__tipp" data-maus="Raum anklicken" data-finger="Raum antippen"></span></figcaption></figure>' +
       ansicht + '<div class="gr__seite"><div class="gr__panels">' + panels + '</div>' +
         '<div class="gr__wahl" role="group" aria-label="' + esc(String(L.kicker || '').trim() || 'Angebot') + ' wählen">' + knoepfe + '</div></div>' +
       '</div></div></section>';
@@ -6571,6 +6583,33 @@
       knoepfe.forEach(function (b) { on(b, 'pointerenter', function () { schwebe(+b.getAttribute('data-i')); }); on(b, 'pointerleave', function () { schwebe(-1); }); });
     }
     knoepfe.forEach(function (b) { on(b, 'click', function () { waehle(+b.getAttribute('data-i')); }); });
+    /* Plan | 3D: das Modell liegt im Blatt über dem Plan. Im Modell sind Räume, Marken und Kegel ausgeblendet; Text und
+       Knöpfe daneben bleiben, ebenso das Bild des gewählten Raums. */
+    var artKnoepfe = [].slice.call(gr.querySelectorAll('.gr__art-knopf')), mod = gr.querySelector('.gr__modell'), artText = gr.querySelector('[data-gr-art-text]');
+    function zeigeArt(a) {
+      var m3 = a === 'modell';
+      gr.classList.toggle('gr--3d', m3);
+      artKnoepfe.forEach(function (b) { var an = b.getAttribute('data-art') === a; b.classList.toggle('is-an', an); b.setAttribute('aria-pressed', String(an)); });
+      if (mod) {
+        mod.setAttribute('aria-hidden', String(!m3));
+        var img = mod.querySelector('img');
+        if (m3 && img && img.loading === 'lazy') img.loading = 'eager';
+      }
+      if (artText) artText.textContent = artText.getAttribute(m3 ? 'data-modell' : 'data-plan');
+      blicke.forEach(function (b) { b.tabIndex = m3 ? -1 : 0; });
+    }
+    artKnoepfe.forEach(function (b) { on(b, 'click', function () { zeigeArt(b.getAttribute('data-art')); }); });
+    /* das Modell schon laden, wenn der Plan fast im Bild ist, damit der Wechsel ohne Warten geht */
+    if (mod && 'IntersectionObserver' in W) {
+      var vor = new IntersectionObserver(function (en) {
+        if (!en[0].isIntersecting) return;
+        var img = mod.querySelector('img');
+        if (img) img.loading = 'eager';
+        vor.disconnect();
+      }, { rootMargin: '600px 0px' });
+      vor.observe(gr);
+      offs.push(function () { vor.disconnect(); });
+    }
     blicke.forEach(function (b) {
       on(b, 'click', function () { waehle(+b.getAttribute('data-i')); });
       if (maus) { on(b, 'pointerenter', function () { schwebe(+b.getAttribute('data-i')); }); on(b, 'pointerleave', function () { schwebe(-1); }); }

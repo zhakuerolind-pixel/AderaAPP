@@ -209,6 +209,7 @@
       }
       var l = c.immobilien && c.immobilien.leistungen, dl = def && def.immobilien && def.immobilien.leistungen;
       if (l && dl && l.ansichten === undefined && dl.ansichten) l.ansichten = clone(dl.ansichten);
+      if (l && dl && l.modell === undefined && dl.modell) l.modell = clone(dl.modell);
     })();
     /* R33 Unterseiten: neue Liste «Unterseiten» (content.<firma>.seiten), solange sie noch nie gespeichert wurde */
     ['haustechnik', 'immobilien'].forEach(function (key) {
@@ -1215,7 +1216,16 @@
             txt(it, 'alt', 'Bildbeschrieb', { hint: 'Was auf dem Bild zu sehen ist. Für Suchmaschinen und Screenreader.' }),
             txt(it, 'hinweis', 'Hinweis im Bild', { ph: 'Visualisierung', hint: 'Bilder, die mit KI erstellt wurden, tragen immer «Visualisierung».' })];
         }
-      })] : []);
+      }),
+      /* Runde 34: Grundriss in 3D (site.js grundriss(), leistungen.modell) */
+      (function () {
+        var M = obj(L, 'modell');
+        return grp('Grundriss in 3D', 'Nur mit der Darstellung «Grundriss». Unter dem Plan stehen dann zwei Knöpfe «Plan» und «3D»; «3D» zeigt dieselbe Wohnung als Modell im gleichen Rahmen. Ohne Bild gibt es nur den Plan.', [
+          media(M, 'bild', 'Modell (Bild)', 'image', { hint: 'Querformat 3:2 auf weissem Grund, mindestens 1600 px breit. Endet der Name auf -1600.webp, nimmt die Website auch -960.webp und -2400.webp mit demselben Namen.' }),
+          txt(M, 'alt', 'Bildbeschrieb', { hint: 'Was auf dem Bild zu sehen ist. Für Suchmaschinen und Screenreader.' }),
+          txt(M, 'text', 'Zeile unter dem Modell', { ph: 'Dieselbe Wohnung als Modell', hint: 'Steht unter dem Bild, solange «3D» gewählt ist.' }),
+          txt(M, 'hinweis', 'Hinweis im Bild', { ph: 'Visualisierung', hint: 'Gerechnete Bilder und Bilder, die mit KI erstellt wurden, tragen immer «Visualisierung».' })]);
+      })()] : []);
   }
   /* Räume des Grundrisses (wie GR_RAUM in site.js, gleiche Reihenfolge) */
   var GR_RAEUME = [['0', 'Wohnen/Essen'], ['1', 'Küche'], ['2', 'Zimmer oben rechts'], ['3', 'Korridor'], ['4', 'Bad'], ['5', 'Zimmer unten rechts']];

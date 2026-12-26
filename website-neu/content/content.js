@@ -1723,6 +1723,7 @@ window.ADERA_CONTENT = {
         { "raum": 2, "bild": "assets/wohnung/zimmer-1200.webp", "bildHoch": "assets/wohnung/zimmer-hoch-800.webp", "alt": "Zimmer mit Einbauschrank, Doppelbett und Fenster mit hellen Vorhängen. Visualisierung.", "hinweis": "Visualisierung" },
         { "raum": 4, "bild": "assets/wohnung/bad-1200.webp", "bildHoch": "assets/wohnung/bad-hoch-800.webp", "alt": "Bad mit Badewanne unter dem Fenster, Waschtisch aus Holz mit Spiegelschrank und WC an der Wand. Visualisierung.", "hinweis": "Visualisierung" }
       ],
+      "modell": { "bild": "assets/wohnung/grundriss-3d-1600.webp", "alt": "Die Beispielwohnung als Modell von schräg oben: Wohnen und Essen mit Sofa und Esstisch, daneben die Küche, zwei Zimmer, Bad und Korridor. Visualisierung.", "hinweis": "Visualisierung", "text": "Dieselbe Wohnung als Modell" },
       "liste": [
         { "icon": "grundstueck", "titel": "Ankauf", "text": "Wir kaufen Grundstücke, Einfamilienhäuser und Mehrfamilienhäuser, auch mit Sanierungsbedarf. Wir prüfen jedes Angebot.", "thema": "Grundstück oder Liegenschaft verkaufen" },
         { "icon": "planung", "titel": "Projektentwicklung", "text": "Wir klären, was auf einem Grundstück gebaut werden darf, und rechnen durch, ob sich ein Projekt lohnt.", "thema": "Grundstück oder Liegenschaft verkaufen" },
