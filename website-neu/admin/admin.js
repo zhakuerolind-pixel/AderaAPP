@@ -1499,7 +1499,7 @@
   /* Runde 34: Vorher – nachher (beide Firmen). Zwei oder drei Stufen, die Bilder liegen genau übereinander (site.js vergleich()). */
   function buildVergleich(k) {
     var V = obj(S.c[k], 'vergleich'), ht = k === 'haustechnik';
-    return [aktiv(V, 'Erscheint erst, wenn mindestens zwei Stufen ein Bild haben. Ausgeschaltet bleibt alles gespeichert.'),
+    return [aktiv(V, 'Gilt für den Abschnitt auf der Firmenseite. Erscheint erst, wenn mindestens zwei Stufen ein Bild haben. Auf Unterseiten von Leistungen und Gebieten steht er, wenn dort «Vorher – nachher» eingeschaltet ist, auch wenn er hier aus ist. Ausgeschaltet bleibt alles gespeichert.'),
       grp('Text', null, [
         txt(V, 'kicker', 'Kleine Zeile', { ph: ht ? 'z.B. Badumbau' : 'z.B. Vorher – nachher' }), area(V, 'titel', 'Titel', { rows: 2 }), area(V, 'text', 'Text'),
         txt(V, 'hinweis', 'Hinweis im Bild', { ph: 'Visualisierung', hint: 'Bei Bildern oder Filmen, die mit KI gemacht oder bearbeitet sind, immer «Visualisierung» eintragen. Leer nur bei echten Fotos ohne Bearbeitung.' }),

@@ -1684,14 +1684,14 @@
       '<img src="' + esc(q.src) + '"' + (q.set ? ' srcset="' + esc(q.set) + '" sizes="' + esc(o.sizes || '(max-width: 720px) 100vw, (max-width: 1400px) 92vw, 1280px') + '"' : '') +
       ' alt="' + esc(s.alt || s.name || '') + '"' + (o.kopf ? ' fetchpriority="high"' : ' loading="lazy"') + ' decoding="async"></picture>';
   }
-  /* Ruhestellung der Grenzen in Prozent der Breite: halb-halb, bei drei Stufen je ein Drittel. Am Handy bei drei Stufen
-     die ersten zwei je halb, die dritte holt man mit der Grenze am rechten Rand herein (ein Drittel ist dort zu schmal). */
+  /* Ruhestellung der Grenzen in Prozent der Breite: halb-halb, bei drei Stufen je ein Drittel, auch am Handy.
+     (Runde 35: Am Handy lag die zweite Grenze vorher am rechten Rand des Modells, «Nachher» hatte die Breite 0.)
+     «schmal» bleibt als Angabe für die Aufrufe, die Ruhestellung hängt nicht mehr davon ab. */
   function vgSchmal() { return !!(W.matchMedia && W.matchMedia('(max-width: 720px)').matches); }
   /* M: wo das Modell im Bild steht (freigestellt, in Prozent der Breite), sonst die ganze Breite. Die Grenzen teilen
      dann das Modell, nicht das weisse Blatt daneben. */
   function vgRuhe(n, schmal, M) {
     var l = M ? M[0] : 0, w = (M ? M[1] : 100) - l, r = [];
-    if (schmal && n === 3) return [Math.round((l + w / 2) * 10) / 10, l + w];
     for (var j = 1; j < n; j++) r.push(Math.round((l + w * j / n) * 10) / 10);
     return r;
   }
@@ -1715,10 +1715,12 @@
     } catch (e) { return null; }    /* fremde Quelle ohne Freigabe: ganze Breite */
   }
   /* opt.teil: nur Bild, Masskette und Film-Knopf, ohne Abschnitt, Titel und Leiste (Unterseiten: im Kopf oder neben dem Ablauf).
-     opt.sizes und opt.kopf gehen an vgBild. */
+     opt.sizes und opt.kopf gehen an vgBild.
+     Runde 35: «aktiv» gilt für den Abschnitt auf der Firmenseite. Auf Unterseiten entscheidet seiten[i].vergleich, darum
+     erscheint der Teil dort auch, wenn der Abschnitt auf der Firmenseite aus ist (Haustechnik: nur noch beim Badumbau). */
   function vergleich(co, opt) {
     var V = co.vergleich, teil = !!(opt && opt.teil);
-    if (!V || V.aktiv === false) return '';
+    if (!V || (V.aktiv === false && !teil)) return '';
     var st = list(V.stufen).filter(function (s) { return String(s.bild || '').trim(); }).slice(0, 3);
     if (st.length < 2) return '';
     var n = st.length, ruhe = vgRuhe(n, vgSchmal()), name = function (s, i) { return String(s.name || '').trim() || 'Stufe ' + (i + 1); };

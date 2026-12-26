@@ -80,6 +80,10 @@
 .vg--frei .vg__griff { background: var(--ink); color: #fff; box-shadow: 0 10px 26px rgba(10, 20, 28, .22); }
 .vg--frei .vg__grenze:focus-visible .vg__griff { box-shadow: 0 0 0 3px #fff, 0 0 0 5px var(--ink), 0 10px 26px rgba(10, 20, 28, .22); }
 .vg--frei .vg__tag { background: #fff; box-shadow: 0 0 0 1px var(--line); }
+/* Runde 35: Die Bildzeile steht in der Inhaltsspalte, auch wenn das freigestellte Bild breiter ist als die Spalte.
+   Die Spalte (.wrap) ist dafür ein Container: 100cqw = Breite der Spalte, 100 % = Breite des Bilds. */
+.vg--frei:not(.vg--teil) > .wrap { container-type: inline-size; }
+.vg--frei:not(.vg--teil) .vg__unter { padding: 0 max(0px, (100% - 100cqw) / 2); }
 /* Teil (Unterseiten): nur Bild, Masskette und Film-Knopf */
 .vg--teil { position: relative; }
 .vg--teil .vg__leiste { margin-top: 14px; }

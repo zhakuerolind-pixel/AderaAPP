@@ -835,14 +835,15 @@ function us_grundgeruest(string $html, string $slug, string $root): string
 }
 /** Erste Fundstelle ersetzen ($wie: 'statt', 'vor' oder 'nach'), ohne dass $ oder \ im Text etwas bedeuten */
 /* Vorher – nachher im Kopf (wie unterseiten.js, Runde 34): Leistung oder Gebiet mit «vergleich», ohne Stufe bei einem
-   Schritt (sonst steht der Vergleich neben dem Ablauf). Gibt die Stufen mit Bild zurück (2 oder 3), sonst []. */
+   Schritt (sonst steht der Vergleich neben dem Ablauf). Gibt die Stufen mit Bild zurück (2 oder 3), sonst [].
+   «aktiv» gilt nur für den Abschnitt auf der Firmenseite (Runde 35, wie vergleich() in site.js). */
 function us_vg_kopf(array $co, array $s): array
 {
     if (($s['vergleich'] ?? null) !== true || us_typ($s) === 'referenz') {
         return [];
     }
     $V = $co['vergleich'] ?? null;
-    if (!is_array($V) || ($V['aktiv'] ?? null) === false) {
+    if (!is_array($V)) {
         return [];
     }
     foreach (is_array($s['ablauf'] ?? null) ? $s['ablauf'] : [] as $x) {

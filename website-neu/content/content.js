@@ -270,14 +270,14 @@ window.ADERA_CONTENT = {
       "rohbauHinweis": "In der Lupe: Visualisierung auf Basis eigener Fotos."
     },
     "vergleich": {
-      "aktiv": true,
+      "aktiv": false,
       "freigestellt": true,
       "kicker": "Badumbau",
       "titel": "Vorher, Rohbau, nachher.",
       "text": "Dasselbe Bad in drei Schritten. Ziehen Sie die Linien: links das alte Bad, in der Mitte der Rohbau mit der Vorwand und den neuen Leitungen, rechts das fertige Bad.",
       "format": "16:9",
       "hinweis": "Visualisierung",
-      "unterschrift": "Beispiel, keine Referenz. Bilder mit KI erstellt.",
+      "unterschrift": "Visualisierung. Beispiel, keine Referenz.",
       "knopfVergleich": "Vergleich",
       "filmKnopf": "Umbau als Film",
       "filmKnopfZu": "Zurück zum Vergleich",
