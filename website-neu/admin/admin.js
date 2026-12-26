@@ -174,6 +174,8 @@
       if (hh && dh && hh.einblick === undefined && dh.einblick) { hh.einblick = clone(dh.einblick); if (dh.effekt === 'einblick') hh.effekt = 'einblick'; }
       /* Startbereich «Bodenaufbau in 3D» (Haustechnik) */
       if (hh && dh && hh.schichten === undefined && dh.schichten) { hh.schichten = clone(dh.schichten); if (dh.effekt === 'schichten') hh.effekt = 'schichten'; }
+      /* Erstes Bild vor dem Bodenaufbau (Runde 34, gleich wie in site.js) */
+      if (hh && hh.schichten && dh && dh.schichten && hh.schichten.vorspann === undefined && dh.schichten.vorspann) hh.schichten.vorspann = clone(dh.schichten.vorspann);
     });
     /* neuer Bereich «Referenzen» Immobilien (gleich wie in site.js) */
     if (c.immobilien && c.immobilien.projekte === undefined && def && def.immobilien && def.immobilien.projekte) c.immobilien.projekte = clone(def.immobilien.projekte);
@@ -823,9 +825,16 @@
       txt(eb, 'alt', 'Bildbeschreibung', { ph: k === 'haustechnik' ? 'z.B. Decke vor dem Betonieren mit Leitungen' : 'z.B. Mehrfamilienhaus am Abend' }),
       txt(eb, 'hinweis', 'Hinweis im Bild', { ph: 'z.B. Visualisierung auf Basis eigener Fotos', hint: 'Steht immer im Bild. Bei Bildern, die mit KI bearbeitet wurden, immer ausfüllen. Bei eigenen Fotos leer lassen.' }),
       txt(eb, 'unterschrift', 'Bildunterschrift am Schluss', { ph: 'z.B. Decke vor dem Betonieren, eigenes Foto' })]);
-    var schichten = null;
+    var schichten = null, vorspannG = null;
     if (k === 'haustechnik') {
-      var sc = obj(x, 'schichten');
+      var sc = obj(x, 'schichten'), vs = obj(sc, 'vorspann');
+      vorspannG = grp('Erstes Bild', 'Gilt mit dem Bodenaufbau. Ein eigenes Foto füllt den ersten Bildschirm, Titel und Buttons stehen am Computer unten links auf einer weissen Fläche, am Handy unter dem Foto. Beim Scrollen legt sich das Foto auf die unterste Schicht (Rohdecke), danach öffnet sich der Boden wie bisher. Bei «Bewegung reduzieren» steht das Foto, darunter der offene Boden. Ohne Foto beginnt die Seite direkt mit dem Bodenaufbau.', [
+        media(vs, 'bild', 'Foto (Querformat)', 'image', { none: 'Kein Foto, die Seite beginnt mit dem Bodenaufbau', hint: 'Eigenes Foto, quer (16:9), z.B. die Decke vor dem Betonieren. Ohne Personen, Autokennzeichen und fremde Logos. Am schnellsten mit den vorbereiteten Grössen aus assets/schichten (…-600, -1000 und -1600.jpg).' }),
+        media(vs, 'bildHandy', 'Foto Handy (4:5)', 'image', { none: 'Kein eigenes Foto für Handys, dort steht ein Ausschnitt aus dem Querformat', hint: 'Optional. Hochformat 4:5, gleicher Ort wie das Foto oben.' }),
+        txt(vs, 'alt', 'Bildbeschreibung', { ph: 'z.B. Decke vor dem Betonieren mit Leitungen auf der Armierung' }),
+        media(vs, 'film', 'Film (Computer)', 'video', { maxMb: 30, path: true, none: 'Kein Film, es steht das Foto', hint: 'MP4 (H.264), 16:9, ohne Ton, erstes Bild gleich wie das Foto. Läuft erst, wenn die Seite geladen ist. Bei «Bewegung reduzieren» und «Datensparen» bleibt das Foto.' }),
+        media(vs, 'filmHandy', 'Film (Handy)', 'video', { maxMb: 30, path: true, none: 'Kein eigener Film für Handys, dort läuft der Film für den Computer', hint: 'Optional. 4:5, passend zum Foto Handy.' }),
+        txt(vs, 'hinweis', 'Hinweis, solange der Film läuft', { ph: 'Visualisierung', hint: 'Leer: «Visualisierung». Steht das Foto, heisst der Hinweis «Foto».' })]);
       schichten = grp('Bodenaufbau in 3D', 'Gilt, wenn oben bei «Anfang der Seite» der Bodenaufbau gewählt ist. Ein Boden aus Schichten: oben die Oberfläche als Foto, an den Seiten der Schnitt wie auf dem Plan. Beim Scrollen gehen die Schichten auseinander und bekommen Nummer, Titel und Text. Bei «Bewegung reduzieren» steht der Boden geöffnet still.', [
         txt(sc, 'planname', 'Name im Plankopf', { ph: 'z.B. Bodenaufbau mit Bodenheizung' }),
         txt(sc, 'hinweis', 'Hinweis', { ph: 'z.B. Beispiel, nicht massstäblich. Rohdecke, Bodenheizung und Belag aus eigenen Fotos.', hint: 'Steht im Plankopf, am Handy oben. Bei Bildern, die mit KI bearbeitet wurden, «Visualisierung» dazuschreiben.' }),
@@ -852,7 +861,7 @@
       sw(fl, 'hell', 'Helles Bild (dunkle Schrift)', { def: false, hint: 'Für helle Räume wie ein Bad. Aus: weisse Schrift auf dunklerem Bild.' }),
       txt(fl, 'alt', 'Bildbeschreibung', { ph: 'z.B. Visualisierung: neues Mehrfamilienhaus am Abend' }),
       txt(fl, 'hinweis', 'Hinweis im Bild', { ph: 'Visualisierung', hint: 'Bei KI-Filmen und Renderings immer «Visualisierung» stehen lassen.' })]);
-    return [grp('Text', null, kids), einblick, schichten, flug, start, film, pics, grp('Laufband', 'Läuft unter dem Startbereich durch.', [linesF(co, 'laufband', 'Wörter', 'Ein Wort pro Zeile.', 5)])];
+    return [grp('Text', null, kids), einblick, vorspannG, schichten, flug, start, film, pics, grp('Laufband', 'Läuft unter dem Startbereich durch.', [linesF(co, 'laufband', 'Wörter', 'Ein Wort pro Zeile.', 5)])];
   }
 
   /* ---------- Bauablauf ---------- */

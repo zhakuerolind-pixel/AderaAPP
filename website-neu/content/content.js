@@ -113,6 +113,14 @@ window.ADERA_CONTENT = {
       "schichten": {
         "planname": "Bodenaufbau mit Bodenheizung",
         "hinweis": "Beispiel, nicht massstäblich. Rohdecke, Bodenheizung und Belag aus eigenen Fotos, Unterlagsboden und Dämmung gezeichnet.",
+        "vorspann": {
+          "bild": "assets/schichten/decke-voll-1600.jpg",
+          "bildHandy": "assets/schichten/decke-voll-hoch-720.jpg",
+          "alt": "Decke vor dem Betonieren mit Armierung, blauen Lüftungsleitungen, zwei Lüftungsverteilern aus Blech und einer roten Leitung",
+          "film": "",
+          "filmHandy": "",
+          "hinweis": "Visualisierung"
+        },
         "liste": [
           { "titel": "Belag", "text": "Platten, verklebt", "bild": "assets/schichten/belag-1000.jpg", "art": "belag" },
           { "titel": "Unterlagsboden", "text": "Zement, ca. 70 mm, mit Dehnfugen", "bild": "assets/schichten/unterlagsboden-1000.jpg", "art": "unterlagsboden" },

@@ -66,6 +66,8 @@
     /* neue Bereiche aus content.js übernehmen: Tropfen im Startbereich, 3D-Objekt */
     var hh = c.haustechnik && c.haustechnik.hero, dh = def && def.haustechnik && def.haustechnik.hero;
     if (hh && hh.effekt === undefined && dh && dh.effekt) { hh.effekt = dh.effekt; hh.tropfen = JSON.parse(JSON.stringify(dh.tropfen || {})); }
+    /* Erstes Bild vor dem Bodenaufbau (Runde 34): aus content.js, solange es im gespeicherten Bodenaufbau noch fehlt */
+    if (hh && hh.schichten && dh && dh.schichten && hh.schichten.vorspann === undefined && dh.schichten.vorspann) hh.schichten.vorspann = JSON.parse(JSON.stringify(dh.schichten.vorspann));
     if (c.immobilien && c.immobilien.objekt3d === undefined && def && def.immobilien && def.immobilien.objekt3d) c.immobilien.objekt3d = JSON.parse(JSON.stringify(def.immobilien.objekt3d));
     ['haustechnik', 'immobilien'].forEach(function (key) {
       if (c[key] && c[key].zahlen === undefined && def && def[key] && def[key].zahlen) c[key].zahlen = JSON.parse(JSON.stringify(def[key].zahlen));
@@ -665,13 +667,44 @@
     if (a !== 'rohdecke') return '';
     return (vorn ? [21, 50, 79] : [31, 68]).map(function (x) { return '<b class="sch__rohr" style="left:' + x + '%"></b>'; }).join('');
   }
+  /* Erstes Bild (hero.schichten.vorspann): eigenes Foto der Rohdecke, randlos über den ganzen ersten Bildschirm, Titel und
+     Knöpfe auf einer weissen Fläche unten links. Beim Scrollen legt es sich als unterste Schicht in den Bodenaufbau
+     (initSchichten). Grössen aus dem Dateinamen: PC <name>-600/-1000/-1600.jpg, Handy <name>-480/-720.jpg, daneben je
+     AVIF (nicht in der Vorschau, DEMO zeigt JPEG). Andere Dateien (z.B. hochgeladen) stehen ohne srcset. Der Film
+     (film, filmHandy) kommt wie beim Startfilm erst nach dem Laden (initStartfilm); solange er läuft, steht «hinweis»
+     (leer: «Visualisierung») im Bild, sonst «Foto». */
+  var VOR_PC = [600, 1000, 1600], VOR_HANDY = [480, 720], VOR_MQ = '(max-width: 760px)';
+  function vorspannOf(S) { var v = S && S.s && S.s.vorspann; return v && String(v.bild || '').trim() ? v : null; }
+  function vorSatz(src, breiten) {
+    var m = /^(assets\/schichten\/.+)-(\d{3,4})\.jpg$/.exec(src || '');
+    if (!m || breiten.indexOf(+m[2]) < 0) return null;
+    var satz = function (e) { return breiten.map(function (b) { return m[1] + '-' + b + '.' + e + ' ' + b + 'w'; }).join(', '); };
+    return { jpg: satz('jpg'), avif: satz('avif'), gross: m[1] + '-' + breiten[breiten.length - 1] + '.jpg' };
+  }
+  function vorspann(v) {
+    var src = String(v.bild).trim(), hd = String(v.bildHandy || '').trim(), pc = vorSatz(src, VOR_PC), ha = hd ? vorSatz(hd, VOR_HANDY) : null, s = '';
+    if (hd) {
+      if (ha && !DEMO) s += '<source type="image/avif" media="' + VOR_MQ + '" srcset="' + esc(ha.avif) + '" sizes="100vw">';
+      s += '<source media="' + VOR_MQ + '" srcset="' + esc(ha ? ha.jpg : hd) + '"' + (ha ? ' sizes="100vw"' : '') + '>';
+    }
+    if (pc && !DEMO) s += '<source type="image/avif" srcset="' + esc(pc.avif) + '" sizes="100vw">';
+    var fq = String(v.film || '').trim(), fh = String(v.filmHandy || '').trim(), gross = pc ? pc.gross : src;
+    var film = fq || fh ? ' data-film="' + esc(fq) + '"' + (fh ? ' data-film-handy="' + esc(fh) + '"' : '') + ' data-poster="' + esc(gross) + '"' +
+      (hd ? ' data-poster-handy="' + esc(ha ? ha.gross : hd) + '"' : '') : '';
+    return '<div class="sch__vor"><figure class="sch__vor-rahmen"' + film + '><picture>' + s +
+      '<img src="' + esc(gross) + '"' + (pc ? ' srcset="' + esc(pc.jpg) + '" sizes="100vw"' : '') + ' alt="' + esc(v.alt || '') + '" fetchpriority="high" decoding="async" draggable="false">' +
+      '</picture><span class="sch__vor-tag hero__start-hinweis" data-text-bild="Foto" data-text-film="' + esc(String(v.hinweis || '').trim() || 'Visualisierung') + '">Foto</span>' +
+      '</figure></div>';
+  }
   function heroSchichten(co) {
-    var h = co.hero || {}, f = co.firma, S = schichtenOf(h), L = S.liste;
-    var pts = lines(h.punkte), hw = String(S.s.hinweis || '').trim();
-    var lagen = L.map(function (x) {
+    var h = co.hero || {}, f = co.firma, S = schichtenOf(h), L = S.liste, V = vorspannOf(S);
+    var pts = V ? [] : lines(h.punkte), hw = String(S.s.hinweis || '').trim();
+    /* Ecken der Oberfläche der untersten Schicht: dorthin legt sich das erste Bild */
+    var ecken = '<i class="sch__ecke sch__ecke--1"></i><i class="sch__ecke sch__ecke--2"></i><i class="sch__ecke sch__ecke--3"></i><i class="sch__ecke sch__ecke--4"></i>';
+    var lagen = L.map(function (x, i) {
       var a = schichtArt(x);
       return '<div class="sch__lage" data-art="' + a + '">' +
-        '<div class="sch__f sch__oben">' + schichtBild(String(x.bild).trim()) + '</div>' +
+        '<div class="sch__f sch__oben">' + schichtBild(String(x.bild).trim()) + (V && i === L.length - 1 ? ecken : '') + '</div>' +
         '<div class="sch__f sch__vorn sch__s--' + a + '"><i class="sch__anker"></i>' + schnittRohre(a, true) + '</div>' +
         '<div class="sch__f sch__links sch__s--' + a + '">' + schnittRohre(a, false) + '</div></div>';
     }).join('');
@@ -680,12 +713,12 @@
         (String(x.text || '').trim() ? '<em>' + esc(x.text) + '</em>' : '') + '</span></li>';
     }).join('');
     var zonen = function (z) { return z.split('').map(function (c) { return '<span>' + c + '</span>'; }).join(''); };
-    return '<section class="hero sch" id="start" aria-labelledby="sch-titel" data-sch>' +
+    return '<section class="hero sch' + (V ? ' sch--vor' : '') + '" id="start" aria-labelledby="sch-titel" data-sch>' +
       '<div class="sch__buehne">' +
         '<div class="sch__raster" aria-hidden="true"><div class="sch__zonen sch__zonen--o">' + zonen('ABCDEFGH') + '</div>' +
           '<div class="sch__zonen sch__zonen--l">' + zonen('1234') + '</div></div>' +
         '<svg class="sch__quelle" aria-hidden="true" focusable="false"></svg>' +
-        '<div class="sch__text">' + (hw ? '<p class="sch__hinweis">' + esc(hw) + '</p>' : '') + '<div class="sch__box">' + kicker(h.kicker) +
+        '<div class="sch__text">' + (hw ? '<p class="sch__hinweis">' + esc(hw) + '</p>' : '') + '<div class="sch__box">' + (V ? '' : kicker(h.kicker)) +
           '<h1 id="sch-titel">' + esc(h.titel) + '</h1>' + (h.text ? '<p class="lead">' + esc(h.text) + '</p>' : '') + heroBtns(h, f) +
           (pts.length ? '<ul class="sch__punkte">' + pts.map(function (p) { return '<li>' + esc(p) + '</li>'; }).join('') + '</ul>' : '') +
         '</div></div>' +
@@ -695,7 +728,7 @@
         '<div class="sch__nummern" aria-hidden="true">' + L.map(function (x, i) { return '<span>' + pad(i + 1) + '</span>'; }).join('') + '</div>' +
         '<div class="sch__kopf" aria-hidden="true"><b>' + esc(f.name) + '</b><span>' + esc(S.s.planname || 'Bodenaufbau') + '</span>' +
           '<span>Axonometrie</span>' + (hw ? '<span class="sch__kopf-hw">' + esc(hw) + '</span>' : '') + '</div>' +
-        '<span class="sch__scroll" aria-hidden="true"><i></i>Scrollen</span>' +
+        '<span class="sch__scroll" aria-hidden="true"><i></i>Scrollen</span>' + (V ? vorspann(V) : '') +
       '</div></section>';
   }
   function altFor(co, src) {
@@ -5859,6 +5892,15 @@
     var lagen = [].slice.call(sec.querySelectorAll('.sch__lage')), marken = [].slice.call(sec.querySelectorAll('.sch__marke'));
     var nummern = [].slice.call(sec.querySelectorAll('.sch__nummern span')), legende = sec.querySelector('.sch__legende');
     var kopf = sec.querySelector('.sch__kopf'), raster = sec.querySelector('.sch__raster'), rahmenR = 0;
+    /* Erstes Bild (sch--vor): zuerst das Foto über den ganzen Bildschirm. Beim Scrollen (Anteil vorK des Wegs) wird es kleiner
+       und legt sich auf die Oberfläche der untersten Schicht (vier Ecken .sch__ecke, matrix3d), dann fallen die anderen
+       Schichten darauf und der Bodenaufbau läuft wie ohne Foto (kb statt k). Am PC steht der Titel dabei zuerst unten links
+       auf einer weissen Fläche und geht an seinen Platz (nur transform). Ohne Bewegung und im Admin: das Foto mit dem Titel
+       als erster Bildschirm, darunter der offene Boden (ordnen). */
+    var vor = sec.querySelector('.sch__vor'), vorR = vor && vor.querySelector('.sch__vor-rahmen'), box = sec.querySelector('.sch__box');
+    var ecken = [].slice.call(sec.querySelectorAll('.sch__ecke')), vorTag = vor && vor.querySelector('.sch__vor-tag'), vorImg = vorR && vorR.querySelector('img');
+    var vorK = 0, vorDy = 0, vorZu = false, vorAn = false, kvJetzt = 0;
+    if (vor && ecken.length !== 4) { vor.parentNode.removeChild(vor); sec.classList.remove('sch--vor'); vor = vorR = null; }
     /* Signature «Die Leitung beginnt im Boden» (nur PC): Vor- und Rücklauf kommen unter dem Boden hervor, laufen unter dem
        Text nach links und gehen am Rand in den Strang über (initStrang beginnt dann an der Unterkante des Starts). */
     var qsvg = sec.querySelector('.sch__quelle'), qWeg = [], qText = [], qOk = false, buehneH = 0, textUnten = 0, kopfQ = null, blockUnten = 0;
@@ -5882,9 +5924,26 @@
     function sanft(t) { return t <= 0 ? 0 : t >= 1 ? 1 : t * t * (3 - 2 * t); }
     function teil(k, a, b) { return clamp((k - a) / (b - a), 0, 1); }
     function aus(t) { t = clamp(t, 0, 1); return 1 - Math.pow(1 - t, 3); }
+    /* Ohne Bewegung: das Foto als eigener Block vor dem Boden, Titel und Knöpfe darauf. Mit Bewegung alles in der Bühne. */
+    function ordnen() {
+      if (!vor) return;
+      if (ruhigAktiv) {
+        if (vor.parentNode !== sec) sec.insertBefore(vor, buehne);
+        if (text.parentNode !== vor) vor.appendChild(text);
+        vorR.style.transform = vorR.style.clipPath = vorR.style.opacity = vorR.style.left = vorR.style.bottom = '';
+        vor.style.visibility = ''; vorZu = false;
+      } else {
+        if (vor.parentNode !== buehne) buehne.appendChild(vor);
+        if (text.parentNode !== buehne) buehne.insertBefore(text, szene);
+      }
+    }
     function messen() {
       ruhigAktiv = ruhig();
       sec.classList.toggle('sch--ruhig', ruhigAktiv);
+      vorAn = !!vor && !ruhigAktiv;
+      ordnen();
+      if (vorAn) text.style.transform = '';
+      else if (vor) { sec.style.removeProperty('--vor-o'); if (hinweis) hinweis.style.opacity = ''; }
       sk0 = sk1 = 1; ruheHandy = false;
       var vw = W.innerWidth, vh = W.innerHeight;
       stapel = vw < 1100 || vh > vw * 1.05;
@@ -5894,6 +5953,7 @@
       sec.classList.toggle('sch--quer', quer);
       sec.classList.remove('sch--knapp', 'sch--kurz');
       var hh = parseFloat(W.getComputedStyle(D.documentElement).getPropertyValue('--header-h')) || 70;
+      if (vor && ruhigAktiv) hh = 0;   /* der Boden steht dann unter dem Foto, nicht unter der Kopfzeile */
       var bh = buehne.clientHeight;
       if (stapel) {
         marken.forEach(function (m) { m.style.width = ''; m.style.transform = ''; });
@@ -5941,10 +6001,10 @@
         /* Boden zwischen Kopfzeile und Plankopf, Beschriftung bis an den rechten Rand */
         var kTop = kopf && kopf.offsetParent ? kopf.offsetTop : bh - 12, obenD = hh + 30, untenD = kTop - 14;
         Wp = Math.round(Math.min(vw * 0.22, (untenD - obenD) / 1.95, 440));
-        var tr = text.getBoundingClientRect(), br = buehne.getBoundingClientRect();
+        var tr = text.getBoundingClientRect(), br = buehne.getBoundingClientRect(), tIn = buehne.contains(text);
         var lw = vw < 1300 ? 220 : 250, gR = clamp(vw * 0.04, 20, 48);
-        var lo = tr.right - br.left + 36 + Wp * 0.74, hi = vw - gR - lw - 40 - Wp * 0.74;
-        X0 = lo <= hi ? clamp(vw * 0.6, lo, hi) : (lo + hi) / 2;
+        var lo = (tIn ? tr.right - br.left + 36 : 60) + Wp * 0.74, hi = vw - gR - lw - 40 - Wp * 0.74;
+        X0 = lo <= hi ? clamp(vw * (tIn ? 0.6 : 0.46), lo, hi) : (lo + hi) / 2;
         Y0 = Y1 = (obenD + untenD) / 2;
         marken.forEach(function (m) { m.style.width = lw + 'px'; });
       }
@@ -5952,7 +6012,7 @@
       var rq = !stapel && raster && raster.offsetParent ? raster.getBoundingClientRect() : null;
       rahmenR = rq ? rq.right - buehne.getBoundingClientRect().left : 0;
       buehneH = bh;
-      textUnten = text.getBoundingClientRect().bottom - buehne.getBoundingClientRect().top;
+      textUnten = buehne.contains(text) ? text.getBoundingClientRect().bottom - buehne.getBoundingClientRect().top : 0;
       kopfQ = !stapel && kopf && kopf.offsetParent ? { l: kopf.offsetLeft, t: kopf.offsetTop } : null;
       qOk = !!qsvg && !stapel && textUnten + 30 <= bh - 40;
       sec.classList.toggle('sch--quelle', qOk);
@@ -5968,22 +6028,73 @@
       zGes = 0;
       for (var i = n - 1; i >= 0; i--) { basis[i] = zGes; zGes += T[i]; }
       gap = Wp * (stapel ? 0.27 : 0.25);
+      if (vorAn) {
+        /* Anteil des Scrollwegs für das Foto: 60 % der Fensterhöhe (die Bühne ist dafür um so viel länger, auftritt.css) */
+        var tot = sec.offsetHeight - W.innerHeight;
+        vorK = tot > 0 ? clamp(0.6 * W.innerHeight / tot, 0.1, 0.5) : 0;
+        vorR.style.left = vorR.style.bottom = '';
+        /* Handy: Foto bis zum Titel; quer: rechts vom Text. PC: Titel unten links in der weissen Fläche */
+        if (quer) vorR.style.left = Math.round(text.getBoundingClientRect().right - buehne.getBoundingClientRect().left + 20) + 'px';
+        else if (stapel) vorR.style.bottom = Math.max(0, Math.round(bh - text.offsetTop - box.offsetTop + 2)) + 'px';
+        var padU = parseFloat(W.getComputedStyle(sec).getPropertyValue('--vor-pad')) || 40;
+        vorDy = stapel ? 0 : bh - padU - text.offsetHeight / 2 - text.offsetTop;
+      }
+    }
+    /* Rechteck (0,0)–(w,h) auf ein Viereck q (oben links, oben rechts, unten rechts, unten links) als matrix3d (Heckbert) */
+    function viereck(w, h, q) {
+      var x0 = q[0][0], y0 = q[0][1], x1 = q[1][0], y1 = q[1][1], x2 = q[2][0], y2 = q[2][1], x3 = q[3][0], y3 = q[3][1];
+      var dx1 = x1 - x2, dx2 = x3 - x2, sx = x0 - x1 + x2 - x3, dy1 = y1 - y2, dy2 = y3 - y2, sy = y0 - y1 + y2 - y3, g = 0, k = 0;
+      var det = dx1 * dy2 - dx2 * dy1;
+      if (Math.abs(det) > 1e-9 && (Math.abs(sx) > 1e-6 || Math.abs(sy) > 1e-6)) { g = (sx * dy2 - dx2 * sy) / det; k = (dx1 * sy - sx * dy1) / det; }
+      var a = x1 - x0 + g * x1, b = x3 - x0 + k * x3, d = y1 - y0 + g * y1, e = y3 - y0 + k * y3;
+      return 'matrix3d(' + [a / w, d / w, 0, g / w, b / h, e / h, 0, k / h, 0, 0, 1, 0, x0, y0, 0, 1].map(function (v) { return +v.toFixed(7); }).join(',') + ')';
+    }
+    /* Foto: ein Quadrat aus dem unteren Teil des Fotos (die Decke, ohne Himmel und Nachbarhäuser) legt sich auf die
+       Oberfläche der untersten Schicht. Zuerst wird der Rand weggeschnitten (clip-path), dann gleitet das Quadrat auf
+       die Fläche und blendet in das Foto der Schicht über. Das Quadrat: zwei Drittel der Bildhöhe, mittig, unten bündig,
+       umgerechnet wie object-fit: cover mit object-position 50 % 58 % (CSS .sch__vor-rahmen img). */
+    function vorZeichnen(kv) {
+      var zu = kv >= 0.8;
+      if (zu !== vorZu) { vorZu = zu; vor.style.visibility = zu ? 'hidden' : ''; }
+      if (vorTag) vorTag.style.opacity = (1 - teil(kv, 0, 0.08)).toFixed(3);
+      if (zu) return;
+      var g = sanft(teil(kv, 0.03, 0.66)), c = sanft(teil(kv, 0.03, 0.5));
+      if (g <= 0) { vorR.style.transform = vorR.style.clipPath = vorR.style.opacity = ''; return; }
+      var w = vorR.offsetWidth, h = vorR.offsetHeight, br = buehne.getBoundingClientRect(), ox = br.left + vorR.offsetLeft, oy = br.top + vorR.offsetTop;
+      var Q = ecken.map(function (el) { var b = el.getBoundingClientRect(); return [b.left + b.width / 2 - ox, b.top + b.height / 2 - oy]; });
+      var nw = (vorImg && vorImg.naturalWidth) || 16, nh = (vorImg && vorImg.naturalHeight) || 9, sc = Math.max(w / nw, h / nh);
+      var qs = Math.min(nh * 2 / 3, nw), S = Math.min(qs * sc, w, h);
+      var sx = clamp((w - nw * sc) * 0.5 + (nw - qs) / 2 * sc, 0, w - S), sy = clamp((h - nh * sc) * 0.58 + (nh - qs) * sc, 0, h - S);
+      var P = [[sx, sy], [sx + S, sy], [sx + S, sy + S], [sx, sy + S]];
+      var q = P.map(function (p, i) { return [p[0] + (Q[i][0] - p[0]) * g, p[1] + (Q[i][1] - p[1]) * g]; });
+      vorR.style.transform = viereck(S, S, q) + ' translate(' + (-sx).toFixed(2) + 'px,' + (-sy).toFixed(2) + 'px)';
+      vorR.style.clipPath = 'inset(' + [sy * c, (w - sx - S) * c, (h - sy - S) * c, sx * c].map(function (v) { return v.toFixed(1) + 'px'; }).join(' ') + ')';
+      vorR.style.opacity = (1 - sanft(teil(kv, 0.64, 0.79))).toFixed(3);
     }
     function zeichnen(now) {
       raf = 0;
       var r = sec.getBoundingClientRect(), total = r.height - W.innerHeight;
       var k = ruhigAktiv ? 1 : total > 0 ? clamp(-r.top / total, 0, 1) : 1;
-      var tf = stapel && !ruhigAktiv ? sanft(teil(k, 0.02, 0.26)) : 0;
+      /* mit erstem Bild: kv = Fortschritt des Fotos (1 = gelandet), kb = Fortschritt des Bodenaufbaus wie ohne Foto */
+      var kv = vorAn && vorK > 0 ? k / vorK : 9, kb = vorAn ? clamp((k - vorK) / (1 - vorK), 0, 1) : k;
+      kvJetzt = kv;
+      var tf = stapel && !ruhigAktiv ? sanft(teil(kb, 0.02, 0.26)) : 0;
       var it = 1, tn = now || performance.now();
       if (intro < 1) { it = intro = clamp((tn - t0) / 2000, 0, 1); }
       /* Ruhezustand am PC: nach dem Einfallen öffnet sich der Boden leicht und die Beschriftungen erscheinen (70 %),
          damit schon der erste Bildschirm sagt, was der Block zeigt. Beim Scrollen geht es von dort aus weiter. */
       if (ruhe < 1) ruhe = clamp((tn - t0 - 1700) / 1100, 0, 1);
       var rr = ruhigAktiv || (stapel && !ruheHandy) ? 0 : sanft(ruhe);
-      var e = ruhigAktiv ? 1 : Math.max(sanft(teil(k, stapel ? 0.14 : 0.04, stapel ? 0.66 : 0.6)), 0.14 * rr);
-      /* Schichten: unten zuerst, jede fällt von oben auf die darunter */
+      /* mit erstem Bild fallen die Schichten erst, wenn das Foto gelandet ist (gescrollt, nicht nach Zeit) */
+      if (vorAn) {
+        it = clamp((kv - 0.8) / 0.4, 0, 1);
+        rr = stapel && !ruheHandy ? 0 : sanft(teil(kv, 1, 1.35));
+        if (kv < 1.2) mx = my = 0;
+      }
+      var e = ruhigAktiv ? 1 : Math.max(sanft(teil(kb, stapel ? 0.14 : 0.04, stapel ? 0.66 : 0.6)), 0.14 * rr);
+      /* Schichten: unten zuerst, jede fällt von oben auf die darunter (mit erstem Bild liegt die unterste schon da) */
       lagen.forEach(function (el, i) {
-        var j = n - 1 - i, d = aus((it * (n + 1.4) - j) / 1.7);
+        var j = n - 1 - i, d = vorAn ? (j ? aus((it * (n + 0.4) - (j - 1)) / 1.7) : 1) : aus((it * (n + 1.4) - j) / 1.7);
         var z = basis[i] + e * gap * j + (1 - d) * Wp * 1.5;
         el.style.transform = 'translate3d(0,0,' + z.toFixed(1) + 'px)';
         el.style.visibility = d > 0 ? '' : 'hidden';
@@ -6000,10 +6111,18 @@
         text.style.opacity = (1 - tf).toFixed(3);
         text.style.transform = 'translate3d(0,' + (tf * 36).toFixed(1) + 'px,0)';
         text.style.visibility = tf >= 1 ? 'hidden' : '';
+      } else if (vorAn) {
+        /* PC: der Titel geht von der weissen Fläche unten links an seinen Platz, die Fläche wird durchsichtig */
+        text.style.transform = 'translate3d(0,' + (vorDy * (1 - sanft(teil(kv, 0.15, 0.85)))).toFixed(1) + 'px,0) translateY(-50%)';
+      }
+      if (vorAn) {
+        sec.style.setProperty('--vor-o', (1 - sanft(teil(kv, 0.45, 0.85))).toFixed(3));
+        if (hinweis) hinweis.style.opacity = teil(kv, 0.9, 1.15).toFixed(3);
       }
       if (scroll) scroll.style.opacity = (1 - teil(k, 0, 0.06)).toFixed(3);
       beschriften(e, rr, tf);
-      quelleZeichnen(k, y);
+      quelleZeichnen(kb, y);
+      if (vorAn) vorZeichnen(kv);
       if (intro < 1 || ruhe < 1 || Math.abs(mx - zx) > 0.002 || Math.abs(my - zy) > 0.002) raf = requestAnimationFrame(zeichnen);
     }
     function quelleZeichnen(k, sy) {
@@ -6083,7 +6202,7 @@
     ruhigAn(an);
     if (W.matchMedia && W.matchMedia('(pointer: fine)').matches) {
       on(buehne, 'pointermove', function (ev) {
-        if (ruhigAktiv) return;
+        if (ruhigAktiv || (vorAn && kvJetzt < 1.2)) return;
         var r = buehne.getBoundingClientRect();
         mx = clamp((ev.clientX - r.left) / r.width * 2 - 1, -1, 1); my = clamp((ev.clientY - r.top) / r.height * 2 - 1, -1, 1);
         los();
@@ -6094,7 +6213,7 @@
     /* Tastatur: Fokus im Text, solange er am Handy weggescrollt ist: zurück an den Anfang */
     on(text, 'focusin', function () { if (stapel && !ruhigAktiv && text.style.visibility === 'hidden') W.scrollTo({ top: sec.getBoundingClientRect().top + W.scrollY, behavior: 'instant' }); });
     messen();
-    if (!ruhigAktiv && sec.getBoundingClientRect().top > -20) { intro = 0; ruhe = 0; t0 = performance.now(); }
+    if (!ruhigAktiv && !vor && sec.getBoundingClientRect().top > -20) { intro = 0; ruhe = 0; t0 = performance.now(); }
     zeichnen();
   }
 
@@ -7226,13 +7345,14 @@
      Startbild ohne Film (Startbereich mit Foto): langsamer Zoom über 20 s (hero--zoom), nicht in der Vorschau im Admin
      (dort wird bei jeder Änderung neu aufgebaut, das Bild spränge jedes Mal zurück). */
   function initStartfilm() {
-    [].forEach.call(D.querySelectorAll('.hero__start'), function (fig) {
+    /* auch das erste Bild vor dem Bodenaufbau (.sch__vor-rahmen, Poster aus data-poster und data-poster-handy) */
+    [].forEach.call(D.querySelectorAll('.hero__start, .sch__vor-rahmen[data-film]'), function (fig) {
       var held = fig.closest('.hero'), foto = !!held && held.classList.contains('hero--foto');
       var quer = fig.getAttribute('data-film') || '', hoch = fig.getAttribute('data-film-handy') || quer;
       function zoom(z) { if (foto && !PREVIEW) held.classList.toggle('hero--zoom', z); }
       if (!(quer || hoch) || !filmeErlaubt()) { zoom(true); return; }
       var img = fig.querySelector('img'), sb = fig.querySelector('source'), tag = fig.querySelector('.hero__start-hinweis');
-      var bild = img ? img.getAttribute('src') : '', bildHoch = sb ? sb.getAttribute('srcset') : '';
+      var bild = fig.getAttribute('data-poster') || (img ? img.getAttribute('src') : ''), bildHoch = fig.getAttribute('data-poster-handy') || (sb ? sb.getAttribute('srcset') : '');
       var mqHoch = W.matchMedia ? W.matchMedia('(orientation: portrait)') : null;
       var v = null, sichtbar = !('IntersectionObserver' in W), aus = false, tPause = 0;
       /* erst nach dem Laden der Seite: sonst teilt sich der Film die Leitung mit dem Startbild (Handy: Bild viel später) */

@@ -212,6 +212,9 @@
 .sch__f::after { content: ""; position: absolute; inset: 0; box-shadow: inset 0 0 0 1px rgba(40, 46, 50, .62); pointer-events: none; }
 .sch__oben { width: var(--w); height: var(--w); overflow: hidden; background: #e9ecee; }
 .sch__oben img { display: block; width: 100%; height: 100%; object-fit: cover; user-select: none; }
+/* Ecken der untersten Oberfläche, dorthin legt sich das erste Bild (initSchichten misst sie) */
+.sch__ecke { position: absolute; width: 1px; height: 1px; pointer-events: none; }
+.sch__ecke--1 { left: 0; top: 0; } .sch__ecke--2 { right: 0; top: 0; } .sch__ecke--3 { right: 0; bottom: 0; } .sch__ecke--4 { left: 0; bottom: 0; }
 .sch__vorn, .sch__links { width: var(--w); height: var(--t, 10px); }
 .sch__vorn::after { background: rgba(18, 30, 38, .05); }
 .sch__links::after { background: rgba(18, 30, 38, .14); }
@@ -293,6 +296,46 @@
 .sch--stapel .sch__marke strong { display: inline; font-size: 14px; line-height: 18px; white-space: normal; }
 .sch--stapel .sch__marke em { display: inline; margin: 0 0 0 8px; font-size: 12.5px; line-height: 18px; }
 .sch--ruhig.sch--stapel .sch__legende { position: relative; inset: auto; margin: 22px var(--gutter) 0; }
+
+/* ---------- Erstes Bild vor dem Bodenaufbau (sch--vor, hero.schichten.vorspann) ----------
+   Eigenes Foto randlos unter der Kopfzeile, Titel und Knöpfe am PC unten links auf einer weissen Fläche (höchstens
+   40 % breit), am Handy unter dem Foto. initSchichten legt das Foto beim Scrollen auf die unterste Schicht (nur
+   transform, clip-path und opacity). Die Bühne ist dafür um 60 % der Fensterhöhe länger. */
+.sch--vor { height: 310vh; height: 310svh; --vor-pad: clamp(28px, 3vw, 48px); }
+.sch--vor.sch--stapel { height: 290vh; height: 290svh; }
+.sch--vor.sch--ruhig { height: auto; }
+.sch__vor { position: absolute; z-index: 5; inset: 0; pointer-events: none; }
+.sch .sch__vor-rahmen { position: absolute; left: 0; right: 0; top: var(--header-h); bottom: 0; margin: 0; overflow: hidden; background: #d5dadd;
+  transform-origin: 0 0; will-change: transform, clip-path, opacity; }
+.sch__vor-rahmen picture, .sch__vor-rahmen img { display: block; width: 100%; height: 100%; }
+.sch__vor-rahmen img { object-fit: cover; object-position: 50% 58%; user-select: none; -webkit-user-drag: none; }
+.sch__vor-rahmen .hero__film { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; transition: opacity .4s ease; }
+.sch__vor-rahmen .hero__film.is-an { opacity: 1; }
+.sch .sch__vor-tag { position: absolute; z-index: 2; top: clamp(12px, 1.4vw, 22px); right: clamp(12px, 1.4vw, 22px); bottom: auto; left: auto; padding: 5px 11px;
+  border-radius: 999px; background: rgba(255, 255, 255, .94); color: var(--ink); font: 500 13px/1.2 var(--font); letter-spacing: 0; box-shadow: none; pointer-events: none; }
+.sch--vor .sch__text { z-index: 6; }
+.sch--vor .sch__scroll, .sch--vor .sch__box .kicker, .sch--vor .sch__punkte { display: none; }
+/* PC: weisse Fläche hinter Titel und Knöpfen, unten und links bündig mit dem Foto; wird beim Landen durchsichtig */
+.sch--vor:not(.sch--stapel) { --sch-h1: clamp(38px, min(3.7vw, 6.9svh), 64px); }
+/* breite Fenster: die Fläche bleibt bei 40 %, der Titel bleibt auf drei Zeilen (Rand = (Fenster − 1480) / 2 + 48 px) */
+@media (min-width: 1600px) { .sch--vor:not(.sch--stapel) { --sch-h1: clamp(38px, min(3.7vw, 6.9svh, calc(84.7px - 1.316vw)), 64px); } }
+.sch--vor:not(.sch--stapel) .sch__text { width: min(calc(var(--sch-h1) * 8.6), calc(40vw - var(--rand) - var(--vor-pad))); }
+.sch--vor:not(.sch--stapel) .sch__box { position: relative; }
+.sch--vor:not(.sch--stapel) .sch__box::before { content: ""; position: absolute; z-index: -1; left: -100vw; right: calc(-1 * var(--vor-pad));
+  top: calc(-1 * var(--vor-pad)); bottom: calc(-1 * var(--vor-pad)); background: #fff; opacity: var(--vor-o, 1); pointer-events: none; }
+.sch--vor:not(.sch--stapel) .sch__box .lead { max-width: 40ch; font-size: clamp(16px, 1.15vw, 19px); }
+.sch--vor:not(.sch--stapel) .sch__box .lead:last-child { margin-bottom: 0; }
+/* Handy: der Hinweis zum Bodenaufbau kommt erst, wenn das Foto gelandet ist */
+.sch--vor.sch--stapel:not(.sch--ruhig) .sch__hinweis { opacity: 0; }
+/* Ohne Bewegung und im Admin: das Foto mit dem Titel als erster Bildschirm, darunter der offene Boden */
+.sch--vor.sch--ruhig .sch__vor { position: relative; inset: auto; height: 100vh; height: 100svh; min-height: 560px; max-height: 1100px; pointer-events: auto; }
+.sch--vor.sch--ruhig .sch__text { position: absolute; left: var(--rand); top: auto; bottom: var(--vor-pad); transform: none; }
+.sch--vor.sch--ruhig .sch__raster { top: 10px; }
+.sch--vor.sch--ruhig .sch__hinweis { display: none; }
+.sch--vor.sch--ruhig.sch--stapel .sch__vor { height: auto; min-height: 0; max-height: none; padding-top: var(--header-h); }
+.sch--vor.sch--ruhig.sch--stapel .sch__vor-rahmen { position: relative; top: auto; bottom: auto; aspect-ratio: 4 / 5; max-height: 80svh; }
+.sch--vor.sch--ruhig.sch--stapel .sch__text { position: relative; left: auto; right: auto; bottom: auto; padding: 22px var(--gutter) 4px; }
+.sch--vor.sch--ruhig.sch--stapel .sch__buehne { padding-top: calc(var(--w) * 2.25 + 14px); }
 
 /* ---------- Hinter der Wand (Haustechnik): Lupe über einem fertigen Bad ---------- */
 .hw { position: relative; z-index: 4; }

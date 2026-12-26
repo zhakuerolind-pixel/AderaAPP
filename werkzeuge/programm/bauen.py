@@ -90,7 +90,8 @@ def main():
         for wert in re.findall(r'(?:href|src|content)="([^"]+)"', h):
             if wert.startswith('assets/'):
                 kandidaten.append(wert)
-        for v in re.findall(r'imagesrcset="([^"]+)"', h):
+        # AVIF-Preloads fallen im Programm weg (siehe unten), ihre Bilder braucht es dort nicht
+        for v in re.findall(r'imagesrcset="([^"]+)"', re.sub(r'<link rel="preload" as="image" type="image/avif"[^>]*>', '', h)):
             kandidaten += [w.strip().split()[0] for w in v.split(',') if w.strip().startswith('assets/')]
     site_js = open(os.path.join(repo, 'assets', 'js', 'site.js'), encoding='utf-8').read()
     kandidaten += re.findall(r'["\'](assets/[^"\'\s]+\.[a-z0-9]+)["\']', site_js)
