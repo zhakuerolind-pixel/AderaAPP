@@ -3656,38 +3656,53 @@
       }).join('') + '</div></div></section>';
   }
 
-  /* Angebot Haustechnik (Runde 34): PC links ein grosses Foto 4:5 ohne Rahmen, bündig am linken Seitenrand und so hoch
-     wie das Fenster (klebt, wechselt mit der Leistung: initLeist), rechts pro Leistung Titel, zwei Sätze und «Mehr zu …»
-     zur Unterseite. «Anfrage stellen» steht einmal am Schluss. Handy und Tablet: eine Reihe zum Wischen mit Foto 4:5,
-     Titel und dem ersten Satz. Planung ohne Foto: am PC die Planblätter, am Handy ein lesbarer Ausschnitt aus A-01 und
-     «Planblatt öffnen» (Grossansicht mit allen Blättern, initPlanBlaetter). */
+  /* Angebot Haustechnik (Runde 35): sechs Karten, nichts klebt. PC drei Spalten (Tablet zwei), je ein gerahmtes Foto 3:2,
+     höchstens 440 px breit (die 1200er-Bilder bleiben so auch auf Retina scharf), Bildzeile in Mono, Nummer, Titel, Text,
+     «Anfrage stellen →» und «Mehr zu … →». Planung ohne Foto: im selben Rahmen ein Ausschnitt aus A-01 und «Planblatt
+     öffnen» (Grossansicht mit allen Blättern, initPlanBlaetter; die Blätter dafür stehen unsichtbar im Abschnitt).
+     Handy: eine Liste mit Nummer, Titel, dem ersten Satz und «Mehr zu …», ohne Fotos; «Anfrage stellen» einmal am Schluss.
+     Die Fotos laden erst, wenn der Abschnitt in die Nähe kommt (spaet, bildNah). */
   function satzTeile(t) {
     t = String(t || '').trim();
     var m = /^(.{20,}?[.!?])\s+(?=[A-ZÄÖÜ«])/.exec(t);
     return m ? [m[1], t.slice(m[0].length)] : [t, ''];
   }
   /* Ausschnitt aus A-01 (Technikraum, 4:5, Einheiten wie das Blatt: 1 = 1 mm auf A1). Die Zeichnung kommt erst, wenn der
-     Abschnitt in die Nähe kommt (initLeist, aus den Planblättern), bis dahin ist das Blatt leer. */
-  var PLAN_AUSZUG = [150, 180, 150, 187.5];
-  function planAuszug(x, i) {
+     Abschnitt in die Nähe kommt (initLeist, aus den Planblättern), bis dahin ist das Blatt leer.
+     cls: Klassen des Rahmens (Karte im Angebot: «lk__foto lk__plan»), vb: anderer Ausschnitt (z.B. 3:2 für die Karte). */
+  var PLAN_AUSZUG = [150, 180, 150, 187.5], PLAN_AUSZUG_QUER = [100, 150, 270, 180];
+  function planAuszug(x, i, cls, vb) {
     var note = String(x.hinweis || '').trim();
-    return '<figure class="leist__bild-m leist__bild-m--plan leist__auszug" data-i="' + i + '">' +
-      '<svg class="pz is-sicht" data-auszug="0" viewBox="' + PLAN_AUSZUG.join(' ') + '" preserveAspectRatio="xMidYMid slice" role="img" ' +
+    return '<figure class="' + (cls || 'leist__bild-m') + ' leist__bild-m--plan leist__auszug" data-i="' + i + '">' +
+      '<svg class="pz is-sicht" data-auszug="0" viewBox="' + (vb || PLAN_AUSZUG).join(' ') + '" preserveAspectRatio="xMidYMid slice" role="img" ' +
       'aria-label="Ausschnitt aus dem Grundriss A-01, Untergeschoss mit Technikraum (Beispielprojekt)"></svg>' +
       '<button type="button" class="leist__plan-auf" data-plan-gross>Planblatt öffnen</button>' +
       (note ? '<span class="hero__tag">' + esc(note) + '</span>' : '') + '</figure>';
   }
+  var LK_SIZES = '(max-width: 760px) 1px, (max-width: 1099px) 46vw, (max-width: 1599px) 27vw, 440px';
   function leistHaustechnik(co, L, items) {
-    return '<section class="sec leist leist--ht" id="angebot"><div class="wrap">' + head(L) + '</div><div class="leist__grid">' +
-      '<div class="leist__media">' + items.map(function (x, i) { return leistMedia(x, i, LEIST_SIZES, 'leist__bild' + (i ? '' : ' is-an')); }).join('') + '</div>' +
-      '<div class="leist__spalte"><ol class="leist__liste">' + items.map(function (x, i) {
-        var st = satzTeile(x.text);
-        return '<li class="leist__item' + (i ? '' : ' is-an') + '" data-i="' + i + '">' + (x.bild ? leistMedia(x, i, '(max-width: 900px) 80vw, 1px', 'leist__bild-m') : planAuszug(x, i)) +
-          '<div class="leist__text"><h3>' + esc(x.titel) + '</h3>' +
-          (st[0] ? '<p><span class="leist__s1">' + esc(st[0]) + '</span>' + (st[1] ? ' <span class="leist__s2">' + esc(st[1]) + '</span>' : '') + '</p>' : '') +
-          mehrKarte(co, x) + '</div></li>';
-      }).join('') + '</ol>' +
-      '<p class="leist__ende"><a class="btn" href="#formular">Anfrage stellen</a></p></div></div></section>';
+    var plan = false;
+    var karten = items.map(function (x, i) {
+      var st = satzTeile(x.text), note = String(x.hinweis || '').trim(), zeile = x.bild ? String(x.bildtext || '').trim() : '';
+      var f = String(x.fokus || '').trim(), fs = x.bild && /^-?\d{1,3}(\.\d+)?% -?\d{1,3}(\.\d+)?%$/.test(f) ? ' style="--fokus:' + f + '"' : '';
+      var media;
+      if (x.bild) {
+        media = '<figure class="lk__foto"' + fs + '>' + spaet(pic(x.bild, x.alt || '', LK_SIZES)) +
+          (zeile ? '<figcaption class="lk__pille">' + esc(zeile) + '</figcaption>' : '') + (note ? '<span class="hero__tag">' + esc(note) + '</span>' : '') + '</figure>';
+      } else {
+        plan = true;
+        media = planAuszug(x, i, 'lk__foto lk__plan', PLAN_AUSZUG_QUER);
+      }
+      var anfrage = x.thema ? '<a class="arrow-link lk__anfrage" href="#formular" data-thema="' + esc(x.thema) + '">Anfrage stellen' + icon('arrow') + '</a>' : '';
+      return '<li class="lk__karte" data-i="' + i + '">' + media + '<div class="lk__text"><span class="lk__nr" aria-hidden="true">' + pad(i + 1) + '</span>' +
+        '<h3>' + esc(x.titel) + '</h3>' +
+        (st[0] ? '<p><span class="leist__s1">' + esc(st[0]) + '</span>' + (st[1] ? ' <span class="leist__s2">' + esc(st[1]) + '</span>' : '') + '</p>' : '') +
+        '<p class="lk__links">' + anfrage + mehrKarte(co, x) +
+          (x.bild ? '' : '<button type="button" class="arrow-link lk__plan-link" data-plan-gross>Planblatt öffnen' + icon('arrow') + '</button>') + '</p></div></li>';
+    }).join('');
+    return '<section class="sec leist leist--ht" id="angebot"><div class="wrap">' + head(L) + '<ol class="lk" role="list">' + karten + '</ol>' +
+      (plan ? '<div class="lk__plaene" hidden>' + planBlaetter() + '</div>' : '') +
+      '<p class="lk__ende"><a class="btn" href="#formular">Anfrage stellen' + icon('arrow') + '</a></p></div></section>';
   }
 
   /* ---------- Band ---------- */
@@ -8190,6 +8205,7 @@
   function initLeist() {
     var sec = D.querySelector('.leist');
     if (!sec) return;
+    bildNah(sec);   /* Angebot Haustechnik (Runde 35): Fotos erst in der Nähe (spaet) */
     var items = [].slice.call(sec.querySelectorAll('.leist__item')), figs = [].slice.call(sec.querySelectorAll('.leist__bild'));
     var zahl = sec.querySelector('.leist__zahl b'), cur = 0;
     function setze(k) {
@@ -8932,6 +8948,7 @@
     var a = usKlick, el = null, i = a.closest('[data-i]'), kap = a.closest('.hs__kapitel');
     var sichtbar = function (x) { var r = x && x.getBoundingClientRect(); return r && r.width > 0 && r.bottom > 0 && r.top < W.innerHeight ? x : null; };
     if (i && i.classList.contains('leist__item')) el = sichtbar(i.querySelector('.leist__bild-m img')) || sichtbar(D.querySelector('.leist__bild[data-i="' + i.getAttribute('data-i') + '"] img'));
+    else if (i && i.classList.contains('lk__karte')) el = sichtbar(i.querySelector('.lk__foto img'));   /* Angebot Haustechnik (Runde 35) */
     else if (a.closest('.card')) el = sichtbar(a.closest('.card').querySelector('.card__bild img'));
     else if (kap && kap.parentNode.classList.contains('hs__projekt')) el = sichtbar(kap.parentNode.querySelector('.hs__item img'));
     else if (kap && kap.nextElementSibling) el = sichtbar(kap.nextElementSibling.querySelector('img'));

@@ -72,81 +72,55 @@
   .values--bild .value__bild { order: 0; aspect-ratio: 4 / 3; margin-bottom: 22px; }
 }
 
-/* ---------- Angebot (Runde 34) ----------
-   PC: links ein grosses Foto 4:5 ohne Rahmen, bündig am linken Seitenrand und so hoch wie das Fenster (klebt, initLeist
-   wechselt es mit der Leistung), rechts pro Leistung Titel, zwei Sätze und «Mehr zu …». «Anfrage stellen» einmal am
-   Schluss. Ist das Fenster schmal und hoch, bleibt das Foto 4:5 und steht in der Mitte der Höhe. */
-.leist--ht { --lm-w: min(50vw, 80vh); --lm-w: min(50vw, 80svh); --lm-hh: min(100svh, var(--lm-w) * 1.25); }
-.leist--ht .leist__grid { display: grid; grid-template-columns: var(--lm-w) minmax(0, 1fr); gap: 0; align-items: start; margin-top: clamp(36px, 4.4vw, 72px); }
-.leist--ht .leist__media { position: sticky; z-index: 4; top: calc((100svh - var(--lm-hh)) / 2); width: var(--lm-w); height: var(--lm-hh); min-height: 0; max-height: none; aspect-ratio: auto;
-  border-radius: 0; background: var(--soft); }   /* z-index: über den Leitungen links (initStrang) */
-.leist--ht .leist__bild img { object-position: var(--fokus, 50% 50%); }
-.leist--ht .leist__bild { transform: none; transition: opacity .6s var(--ease), visibility 0s .6s; }
-.leist--ht .leist__bild.is-an { transition-delay: 0s; }
-.leist--ht .leist__spalte { min-width: 0; padding: 0 var(--rand) 0 clamp(40px, 6vw, 120px); }
-.leist--ht .leist__liste { border-top: 0; }
-.leist--ht .leist__item { display: flex; flex-direction: column; justify-content: center; min-height: 52vh; min-height: 52svh; padding: 48px 0; border-bottom: 1px solid var(--line); }
-.leist--ht .leist__item:first-child { justify-content: flex-start; min-height: 46svh; padding-top: clamp(24px, 8svh, 96px); }
-.leist--ht .leist__item:last-child { border-bottom: 0; }
-.leist--ht .leist__item::before { top: auto; bottom: -1px; }
-.leist--ht .leist__text h3 { margin: 0 0 16px; max-width: 16ch; font-size: var(--t-h3-gross); line-height: 1.02; }
-.leist--ht .leist__text p { margin: 0 0 18px; max-width: 44ch; font-size: clamp(16px, 1.15vw, 18px); line-height: 1.6; }
-.leist--ht .leist__text .arrow-link { font-size: 15px; }
-.leist--ht .leist__ende { margin: clamp(28px, 4vw, 56px) 0 0; }
-.leist__pille { position: absolute; z-index: 3; left: 16px; bottom: 16px; max-width: calc(100% - 32px); padding: 7px 12px; border-radius: 999px;
-  background: rgba(255, 255, 255, .95); font: 500 13px/1.25 var(--font); letter-spacing: 0; text-transform: none; color: var(--ink); }
-.leist__media:has(.leist__pille) .leist__zahl { display: none; }
-.leist--ht .leist__media .leist__bild--plan .hero__tag { top: auto; bottom: 16px; right: 16px; }
-.leist--ht .leist__media .pzb { padding: calc(var(--header-h) + 16px) 26px 64px; }
-.leist--ht .leist__media .pzb__gross { font: 500 13px/1 var(--font); letter-spacing: 0; }
-/* Handy und Tablet: eine Reihe zum Wischen, Foto 4:5 ohne Rahmen, Titel und ein Satz */
-@media (max-width: 900px) {
-  .leist--ht .leist__grid { display: block; margin-top: 28px; }
-  .leist--ht .leist__media { display: none; }
-  .leist--ht .leist__spalte { padding: 0; }
-  .leist--ht .leist__liste { display: flex; gap: 10px; overflow-x: auto; scroll-snap-type: x mandatory; scroll-padding: 0 var(--gutter); padding: 0 var(--gutter) 4px;
-    scrollbar-width: none; overscroll-behavior-x: contain; }
-  .leist--ht .leist__liste::-webkit-scrollbar { display: none; }
-  .leist--ht .leist__item, .leist--ht .leist__item:first-child { flex: 0 0 min(80vw, 400px); display: block; min-height: 0; padding: 0; border: 0; scroll-snap-align: start; }
-  .leist--ht .leist__item::before { display: none; }
-  .leist--ht .leist__bild-m { aspect-ratio: 4 / 5; margin: 0 0 14px; border-radius: 0; }
-  .leist--ht .leist__bild-m img { object-position: var(--fokus, 50% 50%); }
-  .leist--ht .leist__pille { display: none; }
-  .leist--ht .leist__text h3 { margin: 0 0 6px; max-width: none; font-size: 22px; line-height: 1.15; letter-spacing: -.02em; color: var(--ink); }
-  .leist--ht .leist__text p { margin: 0 0 10px; font-size: 15px; line-height: 1.5; }
-  .leist--ht .leist__s2 { display: none; }
-  .leist--ht .leist__ende { margin: 28px 0 0; padding: 0 var(--gutter); }
-  /* Planung: lesbarer Ausschnitt aus A-01, darunter der Knopf zur Grossansicht */
-  .leist--ht .leist__auszug { position: relative; background: #fff; box-shadow: inset 0 0 0 1px var(--line); }
-  .leist--ht .leist__auszug .pz { display: block; width: 100%; height: 100%; }
-  .leist--ht .leist__auszug .hero__tag { position: absolute; top: 12px; right: 12px; bottom: auto; left: auto; margin: 0; }
-  /* unten läuft die Zeichnung ins Weiss aus, damit der Knopf auf ruhigem Grund steht */
-  .leist--ht .leist__auszug::after { content: ""; position: absolute; z-index: 2; left: 1px; right: 1px; bottom: 1px; height: 96px; pointer-events: none;
-    background: linear-gradient(to top, #fff 0, #fff 52px, rgba(255, 255, 255, 0) 100%); }
-}
-.leist__plan-auf { position: absolute; z-index: 3; left: 12px; bottom: 12px; display: inline-flex; align-items: center; min-height: 44px; padding: 0 18px;
+/* ---------- Angebot (Runde 35) ----------
+   Sechs Karten, nichts klebt (site.js leistHaustechnik). PC drei Spalten, Tablet zwei: gerahmtes Foto 3:2, höchstens
+   440 px breit (die 1200er-Bilder bleiben auf Retina scharf), Bildzeile in Mono, Nummer, Titel, Text und Pfeil-Links.
+   Planung: Ausschnitt aus A-01 im selben Rahmen, «Planblatt öffnen» zeigt alle Blätter gross. Handy: Liste ohne Fotos. */
+.lk { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(44px, 4.4vw, 64px) clamp(20px, 2.4vw, 36px); margin: clamp(36px, 4.4vw, 64px) 0 0; padding: 0; list-style: none; }
+.lk__karte { display: flex; flex-direction: column; min-width: 0; }
+.lk__foto { position: relative; margin: 0 0 22px; overflow: hidden; aspect-ratio: 3 / 2; border-radius: var(--radius); background: var(--soft); }
+.lk__foto picture, .lk__foto img { display: block; width: 100%; height: 100%; }
+.lk__foto img { object-fit: cover; object-position: var(--fokus, 50% 50%); }
+.lk__pille { position: absolute; z-index: 3; left: 12px; bottom: 12px; max-width: calc(100% - 24px); padding: 7px 10px; border-radius: 999px;
+  background: rgba(255, 255, 255, .95); font: 500 11.5px/1.2 var(--mono); letter-spacing: .08em; text-transform: uppercase; color: var(--ink); }
+.lk__foto .hero__tag { top: 12px; right: 12px; bottom: auto; left: auto; margin: 0; }
+.lk__text { display: flex; flex-direction: column; flex: 1 1 auto; }
+.lk__nr { display: block; margin: 0 0 10px; font: 600 13px/1 var(--mono); letter-spacing: .06em; color: var(--brand-ink); }
+.lk__text h3 { margin: 0 0 12px; font-size: clamp(22px, 1.75vw, 30px); line-height: 1.08; letter-spacing: -.025em; color: var(--ink); }
+.lk__text p { margin: 0 0 14px; max-width: 46ch; color: var(--muted); font-size: 16px; line-height: 1.6; }
+.lk__text .lk__links { display: flex; flex-direction: column; align-items: flex-start; margin: auto 0 0; }
+.lk__links .arrow-link { min-height: 40px; font-size: 15px; }
+.lk__plan-link { padding: 0; border: 0; background: none; font: inherit; cursor: pointer; }
+.lk__ende, .lk__plan-link { display: none; }
+/* Planung: Ausschnitt aus A-01 auf Weiss, zeichnet sich, sobald die Karte zu sehen ist (initLeist) */
+.lk__plan { background: #fff; }
+.lk__plan::before { content: ""; position: absolute; z-index: 4; inset: 0; border: 1px solid var(--line); border-radius: inherit; pointer-events: none; }
+.lk__plan .pz { display: block; width: 100%; height: 100%; }
+.lk__plan.is-zu-sehen .pz.is-sicht .z { stroke-dashoffset: 0; }
+.lk__plan.is-zu-sehen .pz.is-sicht .s, .lk__plan.is-zu-sehen .pz.is-sicht .f { opacity: 1; }
+.lk__plan::after { content: ""; position: absolute; z-index: 2; left: 0; right: 0; bottom: 0; height: 72px; pointer-events: none;
+  background: linear-gradient(to top, #fff 0, #fff 30px, rgba(255, 255, 255, 0) 100%); }
+.leist__plan-auf { position: absolute; z-index: 3; left: 12px; bottom: 12px; display: inline-flex; align-items: center; min-height: 40px; padding: 0 16px;
   border: 1px solid var(--ink); border-radius: 999px; background: #fff; color: var(--ink); font: 600 14px/1 var(--font); cursor: pointer; }
-.leist__plan-auf:focus-visible { outline: 3px solid var(--brand-ink); outline-offset: 3px; }
-@media (min-width: 901px) { .leist__plan-auf { display: none; } }
-/* Planblatt im Quadrat: die Planliste wird zur Reiterzeile, damit das Blatt gross bleibt */
-.leist__media .pzb { padding: 56px 22px 22px; gap: 14px; }   /* oben Platz für den Hinweis «Beispielprojekt» */
-.leist__media .pzb__kopf { grid-template-columns: minmax(0, 1fr) auto; }
-.leist__media .pzb__tabs { display: flex; flex-wrap: wrap; gap: 6px; border: 0; }
-.leist__media .pzb__tab { display: inline-grid; grid-template-columns: auto auto; gap: 8px; width: auto; min-height: 30px; padding: 0 12px;
-  border: 1px solid var(--line); border-radius: 999px; background: #fff; }
-.leist__media .pzb__tab:hover { background: #fff; border-color: var(--ink); }
-.leist__media .pzb__tab[aria-pressed="true"] { border-color: var(--ink); box-shadow: inset 0 0 0 1px var(--ink); }
-.leist__media .pzb__tab::after { left: 12px; right: 12px; bottom: 3px; height: 1.5px; }
-.leist__media .pzb__tab-info { display: none; }
-.leist__media .pzb__blatt { max-height: calc(100% - 96px); }
-.leist .leist__bild--plan .hero__tag { top: 16px; right: 22px; }
-/* Handy und Tablet: der Hinweis steht unter dem Blatt (oben liegen die Reiter und «Vergrössern») */
-.leist .leist__bild-m--plan:not(.leist__auszug) .hero__tag { position: static; display: block; width: max-content; max-width: calc(100% - 24px); margin: 0 12px 12px auto; box-shadow: none; }
-/* Handy und Tablet: Planblatt zeichnen, sobald die Karte zu sehen ist */
-@media (max-width: 900px) {
-  .leist__bild-m.is-zu-sehen .pz.is-sicht .z { stroke-dashoffset: 0; }
-  .leist__bild-m.is-zu-sehen .pz.is-sicht .s, .leist__bild-m.is-zu-sehen .pz.is-sicht .f { opacity: 1; }
+.leist__plan-auf:hover { background: var(--ink); color: #fff; }
+.leist__plan-auf:focus-visible, .lk__plan-link:focus-visible { outline: 3px solid var(--brand-ink); outline-offset: 3px; }
+@media (max-width: 1099px) { .lk { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+/* Handy: alle sechs als Liste (Nummer, Titel, erster Satz, «Mehr zu …»); ohne Unterseite steht «Anfrage stellen» */
+@media (max-width: 760px) {
+  .lk { grid-template-columns: minmax(0, 1fr); gap: 0; margin-top: 28px; border-top: 1px solid var(--ink); }
+  .lk__karte { padding: 18px 0 14px; border-bottom: 1px solid var(--line); }
+  .lk__foto { display: none; }
+  .lk__text { display: grid; grid-template-columns: 38px minmax(0, 1fr); align-items: start; }
+  .lk__nr { grid-row: 1 / span 3; margin: 5px 0 0; }
+  .lk__text h3 { margin: 0 0 6px; font-size: 21px; line-height: 1.15; }
+  .lk__text p { margin: 0 0 4px; font-size: 15px; line-height: 1.5; }
+  .lk .leist__s2 { display: none; }
+  .lk__karte:has(.us-mehr) .lk__anfrage { display: none; }
+  .lk__plan-link { display: inline-flex; }
+  .lk__links .arrow-link { min-height: 44px; }
+  .lk__ende { display: block; margin: 28px 0 0; }
 }
+/* Grossansicht der Planblätter: die Blätter liegen unsichtbar im Abschnitt (.lk__plaene), initPlanBlaetter holt sie dort */
 
 /* ---------- Start: Bodenaufbau in 3D ----------
    Der Starttitel ist der grösste Titel der Seite (vorher kleiner als jeder Abschnittstitel). Höchstens drei Zeilen. */
