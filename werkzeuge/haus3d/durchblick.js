@@ -18,7 +18,7 @@ import {
   BufferGeometry, Float32BufferAttribute, Mesh, LineSegments, MeshStandardMaterial, ShaderMaterial,
   PlaneGeometry, CylinderGeometry, DoubleSide, FrontSide, PCFShadowMap, LessEqualDepth, ACESFilmicToneMapping, SRGBColorSpace
 } from 'three';
-import { qualitaet, rauschTextur, putzTextur, himmel, Nachbild, baumGruppe, laubStoff, stammStoff, GLSL_PUTZ, GLSL_GLAS } from './echt.js';
+import { qualitaet, rauschTextur, putzTextur, himmel, Nachbild, silhouetten, himmelSpiegel, GLSL_PUTZ, GLSL_GLAS } from './echt.js';
 
 /* ---------- Masse und Hilfen ---------- */
 const YF = [-3, 0, 3, 6];                    // Fussboden UG, EG, 1. OG, 2. OG
@@ -603,13 +603,10 @@ function bauHaus() {
   return { S, SU, G, T, TU, K, KU };
 }
 
-/* Bäume und Sträucher (Lage, Höhe, Kronenradius, Form) */
+/* Bäume als flache Silhouetten (Lage, Höhe, Breite, Form); Fuss auf dem Terrain */
 const BAEUME = [
-  { x: -15.9, z: 2.6, hoehe: 9.2, r: 2.7, samen: 3 }, { x: -18.6, z: 9.4, hoehe: 7.4, r: 2.2, samen: 7 },
-  { x: -15.4, z: -8.8, hoehe: 8.6, r: 1.9, form: 'schlank', samen: 11 },
-  { x: -12.7, z: 7.7, hoehe: 1.5, r: 0.85, ballen: 5, samen: 21, busch: true }, { x: -13.3, z: 5.4, hoehe: 1.2, r: 0.7, ballen: 4, samen: 23, busch: true },
-  { x: 12.6, z: 7.4, hoehe: 1.4, r: 0.8, ballen: 5, samen: 25, busch: true }, { x: -2.3, z: -7.1, hoehe: 1.0, r: 0.55, ballen: 4, samen: 27, busch: true },
-  { x: 2.3, z: -7.1, hoehe: 1.0, r: 0.55, ballen: 4, samen: 29, busch: true }
+  { x: -15.9, z: 2.6, y0: -0.3, hoehe: 9.4, breite: 6.4, samen: 3 }, { x: -17.0, z: 6.2, y0: -0.3, hoehe: 7.6, breite: 5.2, samen: 7 },
+  { x: -15.4, z: -8.8, y0: -0.3, hoehe: 9.0, breite: 4.6, form: 'schlank', samen: 11 }
 ];
 
 /* ---------- Leitungen der drei Gewerke ---------- */
@@ -959,7 +956,7 @@ const STOFF_FARBE = `
   diffuseColor.rgb = sC;`;
 const STOFF_NORMAL = `
   if (sBu > 0.0) {
-    float sk = sId == 6 ? 2.6 : (sId == 2 ? 1.5 : 1.05);
+    float sk = sId == 6 ? 5.2 : (sId == 2 ? 3.0 : 2.1);
     normal = normalize(mat3(viewMatrix) * putzNormale(sWN, vWP, uPutz, sk, sBu));
   }`;
 
@@ -1072,11 +1069,11 @@ function start(box, opt = {}) {
 
   /* Licht: Himmel mit Wolken für das weiche Licht und die Spiegelungen, Sonne von Südwesten mit weichem Schatten.
      Der Schatten wird einmal gerechnet (das Haus bewegt sich im Tageslicht nicht) und blendet beim Durchleuchten aus. */
-  const sonneV = new Vector3(-0.557, 0.616, 0.557).normalize();
+  const sonneV = new Vector3(-0.6355, 0.4384, 0.6355).normalize();   // tief, von Südwesten (26°)
   const env = himmel(renderer, { sonne: sonneV });
   scene.environment = env.texture;
   scene.environmentIntensity = 0.6;
-  const rausch = rauschTextur(256), putz = putzTextur(256);
+  const rausch = rauschTextur(), putz = putzTextur();
   texs.push(rausch, putz, env);
   const sonne = new DirectionalLight(0xfff3e4, 8.6);
   sonne.position.copy(sonneV).multiplyScalar(52).add(new Vector3(1, 0, 0));
@@ -1135,7 +1132,7 @@ function start(box, opt = {}) {
       sh.vertexShader = sh.vertexShader
         .replace('#include <common>', '#include <common>\nattribute float aLevel;\nattribute float aM;\nuniform float uExplode;\nvarying float vY;\nvarying float vM;')
         .replace('#include <begin_vertex>', '#include <begin_vertex>\nvY = transformed.y; vM = aM;\ntransformed.y += uExplode * aLevel;');
-      sh.fragmentShader = sh.fragmentShader
+      sh.fragmentShader = himmelSpiegel(sh.fragmentShader)
         .replace('#include <common>', '#include <common>\nuniform float uScan, uGeistA;\nvarying float vY;\nvarying float vM;')
         .replace('#include <color_fragment>', `#include <color_fragment>
   bool gel = vM > 20.5;
@@ -1170,14 +1167,14 @@ function start(box, opt = {}) {
   netzMesh(H.T.geometrie(), mVoll, 0, true, true);
   netzMesh(H.TU.geometrie(), mVoll, 0, false, true);
 
-  /* Bäume und Sträucher: im Tageslicht grün; durchleuchtet sind die Bäume weiss wie im Modellbau, die Sträucher weg */
-  const sStamm = stammStoff(echt), sLaub = laubStoff(rausch, echt);
-  mats.push(sStamm, sLaub);
-  const wald = baumGruppe(BAEUME.filter(b => !b.busch), -0.3);
-  const busch = baumGruppe(BAEUME.filter(b => b.busch).map(b => ({ ...b, dunkel: '#2a4318', mitte: '#45652a', hell: '#6f8f3e' })), -0.3);
-  netzMesh(wald.stamm, sStamm, 0, true, true);
-  netzMesh(wald.krone, sLaub, 0, true, true);
-  const buesche = [netzMesh(busch.stamm, sStamm, 0, true, true), netzMesh(busch.krone, sLaub, 0, true, true)];
+  /* Bäume als flache Silhouetten mit vollem Schatten; durchleuchtet blenden sie aus */
+  const baeume = silhouetten(BAEUME, rausch, {
+    echt, dunkel: new Color(0.06, 0.085, 0.045), hell: new Color(0.17, 0.22, 0.1), stamm: new Color(0.07, 0.06, 0.05), modell: new Color(0.9, 0.9, 0.88)
+  });
+  baeume.stoff.transparent = true;
+  geos.push(baeume.geo);
+  mats.push(baeume.stoff, baeume.tiefe);
+  scene.add(baeume.mesh);
 
   /* Linien: unter der Schnittebene keine (das Haus ist gebaut), darüber durchleuchtet; an der Schnittebene blau */
   const tinte = new Color(TINTE);
@@ -1341,7 +1338,9 @@ void main() { float f = 1.0 - abs(dot(normalize(vN), normalize(vV))); gl_FragCol
     hlMesh.visible = hlLin.visible = z.hl > 0.005;
     sonne.shadow.intensity = z.schatten;
     boden.depthWrite = z.echt > 0.985;
-    for (const b of buesche) b.visible = z.echt > 0.02;
+    baeume.u.uAlpha.value = 0.9 * z.echt;
+    baeume.stoff.depthWrite = z.echt > 0.98;   // halb durchsichtig wie im Architekturbild, das Haus bleibt lesbar
+    baeume.mesh.visible = z.echt > 0.01;
     bodenU.uAlphaP.value = z.boden;
     bodenU.uLoch.value = z.loch;
     const puls = (f, d) => ruhig ? 0 : glatt(0.86, 1, f) * (1 - d);

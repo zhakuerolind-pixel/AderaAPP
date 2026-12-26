@@ -8,16 +8,17 @@
    himmel()           Umgebung für Licht und Spiegelungen: Himmel mit Wolken und Boden, über PMREM.
    Nachbild           Bild in einen Zwischenspeicher (MSAA), dazu GTAO, dann Tone-Mapping und sRGB.
                       Was durchsichtig ist (Rand, Hintergrund), geht dabei sauber ins Weiss der Seite über.
-   baum()             Baum mit Stamm, Ästen und einer Krone aus mehreren Ballen (Farbe pro Ecke).
-   laubStoff()        Material der Krone: Blätter als feines Muster, ausgefranster Rand. */
+   silhouetten()      Bäume als flache Silhouetten wie im Architekturbild (keine Kugeln): ein Rechteck pro Baum,
+                      das sich zur Kamera dreht, im Schattenbild zur Sonne. Form aus der Rauschtextur.
+   himmelSpiegel()    Glas spiegelt den Himmel (Richtung nach oben geklappt), auch wenn man von oben schaut.
+   Texturen: zwei Stück zu 128 × 128 (je 64 KB, mit Mipmaps rund 85 KB), im Code erzeugt, keine Dateien. */
 import {
   DataTexture, RepeatWrapping, LinearMipmapLinearFilter, LinearFilter, NoColorSpace, Scene, Mesh, SphereGeometry,
-  ShaderMaterial, BackSide, PMREMGenerator, Vector3, Color, WebGLRenderTarget, HalfFloatType, DepthTexture,
-  UnsignedIntType, BufferGeometry, Float32BufferAttribute, IcosahedronGeometry, CylinderGeometry, MeshStandardMaterial
+  ShaderMaterial, BackSide, DoubleSide, PMREMGenerator, Vector3, Color, WebGLRenderTarget, HalfFloatType, DepthTexture,
+  UnsignedIntType, BufferGeometry, Float32BufferAttribute, MeshDepthMaterial, RGBADepthPacking, ShaderChunk
 } from 'three';
 import { GTAOPass } from 'three/addons/postprocessing/GTAOPass.js';
 import { FullScreenQuad } from 'three/addons/postprocessing/Pass.js';
-import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 
 /* ---------- Qualität ---------- */
 export function qualitaet() {
@@ -77,9 +78,9 @@ function textur(daten, n) {
   t.needsUpdate = true;
   return t;
 }
-export function rauschTextur(n = 256) {
+export function rauschTextur(n = 128) {
   const r = fbm(n, 4, 5, 1), g = fbm(n, 16, 4, 2), a = fbm(n, 2, 4, 5);
-  const b1 = wert(n, 128, 3), b2 = wert(n, 64, 4);
+  const b1 = wert(n, n >> 1, 3), b2 = wert(n, n >> 2, 4);
   const d = new Uint8Array(n * n * 4);
   for (let i = 0; i < n * n; i++) {
     d[i * 4] = r[i] * 255; d[i * 4 + 1] = g[i] * 255;
@@ -88,8 +89,9 @@ export function rauschTextur(n = 256) {
   return textur(d, n);
 }
 /* Verputz: Höhenfeld aus feinem Korn und weichen Mulden, daraus die Neigung in R und G */
-export function putzTextur(n = 256) {
-  const k1 = wert(n, 128, 11), k2 = wert(n, 64, 12), m = fbm(n, 8, 3, 13), p = wert(n, 256, 14);
+/* Bei 128 Punkten pro Kachel: Skala im Shader doppelt so gross wie bei 256 (gleiches Korn pro Meter). */
+export function putzTextur(n = 128) {
+  const k1 = wert(n, n >> 1, 11), k2 = wert(n, n >> 2, 12), m = fbm(n, Math.max(4, n >> 5), 3, 13), p = wert(n, n, 14);
   const h = new Float32Array(n * n);
   for (let i = 0; i < n * n; i++) h[i] = 0.5 * k1[i] + 0.3 * k2[i] + 0.25 * m[i] + 0.35 * Math.max(0, p[i] - 0.72);
   const d = new Uint8Array(n * n * 4);
@@ -231,121 +233,135 @@ export class Nachbild {
   }
 }
 
-/* ---------- Bäume ---------- */
-function zufall(s) { let x = s >>> 0; return () => { x = (Math.imul(x, 1664525) + 1013904223) >>> 0; return x / 4294967296; }; }
-function rauschen3(x, y, z) { return Math.sin(x * 1.7 + Math.sin(y * 2.3 + z * 0.7) * 1.3) * Math.cos(z * 1.9 - Math.sin(x * 1.1) * 1.2) * Math.sin(y * 1.3 + x * 0.4); }
-/* o: x, z, hoehe (bis zum Wipfel), r (Kronenradius), samen, form ('rund' oder 'schlank'). Die Krone trägt Farben. */
-export function baum(o) {
-  const rnd = zufall(o.samen || 1);
-  const H = o.hoehe || 8, R = o.r || 2.4, schlank = o.form === 'schlank';
-  const rx = schlank ? R * 0.72 : R, ry = schlank ? R * 1.35 : R * 0.92;
-  const cy = H - ry, stammH = cy - ry * 0.35;
-  const teile = [];
-  const st = new CylinderGeometry(R * 0.055, R * 0.085, stammH + ry * 0.5, 7, 1);
-  st.translate(0, (stammH + ry * 0.5) / 2, 0);
-  teile.push(st);
-  for (let i = 0; i < 3; i++) {
-    const w = rnd() * Math.PI * 2, l = ry * 0.9;
-    const a = new CylinderGeometry(R * 0.022, R * 0.04, l, 5, 1);
-    a.translate(0, l / 2, 0);
-    a.rotateZ(0.7 + rnd() * 0.3);
-    a.rotateY(w);
-    a.translate(0, stammH * (0.75 + rnd() * 0.2), 0);
-    teile.push(a);
+/* ---------- Bäume als flache Silhouetten ----------
+   Ein Rechteck pro Baum (Fuss in der Mitte unten). Der Vertex-Shader dreht es um die senkrechte Achse
+   zur Kamera; im Schattenbild ist die «Kamera» die Sonne, so fällt der Schatten der ganzen Krone.
+   liste: { x, z, y0, hoehe, breite, samen, form: 'rund' | 'schlank', t0, t1 (Wachsen, optional) } */
+const SIL_V = `
+attribute vec3 aBasis; attribute vec2 aMass; attribute vec4 aInfo;
+uniform float uZeit;
+varying vec2 vB; varying vec2 vSf; varying vec3 vWP;
+vec3 silhouettePunkt() {
+  vec3 re = vec3( viewMatrix[ 0 ][ 0 ], viewMatrix[ 1 ][ 0 ], viewMatrix[ 2 ][ 0 ] );
+  re = vec3( re.x, 0.0, re.z );
+  re = length( re ) > 1e-4 ? normalize( re ) : vec3( 1.0, 0.0, 0.0 );
+  float k = aInfo.y < -0.5 ? 1.0 : clamp( ( uZeit - aInfo.y ) / max( aInfo.z - aInfo.y, 1e-4 ), 0.0, 1.0 );
+  k = 1.0 - ( 1.0 - k ) * ( 1.0 - k ) * ( 1.0 - k );
+  vB = uv; vSf = aInfo.xw;
+  return aBasis + re * ( uv.x - 0.5 ) * aMass.x * k + vec3( 0.0, uv.y * aMass.y * k, 0.0 );
+}`;
+const SIL_FORM = `
+uniform sampler2D uRausch;
+varying vec2 vB; varying vec2 vSf; varying vec3 vWP;
+/* 1 im Baum, 0 daneben; Krone mit ausgefranstem Rand und Lücken am Rand, Stamm mit zwei Ästen */
+float baumForm( vec2 b, out float krone ) {
+  float schlank = vSf.y, sa = vSf.x;
+  vec2 p = vec2( ( b.x - 0.5 ) * 2.0, b.y );
+  float kh = mix( 0.6, 0.62, schlank );
+  vec2 r = mix( vec2( 0.92, 0.38 ), vec2( 0.6, 0.44 ), schlank );
+  vec2 q = ( p - vec2( 0.0, kh ) ) / r;
+  float w = atan( q.y, q.x ) * 0.159155;
+  vec4 r1 = texture2D( uRausch, vec2( w + sa * 0.137, sa * 0.291 ) );
+  float r2 = texture2D( uRausch, vec2( w * 4.0 + sa * 0.21, 0.5 + sa * 0.17 ) ).g;
+  float d = length( q ) - ( 0.8 + 0.22 * r1.a + 0.07 * r1.r + 0.05 * r2 );
+  float luecke = texture2D( uRausch, b * vec2( 1.3, 2.1 ) + sa * 0.31 ).g;
+  krone = ( 1.0 - smoothstep( -0.012, 0.012, d ) ) * step( 0.2, luecke + smoothstep( -0.02, -0.16, d ) );
+  float sw = mix( 0.05, 0.026, clamp( b.y / kh, 0.0, 1.0 ) );
+  float stamm = ( 1.0 - smoothstep( sw - 0.006, sw + 0.006, abs( p.x ) ) ) * step( b.y, kh + 0.05 );
+  float ast = 0.0;
+  for ( int i = 0; i < 2; i ++ ) {
+    float s = i == 0 ? 1.0 : -1.0, y0 = kh * ( 0.62 + 0.12 * float( i ) );
+    vec2 a = vec2( 0.0, y0 ), e = vec2( s * r.x * 0.55, kh + 0.05 );
+    vec2 pa = p - a, ba = e - a;
+    float h = clamp( dot( pa, ba ) / dot( ba, ba ), 0.0, 1.0 );
+    ast = max( ast, 1.0 - smoothstep( 0.012, 0.024, length( pa - ba * h ) - 0.01 * ( 1.0 - h ) ) );
   }
-  const stamm = mergeGeometries(teile.map((g) => g.index ? g.toNonIndexed() : g), false);
-  teile.forEach((g) => g.dispose());
-  stamm.translate(o.x || 0, 0, o.z || 0);
-
-  /* Krone: Ballen in einem Ellipsoid, jeder etwas verbeult. Normalen halb vom Ballen, halb vom Kronenmittelpunkt aus:
-     die Krone wirkt weich wie ein Volumen, ohne Facetten. Farbe innen und unten dunkler, oben heller. */
-  const n = o.ballen || (schlank ? 7 : 10), ballen = [], fein = o.fein ?? (R > 1.2 ? 3 : 2);
-  const dunkel = new Color(o.dunkel || '#2f4a1c'), hell = new Color(o.hell || '#7d9a45'), mitte = new Color(o.mitte || '#4f6e2a');
-  const c = new Color();
-  for (let i = 0; i < n; i++) {
-    const w = (i / n) * Math.PI * 2 + rnd() * 0.6, e = (rnd() - 0.4) * 1.2;
-    const br = (i === 0 ? 0.6 : 0.36 + rnd() * 0.18) * Math.min(rx, ry) * 1.25;
-    const ring = i === 0 ? 0 : 0.5 + rnd() * 0.15;
-    const bx = Math.cos(w) * rx * ring, bz = Math.sin(w) * rx * ring, by = i === 0 ? 0.05 * ry : e * ry * 0.48;
-    const ico = new IcosahedronGeometry(br, fein), g = ico.index ? ico.toNonIndexed() : ico;
-    const p = g.attributes.position, nrm = new Float32Array(p.count * 3), col = new Float32Array(p.count * 3);
-    for (let k = 0; k < p.count; k++) {
-      const x = p.getX(k), y = p.getY(k), z = p.getZ(k), l = Math.hypot(x, y, z) || 1;
-      const d = 1 + 0.14 * rauschen3(x * 2.1 + i * 3.1, y * 2.1, z * 2.1) + 0.07 * rauschen3(x * 5.3, y * 5.3 + i, z * 5.3);
-      const px = bx + (x / l) * br * d, py = by + (y / l) * br * d, pz = bz + (z / l) * br * d;
-      p.setXYZ(k, px, py, pz);
-      const lc = Math.hypot(px / rx, py / ry, pz / rx) || 1;
-      let nx = (x / l) * 0.5 + (px / rx / lc) * 0.5, ny = (y / l) * 0.5 + (py / ry / lc) * 0.5, nz = (z / l) * 0.5 + (pz / rx / lc) * 0.5;
-      const nl = Math.hypot(nx, ny, nz) || 1;
-      nrm[k * 3] = nx / nl; nrm[k * 3 + 1] = ny / nl; nrm[k * 3 + 2] = nz / nl;
-      const t = Math.min(1, Math.max(0, 0.5 + 0.5 * (py / ry) + 0.15 * rauschen3(px * 1.3, py * 1.3, pz * 1.3)));
-      const aussen = Math.min(1, Math.max(0, (lc - 0.4) / 0.6));
-      c.copy(dunkel).lerp(mitte, aussen).lerp(hell, t * t * aussen);
-      col[k * 3] = c.r; col[k * 3 + 1] = c.g; col[k * 3 + 2] = c.b;
+  return max( krone, max( stamm, ast ) );
+}`;
+const SIL_F = `
+uniform vec3 uDunkel, uHell, uStamm, uModell; uniform float uEcht, uAlpha; uniform vec3 uFern;
+${SIL_FORM}
+void main() {
+  float krone;
+  if ( baumForm( vB, krone ) < 0.5 ) discard;
+  float t = texture2D( uRausch, vB * vec2( 1.1, 1.7 ) + vSf.x * 0.23 ).r;
+  vec3 c = mix( uDunkel, uHell, clamp( 0.2 + 0.6 * vB.y + 0.35 * ( t - 0.5 ), 0.0, 1.0 ) );
+  c = mix( uStamm, c, krone );
+  c = mix( uModell * ( 0.94 + 0.06 * vB.y ), c, uEcht );
+  gl_FragColor = vec4( c, uAlpha );
+  #include <tonemapping_fragment>
+  #include <colorspace_fragment>
+  float fernK = uFern.z * smoothstep( uFern.x, uFern.y, length( vWP.xz ) );
+  #ifdef TONE_MAPPING
+  gl_FragColor.rgb = mix( gl_FragColor.rgb, vec3( 1.0 ), fernK );
+  #else
+  gl_FragColor.a *= 1.0 - fernK;
+  #endif
+}`;
+export function silhouetten(liste, rausch, o = {}) {
+  const n = liste.length, pos = [], uv = [], basis = [], mass = [], info = [], idx = [];
+  liste.forEach((b, i) => {
+    const y0 = b.y0 || 0;
+    for (let k = 0; k < 4; k++) {
+      const u = k & 1, v = k >> 1;
+      pos.push(b.x, y0 + v * b.hoehe, b.z);
+      uv.push(u, v);
+      basis.push(b.x, y0, b.z);
+      mass.push(b.breite, b.hoehe);
+      info.push(b.samen != null ? b.samen : i + 1, b.t0 != null ? b.t0 : -1, b.t1 != null ? b.t1 : 0, b.form === 'schlank' ? 1 : 0);
     }
-    g.setAttribute('normal', new Float32BufferAttribute(nrm, 3));
-    g.setAttribute('color', new Float32BufferAttribute(col, 3));
-    ballen.push(g);
-  }
-  const krone = mergeGeometries(ballen, false);
-  ballen.forEach((g) => g.dispose());
-  krone.translate(o.x || 0, cy, o.z || 0);
-  return { stamm, krone };
-}
-/* Mehrere Bäume und Sträucher zu je einer Geometrie für Stämme und Kronen (zwei Aufrufe zum Zeichnen) */
-export function baumGruppe(liste, dy = 0) {
-  const st = [], kr = [];
-  for (const b of liste) {
-    const t = baum(b);
-    t.stamm.translate(0, dy, 0); t.krone.translate(0, dy, 0);
-    st.push(t.stamm); kr.push(t.krone);
-  }
-  const stamm = mergeGeometries(st, false), krone = mergeGeometries(kr, false);
-  st.forEach((g) => g.dispose()); kr.forEach((g) => g.dispose());
-  stamm.computeBoundingSphere(); krone.computeBoundingSphere();
-  return { stamm, krone };
-}
-/* Krone: Farbe aus den Ecken, feines Blattmuster (Welt), Rand ausgefranst. echt: Uniform 0..1 (0 = weiss wie im Modellbau) */
-export function laubStoff(rausch, echt, o = {}) {
-  const m = new MeshStandardMaterial({ vertexColors: true, roughness: 0.9, metalness: 0, envMapIntensity: 0.8 });
-  m.onBeforeCompile = (sh) => {
-    sh.uniforms.uRausch = { value: rausch };
-    sh.uniforms.uEcht = echt;
+    const q = i * 4;
+    idx.push(q, q + 1, q + 3, q, q + 3, q + 2);
+  });
+  const g = new BufferGeometry();
+  g.setAttribute('position', new Float32BufferAttribute(pos, 3));
+  g.setAttribute('uv', new Float32BufferAttribute(uv, 2));
+  g.setAttribute('aBasis', new Float32BufferAttribute(basis, 3));
+  g.setAttribute('aMass', new Float32BufferAttribute(mass, 2));
+  g.setAttribute('aInfo', new Float32BufferAttribute(info, 4));
+  g.setIndex(idx);
+  g.computeBoundingSphere();
+  g.boundingSphere.radius += 12;
+  const zeit = o.zeit || { value: 0 };
+  const u = {
+    uRausch: { value: rausch }, uZeit: zeit, uEcht: o.echt || { value: 1 }, uAlpha: { value: 1 },
+    uDunkel: { value: new Color(o.dunkel || 0x1d2a14) }, uHell: { value: new Color(o.hell || 0x4f6a33) },
+    uStamm: { value: new Color(o.stamm || 0x2a241e) }, uModell: { value: new Color(o.modell || 0xe3e1dc) },
+    uFern: { value: new Vector3(1000, 2000, 0) }
+  };
+  const stoff = new ShaderMaterial({
+    uniforms: u, side: DoubleSide,
+    vertexShader: SIL_V + '\nvoid main() { vec3 p = silhouettePunkt(); vWP = p; gl_Position = projectionMatrix * viewMatrix * vec4( p, 1.0 ); }',
+    fragmentShader: SIL_F
+  });
+  const tiefe = new MeshDepthMaterial({ depthPacking: RGBADepthPacking });
+  tiefe.onBeforeCompile = (sh) => {
+    sh.uniforms.uRausch = u.uRausch;
+    sh.uniforms.uZeit = zeit;
     sh.vertexShader = sh.vertexShader
-      .replace('#include <common>', '#include <common>\nvarying vec3 vWP;')
-      .replace('#include <project_vertex>', '#include <project_vertex>\nvWP = ( modelMatrix * vec4( transformed, 1.0 ) ).xyz;');
+      .replace('#include <common>', '#include <common>\n' + SIL_V)
+      .replace('#include <begin_vertex>', 'vec3 transformed = silhouettePunkt(); vWP = transformed;');
     sh.fragmentShader = sh.fragmentShader
-      .replace('#include <common>', '#include <common>\nvarying vec3 vWP;\nuniform sampler2D uRausch;\nuniform float uEcht;')
-      .replace('#include <color_fragment>', `#include <color_fragment>
-  float b1 = texture2D( uRausch, vWP.xz * 0.34 + vWP.y * 0.21 ).g;
-  float b2 = texture2D( uRausch, vWP.xy * 0.31 + vWP.z * 0.17 + 0.5 ).g;
-  float b3 = texture2D( uRausch, vWP.zy * 0.9 + vWP.x * 0.4 + 0.25 ).g;
-  float bl = b1 * 0.4 + b2 * 0.35 + b3 * 0.25;
-  float rnd = 1.0 - abs( dot( normalize( vNormal ), normalize( vViewPosition ) ) );
-  if ( bl < 0.3 + 0.42 * rnd * rnd * rnd ) discard;
-  diffuseColor.rgb *= 0.55 + 0.95 * smoothstep( 0.3, 0.75, bl );`)
-      .replace('#include <tonemapping_fragment>', `#include <tonemapping_fragment>
-  float lw = dot( gl_FragColor.rgb, vec3( 0.2126, 0.7152, 0.0722 ) );
-  gl_FragColor.rgb = mix( vec3( min( ${(o.weiss || 0.72).toFixed(3)} + 0.55 * lw, 0.97 ) ), gl_FragColor.rgb, uEcht );`);
+      .replace('#include <common>', '#include <common>\n' + SIL_FORM)
+      .replace('void main() {', 'void main() {\n  float krone;\n  if ( baumForm( vB, krone ) < 0.5 ) discard;');
   };
-  m.customProgramCacheKey = () => 'laub';
-  return m;
-}
-export function stammStoff(echt, o = {}) {
-  const m = new MeshStandardMaterial({ color: o.farbe || '#5d5045', roughness: 0.95, metalness: 0, envMapIntensity: 0.6 });
-  m.onBeforeCompile = (sh) => {
-    sh.uniforms.uEcht = echt;
-    sh.fragmentShader = sh.fragmentShader
-      .replace('#include <common>', '#include <common>\nuniform float uEcht;')
-      .replace('#include <tonemapping_fragment>', `#include <tonemapping_fragment>
-  float lw = dot( gl_FragColor.rgb, vec3( 0.2126, 0.7152, 0.0722 ) );
-  gl_FragColor.rgb = mix( vec3( min( ${(o.weiss || 0.68).toFixed(3)} + 0.6 * lw, 0.95 ) ), gl_FragColor.rgb, uEcht );`);
-  };
-  m.customProgramCacheKey = () => 'stamm';
-  return m;
+  tiefe.customProgramCacheKey = () => 'silhouette-tiefe';
+  const mesh = new Mesh(g, stoff);
+  mesh.customDepthMaterial = tiefe;
+  mesh.castShadow = true;
+  mesh.frustumCulled = false;
+  return { mesh, stoff, tiefe, geo: g, u };
 }
 
-/* Glas: Spiegelungen bleiben voll sichtbar, auch wenn das Glas durchsichtig ist (vormultipliziert gerechnet) */
+/* Glas spiegelt den Himmel: die Richtung der Spiegelung wird nach oben geklappt (Architekturbild) */
+export function himmelSpiegel(fragmentShader) {
+  const zeile = 'reflectVec = transformDirectionByInverseViewMatrix( reflectVec, viewMatrix );';
+  const chunk = ShaderChunk.envmap_physical_pars_fragment;
+  if (chunk.indexOf(zeile) < 0) return fragmentShader;
+  return fragmentShader.replace('#include <envmap_physical_pars_fragment>',
+    chunk.replace(zeile, zeile + '\n\t\t\treflectVec = normalize( vec3( reflectVec.x, abs( reflectVec.y ) * 0.9 + 0.08, reflectVec.z ) );'));
+}
+
 export const GLSL_GLAS = `
   {
     vec3 spG = reflectedLight.directSpecular + reflectedLight.indirectSpecular;
