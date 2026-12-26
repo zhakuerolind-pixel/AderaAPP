@@ -174,6 +174,8 @@
       if (hh && dh && hh.einblick === undefined && dh.einblick) { hh.einblick = clone(dh.einblick); if (dh.effekt === 'einblick') hh.effekt = 'einblick'; }
       /* Startbereich «Bodenaufbau in 3D» (Haustechnik) */
       if (hh && dh && hh.schichten === undefined && dh.schichten) { hh.schichten = clone(dh.schichten); if (dh.effekt === 'schichten') hh.effekt = 'schichten'; }
+      /* Erstes Bild vor dem Bodenaufbau (Runde 34, gleich wie in site.js) */
+      if (hh && hh.schichten && dh && dh.schichten && hh.schichten.vorspann === undefined && dh.schichten.vorspann) hh.schichten.vorspann = clone(dh.schichten.vorspann);
     });
     /* neuer Bereich «Referenzen» Immobilien (gleich wie in site.js) */
     if (c.immobilien && c.immobilien.projekte === undefined && def && def.immobilien && def.immobilien.projekte) c.immobilien.projekte = clone(def.immobilien.projekte);
@@ -854,9 +856,16 @@
             pick(it, 'ziel', 'Führt zu', (k === 'immobilien' ? [['verkaufen', 'Kontakt: Verkaufen (Grundstück anbieten)'], ['interessent', 'Kontakt: Interessentenliste']] : []).concat([['anfrage', 'Kontakt: Allgemeine Anfrage'], ['telefon', 'Telefon']]))];
         }
       })]);
-    var schichten = null;
+    var schichten = null, vorspannG = null;
     if (k === 'haustechnik') {
-      var sc = obj(x, 'schichten');
+      var sc = obj(x, 'schichten'), vs = obj(sc, 'vorspann');
+      vorspannG = grp('Erstes Bild', 'Gilt mit dem Bodenaufbau. Ein eigenes Foto füllt den ersten Bildschirm, Titel und Buttons stehen am Computer unten links auf einer weissen Fläche, am Handy unter dem Foto. Beim Scrollen legt sich das Foto auf die unterste Schicht (Rohdecke), danach öffnet sich der Boden wie bisher. Bei «Bewegung reduzieren» steht das Foto, darunter der offene Boden. Ohne Foto beginnt die Seite direkt mit dem Bodenaufbau.', [
+        media(vs, 'bild', 'Foto (Querformat)', 'image', { none: 'Kein Foto, die Seite beginnt mit dem Bodenaufbau', hint: 'Eigenes Foto, quer (16:9), z.B. die Decke vor dem Betonieren. Ohne Personen, Autokennzeichen und fremde Logos. Am schnellsten mit den vorbereiteten Grössen aus assets/schichten (…-600, -1000 und -1600.jpg).' }),
+        media(vs, 'bildHandy', 'Foto Handy (4:5)', 'image', { none: 'Kein eigenes Foto für Handys, dort steht ein Ausschnitt aus dem Querformat', hint: 'Optional. Hochformat 4:5, gleicher Ort wie das Foto oben.' }),
+        txt(vs, 'alt', 'Bildbeschreibung', { ph: 'z.B. Decke vor dem Betonieren mit Leitungen auf der Armierung' }),
+        media(vs, 'film', 'Film (Computer)', 'video', { maxMb: 30, path: true, none: 'Kein Film, es steht das Foto', hint: 'MP4 (H.264), 16:9, ohne Ton, erstes Bild gleich wie das Foto. Läuft erst, wenn die Seite geladen ist. Bei «Bewegung reduzieren» und «Datensparen» bleibt das Foto.' }),
+        media(vs, 'filmHandy', 'Film (Handy)', 'video', { maxMb: 30, path: true, none: 'Kein eigener Film für Handys, dort läuft der Film für den Computer', hint: 'Optional. 4:5, passend zum Foto Handy.' }),
+        txt(vs, 'hinweis', 'Hinweis, solange der Film läuft', { ph: 'Visualisierung', hint: 'Leer: «Visualisierung». Steht das Foto, heisst der Hinweis «Foto».' })]);
       schichten = grp('Bodenaufbau in 3D', 'Gilt, wenn oben bei «Anfang der Seite» der Bodenaufbau gewählt ist. Ein Boden aus Schichten: oben die Oberfläche als Foto, an den Seiten der Schnitt wie auf dem Plan. Beim Scrollen gehen die Schichten auseinander und bekommen Nummer, Titel und Text. Bei «Bewegung reduzieren» steht der Boden geöffnet still.', [
         txt(sc, 'planname', 'Name im Plankopf', { ph: 'z.B. Bodenaufbau mit Bodenheizung' }),
         txt(sc, 'hinweis', 'Hinweis', { ph: 'z.B. Beispiel, nicht massstäblich. Rohdecke, Bodenheizung und Belag aus eigenen Fotos.', hint: 'Steht im Plankopf, am Handy oben. Bei Bildern, die mit KI bearbeitet wurden, «Visualisierung» dazuschreiben.' }),
@@ -883,7 +892,7 @@
       sw(fl, 'hell', 'Helles Bild (dunkle Schrift)', { def: false, hint: 'Für helle Räume wie ein Bad. Aus: weisse Schrift auf dunklerem Bild.' }),
       txt(fl, 'alt', 'Bildbeschreibung', { ph: 'z.B. Visualisierung: neues Mehrfamilienhaus am Abend' }),
       txt(fl, 'hinweis', 'Hinweis im Bild', { ph: 'Visualisierung', hint: 'Bei KI-Filmen und Renderings immer «Visualisierung» stehen lassen.' })]);
-    return [grp('Text', null, kids), einblick, schichten, flug, start, film, pics, grp('Laufband', 'Läuft unter dem Startbereich durch.', [linesF(co, 'laufband', 'Wörter', 'Ein Wort pro Zeile.', 5)])];
+    return [grp('Text', null, kids), einblick, vorspannG, schichten, flug, start, film, pics, grp('Laufband', 'Läuft unter dem Startbereich durch.', [linesF(co, 'laufband', 'Wörter', 'Ein Wort pro Zeile.', 5)])];
   }
 
   /* ---------- Bauablauf ---------- */
@@ -1173,14 +1182,16 @@
           { hint: 'Der Grundriss braucht genau 6 Leistungen, sonst zeigt die Website die Liste. Die Reihenfolge gilt von links oben nach rechts unten.' })] : [])),
       listEd(L, 'liste', 'Leistungen', {
         item: 'Leistung', thumb: function (it) { return it.bild; },
-        hint: 'Jede Leistung ist eine Karte mit Symbol und, wenn gewünscht, mit Bild. Der Button öffnet das Formular mit dem passenden Thema.',
+        hint: k === 'haustechnik' ? 'Am Computer steht links ein grosses Foto (Hochformat 4:5), rechts pro Leistung Titel, Text (zwei Sätze) und «Mehr zu …», wenn es die Unterseite gibt. Am Handy wischt man durch die Leistungen, dort steht nur der erste Satz. «Anfrage stellen» steht einmal am Schluss. Ohne Foto (Planung) stehen die Planblätter da.'
+          : 'Jede Leistung ist eine Karte mit Symbol und, wenn gewünscht, mit Bild. Der Button öffnet das Formular mit dem passenden Thema.',
         make: function () { return { icon: 'service', titel: '', text: '', thema: '', bild: '', alt: '', bildtext: '', hinweis: '', film: '', filmHinweis: '' }; },
         fields: function (it, i, re) {
           return [pick(it, 'icon', 'Symbol', ICONS), txt(it, 'titel', 'Titel'), area(it, 'text', 'Text'),
             pick(it, 'thema', 'Thema im Formular', topics(), { hint: 'Die Themen stehen unter «Kontakt».' }),
             media(it, 'bild', 'Bild (freiwillig)', 'image', { on: re }),
             txt(it, 'alt', 'Bildbeschrieb', { hint: 'Was auf dem Bild zu sehen ist. Für Suchmaschinen und Screenreader.' })].concat(k === 'haustechnik' ? [
-            txt(it, 'bildtext', 'Zeile im Foto', { ph: 'z.B. Lüftungsverteiler im Rohbau', hint: 'Kurz, steht klein unten links im Foto (statt der Nummer). Leer lassen, wenn keine Zeile gewünscht ist.' })] : []).concat([
+            txt(it, 'bildtext', 'Zeile im Foto', { ph: 'z.B. Lüftungsverteiler im Rohbau', hint: 'Kurz, steht klein unten links im Foto, nur am Computer. Leer lassen, wenn keine Zeile gewünscht ist.' }),
+            txt(it, 'fokus', 'Bildausschnitt', { ph: 'z.B. 30% 50%', spell: false, hint: 'Querformate werden im Hochformat 4:5 gezeigt. Welcher Teil sichtbar bleibt: zuerst waagrecht (0% links, 100% rechts), dann senkrecht (0% oben, 100% unten). Leer = Mitte.' })] : []).concat([
             txt(it, 'hinweis', 'Hinweis im Bild', { ph: 'z.B. Visualisierung', hint: 'Bei Bildern, die mit KI erstellt wurden, «Visualisierung» eintragen. Bei eigenen Fotos leer lassen.' }),
             media(it, 'film', 'Film (MP4)', 'video', { maxMb: 30, path: true, none: 'Kein Film', hint: 'Optional, nur mit Bild. Läuft ohne Ton in Schleife, sobald die Karte zu sehen ist. MP4 (H.264), höchstens 30 MB, gleicher Ausschnitt wie das Bild.' }),
             txt(it, 'filmHinweis', 'Hinweis zum Film', { ph: 'Visualisierung', hint: 'Steht im Bild, solange der Film läuft. Leer: «Visualisierung».' })]);
@@ -1218,9 +1229,14 @@
     return [aktiv(P), grp('Text', null, [txt(P, 'kicker', 'Kleine Zeile'), area(P, 'titel', 'Titel', { rows: 2 }), area(P, 'text', 'Text')]),
       listEd(P, 'liste', 'Fotos', {
         item: 'Foto', open: false, thumb: function (it) { return it.bild; },
-        hint: 'Nur eigene Fotos, ohne Personen und ohne Adresse. Fotos vor der Schlüsselübergabe sind in Ordnung, bei Bädern in bewohnten Wohnungen vorher das Einverständnis der Kunden einholen. Der Titel ist auch der Text für Suchmaschinen und Screenreader.',
-        make: function () { return { bild: '', titel: '' }; },
-        fields: function (it, i, re) { return [media(it, 'bild', 'Foto', 'image', { on: re }), txt(it, 'titel', 'Titel')]; }
+        hint: (k === 'haustechnik' ? 'Die Fotos stehen in einer Reihe zum Wischen (Handy) oder Ziehen mit der Maus (Computer), Hochformat 3:4. ' : '') +
+          'Nur eigene Fotos, ohne Personen und ohne Adresse. Fotos vor der Schlüsselübergabe sind in Ordnung, bei Bädern in bewohnten Wohnungen vorher das Einverständnis der Kunden einholen. Der Titel ist auch der Text für Suchmaschinen und Screenreader.',
+        make: function () { return k === 'haustechnik' ? { bild: '', titel: '', film: '', filmHinweis: '' } : { bild: '', titel: '' }; },
+        fields: function (it, i, re) {
+          return [media(it, 'bild', 'Foto', 'image', { on: re }), txt(it, 'titel', 'Titel', k === 'haustechnik' ? { hint: 'Steht unter dem Foto. Sagen, was zu sehen ist, z.B. «Waschtisch mit Lichtband».' } : {})].concat(k === 'haustechnik' ? [
+            media(it, 'film', 'Film (MP4)', 'video', { maxMb: 30, path: true, none: 'Kein Film', hint: 'Optional. Läuft einmal ohne Ton, sobald das Foto zur Hälfte zu sehen ist, danach steht wieder das Foto. MP4 (H.264), 4 bis 6 Sekunden, höchstens 1.5 MB, gleicher Ausschnitt wie das Foto (Hochformat 3:4).' }),
+            txt(it, 'filmHinweis', 'Hinweis zum Film', { ph: 'Visualisierung', hint: 'Steht unter dem Foto, solange der Film läuft. Leer: «Visualisierung». Sonst steht dort «Foto».' })] : []);
+        }
       })];
   }
   function buildObjekte(k) {
@@ -1444,7 +1460,7 @@
   }
   function buildHtLehre(k) {
     var J = obj(S.c[k], 'jobs'), Sl = obj(obj(S.c[k], 'formulare'), 'schnupperlehre');
-    return [grp('Lehre und Schnupperlehre', 'Die Berufe stehen als Liste beim Text. Jeder Beruf öffnet die Anfrage für eine Schnupperlehre. Das Formular spricht die Jugendlichen mit «du» an.', [
+    return [grp('Lehre und Schnupperlehre', 'Die Berufe stehen als Liste beim Text. Jeder Beruf öffnet die Anfrage für eine Schnupperlehre. Das Formular spricht die Jugendlichen mit «du» an. Am Handy ist der Abschnitt kürzer: Mit Berufen fallen dort der Text zur Lehrstelle und der Button weg.', [
       linesF(J, 'berufe', 'Berufe', 'Ein Beruf pro Zeile, nur Berufe, die wir ausbilden, z.B. Sanitärinstallateur/in EFZ. Leer: keine Liste.', 3),
       txt(J, 'schnupper', 'Button', { ph: 'Schnupperlehre anfragen' }),
       txt(Sl, 'titel', 'Titel des Formulars', { ph: 'Schnupperlehre anfragen' }), area(Sl, 'text', 'Text des Formulars', { rows: 2 })])];
@@ -1499,7 +1515,8 @@
     var Z = obj(S.c[k], 'zahlen'), im = k === 'immobilien';
     return [aktiv(Z), grp('Text', null, [txt(Z, 'kicker', 'Kleine Zeile'), area(Z, 'titel', 'Titel', { rows: 2 })]),
       listEd(Z, 'liste', 'Zahlen', {
-        item: 'Zahl', hint: 'Drei oder vier, dann stehen sie am PC in einer Reihe. Steht im Feld «Zahl» eine Zahl, z.B. 178 oder 550+, zählt sie auf der Website beim Scrollen von 0 hoch.',
+        item: 'Zahl', hint: im ? 'Drei oder vier, dann stehen sie am PC in einer Reihe. Steht im Feld «Zahl» eine Zahl, z.B. 31 oder 550+, zählt sie auf der Website beim Scrollen von 0 hoch.'
+          : 'Zwei bis vier, dann stehen sie am PC in einer Reihe, am Handy untereinander. Die Zahlen stehen ruhig in der Grösse eines Untertitels, ohne Hochzählen, mit der Masslinie darüber.',
         title: function (it) { return [val(it.wert).trim(), val(it.titel).trim()].filter(Boolean).join(' '); },
         make: function () { return { wert: '', titel: '', text: '' }; },
         fields: function (it) {
@@ -1527,7 +1544,7 @@
     var co = S.c[k], T = obj(co, 'team'), ht = k === 'haustechnik', P = ht ? obj(T, 'plankopf') : null;
     return [aktiv(T), grp('Text', null, [txt(T, 'kicker', 'Kleine Zeile'), area(T, 'titel', 'Titel', { rows: 2 }), area(T, 'text', 'Text', { rows: 5 }),
       ht ? sw(co, 'logos', 'Logos suissetec und Lehrbetrieb zeigen', { hint: 'Mit Plankopf stehen sie unten im Plankopf.' }) : null]),
-      ht ? grp('Plankopf', 'Steht neben dem Text wie der Kopf auf unseren Plänen. Nur Fakten, keine Namen von Personen. Er erscheint nur, wenn unten keine Personen eingetragen sind. Das Bild fällt dann weg.', [
+      ht ? grp('Plankopf', 'Steht neben dem Text wie der Kopf auf unseren Plänen. Nur Fakten, keine Namen von Personen. Er erscheint nur, wenn unten keine Personen eingetragen sind. Ist ein Bild gewählt, steht es breit darüber.', [
         sw(P, 'aktiv', 'Plankopf zeigen'),
         txt(P, 'inhalt', 'Planinhalt', { ph: 'z.B. Firmenporträt' }),
         txt(P, 'plannr', 'Plan-Nr.', { ph: 'z.B. U-01', spell: false }),
@@ -1536,7 +1553,8 @@
       ht ? listEd(P, 'zeilen', 'Zeilen im Plankopf', { item: 'Zeile', hint: 'Links der Titel, rechts der Wert. Zeilen ohne Titel oder ohne Wert werden nicht gezeigt.',
         title: function (it) { return [val(it.titel).trim(), val(it.wert).trim()].filter(Boolean).join(': '); }, make: function () { return { titel: '', wert: '' }; },
         fields: function (it) { return [txt(it, 'titel', 'Titel', { ph: 'z.B. Gegründet' }), txt(it, 'wert', 'Wert', { ph: 'z.B. Januar 2022' })]; } }) : null,
-      grp('Bild', 'Freiwillig. Am PC steht es neben dem Text, am Handy darunter. Querformat 3:2.' + (ht ? ' Wird nicht gezeigt, solange der Plankopf eingeschaltet ist.' : ''), [
+      grp('Bild', ht ? 'Freiwillig, nur eigene Fotos ohne Personen. Mit Plankopf steht es breit über Text und Plankopf (am PC 21:9, am Handy 3:2). Ohne Plankopf steht es am PC neben dem Text (3:2), am Handy darunter. Ohne Bild bleibt der Abschnitt wie bisher.'
+        : 'Freiwillig. Am PC steht es neben dem Text, am Handy darunter. Querformat 3:2.', [
         media(T, 'bild', 'Bild', 'image', { none: 'Kein Bild' }),
         txt(T, 'bildAlt', 'Bildbeschreibung', { ph: 'z.B. Wärmepumpen im Technikraum' }),
         txt(T, 'bildHinweis', 'Hinweis im Bild', { ph: 'z.B. Foto', hint: 'Bei Bildern, die mit KI bearbeitet wurden, «Visualisierung» eintragen.' })]),

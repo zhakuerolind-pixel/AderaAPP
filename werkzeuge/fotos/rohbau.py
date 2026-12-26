@@ -5,6 +5,13 @@ Die Originale bleiben ausserhalb des Repositorys. Ausgabe ohne EXIF und GPS.
 
 Aufruf: python3 -I rohbau.py <ordner-mit-originalen> <ausgabe-ordner> [name ...]
 Die Originale werden über ihre Nummer gefunden (Dateiname enthält _<nummer>_).
+
+Einheitlicher Look (Runde 34): python3 -I rohbau.py --einheitlich <website-neu> [name ...]
+Alle Rohbau-Fotos bekommen dieselbe ruhige Farbe: Beton neutral grau, Blau und Gelb weniger satt, Lichter zurück,
+kein HDR-Eindruck. Klassisch gerechnet, ohne KI (bleibt «Foto»). Weil die Originale nicht im Repository liegen, geht
+es von der grössten vorhandenen Datei aus und schreibt dieselben Namen und Grössen (JPEG und AVIF, ohne EXIF).
+Dabei entsteht aus rohbau-decke-verteiler auch das erste Bild der Seite (assets/schichten/decke-voll-*, PC 16:9,
+decke-voll-hoch-*, Handy 4:5). Nur einmal laufen lassen: ein zweiter Lauf rechnet den Look doppelt.
 """
 import sys, os, glob
 import numpy as np, cv2
@@ -31,6 +38,21 @@ FOTOS = {
         ('flaeche', [(913, 751, 984, 784)], 82, 0),          # PET-Flasche zwischen den Schalbrettern
     ], (928, 900, 600), ((0, 0, 1200, 1200), 1200)),
     'wanne-armatur-schwarz': ('079', (0, 0, 1199, 1600), [], (1200, 900, 600)),
+}
+
+# Einheitlich: Name: (grösste vorhandene Datei, Retuschen in deren Koordinaten, Breiten wie heute)
+EINHEITLICH = {
+    'rohbau-decke-verteiler': ('rohbau-decke-verteiler-1600.jpg', [], (1600, 1200, 900, 600)),
+    'rohbau-decke-fruehling': ('rohbau-decke-fruehling-1200.jpg', [], (1200, 900, 600)),
+    'rohbau-lueftung-verteiler': ('rohbau-lueftung-verteiler-1200.jpg', [], (1200, 900, 600)),
+    'rohbau-decke-rot-blau': ('rohbau-decke-rot-blau-1200.jpg', [], (1200, 900, 600)),
+    'rohbau-decke-linien': ('rohbau-decke-linien-1200.jpg', [], (1136, 900, 600)),
+    'rohbau-steigzone': ('rohbau-steigzone-1200.jpg', [], (928, 900, 600)),
+}
+# Erstes Bild der Haustechnik-Seite (hero.schichten.vorspann): Ausschnitt x0,y0,x1,y1 aus rohbau-decke-verteiler, Breiten
+VORSPANN = {
+    'decke-voll': ((0, 0, 1600, 900), (1600, 1000, 600)),
+    'decke-voll-hoch': ((470, 0, 1190, 900), (720, 480)),
 }
 
 def original(ordner, nr):
@@ -150,23 +172,92 @@ def bearbeiten(img):
     lab[..., 2] = np.clip(b * k + 128, 0, 255).astype(np.uint8)
     return cv2.cvtColor(lab, cv2.COLOR_LAB2BGR)
 
+def einheitlich(img):
+    """Ein Look für alle Rohbau-Fotos: Weissabgleich auf die neutralen Flächen (Beton, Blech, Himmel), Blau und Gelb
+    deutlich ruhiger, Rot etwas, sehr satte Farben weich begrenzt. Lichter zurückholen, Schatten nicht zulaufen lassen,
+    der grossflächige lokale Kontrast (HDR-Eindruck vom Handy) etwas zurück. Keine neuen Details, nichts erfunden."""
+    lab = cv2.cvtColor(img.astype(np.float32) / 255.0, cv2.COLOR_BGR2LAB)
+    L, a, b = lab[..., 0], lab[..., 1], lab[..., 2]
+    C = np.sqrt(a * a + b * b)
+    neutral = (C < 14) & (L > 22) & (L < 92)
+    if neutral.sum() > 500:
+        # nur die fast grauen Flächen neutral stellen; satte Farben (Rohre, Schalung) behalten ihren Ton
+        w = np.clip(1 - C / 30, 0, 1)
+        a -= float(np.median(a[neutral])) * 0.9 * w
+        b -= (float(np.median(b[neutral])) * 0.9 - 1.0) * w   # ein Hauch warm, sonst wirkt Beton kalt
+    C = np.sqrt(a * a + b * b) + 1e-6
+    h = np.degrees(np.arctan2(b, a)) % 360
+    def band(mitte, breite):
+        d = np.abs((h - mitte + 180) % 360 - 180)
+        return np.clip(1 - d / breite, 0, 1)
+    k = 0.93 - 0.27 * band(275, 45) - 0.14 * band(85, 30) - 0.02 * band(40, 22) - 0.12 * band(140, 45)
+    Cn = C * k
+    Cn = 70 * np.tanh(Cn / 70)                               # sehr satte Stellen weich begrenzen
+    a *= Cn / C; b *= Cn / C
+    # Licht: Schwarzpunkt sanft, Lichter mit Schulter, leicht flachere Mitten als beim Handy
+    lo, hi = np.percentile(L, 0.4), np.percentile(L, 99.7)
+    t = np.clip((L - lo) / max(hi - lo, 1e-3), 0, 1.2)
+    t = np.where(t > 0.78, 0.78 + 0.22 * np.tanh((t - 0.78) / 0.22), t)
+    t = t + 0.035 * np.sin(np.pi * np.clip(t, 0, 1)) * (0.5 - np.clip(t, 0, 1))   # Mitten ein wenig ruhiger
+    Ln = 2.5 + 93.5 * np.clip(t, 0, 1)
+    gross = cv2.GaussianBlur(Ln, (0, 0), max(img.shape[:2]) / 40)
+    Ln = Ln - 0.12 * (Ln - gross)                            # grossflächigen lokalen Kontrast etwas zurück
+    lab = np.dstack([np.clip(Ln, 0, 100), a, b])
+    out = cv2.cvtColor(lab, cv2.COLOR_LAB2BGR)
+    return (np.clip(out, 0, 1) * 255 + 0.5).astype(np.uint8)
+
 def schaerfen(img, sigma, menge):
     f = img.astype(np.float32)
     d = f - cv2.GaussianBlur(f, (0, 0), sigma)
     m = (np.abs(d).max(-1, keepdims=True) > 2.0).astype(np.float32)
     return np.clip(f + menge * d * m, 0, 255).astype(np.uint8)
 
-def speichern(img, basis, breiten):
+def speichern(img, basis, breiten, schaerfe=None, roh=False, q_jpg=84, q_avif=58):
+    """roh: Namen genau nach der Breite (für assets/schichten), sonst heisst die grösste ungerade Stufe -1200"""
     h, w = img.shape[:2]
     for b in breiten:
         r = img if b == w else cv2.resize(img, (b, round(h * b / w)), interpolation=cv2.INTER_AREA)
-        r = schaerfen(r, 0.7, 0.3 if b >= 1200 else 0.36)
+        r = schaerfen(r, 0.7, (0.3 if b >= 1200 else 0.36) if schaerfe is None else schaerfe)
         pil = Image.fromarray(cv2.cvtColor(r, cv2.COLOR_BGR2RGB))
-        n = 1200 if b == breiten[0] and b not in (600, 900, 1200, 1600) else b   # grösste Stufe heisst -1200
-        pil.save('%s-%d.jpg' % (basis, n), 'JPEG', quality=84, optimize=True, progressive=True)
-        pil.save('%s-%d.avif' % (basis, n), 'AVIF', quality=58, speed=4)
+        n = b if roh else 1200 if b == breiten[0] and b not in (600, 900, 1200, 1600) else b   # grösste Stufe heisst -1200
+        pil.save('%s-%d.jpg' % (basis, n), 'JPEG', quality=q_jpg, optimize=True, progressive=True)
+        pil.save('%s-%d.avif' % (basis, n), 'AVIF', quality=q_avif, speed=4)
+
+def retuschen(img, ret):
+    for r in ret:
+        if r[0] == 'schrift':
+            img = schrift_weg(img, r[1])
+        elif r[0] == 'flaeche':
+            img = flaeche_weg(img, r[1], r[2], r[3])
+        elif r[0] == 'fuellen':
+            m = np.zeros(img.shape[:2], np.uint8)
+            for x0, y0, x1, y1 in r[1]:
+                m[y0:y1, x0:x1] = 255
+            img = cv2.inpaint(img, m, 7, cv2.INPAINT_TELEA)
+    return img
+
+def main_einheitlich(site, namen):
+    ordner = os.path.join(site, 'assets', 'img')
+    for name in namen or list(EINHEITLICH):
+        datei, ret, breiten = EINHEITLICH[name]
+        quelle = os.path.join(ordner, datei)
+        im = ImageOps.exif_transpose(Image.open(quelle)).convert('RGB')
+        img = cv2.cvtColor(np.asarray(im), cv2.COLOR_RGB2BGR)
+        if img.shape[1] != breiten[0]:
+            raise SystemExit('%s: erwartet %d px breit, ist %d' % (datei, breiten[0], img.shape[1]))
+        img = einheitlich(retuschen(img, ret))
+        speichern(img, os.path.join(ordner, name), breiten, schaerfe=0.18)
+        print('ok', name, img.shape[1], 'x', img.shape[0])
+        if name == 'rohbau-decke-verteiler':
+            for vn, (box, vb) in VORSPANN.items():
+                x0, y0, x1, y1 = box
+                # erstes Bild (LCP): AVIF mit 720 px am Handy höchstens 70 KB
+                speichern(img[y0:y1, x0:x1], os.path.join(site, 'assets', 'schichten', vn), vb, schaerfe=0.18, roh=True, q_jpg=78, q_avif=38)
+                print('ok', vn, x1 - x0, 'x', y1 - y0)
 
 def main():
+    if sys.argv[1:2] == ['--einheitlich']:
+        return main_einheitlich(sys.argv[2], sys.argv[3:])
     ordner, aus = sys.argv[1], sys.argv[2]
     namen = sys.argv[3:] or list(FOTOS)
     os.makedirs(aus, exist_ok=True)
@@ -175,16 +266,7 @@ def main():
         img = original(ordner, nr)
         if len(FOTOS[name]) > 4:
             img = gerade(img, *FOTOS[name][4])
-        for r in ret:
-            if r[0] == 'schrift':
-                img = schrift_weg(img, r[1])
-            elif r[0] == 'flaeche':
-                img = flaeche_weg(img, r[1], r[2], r[3])
-            elif r[0] == 'fuellen':
-                m = np.zeros(img.shape[:2], np.uint8)
-                for x0, y0, x1, y1 in r[1]:
-                    m[y0:y1, x0:x1] = 255
-                img = cv2.inpaint(img, m, 7, cv2.INPAINT_TELEA)
+        img = retuschen(img, ret)
         x0, y0, x1, y1 = box
         img = img[y0:y1, x0:x1]
         img = bearbeiten(img)

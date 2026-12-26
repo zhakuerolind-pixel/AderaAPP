@@ -66,6 +66,8 @@
     /* neue Bereiche aus content.js übernehmen: Tropfen im Startbereich, 3D-Objekt */
     var hh = c.haustechnik && c.haustechnik.hero, dh = def && def.haustechnik && def.haustechnik.hero;
     if (hh && hh.effekt === undefined && dh && dh.effekt) { hh.effekt = dh.effekt; hh.tropfen = JSON.parse(JSON.stringify(dh.tropfen || {})); }
+    /* Erstes Bild vor dem Bodenaufbau (Runde 34): aus content.js, solange es im gespeicherten Bodenaufbau noch fehlt */
+    if (hh && hh.schichten && dh && dh.schichten && hh.schichten.vorspann === undefined && dh.schichten.vorspann) hh.schichten.vorspann = JSON.parse(JSON.stringify(dh.schichten.vorspann));
     if (c.immobilien && c.immobilien.objekt3d === undefined && def && def.immobilien && def.immobilien.objekt3d) c.immobilien.objekt3d = JSON.parse(JSON.stringify(def.immobilien.objekt3d));
     ['haustechnik', 'immobilien'].forEach(function (key) {
       if (c[key] && c[key].zahlen === undefined && def && def[key] && def[key].zahlen) c[key].zahlen = JSON.parse(JSON.stringify(def[key].zahlen));
@@ -238,6 +240,28 @@
     return DEMO ? img : '<picture><source type="image/avif" srcset="' + set('avif') + '" sizes="' + sizes + '">' + img + '</picture>';
   }
   function bigSrc(src) { var m = /^(assets\/img\/.+)-(600|900|1200)\.jpg$/.exec(src || ''); return m ? m[1] + '-1200.jpg' : src; }
+  /* Fotos in Abschnitten direkt unter dem Start: Sie laden erst, wenn der Abschnitt in die Nähe kommt (bildNah). Sonst
+     holt der Browser sie trotz «lazy» schon mit dem ersten Bild, und Lighthouse rechnet sie zum ersten Bild. */
+  function spaet(html) { return String(html || '').replace(/ (srcset|src)="/g, ' data-$1="'); }
+  function bildNah(root, marge) {
+    var els = [].slice.call(root.querySelectorAll('source[data-srcset], img[data-srcset], img[data-src]'));
+    if (!els.length) return;
+    function laden() {
+      els.forEach(function (el) {
+        var s = el.getAttribute('data-srcset'), u = el.getAttribute('data-src');
+        if (s != null) { el.setAttribute('srcset', s); el.removeAttribute('data-srcset'); }
+        if (u != null) { el.setAttribute('src', u); el.removeAttribute('data-src'); }
+      });
+      els = [];
+    }
+    on(W, 'beforeprint', laden);
+    if (!('IntersectionObserver' in W)) { laden(); return; }
+    var io = new IntersectionObserver(function (en) {
+      if (en.some(function (e) { return e.isIntersecting; })) { io.disconnect(); laden(); }
+    }, { rootMargin: marge || '200% 0px' });
+    io.observe(root);
+    offs.push(function () { io.disconnect(); });
+  }
   /* fehlt eine AVIF-Datei, auf JPG zurückfallen */
   D.addEventListener('error', function (e) {
     var img = e.target;
@@ -331,6 +355,16 @@
       if (co.band && co.band.aktiv && co.band.ziel !== 'telefon' && (immoTeil(co, 'verkaufen') || {}).aktiv) m.push({ href: '#band', t: 'Verkaufen' });   /* R33 Immobilien */
       m.push({ href: '#kontakt', t: 'Kontakt' });
       return m;
+    }
+    /* Haustechnik (Runde 34): in der Reihenfolge der Seite (companyPage), ohne Ablauf (story gibt es dort nicht mehr) */
+    if (key === 'haustechnik') {
+      var h = [{ href: '#angebot', t: 'Angebot' }];
+      if (co.projekte && co.projekte.aktiv && list(co.projekte.liste).length) h.push({ href: '#projekte', t: 'Projekte' });
+      if (htOf(co, 'check').aktiv) h.push({ href: '#heizungsersatz', t: String(htOf(co, 'check').menu || '').trim() || 'Heizungsersatz' });
+      if (co.team && co.team.aktiv) h.push({ href: '#unternehmen', t: 'Unternehmen' });
+      if (co.jobs && co.jobs.aktiv) h.push({ href: '#jobs', t: 'Stellen' });
+      h.push({ href: '#kontakt', t: 'Kontakt' });
+      return h;
     }
     var n = [{ href: '#angebot', t: 'Angebot' }];
     if (key === 'haustechnik' && htOf(co, 'check').aktiv) n.push({ href: '#heizungsersatz', t: String(htOf(co, 'check').menu || '').trim() || 'Heizungsersatz' });   /* R33 Haustechnik */
@@ -715,13 +749,44 @@
     if (a !== 'rohdecke') return '';
     return (vorn ? [21, 50, 79] : [31, 68]).map(function (x) { return '<b class="sch__rohr" style="left:' + x + '%"></b>'; }).join('');
   }
+  /* Erstes Bild (hero.schichten.vorspann): eigenes Foto der Rohdecke, randlos über den ganzen ersten Bildschirm, Titel und
+     Knöpfe auf einer weissen Fläche unten links. Beim Scrollen legt es sich als unterste Schicht in den Bodenaufbau
+     (initSchichten). Grössen aus dem Dateinamen: PC <name>-600/-1000/-1600.jpg, Handy <name>-480/-720.jpg, daneben je
+     AVIF (nicht in der Vorschau, DEMO zeigt JPEG). Andere Dateien (z.B. hochgeladen) stehen ohne srcset. Der Film
+     (film, filmHandy) kommt wie beim Startfilm erst nach dem Laden (initStartfilm); solange er läuft, steht «hinweis»
+     (leer: «Visualisierung») im Bild, sonst «Foto». */
+  var VOR_PC = [600, 1000, 1600], VOR_HANDY = [480, 720], VOR_MQ = '(max-width: 760px)';
+  function vorspannOf(S) { var v = S && S.s && S.s.vorspann; return v && String(v.bild || '').trim() ? v : null; }
+  function vorSatz(src, breiten) {
+    var m = /^(assets\/schichten\/.+)-(\d{3,4})\.jpg$/.exec(src || '');
+    if (!m || breiten.indexOf(+m[2]) < 0) return null;
+    var satz = function (e) { return breiten.map(function (b) { return m[1] + '-' + b + '.' + e + ' ' + b + 'w'; }).join(', '); };
+    return { jpg: satz('jpg'), avif: satz('avif'), gross: m[1] + '-' + breiten[breiten.length - 1] + '.jpg' };
+  }
+  function vorspann(v) {
+    var src = String(v.bild).trim(), hd = String(v.bildHandy || '').trim(), pc = vorSatz(src, VOR_PC), ha = hd ? vorSatz(hd, VOR_HANDY) : null, s = '';
+    if (hd) {
+      if (ha && !DEMO) s += '<source type="image/avif" media="' + VOR_MQ + '" srcset="' + esc(ha.avif) + '" sizes="100vw">';
+      s += '<source media="' + VOR_MQ + '" srcset="' + esc(ha ? ha.jpg : hd) + '"' + (ha ? ' sizes="100vw"' : '') + '>';
+    }
+    if (pc && !DEMO) s += '<source type="image/avif" srcset="' + esc(pc.avif) + '" sizes="100vw">';
+    var fq = String(v.film || '').trim(), fh = String(v.filmHandy || '').trim(), gross = pc ? pc.gross : src;
+    var film = fq || fh ? ' data-film="' + esc(fq) + '"' + (fh ? ' data-film-handy="' + esc(fh) + '"' : '') + ' data-poster="' + esc(gross) + '"' +
+      (hd ? ' data-poster-handy="' + esc(ha ? ha.gross : hd) + '"' : '') : '';
+    return '<div class="sch__vor"><figure class="sch__vor-rahmen"' + film + '><picture>' + s +
+      '<img src="' + esc(gross) + '"' + (pc ? ' srcset="' + esc(pc.jpg) + '" sizes="100vw"' : '') + ' alt="' + esc(v.alt || '') + '" fetchpriority="high" decoding="async" draggable="false">' +
+      '</picture><span class="sch__vor-tag hero__start-hinweis" data-text-bild="Foto" data-text-film="' + esc(String(v.hinweis || '').trim() || 'Visualisierung') + '">Foto</span>' +
+      '</figure></div>';
+  }
   function heroSchichten(co) {
-    var h = co.hero || {}, f = co.firma, S = schichtenOf(h), L = S.liste;
-    var pts = lines(h.punkte), hw = String(S.s.hinweis || '').trim();
-    var lagen = L.map(function (x) {
+    var h = co.hero || {}, f = co.firma, S = schichtenOf(h), L = S.liste, V = vorspannOf(S);
+    var pts = V ? [] : lines(h.punkte), hw = String(S.s.hinweis || '').trim();
+    /* Ecken der Oberfläche der untersten Schicht: dorthin legt sich das erste Bild */
+    var ecken = '<i class="sch__ecke sch__ecke--1"></i><i class="sch__ecke sch__ecke--2"></i><i class="sch__ecke sch__ecke--3"></i><i class="sch__ecke sch__ecke--4"></i>';
+    var lagen = L.map(function (x, i) {
       var a = schichtArt(x);
       return '<div class="sch__lage" data-art="' + a + '">' +
-        '<div class="sch__f sch__oben">' + schichtBild(String(x.bild).trim()) + '</div>' +
+        '<div class="sch__f sch__oben">' + schichtBild(String(x.bild).trim()) + (V && i === L.length - 1 ? ecken : '') + '</div>' +
         '<div class="sch__f sch__vorn sch__s--' + a + '"><i class="sch__anker"></i>' + schnittRohre(a, true) + '</div>' +
         '<div class="sch__f sch__links sch__s--' + a + '">' + schnittRohre(a, false) + '</div></div>';
     }).join('');
@@ -730,12 +795,12 @@
         (String(x.text || '').trim() ? '<em>' + esc(x.text) + '</em>' : '') + '</span></li>';
     }).join('');
     var zonen = function (z) { return z.split('').map(function (c) { return '<span>' + c + '</span>'; }).join(''); };
-    return '<section class="hero sch" id="start" aria-labelledby="sch-titel" data-sch>' +
+    return '<section class="hero sch' + (V ? ' sch--vor' : '') + '" id="start" aria-labelledby="sch-titel" data-sch>' +
       '<div class="sch__buehne">' +
         '<div class="sch__raster" aria-hidden="true"><div class="sch__zonen sch__zonen--o">' + zonen('ABCDEFGH') + '</div>' +
           '<div class="sch__zonen sch__zonen--l">' + zonen('1234') + '</div></div>' +
         '<svg class="sch__quelle" aria-hidden="true" focusable="false"></svg>' +
-        '<div class="sch__text">' + (hw ? '<p class="sch__hinweis">' + esc(hw) + '</p>' : '') + '<div class="sch__box">' + kicker(h.kicker) +
+        '<div class="sch__text">' + (hw ? '<p class="sch__hinweis">' + esc(hw) + '</p>' : '') + '<div class="sch__box">' + (V ? '' : kicker(h.kicker)) +
           '<h1 id="sch-titel">' + esc(h.titel) + '</h1>' + (h.text ? '<p class="lead">' + esc(h.text) + '</p>' : '') + heroBtns(h, f) +
           (pts.length ? '<ul class="sch__punkte">' + pts.map(function (p) { return '<li>' + esc(p) + '</li>'; }).join('') + '</ul>' : '') +
         '</div></div>' +
@@ -745,7 +810,7 @@
         '<div class="sch__nummern" aria-hidden="true">' + L.map(function (x, i) { return '<span>' + pad(i + 1) + '</span>'; }).join('') + '</div>' +
         '<div class="sch__kopf" aria-hidden="true"><b>' + esc(f.name) + '</b><span>' + esc(S.s.planname || 'Bodenaufbau') + '</span>' +
           '<span>Axonometrie</span>' + (hw ? '<span class="sch__kopf-hw">' + esc(hw) + '</span>' : '') + '</div>' +
-        '<span class="sch__scroll" aria-hidden="true"><i></i>Scrollen</span>' +
+        '<span class="sch__scroll" aria-hidden="true"><i></i>Scrollen</span>' + (V ? vorspann(V) : '') +
       '</div></section>';
   }
   function altFor(co, src) {
@@ -877,7 +942,8 @@
   }
   function story(key, co) {
     var s = co.story || {};
-    if (!s.aktiv) return '';
+    /* Haustechnik (Runde 34): kein Bauablauf mehr, die Seite zeigt eigene Fotos (Rohbau, Projekte) */
+    if (!s.aktiv || key === 'haustechnik') return '';
     var intro = '<div class="wrap story__intro">' + kicker(s.kicker) + '<h2>' + esc(s.titel) + '</h2>' + (s.text ? '<p class="lead">' + esc(s.text) + '</p>' : '') + '</div>';
     /* Immobilien: zuerst das Ergebnis (titelbild, Standbild 4:3 neben dem Titel), dann der Zeitraffer. titelzeile darunter,
        Teile mit Komma statt Mittelpunkt (Runde 34). */
@@ -1002,22 +1068,26 @@
      Eigene Fotos von der Baustelle, quer nebeneinander. Am PC klebt der Abschnitt und die Fotos fahren beim Scrollen
      seitwärts (initRohbau), am Handy wischt man. Pro Foto: Bild, Titel, kurzer Text, Hinweis (z.B. «Eigenes Foto»). */
   function rohbauListe(co) { var R = co.rohbau || {}; return R.aktiv ? list(R.liste).filter(function (x) { return String(x.bild || '').trim(); }) : []; }
+  /* Rohbau (Runde 34): eigene Fotos ohne Rahmen. Am PC klebt der Abschnitt, die Fotos stehen auf etwa 70 % der
+     Fensterhöhe und laufen beim Scrollen seitwärts, der Kopf läuft als erstes Feld mit (initRohbau verschiebt ihn in die
+     Bahn). Am Handy: Kopf oben, darunter randlos 4:5 zum Wischen. Unter jedem Foto, was zu sehen ist, und «Foto» (oder
+     der Hinweis, z.B. «Visualisierung»). Zähler und Linie unten zeigen, wo man ist. */
   function rohbau(co) {
     var R = co.rohbau || {}, L = rohbauListe(co);
     if (!L.length) return '';
     var n = L.length;
     return '<section class="sec rb" id="rohbau" aria-labelledby="rohbau-titel"><div class="rb__pin">' +
       '<div class="wrap rb__kopf"><div class="rb__titel">' + kicker(R.kicker) + '<h2 id="rohbau-titel">' + esc(R.titel) + '</h2></div>' +
-      '<div class="rb__seite">' + (R.text ? '<p class="lead">' + esc(R.text) + '</p>' : '') +
-      '<p class="rb__zaehler" aria-hidden="true"><b data-rb-nr>01</b><span>/ ' + pad(n) + '</span></p></div></div>' +
+      '<div class="rb__seite">' + (R.text ? '<p class="lead">' + esc(R.text) + '</p>' : '') + '</div></div>' +
       '<div class="rb__bahn" tabindex="0" role="region" aria-label="' + esc(R.titel ? 'Fotos: ' + R.titel : 'Fotos') + '">' + L.map(function (x, i) {
-        var quer = x.format === 'quer';
+        var quer = x.format === 'quer', hw = String(x.hinweis || '').trim() || 'Foto';
         return '<figure class="rb__bild' + (quer ? ' rb__bild--quer' : '') + '"><div class="rb__rahmen">' +
-          pic(x.bild, x.alt || x.titel || '', quer ? '(max-width: 760px) 86vw, 52vw' : '(max-width: 760px) 66vw, 30vw', false, true) +
-          (x.hinweis ? '<span class="rb__hinweis">' + esc(x.hinweis) + '</span>' : '') + '</div>' +
-          '<figcaption><span class="rb__nr">' + pad(i + 1) + '</span><b>' + esc(x.titel) + '</b>' + (x.text ? '<span>' + esc(x.text) + '</span>' : '') + '</figcaption></figure>';
+          spaet(pic(x.bild, x.alt || x.titel || '', quer ? '(max-width: 760px) 92vw, (max-width: 959px) 80vw, 66vw' : '(max-width: 760px) 84vw, (max-width: 959px) 60vw, 36vw', false, true)) + '</div>' +
+          '<figcaption><span class="rb__nr">' + pad(i + 1) + '</span><b>' + esc(x.titel) + '</b><small class="rb__hinweis">' + esc(hw) + '</small>' +
+            (x.text ? '<span class="rb__text">' + esc(x.text) + '</span>' : '') + '</figcaption></figure>';
       }).join('') + '</div>' +
-      '<div class="wrap rb__leitung" aria-hidden="true"><div class="rb__linie"><i></i>' + L.map(function (x, i) { return '<b style="left:' + (n > 1 ? (i / (n - 1) * 100).toFixed(2) : 0) + '%"></b>'; }).join('') + '</div></div>' +
+      '<div class="wrap rb__leitung" aria-hidden="true"><p class="rb__zaehler"><b data-rb-nr>01</b><span>/ ' + pad(n) + '</span></p>' +
+        '<div class="rb__linie"><i></i>' + L.map(function (x, i) { return '<b style="left:' + (n > 1 ? (i / (n - 1) * 100).toFixed(2) : 0) + '%"></b>'; }).join('') + '</div></div>' +
       '</div></section>';
   }
 
@@ -1678,9 +1748,9 @@
      nummerierte Liste. Am Handy steht das Foto bei jeder Leistung. Ohne Foto stehen dort vier Planblätter im Stil der
      eigenen Pläne (planBlaetter, initPlanBlaetter).
      Ohne Fotos (Immobilien): Legende wie auf einem Plan, Felder mit Nummer. Mit Film in einer Karte: die Karten wie bisher. */
-  /* Der Rahmen ist am PC quadratisch, Querformate füllen ihn in der Höhe und sind dann 1.5-mal so breit wie der Rahmen
-     (Rahmen etwa 40 % der Fensterbreite, also rund 60vw Bildbreite) */
-  var LEIST_SIZES = '(max-width: 900px) 92vw, 60vw';
+  /* Runde 34: Das Foto steht am PC links bis zur halben Breite (4:5, so hoch wie das Fenster), am Handy in einer Reihe
+     zum Wischen (80 % der Breite) */
+  var LEIST_SIZES = '(max-width: 900px) 80vw, 50vw';
   /* Vier Planblätter für die Karte «Planung» (Haustechnik), gezeichnet wie die Pläne von Adera Partner.
      Blatt A1 quer: 840 × 594 Einheiten, 1 Einheit = 1 mm, Grundriss im Massstab 1:50 (1 Einheit = 5 cm).
      Plankopf, «HAUSTECHNIK LEGENDE», Kennzeichnung und Symbole nach SIA 410, Belastungswerte (LU) nach SVGW W3.
@@ -3351,7 +3421,9 @@
   function leistMedia(x, i, sizes, cls) {
     var note = String(x.hinweis || '').trim(), zeile = x.bild ? String(x.bildtext || '').trim() : '';
     var inhalt = x.bild ? pic(x.bild, x.alt || '', sizes) : planBlaetter();
-    return '<figure class="' + cls + (x.bild ? '' : ' ' + cls + '--plan') + '" data-i="' + i + '">' + inhalt +
+    /* fokus: Bildausschnitt wie «30% 50%» (Haustechnik, Runde 34: Querformate im Rahmen 4:5) */
+    var f = x.bild ? String(x.fokus || '').trim() : '', fs = /^-?\d{1,3}(\.\d+)?% -?\d{1,3}(\.\d+)?%$/.test(f) ? ' style="--fokus:' + f + '"' : '';
+    return '<figure class="' + cls + (x.bild ? '' : ' ' + cls + '--plan') + '" data-i="' + i + '"' + fs + '>' + inhalt +
       (zeile ? '<figcaption class="leist__pille">' + esc(zeile) + '</figcaption>' : '') +
       (note ? '<span class="hero__tag">' + esc(note) + '</span>' : '') + '</figure>';
   }
@@ -3504,6 +3576,7 @@
     if (L.darstellung === 'grundriss' && items.length === GR_RAUM.length) return grundriss(co, L, items);
     var mitBild = items.filter(function (x) { return x.bild; }).length;
     var film = items.some(function (x) { return String(x.film || '').trim(); });
+    if (keyVon(co) === 'haustechnik' && items.length > 1 && mitBild * 2 >= items.length && !film) return leistHaustechnik(co, L, items);
     if (items.length > 1 && mitBild * 2 >= items.length && !film) {
       return '<section class="sec leist" id="angebot"><div class="wrap">' + head(L) + '<div class="leist__grid">' +
         '<div class="leist__media">' + items.map(function (x, i) { return leistMedia(x, i, LEIST_SIZES, 'leist__bild' + (i ? '' : ' is-an')); }).join('') +
@@ -3534,6 +3607,40 @@
         return '<article class="card' + (bild ? ' card--bild' : '') + '">' + bild + '<div class="card__icon">' + icon(x.icon) + '</div><h3>' + esc(x.titel) + '</h3><p>' + esc(x.text) + '</p>' +
           (x.thema ? '<a class="arrow-link" href="#formular" data-thema="' + esc(x.thema) + '">Anfrage stellen' + icon('arrow') + '</a>' : '') + mehrKarte(co, x) + '</article>';
       }).join('') + '</div></div></section>';
+  }
+
+  /* Angebot Haustechnik (Runde 34): PC links ein grosses Foto 4:5 ohne Rahmen, bündig am linken Seitenrand und so hoch
+     wie das Fenster (klebt, wechselt mit der Leistung: initLeist), rechts pro Leistung Titel, zwei Sätze und «Mehr zu …»
+     zur Unterseite. «Anfrage stellen» steht einmal am Schluss. Handy und Tablet: eine Reihe zum Wischen mit Foto 4:5,
+     Titel und dem ersten Satz. Planung ohne Foto: am PC die Planblätter, am Handy ein lesbarer Ausschnitt aus A-01 und
+     «Planblatt öffnen» (Grossansicht mit allen Blättern, initPlanBlaetter). */
+  function satzTeile(t) {
+    t = String(t || '').trim();
+    var m = /^(.{20,}?[.!?])\s+(?=[A-ZÄÖÜ«])/.exec(t);
+    return m ? [m[1], t.slice(m[0].length)] : [t, ''];
+  }
+  /* Ausschnitt aus A-01 (Technikraum, 4:5, Einheiten wie das Blatt: 1 = 1 mm auf A1). Die Zeichnung kommt erst, wenn der
+     Abschnitt in die Nähe kommt (initLeist, aus den Planblättern), bis dahin ist das Blatt leer. */
+  var PLAN_AUSZUG = [150, 180, 150, 187.5];
+  function planAuszug(x, i) {
+    var note = String(x.hinweis || '').trim();
+    return '<figure class="leist__bild-m leist__bild-m--plan leist__auszug" data-i="' + i + '">' +
+      '<svg class="pz is-sicht" data-auszug="0" viewBox="' + PLAN_AUSZUG.join(' ') + '" preserveAspectRatio="xMidYMid slice" role="img" ' +
+      'aria-label="Ausschnitt aus dem Grundriss A-01, Untergeschoss mit Technikraum (Beispielprojekt)"></svg>' +
+      '<button type="button" class="leist__plan-auf" data-plan-gross>Planblatt öffnen</button>' +
+      (note ? '<span class="hero__tag">' + esc(note) + '</span>' : '') + '</figure>';
+  }
+  function leistHaustechnik(co, L, items) {
+    return '<section class="sec leist leist--ht" id="angebot"><div class="wrap">' + head(L) + '</div><div class="leist__grid">' +
+      '<div class="leist__media">' + items.map(function (x, i) { return leistMedia(x, i, LEIST_SIZES, 'leist__bild' + (i ? '' : ' is-an')); }).join('') + '</div>' +
+      '<div class="leist__spalte"><ol class="leist__liste">' + items.map(function (x, i) {
+        var st = satzTeile(x.text);
+        return '<li class="leist__item' + (i ? '' : ' is-an') + '" data-i="' + i + '">' + (x.bild ? leistMedia(x, i, '(max-width: 900px) 80vw, 1px', 'leist__bild-m') : planAuszug(x, i)) +
+          '<div class="leist__text"><h3>' + esc(x.titel) + '</h3>' +
+          (st[0] ? '<p><span class="leist__s1">' + esc(st[0]) + '</span>' + (st[1] ? ' <span class="leist__s2">' + esc(st[1]) + '</span>' : '') + '</p>' : '') +
+          mehrKarte(co, x) + '</div></li>';
+      }).join('') + '</ol>' +
+      '<p class="leist__ende"><a class="btn" href="#formular">Anfrage stellen</a></p></div></div></section>';
   }
 
   /* ---------- Band ---------- */
@@ -3900,9 +4007,30 @@
     return (z.length > 1 ? '<ul class="hs__liste">' + z.map(function (s) { return '<li>' + fakten(s) + '</li>'; }).join('') + '</ul>' :
       z.length ? '<p class="lead">' + esc(z[0]) + '</p>' : '') + (h ? '<p class="hs__hinweis">' + esc(h) + '</p>' : '');
   }
+  /* Bäder und Küchen (Haustechnik, Runde 34): eine Reihe zum Wischen (Handy) oder Ziehen mit der Maus (PC), klebt nie
+     (initGallery). Fotos 3:4 ohne Rundung, darunter die Zeile, was zu sehen ist, rechts «Foto» (oder der Hinweis).
+     Pro Foto freiwillig ein Film (film, MP4, 4 bis 6 s): läuft einmal ohne Ton, sobald das Foto zur Hälfte zu sehen ist
+     (initKartenfilme); solange er läuft, steht rechts filmHinweis (leer: «Visualisierung»). */
+  function projekteHaustechnik(P, items) {
+    var sizes = '(max-width: 760px) 80vw, (max-width: 1500px) 34vw, 540px';
+    return '<section class="hs hs--wisch" id="projekte"><div class="hs__sticky">' +
+      '<div class="wrap"><div class="sec-head"><div>' + kicker(P.kicker) + '<h2>' + esc(P.titel) + '</h2></div>' +
+      '<div>' + projektText(P) + '</div></div></div>' +
+      '<div class="hs__row" tabindex="0" role="region" aria-label="' + esc(P.titel || P.kicker || 'Projektfotos') + '">' + items.map(function (x, i) {
+        var note = String(x.hinweis || '').trim() || 'Foto', film = String(x.film || '').trim();
+        var alt = x.alt && x.alt !== x.titel ? x.alt : '';
+        return '<figure class="hs__fig"' + (film ? ' data-film="' + esc(film) + '" data-text-film="' + esc(String(x.filmHinweis || '').trim() || 'Visualisierung') + '"' : '') + '>' +
+          '<button type="button" class="hs__item" data-lb="' + i + '">' + pic(x.bild, alt, sizes) + '<span class="sr">' + esc(x.titel ? x.titel + ' vergrössern' : 'Foto vergrössern') + '</span></button>' +
+          '<figcaption class="hs__unter"><span>' + esc(x.titel) + '</span><small class="hs__marke">' + esc(note) + '</small></figcaption></figure>';
+      }).join('') + '</div>' +
+      '<div class="hs__fuss"><div class="hs__bar" aria-hidden="true"><span></span></div>' +
+      '<div class="hs__nav"><button type="button" data-hs="-1" aria-label="Zurück">' + icon('left') + '</button><button type="button" data-hs="1" aria-label="Weiter">' + icon('right') + '</button></div></div>' +
+      '</div></section>';
+  }
   function projects(co) {
     var P = co.projekte || {}, items = list(P.liste).filter(function (x) { return x.bild; });
     if (!P.aktiv || !items.length) return '';
+    if (keyVon(co) === 'haustechnik') return projekteHaustechnik(P, items);
     var quer = P.format === 'quer', karte = projektKarten(P, co);
     var sizes = quer ? '(max-width: 700px) 88vw, (max-width: 1500px) 60vw, 960px' : '(max-width: 700px) 78vw, 30vw';
     return '<section class="hs' + (quer ? ' hs--quer' : '') + '" id="projekte"><div class="hs__sticky">' +
@@ -4057,15 +4185,18 @@
     var logoBilder = co.logos ? '<img src="assets/img/logo-suissetec.svg" alt="Mitglied bei suissetec" width="150" height="54"><img src="assets/img/vignette-lehrbetrieb.svg" alt="Lehrbetrieb" width="54" height="54">' : '';
     var pk = people.length ? '' : plankopf(co, logoBilder);
     var logos = logoBilder && !pk ? '<div class="logos">' + logoBilder + '</div>' : '';
-    /* freiwilliges Bild (3:2): am PC neben dem Text, am Handy darunter (site.css «Unternehmen») */
-    var bild = pk ? '' : String(T.bild || '').trim(), bh = String(T.bildHinweis || '').trim();
-    var fig = bild ? '<figure class="team__bild">' + pic(bild, String(T.bildAlt || '').trim() || altFor(co, bild), '(max-width: 860px) 92vw, (max-width: 1300px) 45vw, 600px') +
+    /* freiwilliges Bild (3:2): am PC neben dem Text, am Handy darunter (site.css «Unternehmen»).
+       Mit Plankopf (Runde 34): breit über Text und Plankopf, 21:9 (am Handy 3:2), Klassen team--pk team--bild. */
+    var bild = String(T.bild || '').trim(), bh = String(T.bildHinweis || '').trim();
+    var fig = bild ? '<figure class="team__bild">' + pic(bild, String(T.bildAlt || '').trim() || altFor(co, bild),
+      pk ? '(max-width: 860px) 92vw, (max-width: 1600px) 90vw, 1380px' : '(max-width: 860px) 92vw, (max-width: 1300px) 45vw, 600px') +
       (bh ? '<span class="hero__tag">' + esc(bh) + '</span>' : '') + '</figure>' : '';
-    return '<section class="sec sec--soft" id="unternehmen"><div class="wrap team' + (people.length ? '' : pk ? ' team--pk' : bild ? ' team--bild' : ' team--ohne') + '"><div>' + kicker(T.kicker) + '<h2>' + esc(T.titel) + '</h2>' +
+    return '<section class="sec sec--soft" id="unternehmen"><div class="wrap team' + (people.length ? '' : pk ? ' team--pk' + (bild ? ' team--bild' : '') : bild ? ' team--bild' : ' team--ohne') + '">' +
+      (pk ? fig : '') + '<div>' + kicker(T.kicker) + '<h2>' + esc(T.titel) + '</h2>' +
       (T.text ? '<p class="lead">' + esc(T.text) + '</p>' : '') + logos + '</div>' +
       (people.length ? '<div class="team__people">' + people.map(function (p) {
         return '<div class="person"><div><b>' + esc(p.name) + '</b>' + (String(p.rolle || '').trim() ? '<span>' + esc(p.rolle) + '</span>' : '') + '</div></div>';
-      }).join('') + '</div>' : '') + pk + fig +
+      }).join('') + '</div>' : '') + pk + (pk ? '' : fig) +
       '</div></section>';
   }
 
@@ -4341,12 +4472,14 @@
     var melden = b.aktiv && b.ziel === 'telefon' ? String(b.melden || '').trim() : '';
     return '<footer class="ftr ftr--ht" id="fuss"><div class="wrap"><div class="ftr__grid fh' + (pdf ? ' fh--pdf' : '') + '">' +
       '<div class="fh__firma">' + brandLink(co, pageOf(key), f.name) + addr(f) + '</div>' +
-      '<div><h2 class="ftr__titel">Kontakt</h2><ul class="ftr__links"><li><a href="' + telHref(f.telefon) + '">' + esc(f.telefon) + '</a>' + (f.hinweis ? '<small>' + esc(f.hinweis) + '</small>' : '') + '</li>' +
+      /* Runde 34, Handy: Telefon und E-Mail stehen zuoberst, darunter die Adresse; Inhalt und Angebot in zwei Spalten,
+         die Unterseiten zum Aufklappen (initFussAuf, seite-haustechnik.css «Fuss am Handy») */
+      '<div class="fh__kontakt"><h2 class="ftr__titel">Kontakt</h2><ul class="ftr__links"><li><a class="fh__tel" href="' + telHref(f.telefon) + '">' + esc(f.telefon) + '</a>' + (f.hinweis ? '<small>' + esc(f.hinweis) + '</small>' : '') + '</li>' +
         '<li><a href="' + esc(mailHref(f.email)) + '">' + esc(f.email) + '</a></li>' +
         (melden ? '<li><button class="fh__melden" type="button" data-ht-formular="stoerung">' + htIcon('kamera') + esc(melden) + '</button></li>' : '') + '</ul></div>' +
-      '<div><h2 class="ftr__titel">Inhalt</h2><ul class="ftr__links">' + navItems(key, co).map(function (x) { return '<li><a href="' + x.href + '">' + esc(x.t) + '</a></li>'; }).join('') + '</ul></div>' +
-      fussSeiten(key, co) +   /* R33 Unterseiten */
-      (pdf ? '<div><h2 class="ftr__titel">Unterlagen</h2><ul class="ftr__links"><li>' + htProfil(pdf, 'fh__profil') + '</li></ul></div>' : '') +
+      '<div class="fh__inhalt"><h2 class="ftr__titel">Inhalt</h2><ul class="ftr__links">' + navItems(key, co).map(function (x) { return '<li><a href="' + x.href + '">' + esc(x.t) + '</a></li>'; }).join('') + '</ul></div>' +
+      fussSeiten(key, co, '', true) +   /* R33 Unterseiten */
+      (pdf ? '<div class="fh__unterlagen"><h2 class="ftr__titel">Unterlagen</h2><ul class="ftr__links"><li>' + htProfil(pdf, 'fh__profil') + '</li></ul></div>' : '') +
       '</div><div class="ftr__bottom"><span>© ' + year + ' ' + esc(f.name) + '</span>' + legalLinks() + '</div></div>' + ftrMarke() + '</footer>';
   }
 
@@ -4459,11 +4592,14 @@
     /* Immobilien (Runde 34): zuerst das Ergebnis (Referenzen), dann die Zahlen und «Vom Plan zum Haus» (endet im Foto),
        im einzigen Fenster das Haus in Würenlingen und gleich danach sein Bauablauf in Fotos, dann Klingnau im Zeitraffer mit
        der Zeitlinse, Vorher – nachher, Angebot, Werte, Band und Kontakt. Klebende Abschnitte (Start, Referenzen, Planhaus,
-       Zeitraffer) stehen nie direkt hintereinander. Das Menü folgt derselben Reihenfolge (navItems). Haustechnik: Projektfotos nach dem Band. */
+       Zeitraffer) stehen nie direkt hintereinander. Das Menü folgt derselben Reihenfolge (navItems). */
     if (key === 'immobilien') return header(key, co) + '<main id="inhalt">' + hero(key, co) + ticker(co) + projects(co) + zahlen(co) + planhaus(co) + bauschritte(co) + story(key, co) + zeitlinse(co) +
       objekt3d(co) + vergleich(co) + services(co) + objects(co) + values(co) + bandImmobilien(co) + team(co) + jobs(co) + kontaktImmobilien(key, co) + '</main>' + footerImmobilien(key, co);
-    return header(key, co) + '<main id="inhalt">' + hero(key, co) + ticker(co) + durchblick(co) + story(key, co) + rohbau(co) + zahlen(co) + services(co) + checkHaustechnik(co) + bandHaustechnik(co) +
-      vergleich(co) + wand(co) + projects(co) + values(co) + team(co) + jobsHaustechnik(co) + kontaktHaustechnik(key, co) + '</main>' + fussHaustechnik(key, co);
+    /* Haustechnik (Runde 34): nach dem Start die Zahlen, dann eigene Fotos (Rohbau, Vorher – nachher), das Angebot, das
+       Band, hinter der Wand, Bäder und Küchen, das Haus in 3D, der Heizungsersatz-Check, Werte, Unternehmen, Stellen und
+       Kontakt. Ist «Vorher – nachher» aus, stehen Rohbau (klebt am PC) und Angebot (klebendes Bild) direkt hintereinander. */
+    return header(key, co) + '<main id="inhalt">' + hero(key, co) + ticker(co) + zahlen(co) + rohbau(co) + vergleich(co) + services(co) + bandHaustechnik(co) +
+      wand(co) + projects(co) + durchblick(co) + checkHaustechnik(co) + values(co) + team(co) + jobsHaustechnik(co) + kontaktHaustechnik(key, co) + '</main>' + fussHaustechnik(key, co);
   }
 
   function startPage() {
@@ -5896,7 +6032,8 @@
   }
   function initZahlen() {
     var els = [].slice.call(D.querySelectorAll('.zahlen__liste [data-zahl]'));
-    if (!els.length || REDUCED || PREVIEW || !('IntersectionObserver' in W)) return;
+    /* Haustechnik (Runde 34): ruhige Werte, nicht hochzählen */
+    if (PAGE === 'haustechnik' || !els.length || REDUCED || PREVIEW || !('IntersectionObserver' in W)) return;
     function ende(el) { cancelAnimationFrame(el._raf); el.textContent = el.getAttribute('data-zahl'); el.style.minWidth = ''; el._zahl = null; }
     function alleEnde() { els.forEach(function (el) { if (el._zahl) ende(el); }); }
     var io = new IntersectionObserver(function (en) {
@@ -6055,6 +6192,15 @@
     var lagen = [].slice.call(sec.querySelectorAll('.sch__lage')), marken = [].slice.call(sec.querySelectorAll('.sch__marke'));
     var nummern = [].slice.call(sec.querySelectorAll('.sch__nummern span')), legende = sec.querySelector('.sch__legende');
     var kopf = sec.querySelector('.sch__kopf'), raster = sec.querySelector('.sch__raster'), rahmenR = 0;
+    /* Erstes Bild (sch--vor): zuerst das Foto über den ganzen Bildschirm. Beim Scrollen (Anteil vorK des Wegs) wird es kleiner
+       und legt sich auf die Oberfläche der untersten Schicht (vier Ecken .sch__ecke, matrix3d), dann fallen die anderen
+       Schichten darauf und der Bodenaufbau läuft wie ohne Foto (kb statt k). Am PC steht der Titel dabei zuerst unten links
+       auf einer weissen Fläche und geht an seinen Platz (nur transform). Ohne Bewegung und im Admin: das Foto mit dem Titel
+       als erster Bildschirm, darunter der offene Boden (ordnen). */
+    var vor = sec.querySelector('.sch__vor'), vorR = vor && vor.querySelector('.sch__vor-rahmen'), box = sec.querySelector('.sch__box');
+    var ecken = [].slice.call(sec.querySelectorAll('.sch__ecke')), vorTag = vor && vor.querySelector('.sch__vor-tag'), vorImg = vorR && vorR.querySelector('img');
+    var vorK = 0, vorDy = 0, vorZu = false, vorAn = false, kvJetzt = 0;
+    if (vor && ecken.length !== 4) { vor.parentNode.removeChild(vor); sec.classList.remove('sch--vor'); vor = vorR = null; }
     /* Signature «Die Leitung beginnt im Boden» (nur PC): Vor- und Rücklauf kommen unter dem Boden hervor, laufen unter dem
        Text nach links und gehen am Rand in den Strang über (initStrang beginnt dann an der Unterkante des Starts). */
     var qsvg = sec.querySelector('.sch__quelle'), qWeg = [], qText = [], qOk = false, buehneH = 0, textUnten = 0, kopfQ = null, blockUnten = 0;
@@ -6078,9 +6224,26 @@
     function sanft(t) { return t <= 0 ? 0 : t >= 1 ? 1 : t * t * (3 - 2 * t); }
     function teil(k, a, b) { return clamp((k - a) / (b - a), 0, 1); }
     function aus(t) { t = clamp(t, 0, 1); return 1 - Math.pow(1 - t, 3); }
+    /* Ohne Bewegung: das Foto als eigener Block vor dem Boden, Titel und Knöpfe darauf. Mit Bewegung alles in der Bühne. */
+    function ordnen() {
+      if (!vor) return;
+      if (ruhigAktiv) {
+        if (vor.parentNode !== sec) sec.insertBefore(vor, buehne);
+        if (text.parentNode !== vor) vor.appendChild(text);
+        vorR.style.transform = vorR.style.clipPath = vorR.style.opacity = vorR.style.left = vorR.style.bottom = '';
+        vor.style.visibility = ''; vorZu = false;
+      } else {
+        if (vor.parentNode !== buehne) buehne.appendChild(vor);
+        if (text.parentNode !== buehne) buehne.insertBefore(text, szene);
+      }
+    }
     function messen() {
       ruhigAktiv = ruhig();
       sec.classList.toggle('sch--ruhig', ruhigAktiv);
+      vorAn = !!vor && !ruhigAktiv;
+      ordnen();
+      if (vorAn) text.style.transform = '';
+      else if (vor) { sec.style.removeProperty('--vor-o'); if (hinweis) hinweis.style.opacity = ''; }
       sk0 = sk1 = 1; ruheHandy = false;
       var vw = W.innerWidth, vh = W.innerHeight;
       stapel = vw < 1100 || vh > vw * 1.05;
@@ -6090,6 +6253,7 @@
       sec.classList.toggle('sch--quer', quer);
       sec.classList.remove('sch--knapp', 'sch--kurz');
       var hh = parseFloat(W.getComputedStyle(D.documentElement).getPropertyValue('--header-h')) || 70;
+      if (vor && ruhigAktiv) hh = 0;   /* der Boden steht dann unter dem Foto, nicht unter der Kopfzeile */
       var bh = buehne.clientHeight;
       if (stapel) {
         marken.forEach(function (m) { m.style.width = ''; m.style.transform = ''; });
@@ -6137,10 +6301,10 @@
         /* Boden zwischen Kopfzeile und Plankopf, Beschriftung bis an den rechten Rand */
         var kTop = kopf && kopf.offsetParent ? kopf.offsetTop : bh - 12, obenD = hh + 30, untenD = kTop - 14;
         Wp = Math.round(Math.min(vw * 0.22, (untenD - obenD) / 1.95, 440));
-        var tr = text.getBoundingClientRect(), br = buehne.getBoundingClientRect();
+        var tr = text.getBoundingClientRect(), br = buehne.getBoundingClientRect(), tIn = buehne.contains(text);
         var lw = vw < 1300 ? 220 : 250, gR = clamp(vw * 0.04, 20, 48);
-        var lo = tr.right - br.left + 36 + Wp * 0.74, hi = vw - gR - lw - 40 - Wp * 0.74;
-        X0 = lo <= hi ? clamp(vw * 0.6, lo, hi) : (lo + hi) / 2;
+        var lo = (tIn ? tr.right - br.left + 36 : 60) + Wp * 0.74, hi = vw - gR - lw - 40 - Wp * 0.74;
+        X0 = lo <= hi ? clamp(vw * (tIn ? 0.6 : 0.46), lo, hi) : (lo + hi) / 2;
         Y0 = Y1 = (obenD + untenD) / 2;
         marken.forEach(function (m) { m.style.width = lw + 'px'; });
       }
@@ -6148,7 +6312,7 @@
       var rq = !stapel && raster && raster.offsetParent ? raster.getBoundingClientRect() : null;
       rahmenR = rq ? rq.right - buehne.getBoundingClientRect().left : 0;
       buehneH = bh;
-      textUnten = text.getBoundingClientRect().bottom - buehne.getBoundingClientRect().top;
+      textUnten = buehne.contains(text) ? text.getBoundingClientRect().bottom - buehne.getBoundingClientRect().top : 0;
       kopfQ = !stapel && kopf && kopf.offsetParent ? { l: kopf.offsetLeft, t: kopf.offsetTop } : null;
       qOk = !!qsvg && !stapel && textUnten + 30 <= bh - 40;
       sec.classList.toggle('sch--quelle', qOk);
@@ -6164,22 +6328,73 @@
       zGes = 0;
       for (var i = n - 1; i >= 0; i--) { basis[i] = zGes; zGes += T[i]; }
       gap = Wp * (stapel ? 0.27 : 0.25);
+      if (vorAn) {
+        /* Anteil des Scrollwegs für das Foto: 60 % der Fensterhöhe (die Bühne ist dafür um so viel länger, auftritt.css) */
+        var tot = sec.offsetHeight - W.innerHeight;
+        vorK = tot > 0 ? clamp(0.6 * W.innerHeight / tot, 0.1, 0.5) : 0;
+        vorR.style.left = vorR.style.bottom = '';
+        /* Handy: Foto bis zum Titel; quer: rechts vom Text. PC: Titel unten links in der weissen Fläche */
+        if (quer) vorR.style.left = Math.round(text.getBoundingClientRect().right - buehne.getBoundingClientRect().left + 20) + 'px';
+        else if (stapel) vorR.style.bottom = Math.max(0, Math.round(bh - text.offsetTop - box.offsetTop + 2)) + 'px';
+        var padU = parseFloat(W.getComputedStyle(sec).getPropertyValue('--vor-pad')) || 40;
+        vorDy = stapel ? 0 : bh - padU - text.offsetHeight / 2 - text.offsetTop;
+      }
+    }
+    /* Rechteck (0,0)–(w,h) auf ein Viereck q (oben links, oben rechts, unten rechts, unten links) als matrix3d (Heckbert) */
+    function viereck(w, h, q) {
+      var x0 = q[0][0], y0 = q[0][1], x1 = q[1][0], y1 = q[1][1], x2 = q[2][0], y2 = q[2][1], x3 = q[3][0], y3 = q[3][1];
+      var dx1 = x1 - x2, dx2 = x3 - x2, sx = x0 - x1 + x2 - x3, dy1 = y1 - y2, dy2 = y3 - y2, sy = y0 - y1 + y2 - y3, g = 0, k = 0;
+      var det = dx1 * dy2 - dx2 * dy1;
+      if (Math.abs(det) > 1e-9 && (Math.abs(sx) > 1e-6 || Math.abs(sy) > 1e-6)) { g = (sx * dy2 - dx2 * sy) / det; k = (dx1 * sy - sx * dy1) / det; }
+      var a = x1 - x0 + g * x1, b = x3 - x0 + k * x3, d = y1 - y0 + g * y1, e = y3 - y0 + k * y3;
+      return 'matrix3d(' + [a / w, d / w, 0, g / w, b / h, e / h, 0, k / h, 0, 0, 1, 0, x0, y0, 0, 1].map(function (v) { return +v.toFixed(7); }).join(',') + ')';
+    }
+    /* Foto: ein Quadrat aus dem unteren Teil des Fotos (die Decke, ohne Himmel und Nachbarhäuser) legt sich auf die
+       Oberfläche der untersten Schicht. Zuerst wird der Rand weggeschnitten (clip-path), dann gleitet das Quadrat auf
+       die Fläche und blendet in das Foto der Schicht über. Das Quadrat: zwei Drittel der Bildhöhe, mittig, unten bündig,
+       umgerechnet wie object-fit: cover mit object-position 50 % 58 % (CSS .sch__vor-rahmen img). */
+    function vorZeichnen(kv) {
+      var zu = kv >= 0.8;
+      if (zu !== vorZu) { vorZu = zu; vor.style.visibility = zu ? 'hidden' : ''; }
+      if (vorTag) vorTag.style.opacity = (1 - teil(kv, 0, 0.08)).toFixed(3);
+      if (zu) return;
+      var g = sanft(teil(kv, 0.03, 0.66)), c = sanft(teil(kv, 0.03, 0.5));
+      if (g <= 0) { vorR.style.transform = vorR.style.clipPath = vorR.style.opacity = ''; return; }
+      var w = vorR.offsetWidth, h = vorR.offsetHeight, br = buehne.getBoundingClientRect(), ox = br.left + vorR.offsetLeft, oy = br.top + vorR.offsetTop;
+      var Q = ecken.map(function (el) { var b = el.getBoundingClientRect(); return [b.left + b.width / 2 - ox, b.top + b.height / 2 - oy]; });
+      var nw = (vorImg && vorImg.naturalWidth) || 16, nh = (vorImg && vorImg.naturalHeight) || 9, sc = Math.max(w / nw, h / nh);
+      var qs = Math.min(nh * 2 / 3, nw), S = Math.min(qs * sc, w, h);
+      var sx = clamp((w - nw * sc) * 0.5 + (nw - qs) / 2 * sc, 0, w - S), sy = clamp((h - nh * sc) * 0.58 + (nh - qs) * sc, 0, h - S);
+      var P = [[sx, sy], [sx + S, sy], [sx + S, sy + S], [sx, sy + S]];
+      var q = P.map(function (p, i) { return [p[0] + (Q[i][0] - p[0]) * g, p[1] + (Q[i][1] - p[1]) * g]; });
+      vorR.style.transform = viereck(S, S, q) + ' translate(' + (-sx).toFixed(2) + 'px,' + (-sy).toFixed(2) + 'px)';
+      vorR.style.clipPath = 'inset(' + [sy * c, (w - sx - S) * c, (h - sy - S) * c, sx * c].map(function (v) { return v.toFixed(1) + 'px'; }).join(' ') + ')';
+      vorR.style.opacity = (1 - sanft(teil(kv, 0.64, 0.79))).toFixed(3);
     }
     function zeichnen(now) {
       raf = 0;
       var r = sec.getBoundingClientRect(), total = r.height - W.innerHeight;
       var k = ruhigAktiv ? 1 : total > 0 ? clamp(-r.top / total, 0, 1) : 1;
-      var tf = stapel && !ruhigAktiv ? sanft(teil(k, 0.02, 0.26)) : 0;
+      /* mit erstem Bild: kv = Fortschritt des Fotos (1 = gelandet), kb = Fortschritt des Bodenaufbaus wie ohne Foto */
+      var kv = vorAn && vorK > 0 ? k / vorK : 9, kb = vorAn ? clamp((k - vorK) / (1 - vorK), 0, 1) : k;
+      kvJetzt = kv;
+      var tf = stapel && !ruhigAktiv ? sanft(teil(kb, 0.02, 0.26)) : 0;
       var it = 1, tn = now || performance.now();
       if (intro < 1) { it = intro = clamp((tn - t0) / 2000, 0, 1); }
       /* Ruhezustand am PC: nach dem Einfallen öffnet sich der Boden leicht und die Beschriftungen erscheinen (70 %),
          damit schon der erste Bildschirm sagt, was der Block zeigt. Beim Scrollen geht es von dort aus weiter. */
       if (ruhe < 1) ruhe = clamp((tn - t0 - 1700) / 1100, 0, 1);
       var rr = ruhigAktiv || (stapel && !ruheHandy) ? 0 : sanft(ruhe);
-      var e = ruhigAktiv ? 1 : Math.max(sanft(teil(k, stapel ? 0.14 : 0.04, stapel ? 0.66 : 0.6)), 0.14 * rr);
-      /* Schichten: unten zuerst, jede fällt von oben auf die darunter */
+      /* mit erstem Bild fallen die Schichten erst, wenn das Foto gelandet ist (gescrollt, nicht nach Zeit) */
+      if (vorAn) {
+        it = clamp((kv - 0.8) / 0.4, 0, 1);
+        rr = stapel && !ruheHandy ? 0 : sanft(teil(kv, 1, 1.35));
+        if (kv < 1.2) mx = my = 0;
+      }
+      var e = ruhigAktiv ? 1 : Math.max(sanft(teil(kb, stapel ? 0.14 : 0.04, stapel ? 0.66 : 0.6)), 0.14 * rr);
+      /* Schichten: unten zuerst, jede fällt von oben auf die darunter (mit erstem Bild liegt die unterste schon da) */
       lagen.forEach(function (el, i) {
-        var j = n - 1 - i, d = aus((it * (n + 1.4) - j) / 1.7);
+        var j = n - 1 - i, d = vorAn ? (j ? aus((it * (n + 0.4) - (j - 1)) / 1.7) : 1) : aus((it * (n + 1.4) - j) / 1.7);
         var z = basis[i] + e * gap * j + (1 - d) * Wp * 1.5;
         el.style.transform = 'translate3d(0,0,' + z.toFixed(1) + 'px)';
         el.style.visibility = d > 0 ? '' : 'hidden';
@@ -6196,10 +6411,18 @@
         text.style.opacity = (1 - tf).toFixed(3);
         text.style.transform = 'translate3d(0,' + (tf * 36).toFixed(1) + 'px,0)';
         text.style.visibility = tf >= 1 ? 'hidden' : '';
+      } else if (vorAn) {
+        /* PC: der Titel geht von der weissen Fläche unten links an seinen Platz, die Fläche wird durchsichtig */
+        text.style.transform = 'translate3d(0,' + (vorDy * (1 - sanft(teil(kv, 0.15, 0.85)))).toFixed(1) + 'px,0) translateY(-50%)';
+      }
+      if (vorAn) {
+        sec.style.setProperty('--vor-o', (1 - sanft(teil(kv, 0.45, 0.85))).toFixed(3));
+        if (hinweis) hinweis.style.opacity = teil(kv, 0.9, 1.15).toFixed(3);
       }
       if (scroll) scroll.style.opacity = (1 - teil(k, 0, 0.06)).toFixed(3);
       beschriften(e, rr, tf);
-      quelleZeichnen(k, y);
+      quelleZeichnen(kb, y);
+      if (vorAn) vorZeichnen(kv);
       if (intro < 1 || ruhe < 1 || Math.abs(mx - zx) > 0.002 || Math.abs(my - zy) > 0.002) raf = requestAnimationFrame(zeichnen);
     }
     function quelleZeichnen(k, sy) {
@@ -6279,7 +6502,7 @@
     ruhigAn(an);
     if (W.matchMedia && W.matchMedia('(pointer: fine)').matches) {
       on(buehne, 'pointermove', function (ev) {
-        if (ruhigAktiv) return;
+        if (ruhigAktiv || (vorAn && kvJetzt < 1.2)) return;
         var r = buehne.getBoundingClientRect();
         mx = clamp((ev.clientX - r.left) / r.width * 2 - 1, -1, 1); my = clamp((ev.clientY - r.top) / r.height * 2 - 1, -1, 1);
         los();
@@ -6290,7 +6513,7 @@
     /* Tastatur: Fokus im Text, solange er am Handy weggescrollt ist: zurück an den Anfang */
     on(text, 'focusin', function () { if (stapel && !ruhigAktiv && text.style.visibility === 'hidden') W.scrollTo({ top: sec.getBoundingClientRect().top + W.scrollY, behavior: 'instant' }); });
     messen();
-    if (!ruhigAktiv && sec.getBoundingClientRect().top > -20) { intro = 0; ruhe = 0; t0 = performance.now(); }
+    if (!ruhigAktiv && !vor && sec.getBoundingClientRect().top > -20) { intro = 0; ruhe = 0; t0 = performance.now(); }
     zeichnen();
   }
 
@@ -7165,16 +7388,25 @@
     if (!sec) return;
     var bahn = sec.querySelector('.rb__bahn'), pin = sec.querySelector('.rb__pin'), nr = sec.querySelector('[data-rb-nr]');
     var lauf = sec.querySelector('.rb__linie i'), bilder = [].slice.call(sec.querySelectorAll('.rb__bild')), dist = 0, raf = 0;
+    var kopf = sec.querySelector('.rb__kopf');
+    bildNah(sec);
     function kleben() { return W.innerWidth >= 960 && W.innerHeight >= 560 && !REDUCED && !PREVIEW && !(RUHIG && RUHIG.matches); }
+    /* klebend: der Kopf ist das erste Feld der Bahn und läuft mit den Fotos; sonst steht er darüber */
+    function kopfIn(p) {
+      if (!kopf) return;
+      if (p && kopf.parentNode !== bahn) bahn.insertBefore(kopf, bahn.firstChild);
+      else if (!p && kopf.parentNode !== pin) pin.insertBefore(kopf, bahn);
+    }
     function layout() {
       var p = kleben();
       sec.classList.toggle('is-pinned', p);
+      kopfIn(p);
       bahn.style.transform = '';
       if (p) {
         var last = bahn.lastElementChild, br = bahn.getBoundingClientRect();
         var pad = parseFloat(W.getComputedStyle(bahn).paddingRight) || 0;
         dist = last ? Math.max(0, Math.round(last.getBoundingClientRect().right + pad - br.right)) : 0;
-        if (dist < 48) { p = false; sec.classList.remove('is-pinned'); }
+        if (dist < 48) { p = false; sec.classList.remove('is-pinned'); kopfIn(false); }
       }
       sec.style.height = p ? Math.round(W.innerHeight + dist * 1.15) + 'px' : '';
       upd();
@@ -7196,7 +7428,7 @@
       bilder.forEach(function (b, i) {
         var r = b.getBoundingClientRect(), c = r.left + r.width / 2, d = c - mitte;
         var im = b.querySelector('img');
-        if (im && sec.classList.contains('is-pinned')) im.style.transform = 'translate3d(' + clamp(-d / W.innerWidth * 7, -7, 7).toFixed(2) + '%,0,0) scale(1.16)';
+        if (im && sec.classList.contains('is-pinned')) im.style.transform = 'translate3d(' + clamp(-d / W.innerWidth * 3.5, -3.5, 3.5).toFixed(2) + '%,0,0) scale(1.08)';
         else if (im) im.style.transform = '';
       });
       if (nr) nr.textContent = pad(best + 1);
@@ -7223,7 +7455,8 @@
     if (!sec) return;
     var row = sec.querySelector('.hs__row'), bar = sec.querySelector('.hs__bar span'), dist = 0;
     var sticky = sec.querySelector('.hs__sticky'), ROOT = D.documentElement;
-    function pinned() { return W.innerWidth >= 960 && W.innerHeight >= 600 && !REDUCED; }
+    var wisch = sec.classList.contains('hs--wisch');   /* Haustechnik: Reihe zum Wischen und Ziehen, klebt nie */
+    function pinned() { return !wisch && W.innerWidth >= 960 && W.innerHeight >= 600 && !REDUCED; }
     function layout() {
       var p = pinned();
       sec.classList.toggle('is-pinned', p);
@@ -7290,7 +7523,49 @@
       return { bild: projektGross(x), titel: x.titel || '', hinweis: String(x.hinweis || '').trim(), alt: x.alt || '' };
     });
     on(row, 'click', function (e) { var b = e.target.closest('[data-lb]'); if (b) lightbox(items, +b.getAttribute('data-lb'), b); });
+    if (wisch) ziehReihe(row);
     layout();
+  }
+  /* Ziehen mit der Maus (Runde 34): die Reihe folgt der Maus, beim Loslassen rastet sie am nächsten Foto ein.
+     Ein Klick nach dem Ziehen öffnet keine Grossansicht. Finger und Stift wischen wie gewohnt (Browser). */
+  function ziehReihe(row) {
+    var id = null, x0 = 0, s0 = 0, zieh = false, sperre = false, warte = 0;
+    function einrasten() {
+      var pl = parseFloat(W.getComputedStyle(row).scrollPaddingLeft) || 0, best = row.scrollLeft, d = Infinity;
+      [].forEach.call(row.children, function (el) {
+        var z = clamp(el.offsetLeft - pl, 0, row.scrollWidth - row.clientWidth);
+        if (Math.abs(z - row.scrollLeft) < d) { d = Math.abs(z - row.scrollLeft); best = z; }
+      });
+      row.scrollTo({ left: best, behavior: REDUCED ? 'auto' : 'smooth' });
+      clearTimeout(warte);
+      warte = setTimeout(function () { row.classList.remove('is-ziehen'); }, REDUCED ? 0 : 520);
+    }
+    on(row, 'pointerdown', function (e) {
+      if (e.pointerType !== 'mouse' || e.button !== 0) return;
+      id = e.pointerId; x0 = e.clientX; s0 = row.scrollLeft; zieh = false;
+    });
+    on(row, 'pointermove', function (e) {
+      if (id !== e.pointerId) return;
+      var dx = e.clientX - x0;
+      if (!zieh && Math.abs(dx) > 6) {
+        zieh = true; clearTimeout(warte); row.classList.add('is-ziehen');
+        try { row.setPointerCapture(id); } catch (x) { /* egal */ }
+      }
+      if (zieh) row.scrollLeft = s0 - dx;
+    });
+    function los(e) {
+      if (id === null || e.pointerId !== id) return;
+      id = null;
+      if (!zieh) return;
+      zieh = false; sperre = true;
+      setTimeout(function () { sperre = false; }, 0);
+      einrasten();
+    }
+    on(row, 'pointerup', los);
+    on(row, 'pointercancel', los);
+    on(row, 'lostpointercapture', los);
+    on(row, 'click', function (e) { if (sperre) { e.preventDefault(); e.stopPropagation(); sperre = false; } }, true);
+    on(row, 'dragstart', function (e) { e.preventDefault(); });
   }
 
   /* Bauablauf in Fotos: Klick aufs Foto öffnet die Grossansicht, mit Pfeilen durch alle Schritte */
@@ -7583,14 +7858,16 @@
     return true;
   }
   function initStartfilm() {
-    [].forEach.call(D.querySelectorAll('.hero__start, .eb__foto[data-film]'), function (fig) {
+    /* auch der Film in den Wörtern (.eb__foto) und das erste Bild vor dem Bodenaufbau (.sch__vor-rahmen, Poster aus
+       data-poster und data-poster-handy) */
+    [].forEach.call(D.querySelectorAll('.hero__start, .eb__foto[data-film], .sch__vor-rahmen[data-film]'), function (fig) {
       var eb = fig.classList.contains('eb__foto');
       var held = fig.closest('.hero'), foto = !eb && !!held && held.classList.contains('hero--foto');
       var quer = fig.getAttribute('data-film') || '', hoch = fig.getAttribute('data-film-handy') || quer;
       function zoom(z) { if (foto && !PREVIEW) held.classList.toggle('hero--zoom', z); }
       if (!(quer || hoch) || !filmeErlaubt() || (eb && PREVIEW)) { zoom(true); if (eb) einblickEnde(fig); return; }
       var img = fig.querySelector('img'), sb = fig.querySelector('source'), tag = eb ? null : fig.querySelector('.hero__start-hinweis');
-      var bild = img ? img.getAttribute('src') : '', bildHoch = sb ? sb.getAttribute('srcset') : '';
+      var bild = fig.getAttribute('data-poster') || (img ? img.getAttribute('src') : ''), bildHoch = fig.getAttribute('data-poster-handy') || (sb ? sb.getAttribute('srcset') : '');
       /* Einblick: Handy-Film wie das Bild im <picture> (bis 760 px hochkant), im Rahmen, der beim Scrollen mitzoomt */
       var mqHoch = W.matchMedia ? W.matchMedia(eb ? '(max-width: 760px) and (orientation: portrait)' : '(orientation: portrait)') : null;
       var rahmen = eb ? fig.querySelector('.eb__zoom') || fig : fig, fertig = false;
@@ -7671,17 +7948,18 @@
      Kommt die Karte gerade herein (initRein), startet der Film erst danach, damit Bild und Film gleich gross sind. */
   var kartenTakt = 0;
   function kartenFilm(fig, fertig) {
-    var img = fig.querySelector('img'), tag = fig.querySelector('.card__tag');
+    /* Projektfotos Haustechnik (.hs__fig): der Film liegt im Knopf über dem Foto, der Hinweis steht in der Zeile darunter */
+    var box = fig.querySelector('.hs__item') || fig, img = box.querySelector('img'), tag = fig.querySelector('.card__tag, .hs__marke');
     var text = tag ? tag.textContent : '', textFilm = fig.getAttribute('data-text-film') || 'Visualisierung';
     /* einmal abspielen; der Film endet auf seinem ersten Bild, danach steht wieder das Foto mit seinem Hinweis */
-    var v = filmEl('card__film', fig.getAttribute('data-film'), img ? img.currentSrc || img.getAttribute('src') : '', false, 'none');
+    var v = filmEl(box === fig ? 'card__film' : 'hs__film', fig.getAttribute('data-film'), img ? img.currentSrc || img.getAttribute('src') : '', false, 'none');
     var tot = false, warte = 0;
     function hinweis(film) { if (tag) { var t = film ? textFilm : text; tag.textContent = t; tag.hidden = !t; } }
     function weg() { if (tot) return; tot = true; clearTimeout(warte); filmWeg(v); hinweis(false); fertig(); }
     on(v, 'playing', function () { nachBild(v, function () { if (!tot && !v.paused) { v.classList.add('is-an'); hinweis(true); } }); });
     on(v, 'ended', function () { v.classList.remove('is-an'); hinweis(false); warte = setTimeout(weg, 700); });
     on(v, 'error', weg);
-    fig.insertBefore(v, tag);
+    if (tag && tag.parentNode === box) box.insertBefore(v, tag); else box.appendChild(v);
     function an() {
       clearTimeout(warte);
       if (tot) return;
@@ -7696,7 +7974,7 @@
     return { an: an, aus: function () { clearTimeout(warte); if (!tot) v.pause(); }, weg: weg };
   }
   function initKartenfilme() {
-    var figs = [].slice.call(D.querySelectorAll('.card__bild[data-film]'));
+    var figs = [].slice.call(D.querySelectorAll('.card__bild[data-film], .hs__fig[data-film]'));
     if (!figs.length || !filmeErlaubt() || !('IntersectionObserver' in W)) return;
     var io = new IntersectionObserver(function (en) {
       en.forEach(function (e) {
@@ -7842,6 +8120,28 @@
     function hoehe() { if (media && media.offsetHeight) media.style.setProperty('--lm-h', media.offsetHeight + 'px'); }
     hoehe();
     on(W, 'resize', hoehe);
+    /* Ausschnitt aus A-01 (Haustechnik, Handy): die Zeichnung aus den Planblättern übernehmen, sobald der Abschnitt
+       in die Nähe kommt, und nur, wenn der Ausschnitt zu sehen ist (am PC steht das ganze Planblatt) */
+    var auszuege = [].slice.call(sec.querySelectorAll('svg[data-auszug]')), nah = false;
+    function auszugZeichnen(alle) {
+      auszuege.forEach(function (svg) {
+        if (svg.firstChild || (!alle && !svg.getClientRects().length)) return;
+        var teile = r33Plan && r33Plan.inhalte ? r33Plan : r33PlanTeilen(planBlaetter());
+        var nr = +svg.getAttribute('data-auszug') || 0;
+        if (teile && teile.inhalte && teile.inhalte[nr] != null) svg.innerHTML = teile.inhalte[nr];
+      });
+    }
+    if (auszuege.length) {
+      if ('IntersectionObserver' in W) {
+        var io3 = new IntersectionObserver(function (en) {
+          if (en.some(function (e) { return e.isIntersecting; })) { nah = true; auszugZeichnen(); }
+        }, { rootMargin: '100% 0px' });
+        io3.observe(sec);
+        offs.push(function () { io3.disconnect(); });
+      } else { nah = true; auszugZeichnen(); }
+      on(W, 'resize', function () { if (nah) auszugZeichnen(); });
+      on(W, 'beforeprint', function () { auszugZeichnen(true); });
+    }
     /* Handy und Tablet: das Planblatt zeichnet sich, sobald die Karte ins Bild kommt (nicht erst in der Mitte) */
     var plaene = [].slice.call(sec.querySelectorAll('.leist__bild-m--plan'));
     if (plaene.length && 'IntersectionObserver' in W) {
@@ -7944,9 +8244,23 @@
         if (app) app.inert = false;
         zu = null;
         if (sofort || REDUCED) v.remove(); else setTimeout(function () { v.remove(); }, 300);
-        if (!sofort) box.querySelector('.pzb__gross').focus({ preventScroll: true });
+        var zurueck = auf && auf.offsetParent ? auf : box.querySelector('.pzb__gross');
+        auf = null;
+        if (!sofort && zurueck) zurueck.focus({ preventScroll: true });
       };
     }
+    /* «Planblatt öffnen» (Angebot am Handy, Ausschnitt aus A-01): die Grossansicht der Planblätter im Angebot */
+    var auf = null;
+    on(D, 'click', function (e) {
+      var b = e.target.closest && e.target.closest('[data-plan-gross]');
+      if (!b || zu) return;
+      var box = D.querySelector('.leist__media .pzb') || boxen[0];
+      if (!box) return;
+      r33PlanFuellen(box, true);
+      planZeige(box, 0);
+      auf = b;
+      gross(box);
+    });
     boxen.forEach(function (box) {
       on(box, 'click', function (e) {
         var t = e.target.closest('.pzb__tab');
@@ -8414,14 +8728,35 @@
   function mehrProjekt(co, name) { return mehrLink(co, seiteZuProjekt(co, name), name); }
   /* Fuss: eingeschaltete Unterseiten als eigene Spalten (Angebot, Referenzen, Gebiete); zelle = Klasse der Spalte im
      Fuss der Firma (z.B. «fim__zelle» im Fuss der Immobilien) */
-  function fussSeiten(key, co, zelle) {
+  /* auf (Haustechnik, Runde 34): jede Gruppe als <details>, am Handy zugeklappt, am PC offen (initFussAuf) */
+  function fussSeiten(key, co, zelle, auf) {
     var an = seitenVon(co).filter(seiteAn);
     return [['leistung', 'Angebot'], ['referenz', 'Referenzen'], ['gebiet', 'Gebiete']].map(function (g) {
       var l = an.filter(function (s) { return (s.typ || 'leistung') === g[0]; });
-      return l.length ? '<div class="ftr__seiten' + (zelle ? ' ' + zelle : '') + '"><h2 class="ftr__titel">' + g[1] + '</h2><ul class="ftr__links">' + l.map(function (s) {
+      var links = '<ul class="ftr__links">' + l.map(function (s) {
         return '<li><a href="' + esc(seiteHref(key, s.slug)) + '" data-us-seite="' + esc(s.slug) + '">' + esc(s.titel || s.slug) + '</a></li>';
-      }).join('') + '</ul></div>' : '';
+      }).join('') + '</ul>';
+      if (!l.length) return '';
+      return auf ? '<details class="ftr__seiten fh__auf' + (zelle ? ' ' + zelle : '') + '" open><summary class="ftr__titel">' + g[1] + '</summary>' + links + '</details>'
+        : '<div class="ftr__seiten' + (zelle ? ' ' + zelle : '') + '"><h2 class="ftr__titel">' + g[1] + '</h2>' + links + '</div>';
     }).join('');
+  }
+  /* Fuss Haustechnik (Runde 34): die Unterseiten sind am Handy zugeklappt, am PC immer offen (dort ist der Titel kein Knopf) */
+  function initFussAuf() {
+    var ds = [].slice.call(D.querySelectorAll('details.fh__auf'));
+    if (!ds.length || !W.matchMedia) return;
+    var mq = W.matchMedia('(max-width: 600px)');
+    function setzen() {
+      ds.forEach(function (d) {
+        var su = d.querySelector('summary');
+        d.open = !mq.matches;
+        if (!su) return;
+        if (mq.matches) su.removeAttribute('tabindex'); else su.tabIndex = -1;
+      });
+    }
+    ds.forEach(function (d) { var su = d.querySelector('summary'); if (su) on(su, 'click', function (e) { if (!mq.matches) e.preventDefault(); }); });
+    if (mq.addEventListener) on(mq, 'change', setzen);
+    setzen();
   }
   /* Handy-Menü: die eingeschalteten Unterseiten unter den Punkten (auftritt.css «Menü», unterseiten.css) */
   function mnavSeiten(co, i) {
@@ -8564,6 +8899,7 @@
     initLeist();
     initPlanBlaetter();
     initPlan();
+    initFussAuf();
     initStrang();
     /* zuletzt: misst die fertige Seite (Fenster im Bauablauf, Höhe der Projekte, Schriftgrössen) */
     initRein();

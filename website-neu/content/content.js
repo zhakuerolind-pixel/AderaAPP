@@ -113,6 +113,14 @@ window.ADERA_CONTENT = {
       "schichten": {
         "planname": "Bodenaufbau mit Bodenheizung",
         "hinweis": "Beispiel, nicht massstäblich. Rohdecke, Bodenheizung und Belag aus eigenen Fotos, Unterlagsboden und Dämmung gezeichnet.",
+        "vorspann": {
+          "bild": "assets/schichten/decke-voll-1600.jpg",
+          "bildHandy": "assets/schichten/decke-voll-hoch-720.jpg",
+          "alt": "Decke vor dem Betonieren mit Armierung, blauen Lüftungsleitungen, zwei Lüftungsverteilern aus Blech und einer roten Leitung",
+          "film": "",
+          "filmHandy": "",
+          "hinweis": "Visualisierung"
+        },
         "liste": [
           { "titel": "Belag", "text": "Platten, verklebt", "bild": "assets/schichten/belag-1000.jpg", "art": "belag" },
           { "titel": "Unterlagsboden", "text": "Zement, ca. 70 mm, mit Dehnfugen", "bild": "assets/schichten/unterlagsboden-1000.jpg", "art": "unterlagsboden" },
@@ -214,17 +222,9 @@ window.ADERA_CONTENT = {
       "text": "Leitungen in Decken und Wänden verschwinden im Beton. Darum legen wir sie nach Plan und kontrollieren sie, bevor betoniert wird. Alle Fotos stammen von unseren Baustellen.",
       "liste": [
         {
-          "bild": "assets/img/rohbau-decke-verteiler-1200.jpg",
-          "format": "quer",
-          "titel": "Decke vor dem Betonieren",
-          "text": "Armierung, Leitungen und Einlagen liegen, danach kommt der Beton.",
-          "alt": "Decke vor dem Betonieren mit Armierung, zwei Lüftungsverteilern aus Blech und vielen blauen Lüftungsleitungen",
-          "hinweis": ""
-        },
-        {
           "bild": "assets/img/rohbau-decke-rot-blau-1200.jpg",
           "format": "hoch",
-          "titel": "Leitungen nach Plan",
+          "titel": "Rote und blaue Leitungen auf der Armierung",
           "text": "Jede Leitung hat ihren Platz, bevor die Decke zu ist.",
           "alt": "Rote und blaue Leitungen auf der Armierung einer Betondecke",
           "hinweis": ""
@@ -232,7 +232,7 @@ window.ADERA_CONTENT = {
         {
           "bild": "assets/img/rohbau-decke-linien-1200.jpg",
           "format": "hoch",
-          "titel": "Leitungsführung",
+          "titel": "Blaue Leitungen in parallelen Bögen",
           "text": "Bögen und Abstände so, dass später alles dicht und leise läuft.",
           "alt": "Blaue Leitungen in parallelen Bögen zwischen den Armierungseisen",
           "hinweis": ""
@@ -240,7 +240,7 @@ window.ADERA_CONTENT = {
         {
           "bild": "assets/img/rohbau-steigzone-1200.jpg",
           "format": "hoch",
-          "titel": "Steigzone",
+          "titel": "Senkrechte Leitungen in der Steigzone",
           "text": "Hier gehen die Leitungen von Geschoss zu Geschoss.",
           "alt": "Senkrechte blaue Leitungen in der Armierung einer Steigzone im Rohbau",
           "hinweis": ""
@@ -248,7 +248,7 @@ window.ADERA_CONTENT = {
         {
           "bild": "assets/img/bad-marmor-schwarz-v2-1200.jpg",
           "format": "hoch",
-          "titel": "Fertig",
+          "titel": "Fertiges Bad",
           "text": "Am Schluss sieht man nur noch Armaturen, Apparate und Platten.",
           "alt": "Bad mit dunklen Wandplatten in Marmoroptik, Waschtisch mit langem Becken und Glasdusche",
           "hinweis": ""
@@ -358,7 +358,7 @@ window.ADERA_CONTENT = {
       "titel": "Drei Gewerke aus einem Betrieb.",
       "text": "Sie können Heizung, Lüftung und Sanitär zusammen bei uns in Auftrag geben. Die Arbeiten stimmen wir aufeinander ab.",
       "liste": [
-        { "icon": "heizung", "titel": "Heizung und Wärmepumpen", "text": "Bevor wir eine Öl- oder Gasheizung durch eine Wärmepumpe ersetzen, bestimmen wir die nötige Heizleistung. In Neubauten installieren wir die ganze Heizung.", "thema": "Heizung oder Wärmepumpe", "bild": "assets/img/karte-heizung-waermepumpen-900.jpg", "alt": "Zwei Wärmepumpen-Aussengeräte auf einem Betonsockel vor der Hausfassade", "bildtext": "Wärmepumpen vor dem Haus", "hinweis": "" },
+        { "icon": "heizung", "titel": "Heizung und Wärmepumpen", "text": "Bevor wir eine Öl- oder Gasheizung durch eine Wärmepumpe ersetzen, bestimmen wir die nötige Heizleistung. In Neubauten installieren wir die ganze Heizung.", "thema": "Heizung oder Wärmepumpe", "bild": "assets/img/karte-heizung-waermepumpen-900.jpg", "alt": "Zwei Wärmepumpen-Aussengeräte auf einem Betonsockel vor der Hausfassade", "bildtext": "Wärmepumpen vor dem Haus", "fokus": "0% 50%", "hinweis": "" },
         { "icon": "lueftung", "titel": "Lüftung", "text": "Wir installieren Komfortlüftungen in Wohnungen und Einfamilienhäusern und planen Lüftungsanlagen für Gewerbebauten. Bestehende Anlagen warten wir ebenfalls.", "thema": "Lüftung", "bild": "assets/img/rohbau-lueftung-verteiler-900.jpg", "alt": "Zwei Lüftungsverteiler aus Blech mit blauen Lüftungsleitungen auf der Schalung, vor dem Betonieren", "bildtext": "Lüftungsverteiler im Rohbau", "hinweis": "" },
         { "icon": "sanitaer", "titel": "Sanitär", "text": "Wir verlegen im Neubau Trinkwasser- und Abwasserleitungen und montieren WC, Lavabo und Dusche. Alte Leitungen ersetzen wir auch in bewohnten Häusern.", "thema": "Sanitär", "bild": "assets/img/karte-sanitaer-wc-900.jpg", "alt": "Schwarzes Dusch-WC vor einer Wand in Travertinoptik, darüber eine schwarze Betätigungsplatte", "bildtext": "Dusch-WC in Schwarz", "hinweis": "" },
         { "icon": "bad", "titel": "Badumbau", "text": "Wir übernehmen die Sanitärarbeiten beim Umbau Ihres Bads. Auf Wunsch koordinieren wir den ganzen Umbau mit Plattenleger, Elektriker und Maler.", "thema": "Badumbau", "bild": "assets/img/karte-badumbau-eiche-900.jpg", "alt": "Helles Bad mit bodenebener Dusche, Wand-WC und Waschtisch aus hellem Holz", "bildtext": "Bad mit bodenebener Dusche", "hinweis": "" },
