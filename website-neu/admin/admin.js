@@ -1381,7 +1381,7 @@
             area(it, 'text', 'Text', { rows: 2, hint: 'Ein kurzer Satz.' }),
             txt(it, 'alt', 'Bildbeschrieb', { hint: 'Was auf dem Foto zu sehen ist. Für Suchmaschinen und Screenreader.' }),
             txt(it, 'hinweis', 'Hinweis im Bild', { list: ['Visualisierung auf Basis eigener Fotos'], hint: 'Eigene Fotos: leer lassen. Mit KI bearbeitete Bilder: «Visualisierung auf Basis eigener Fotos».' }),
-            sw(it, 'aufStart', 'Auf der Startseite', { def: true, hint: 'Runde 35: Auf der Startseite stehen nur einige Schritte (am besten 3 oder 6), die ganze Folge steht auf der Unterseite des Projekts.' })];
+            sw(it, 'aufStart', 'Auf der Startseite', { def: true, hint: 'Auf der Startseite stehen nur einige Schritte (am besten 3 oder 6), die ganze Folge steht auf der Unterseite des Projekts.' })];
         }
       })];
   }
@@ -1441,6 +1441,16 @@
     return [grp('Wege', 'Der Kontakt zeigt bis zu vier Reiter: Verkaufen, Bewertung, Kaufen und mieten (Interessentenliste) und die allgemeine Anfrage. Die Reihenfolge ist fest. Ist «Verkaufen», «Bewertung» oder «Interessentenliste» ausgeschaltet, fällt der Reiter weg. Titel und Text des Kontakts stehen unter «Kontakt».', [
         listEd(x, 'wege', 'Reiter', { item: 'Reiter', fixed: true, num: true, title: function (it) { return val(it.titel).trim(); },
           fields: function (it) { return [txt(it, 'titel', 'Titel', { ph: 'z.B. Verkaufen' }), txt(it, 'text', 'Zeile darunter', { hint: 'Am Handy steht nur der Titel.' })]; } })]),
+      /* Runde 35: Leiste am Handy (site.js immoLeiste) */
+      (function () {
+        var Lz = obj(x, 'leiste');
+        return grp('Leiste am Handy', 'Unten fest am Handy, höchstens drei Knöpfe. Sie erscheint nach dem Startbild und verschwindet bei «Vom Plan zum Haus», beim Band, beim Kontakt, im Fuss, bei offenem Menü und solange man tippt. Ein Knopf zu einem ausgeschalteten Reiter fällt weg.', [
+          sw(Lz, 'aktiv', 'Leiste zeigen', { def: false }),
+          listEd(Lz, 'knoepfe', 'Knöpfe', { item: 'Knopf', max: 3, title: function (it) { return val(it.text).trim(); },
+            make: function () { return { text: '', ziel: 'verkaufen' }; },
+            fields: function (it) { return [txt(it, 'text', 'Text', { ph: 'z.B. Grundstück anbieten', hint: 'Kurz, am Handy ist wenig Platz. Der mittlere Knopf ist blau.' }),
+              pick(it, 'ziel', 'Ziel', [['telefon', 'Anrufen (Telefon der Firma)'], ['verkaufen', 'Reiter «Verkaufen»'], ['bewertung', 'Reiter «Bewertung»'], ['interessent', 'Reiter «Kaufen und mieten»'], ['anfrage', 'Allgemeine Anfrage']])]; } })]);
+      })(),
       grp('Firmenprofil', 'Mit einer PDF-Datei steht «Firmenprofil (PDF)» im Kontakt und im Fuss der Seite. Ohne Datei erscheint kein Link.', [
         media(f, 'profilPdf', 'Firmenprofil (PDF)', 'pdf', { path: true, none: 'Kein Firmenprofil' })])];
   }
@@ -1458,7 +1468,17 @@
         linesF(V, 'zustand', 'Zustand', null, 5), linesF(V, 'zeitrahmen', 'Zeitrahmen', null, 4)]),
       grp('Band und Links', null, [
         linesF(V, 'schritte', 'Drei Schritte im Band', 'Ein Schritt pro Zeile. Titel, Text und Knopf des Bands stehen unter «Hinweis-Band».', 3),
-        linesF(V, 'themen', 'Themen, die hierher führen', 'Links mit diesem Thema (z.B. «Anfrage stellen» im Angebot) öffnen dieses Formular statt der allgemeinen Anfrage.', 2)])];
+        linesF(V, 'themen', 'Themen, die hierher führen', 'Links mit diesem Thema (z.B. «Anfrage stellen» im Angebot) öffnen dieses Formular statt der allgemeinen Anfrage.', 2)]),
+      /* Runde 35: weitere Angaben im Band (site.js bandImmobilien), erscheinen nur, wenn sie ausgefüllt sind */
+      grp('Band: weitere Angaben', 'Erscheinen im Band nur, wenn sie ausgefüllt sind. Bitte nur eintragen, was stimmt: keine Preise, Fristen oder Versprechen, die nicht eingehalten werden können.', [
+        txt(V, 'leiste', 'Zeile unter dem Knopf', { ph: 'Vertraulich · Unverbindlich · Sitz in Spreitenbach', hint: 'Teile mit « · » trennen.' }),
+        txt(V, 'antwortzeit', 'Antwortzeit', { ph: 'z.B. Antwort innert zwei Arbeitstagen', hint: 'Nur eintragen, wenn sie sicher eingehalten wird. Leer: keine Angabe.' }),
+        listEd(V, 'kriterien', 'Was wir prüfen', { item: 'Punkt', max: 4, title: function (it) { return val(it.name).trim(); },
+          make: function () { return { name: '', wert: '' }; },
+          fields: function (it) { return [txt(it, 'name', 'Name', { ph: 'z.B. Lage' }), txt(it, 'wert', 'Text', { ph: 'z.B. Gemeinde, Erschliessung, Lärm' })]; } }),
+        listEd(V, 'modelle', 'Möglichkeiten', { item: 'Möglichkeit', max: 3, title: function (it) { return val(it.titel).trim(); },
+          make: function () { return { titel: '', text: '' }; },
+          fields: function (it) { return [txt(it, 'titel', 'Titel', { ph: 'z.B. Verkauf' }), area(it, 'text', 'Text', { rows: 2 })]; } })])];
   }
   /* Runde 35: Bewertung «Was ist meine Liegenschaft wert?» (assets/js/immo-kontakt.js bewertung(), art=bewertung) */
   function buildImmoBewertung(k) {
@@ -1554,7 +1574,7 @@
   }
   function buildZeitlinse(k) {
     var Z = obj(S.c[k], 'zeitlinse');
-    return [aktiv(Z), sw(Z, 'aufStart', 'Auf der Startseite zeigen', { def: true, hint: 'Runde 35: Klingnau steht auf der Startseite schon im Zeitraffer. Ausgeschaltet bleibt die Zeitlinse für die Unterseite Klingnau gespeichert.' }),
+    return [aktiv(Z), sw(Z, 'aufStart', 'Auf der Startseite zeigen', { def: true, hint: 'Klingnau steht auf der Startseite schon im Zeitraffer. Ausgeschaltet bleibt die Zeitlinse für die Unterseite Klingnau gespeichert.' }),
       grp('Text', 'Die Monatsbilder stammen aus dem Zeitraffer der Baustelle und liegen genau übereinander. Sie lassen sich hier nicht austauschen.', [
       txt(Z, 'kicker', 'Kleine Zeile'), area(Z, 'titel', 'Titel', { rows: 2 }), area(Z, 'text', 'Text'),
       txt(Z, 'monat', 'Monat des grossen Bildes', { ph: 'z.B. März 2026' }),

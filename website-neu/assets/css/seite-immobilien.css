@@ -295,13 +295,13 @@
 /* ---------- Zeitraffer und Zeitlinse Klingnau (Runde 34) ----------
    Zeitraffer: kürzere Halte, je etwa ein halber Bildschirm (site.css: 80 % pro Bild). initPhasen rechnet die Phase aus dem
    Anteil der Strecke, darum genügt die Höhe. Zeitlinse am Handy randlos und so breit wie der Bildschirm. */
-/* Runde 35 («Klingnau im Bau»): bei 5 Bildern etwa anderthalb Bildschirme Strecke (PC), am Handy gut einer */
-[data-page="immobilien"] .story .bau[data-scroll]:not(.bau--seite):not(.bau--auftakt) { height: calc(100vh + (var(--n, 4) - 1) * 34vh + 14vh); }
+/* Runde 35 («Klingnau im Bau»): bei 5 Bildern etwa 1.3 Bildschirme Strecke (PC), am Handy gut einer */
+[data-page="immobilien"] .story .bau[data-scroll]:not(.bau--seite):not(.bau--auftakt) { height: calc(100vh + (var(--n, 4) - 1) * 30vh + 10vh); }
 @supports (height: 1svh) {
-  [data-page="immobilien"] .story .bau[data-scroll]:not(.bau--seite):not(.bau--auftakt) { height: calc(100svh + (var(--n, 4) - 1) * 34svh + 14svh); }
+  [data-page="immobilien"] .story .bau[data-scroll]:not(.bau--seite):not(.bau--auftakt) { height: calc(100svh + (var(--n, 4) - 1) * 30svh + 10svh); }
 }
 @media (max-width: 819px) {
-  [data-page="immobilien"] .story .bau[data-scroll]:not(.bau--seite):not(.bau--auftakt) { height: calc(100vh + (var(--n, 4) - 1) * 28vh + 10vh); }
+  [data-page="immobilien"] .story .bau[data-scroll]:not(.bau--seite):not(.bau--auftakt) { height: calc(100vh + (var(--n, 4) - 1) * 25vh + 8vh); }
 }
 @media (max-width: 560px) {
   [data-page="immobilien"] #zeitlinse .zl__rahmen { margin-inline: calc(-1 * var(--gutter)); border-radius: 0; }
@@ -530,7 +530,7 @@
 
 /* ---------- mit Modell: klebende Bühne ---------- */
 /* Runde 35: halbe Strecke (vorher 560svh), dieselben sechs Stufen; site.js ausScroll() rechnet mit dem Anteil der Strecke */
-[data-page="immobilien"] .ph--3d .ph__bahn { position: relative; height: 330vh; height: 330svh; }
+[data-page="immobilien"] .ph--3d .ph__bahn { position: relative; height: 300vh; height: 300svh; }
 [data-page="immobilien"] .ph--3d .ph__buehne { position: sticky; top: 0; height: 100vh; height: 100svh; overflow: hidden; background: #fff; }
 [data-page="immobilien"] .ph--3d .ph__bild { position: absolute; inset: 0; }
 [data-page="immobilien"] .ph--3d .ph__ersatz { display: none; }
@@ -702,6 +702,7 @@
   [data-page="immobilien"] .ib .ib__box > * { min-width: 0; }
   [data-page="immobilien"] .ib .ib__plan { order: 0; margin: 28px 0 4px; }
   [data-page="immobilien"] .ib .ib__act { order: 1; }
+  [data-page="immobilien"] .ib :is(.ib__leiste, .ib__antwort, .ib__kriterien, .ib__modelle) { order: 1; }
   [data-page="immobilien"] .ib .ib__schritte { order: 2; grid-template-columns: minmax(0, 1fr); gap: 22px; margin-top: 44px; }
   [data-page="immobilien"] .ib .ib__vertraulich { order: 3; align-items: flex-start; }
   [data-page="immobilien"] .ib__arten { grid-template-columns: repeat(2, minmax(0, 1fr)); }
@@ -870,6 +871,7 @@
 [data-page="immobilien"] .ika { position: relative; display: flex; flex-direction: column; min-width: 0; background: #fff;
   border: 1px solid var(--line); border-radius: var(--im-r-karte); overflow: hidden; transition: border-color .2s ease; }
 [data-page="immobilien"] .ika__bild { position: relative; margin: 0; aspect-ratio: 4 / 3; overflow: hidden; background: var(--soft); }
+@media (min-width: 900px) { [data-page="immobilien"] .ika__bild { aspect-ratio: 3 / 2; } }
 [data-page="immobilien"] .ika__bild img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: var(--fokus, 50% 50%);
   transition: transform .6s var(--ease); }
 [data-page="immobilien"] .ika__bild figcaption { position: absolute; left: 0; bottom: 0; max-width: calc(100% - 24px); padding: 7px 12px;
@@ -949,3 +951,16 @@
   [data-page="immobilien"] .iml, [data-page="immobilien"] .iml.is-da { transition: none; }
 }
 @media print { [data-page="immobilien"] .iml { display: none !important; } }
+
+/* ---------- Band «Sie möchten verkaufen?»: weitere Angaben (Runde 35, site.js ibMehr), nur wenn ausgefüllt ---------- */
+[data-page="immobilien"] .ib__leiste { display: flex; flex-wrap: wrap; margin: 16px 0 0; color: var(--muted); font-size: 14.5px; line-height: 1.5; }
+[data-page="immobilien"] .ib__leiste span + span::before { content: "·"; margin: 0 9px; color: var(--line-2); }
+[data-page="immobilien"] .ib__antwort { margin: 8px 0 0; color: var(--ink); font-size: 15px; font-weight: 500; }
+[data-page="immobilien"] .ib__kriterien { display: grid; gap: 0; margin: 22px 0 0; border-top: 1px solid var(--ink); }
+[data-page="immobilien"] .ib__kriterien > div { display: grid; grid-template-columns: minmax(84px, .35fr) minmax(0, 1fr); gap: 12px; padding: 9px 0; border-bottom: 1px solid var(--line-2); }
+[data-page="immobilien"] .ib__kriterien dt { font: 500 13px/1.4 var(--mono); letter-spacing: .04em; color: var(--brand-ink); }
+[data-page="immobilien"] .ib__kriterien dd { margin: 0; font-size: 15px; line-height: 1.45; }
+[data-page="immobilien"] .ib__modelle { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; margin: 22px 0 0; padding: 0; list-style: none; }
+[data-page="immobilien"] .ib__modelle li { padding: 14px 16px; border: 1px solid var(--line-2); border-radius: var(--im-r-karte); background: #fff; }
+[data-page="immobilien"] .ib__modelle b { display: block; font-size: 16px; color: var(--ink); }
+[data-page="immobilien"] .ib__modelle span { display: block; margin-top: 4px; color: var(--muted); font-size: 14.5px; line-height: 1.45; }

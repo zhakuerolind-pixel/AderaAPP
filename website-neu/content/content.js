@@ -1806,6 +1806,10 @@ window.ADERA_CONTENT = {
       "zeitrahmen": "So bald wie möglich\nInnerhalb eines Jahres\nIn mehr als einem Jahr\nNoch offen",
       "schritte": "Sie senden uns ein paar Angaben und, wenn Sie möchten, Fotos.\nWir prüfen Lage, Bauzone und Ausnützung.\nWir melden uns bei Ihnen.",
       "vertraulich": "Ihre Angaben behandeln wir vertraulich. Sie gehen nur per E-Mail an uns und werden auf der Website nicht gespeichert.",
+      "leiste": "Vertraulich · Unverbindlich · Sitz in Spreitenbach",
+      "antwortzeit": "",
+      "kriterien": [],
+      "modelle": [],
       "themen": "Grundstück oder Liegenschaft verkaufen",
       "knopf": "Angaben senden",
       "danke": "Danke. Ihre Angaben sind bei uns angekommen. Wir prüfen sie und melden uns bei Ihnen."

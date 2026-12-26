@@ -7406,6 +7406,18 @@
         T(252, 180, 'Gewerbe oder gemischt', 'ib-t--gross', 'middle') + T(404, 270, 'Vorplatz', 'ib-t--leise', 'middle') + '</g>' +
       T(30, 382, 'Beispiel', 'ib-t--leise') + '</svg>';
   }
+  /* Band «Sie möchten verkaufen?» (Runde 35): weitere Angaben aus «verkaufen», nur wenn ausgefüllt. leiste: eine Zeile unter
+     dem Knopf (Teile mit « · »), antwortzeit, kriterien (name, wert: «Was wir prüfen»), modelle (titel, text). */
+  function ibMehr(V) {
+    var teile = String(V.leiste || '').split('·').map(function (x) { return x.trim(); }).filter(Boolean);
+    var antwort = String(V.antwortzeit || '').trim();
+    var kr = list(V.kriterien).filter(function (x) { return x && String(x.name || '').trim() && String(x.wert || '').trim(); }).slice(0, 4);
+    var mo = list(V.modelle).filter(function (x) { return x && String(x.titel || '').trim(); }).slice(0, 3);
+    return (teile.length ? '<p class="ib__leiste">' + teile.map(function (x) { return '<span>' + esc(x) + '</span>'; }).join('') + '</p>' : '') +
+      (antwort ? '<p class="ib__antwort">' + esc(antwort) + '</p>' : '') +
+      (kr.length ? '<dl class="ib__kriterien">' + kr.map(function (x) { return '<div><dt>' + esc(String(x.name).trim()) + '</dt><dd>' + esc(String(x.wert).trim()) + '</dd></div>'; }).join('') + '</dl>' : '') +
+      (mo.length ? '<ul class="ib__modelle">' + mo.map(function (x) { return '<li><b>' + esc(String(x.titel).trim()) + '</b>' + (String(x.text || '').trim() ? '<span>' + esc(String(x.text).trim()) + '</span>' : '') + '</li>'; }).join('') + '</ul>' : '');
+  }
   function bandImmobilien(co) {
     var b = co.band || {}, f = co.firma, V = immoTeil(co, 'verkaufen');
     if (!b.aktiv) return '';
@@ -7420,6 +7432,7 @@
           }).join('') + '</div>' : '') +
         '<div class="band__act ib__act"><a class="btn" href="#verkaufen" data-ib-los>' + esc(b.button || 'Angaben erfassen') + icon('arrow') + '</a>' +
           '<a class="ib__tel" href="' + telHref(f.telefon) + '">' + icon('phone') + '<span>' + esc(f.telefon) + '</span></a></div>' +
+        ibMehr(V) +
       '</div>' +
       '<figure class="band__plan ib__plan" data-art="">' + ibPlanSvg() + '<figcaption>Situationsplan, Beispiel</figcaption></figure>' +
       (schritte.length ? '<ol class="ib__schritte">' + schritte.map(function (x, i) {
