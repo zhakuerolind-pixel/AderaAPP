@@ -1389,19 +1389,38 @@ window.ADERA_CONTENT = {
       "startbildHandy": "assets/wuerenlingen/start-handy.webp",
       "startbildAlt": "Mehrfamilienhaus in Würenlingen von der Strassenecke aus, davor eine Hecke. Die Hecke ist mit KI ergänzt.",
       "startbildHinweis": "Visualisierung auf Basis eigener Fotos",
-      "startfilm": "assets/clips/immobilien-start-pc.mp4",
-      "startfilmHandy": "assets/clips/immobilien-start-handy.mp4",
+      "startfilm": "assets/clips/immobilien-abend-pc.mp4",
+      "startfilmHandy": "assets/clips/immobilien-abend-handy.mp4",
       "startfilmHinweis": "Visualisierung auf Basis eigener Fotos",
-      "startfilmSchleife": true,
+      "startfilmSchleife": false,
       "effekt": "einblick",
       "einblick": {
         "worte": "Ankauf\nNeubau\nVerkauf",
         "bild": "assets/wuerenlingen/04-abend-ecke.webp",
-        "bildGross": "",
+        "bildGross": "assets/wuerenlingen/04-abend-ecke-2x.webp",
         "bildHandy": "",
+        "filmbild": "assets/wuerenlingen/04-abend-dunkel-pc.webp",
+        "filmbildHandy": "assets/wuerenlingen/04-abend-dunkel-handy.webp",
+        "fokus": "45% 40%",
+        "nah": 1.8,
+        "handyOhneWorte": true,
         "alt": "Mehrfamilienhaus in Würenlingen am Abend, in einigen Wohnungen brennt Licht. Visualisierung auf Basis eigener Fotos.",
         "unterschrift": "",
-        "hinweis": "Visualisierung auf Basis eigener Fotos"
+        "hinweis": "Visualisierung auf Basis eigener Fotos",
+        "wege": [
+          {
+            "text": "Grundstück anbieten",
+            "ziel": "verkaufen"
+          },
+          {
+            "text": "Interessentenliste",
+            "ziel": "interessent"
+          },
+          {
+            "text": "",
+            "ziel": "telefon"
+          }
+        ]
       },
       "flug": {
         "aktiv": false,
@@ -1430,15 +1449,14 @@ window.ADERA_CONTENT = {
         {
           "name": "Würenlingen",
           "titel": "Mehrfamilienhaus in Würenlingen",
-          "text": "Fertig 2024 und verkauft. Das Haus von der Strasse aus, am Tag und am Abend.",
+          "text": "Fertig 2024 und verkauft. Das Haus von der Strasse aus.",
           "thema": "Wohnung oder Haus kaufen",
           "film": "assets/filme/wuerenlingen",
           "hinweis": "Visualisierung auf Basis eigener Fotos",
-          "fenster": ["bauablauf", "kontakt"],
+          "fenster": ["bauablauf"],
           "phasen": [
             { "bild": "assets/wuerenlingen/01-tag-ecke-buehne.webp", "titel": "Würenlingen", "text": "Mehrfamilienhaus von der Strassenecke aus.", "alt": "Mehrfamilienhaus in Würenlingen von der Strassenecke aus: weisser Verputz, dunkle Fensterrahmen, grauer Treppenhausturm mit Glasfront, davor eine Hecke. Visualisierung auf Basis eigener Fotos." },
-            { "bild": "assets/wuerenlingen/02-tag-strasse.webp", "titel": "Fassade", "text": "Weisser Verputz, dunkle Fensterrahmen, zurückversetztes Attikageschoss.", "alt": "Strassenseite des Mehrfamilienhauses mit drei Geschossen und Attika, davor eine Hecke und die Strasse. Visualisierung auf Basis eigener Fotos." },
-            { "bild": "assets/wuerenlingen/03-abend-strasse.webp", "titel": "Verkauft", "text": "Fertig 2024.", "alt": "Dieselbe Strassenseite in der Abenddämmerung, hinter einigen Fenstern brennt Licht. Visualisierung auf Basis eigener Fotos." }
+            { "bild": "assets/wuerenlingen/02-tag-strasse.webp", "titel": "Fassade", "text": "Weisser Verputz, dunkle Fensterrahmen, zurückversetztes Attikageschoss.", "alt": "Strassenseite des Mehrfamilienhauses mit drei Geschossen und Attika, davor eine Hecke und die Strasse. Visualisierung auf Basis eigener Fotos." }
           ]
         },
         {

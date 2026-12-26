@@ -193,6 +193,21 @@
     if (c.immobilien && c.immobilien.bauablauf === undefined && def && def.immobilien && def.immobilien.bauablauf) c.immobilien.bauablauf = clone(def.immobilien.bauablauf);
     /* R33 Technik: Einstellungen «Statistik» (Matomo), solange sie noch nie gespeichert wurden */
     if (c.statistik === undefined && def && def.statistik) c.statistik = clone(def.statistik);
+    /* Runde 34 Immobilien: neue Felder im Einblick und im Angebot (gleich wie immoRunde34 in site.js). Vorher lief im
+       Einblick kein Film: Fehlt sein erstes Bild, kommen Film und erstes Bild zusammen aus content.js. */
+    (function () {
+      var hh = c.immobilien && c.immobilien.hero, dh = def && def.immobilien && def.immobilien.hero;
+      var e = hh && hh.einblick, de = dh && dh.einblick;
+      if (e && de) {
+        ['fokus', 'nah', 'handyOhneWorte', 'wege'].forEach(function (x) { if (e[x] === undefined && de[x] !== undefined) e[x] = clone(de[x]); });
+        if (e.filmbild === undefined && de.filmbild && hh.effekt === 'einblick') {
+          ['filmbild', 'filmbildHandy', 'bildGross'].forEach(function (x) { if (de[x] !== undefined) e[x] = clone(de[x]); });
+          ['startfilm', 'startfilmHandy', 'startfilmSchleife', 'startfilmHinweis'].forEach(function (x) { if (dh[x] !== undefined) hh[x] = clone(dh[x]); });
+        }
+      }
+      var l = c.immobilien && c.immobilien.leistungen, dl = def && def.immobilien && def.immobilien.leistungen;
+      if (l && dl && l.ansichten === undefined && dl.ansichten) l.ansichten = clone(dl.ansichten);
+    })();
     /* R33 Unterseiten: neue Liste «Unterseiten» (content.<firma>.seiten), solange sie noch nie gespeichert wurde */
     ['haustechnik', 'immobilien'].forEach(function (key) {
       if (c[key] && c[key].seiten === undefined && def && def[key] && def[key].seiten) c[key].seiten = clone(def[key].seiten);
@@ -810,19 +825,35 @@
       txt(x, 'startbildAlt', 'Bildbeschreibung Startbild', { ph: 'z.B. Rohinstallation mit Lüftungsrohren im Vorwand-Gestell' }),
       txt(x, 'startbildHinweis', 'Hinweis im Startbild', { ph: 'z.B. Foto von unserer Baustelle', hint: 'Bei KI-Bildern und Renderings «Visualisierung» eintragen.' })]);
     var film = grp('Startfilm', 'Kurzer Film ohne Ton über dem eigenen Startbild. Bis er läuft, steht das Startbild. Bei «Bewegung reduzieren» und «Datensparen» bleibt das Startbild. Mit dem Bauablauf über die ganze Seite läuft der Film nur ganz oben.', [
-      media(x, 'startfilm', 'Startfilm (Computer)', 'video', { maxMb: 30, path: true, none: 'Kein Film, es steht das Startbild', hint: 'MP4 (H.264), ohne Ton, höchstens 30 MB. Gleicher Ausschnitt wie das Startbild, erstes Bild gleich wie das Startbild. Nur mit eigenem Startbild.' }),
+      media(x, 'startfilm', 'Startfilm (Computer)', 'video', { maxMb: 30, path: true, none: 'Kein Film, es steht das Startbild', hint: 'MP4 (H.264), ohne Ton, höchstens 30 MB. Gleicher Ausschnitt wie das Startbild, erstes Bild gleich wie das Startbild. Nur mit eigenem Startbild. Mit «Grosse Wörter» läuft er in den Buchstaben, dafür dort das erste Bild des Films setzen.' }),
       media(x, 'startfilmHandy', 'Startfilm (Handy)', 'video', { maxMb: 30, path: true, none: 'Kein eigener Film für Handys, dort läuft der Film für den Computer', hint: 'Optional. Hochformat, passend zum Startbild Handy.' }),
       txt(x, 'startfilmHinweis', 'Hinweis zum Film', { ph: 'Visualisierung', hint: 'Steht im Bild, solange der Film läuft. Leer: «Visualisierung». Das Startbild behält seinen eigenen Hinweis.' }),
       sw(x, 'startfilmSchleife', 'Film wiederholen', { def: false, hint: 'Aus: Der Film läuft einmal und bleibt auf dem letzten Bild stehen. Für die Schleife müssen erstes und letztes Bild gleich sein.' })]);
     var eb = obj(x, 'einblick');
-    var einblick = grp('Grosse Wörter am Anfang', 'Ganz oben stehen grosse Wörter, durch die man ein eigenes Foto sieht. Beim Scrollen geht es durch einen Buchstaben ins Foto, danach kommen Titel, Text und Buttons. Mit dem Bauablauf über die ganze Seite steht der Bau danach wie gewohnt dahinter. Bei «Bewegung reduzieren» steht das Foto mit dem Titel.', [
+    var einblick = grp('Grosse Wörter am Anfang', 'Ganz oben stehen grosse Wörter, durch die man einen engen Ausschnitt eines eigenen Fotos sieht. Beim Scrollen geht es durch einen Buchstaben ins ganze Foto. Titel, Text und Knöpfe stehen darunter auf Weiss. Mit dem Bauablauf über die ganze Seite steht der Bau danach wie gewohnt dahinter. Bei «Bewegung reduzieren» steht das Foto mit dem Titel darunter.', [
       pick(x, 'effekt', 'Anfang der Seite', [['', 'Wie unten eingestellt (Startbild, Bauablauf oder Bilder)'], ['einblick', 'Grosse Wörter mit Foto']].concat(k === 'haustechnik' ? [['schichten', 'Bodenaufbau in 3D'], ['tropfen', 'Foto mit Wassertropfen']] : []), { redo: true }),
       linesF(eb, 'worte', 'Wörter', 'Ein Wort pro Zeile, am besten drei kurze. Die Fahrt geht durch einen Buchstaben im mittleren Wort.', 3),
       media(eb, 'bild', 'Foto', 'image', { none: 'Kein Foto, der Anfang bleibt wie unten eingestellt', hint: 'Querformat mit kräftigen Farben. Eine weisse Fassade oder viel Himmel verschwindet in den Buchstaben.' }),
+      media(eb, 'bildGross', 'Foto in doppelter Grösse', 'image', { none: 'Kein grösseres Foto', hint: 'Optional, für grosse Bildschirme: dasselbe Foto in doppelter Breite, Name wie das Foto mit Zusatz (z.B. haus-2x.webp zu haus.webp). Wird oben ein anderes Foto gewählt, gilt es nicht mehr.' }),
       media(eb, 'bildHandy', 'Foto Handy (Hochformat)', 'image', { none: 'Kein eigenes Foto für Handys, dort steht das Foto oben', hint: 'Optional, z.B. Leitungen von oben fotografiert.' }),
+      txt(eb, 'fokus', 'Ausschnitt in den Wörtern', { ph: 'z.B. 45% 40%', spell: false, hint: 'Wo im Foto der Ausschnitt in den Buchstaben liegt: zuerst von links, dann von oben, in Prozent (z.B. die hellen Fenster). Leer: die Mitte, kaum vergrössert.' }),
+      pick(eb, 'nah', 'Vergrösserung in den Wörtern', [['', 'Standard (1.8)'], ['1.2', 'Leicht (1.2)'], ['1.4', 'Etwas (1.4)'], ['1.8', 'Deutlich (1.8)'], ['2.2', 'Stark (2.2)'], ['2.6', 'Sehr stark (2.6)']], { hint: 'Nur mit Ausschnitt. Beim Scrollen geht das Foto davon aufs ganze Bild zurück.' }),
+      sw(eb, 'handyOhneWorte', 'Handy: nur das Foto, ohne Wörter', { def: true, hint: 'Unter 760 px Breite beginnt die Seite mit dem Foto im Format 4:5, Titel und Knöpfe stehen darunter. Aus: die Wörter wie am Computer.' }),
+      media(eb, 'filmbild', 'Erstes Bild des Startfilms', 'image', { none: 'Kein Film in den Wörtern', hint: 'Mit Startfilm (unten): Der Film läuft in den Buchstaben. Bis er läuft, steht dieses Bild, am Schluss das Foto oben. Erstes Bild des Films genau gleich, letztes Bild gleich wie das Foto.' }),
+      media(eb, 'filmbildHandy', 'Erstes Bild des Startfilms (Handy)', 'image', { none: 'Kein eigenes Bild für Handys', hint: 'Zum Startfilm Handy: erstes Bild im Hochformat.' }),
       txt(eb, 'alt', 'Bildbeschreibung', { ph: k === 'haustechnik' ? 'z.B. Decke vor dem Betonieren mit Leitungen' : 'z.B. Mehrfamilienhaus am Abend' }),
-      txt(eb, 'hinweis', 'Hinweis im Bild', { ph: 'z.B. Visualisierung auf Basis eigener Fotos', hint: 'Steht immer im Bild. Bei Bildern, die mit KI bearbeitet wurden, immer ausfüllen. Bei eigenen Fotos leer lassen.' }),
-      txt(eb, 'unterschrift', 'Bildunterschrift am Schluss', { ph: 'z.B. Decke vor dem Betonieren, eigenes Foto' })]);
+      txt(eb, 'hinweis', 'Hinweis im Bild', { ph: 'z.B. Visualisierung auf Basis eigener Fotos', hint: 'Steht immer im Bild, unten rechts. Bei Bildern, die mit KI bearbeitet wurden, immer ausfüllen. Bei eigenen Fotos leer lassen.' }),
+      txt(eb, 'unterschrift', 'Bildunterschrift am Schluss', { ph: 'z.B. Decke vor dem Betonieren, eigenes Foto' }),
+      listEd(eb, 'wege', 'Knöpfe unter dem Titel', {
+        item: 'Knopf', max: 3, open: true,
+        hint: 'Höchstens drei, der erste ist blau. Leer: der Button aus «Text». Telefon: ohne Text steht die Nummer.',
+        title: function (it) { return val(it.text).trim() || (it.ziel === 'telefon' ? 'Telefon' : ''); },
+        make: function () { return { text: '', ziel: 'anfrage' }; },
+        fields: function (it) {
+          return [txt(it, 'text', 'Text', { ph: 'z.B. Grundstück anbieten' }),
+            pick(it, 'ziel', 'Führt zu', (k === 'immobilien' ? [['verkaufen', 'Kontakt: Verkaufen (Grundstück anbieten)'], ['interessent', 'Kontakt: Interessentenliste']] : []).concat([['anfrage', 'Kontakt: Allgemeine Anfrage'], ['telefon', 'Telefon']]))];
+        }
+      })]);
     var schichten = null;
     if (k === 'haustechnik') {
       var sc = obj(x, 'schichten');
@@ -2013,7 +2044,9 @@
         if (bilderIn(x) === 1) w(k + '-ablauf', n + ': Im Ablauf «' + (x.name || x.titel || i + 1) + '» gibt es erst ein Bild. Zum Aufdecken braucht es mindestens zwei.', true);
       });
       var hr = co.hero || {};
-      if ((val(hr.startfilm).trim() || val(hr.startfilmHandy).trim()) && !val(hr.startbild).trim()) w(k + '-oben', n + ': Der Startfilm braucht ein eigenes Startbild. Ohne Startbild wird er nicht gezeigt.');
+      var mitEb = hr.effekt === 'einblick' && hr.einblick && val(hr.einblick.bild).trim();
+      if ((val(hr.startfilm).trim() || val(hr.startfilmHandy).trim()) && !mitEb && !val(hr.startbild).trim()) w(k + '-oben', n + ': Der Startfilm braucht ein eigenes Startbild. Ohne Startbild wird er nicht gezeigt.');
+      if ((val(hr.startfilm).trim() || val(hr.startfilmHandy).trim()) && mitEb && !val(hr.einblick.filmbild).trim()) w(k + '-oben', n + ': Der Startfilm läuft in den grossen Wörtern erst mit dem ersten Bild des Films (bei «Grosse Wörter am Anfang»).', true);
       ((co.leistungen || {}).liste || []).forEach(function (x) {
         if (x && val(x.film).trim() && !val(x.bild).trim()) w(k + '-angebot', n + ': Die Leistung «' + (x.titel || 'ohne Titel') + '» hat einen Film, aber kein Bild. Ohne Bild wird der Film nicht gezeigt.');
       });
