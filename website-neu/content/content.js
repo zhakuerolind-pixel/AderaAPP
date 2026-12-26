@@ -1405,19 +1405,38 @@ window.ADERA_CONTENT = {
       "startbildHandy": "assets/wuerenlingen/start-handy.webp",
       "startbildAlt": "Mehrfamilienhaus in Würenlingen von der Strassenecke aus, davor eine Hecke. Die Hecke ist mit KI ergänzt.",
       "startbildHinweis": "Visualisierung auf Basis eigener Fotos",
-      "startfilm": "assets/clips/immobilien-start-pc.mp4",
-      "startfilmHandy": "assets/clips/immobilien-start-handy.mp4",
+      "startfilm": "assets/clips/immobilien-abend-pc.mp4",
+      "startfilmHandy": "assets/clips/immobilien-abend-handy.mp4",
       "startfilmHinweis": "Visualisierung auf Basis eigener Fotos",
-      "startfilmSchleife": true,
+      "startfilmSchleife": false,
       "effekt": "einblick",
       "einblick": {
         "worte": "Ankauf\nNeubau\nVerkauf",
         "bild": "assets/wuerenlingen/04-abend-ecke.webp",
-        "bildGross": "",
+        "bildGross": "assets/wuerenlingen/04-abend-ecke-2x.webp",
         "bildHandy": "",
+        "filmbild": "assets/wuerenlingen/04-abend-dunkel-pc.webp",
+        "filmbildHandy": "assets/wuerenlingen/04-abend-dunkel-handy.webp",
+        "fokus": "45% 40%",
+        "nah": 1.8,
+        "handyOhneWorte": true,
         "alt": "Mehrfamilienhaus in Würenlingen am Abend, in einigen Wohnungen brennt Licht. Visualisierung auf Basis eigener Fotos.",
         "unterschrift": "",
-        "hinweis": "Visualisierung auf Basis eigener Fotos"
+        "hinweis": "Visualisierung auf Basis eigener Fotos",
+        "wege": [
+          {
+            "text": "Grundstück anbieten",
+            "ziel": "verkaufen"
+          },
+          {
+            "text": "Interessentenliste",
+            "ziel": "interessent"
+          },
+          {
+            "text": "",
+            "ziel": "telefon"
+          }
+        ]
       },
       "flug": {
         "aktiv": false,
@@ -1446,15 +1465,14 @@ window.ADERA_CONTENT = {
         {
           "name": "Würenlingen",
           "titel": "Mehrfamilienhaus in Würenlingen",
-          "text": "Fertig 2024 und verkauft. Das Haus von der Strasse aus, am Tag und am Abend.",
+          "text": "Fertig 2024 und verkauft. Das Haus von der Strasse aus.",
           "thema": "Wohnung oder Haus kaufen",
           "film": "assets/filme/wuerenlingen",
           "hinweis": "Visualisierung auf Basis eigener Fotos",
           "fenster": ["bauablauf"],
           "phasen": [
             { "bild": "assets/wuerenlingen/01-tag-ecke-buehne.webp", "titel": "Würenlingen", "text": "Mehrfamilienhaus von der Strassenecke aus.", "alt": "Mehrfamilienhaus in Würenlingen von der Strassenecke aus: weisser Verputz, dunkle Fensterrahmen, grauer Treppenhausturm mit Glasfront, davor eine Hecke. Visualisierung auf Basis eigener Fotos." },
-            { "bild": "assets/wuerenlingen/02-tag-strasse.webp", "titel": "Fassade", "text": "Weisser Verputz, dunkle Fensterrahmen, zurückversetztes Attikageschoss.", "alt": "Strassenseite des Mehrfamilienhauses mit drei Geschossen und Attika, davor eine Hecke und die Strasse. Visualisierung auf Basis eigener Fotos." },
-            { "bild": "assets/wuerenlingen/03-abend-strasse.webp", "titel": "Verkauft", "text": "Fertig 2024.", "alt": "Dieselbe Strassenseite in der Abenddämmerung, hinter einigen Fenstern brennt Licht. Visualisierung auf Basis eigener Fotos." }
+            { "bild": "assets/wuerenlingen/02-tag-strasse.webp", "titel": "Fassade", "text": "Weisser Verputz, dunkle Fensterrahmen, zurückversetztes Attikageschoss.", "alt": "Strassenseite des Mehrfamilienhauses mit drei Geschossen und Attika, davor eine Hecke und die Strasse. Visualisierung auf Basis eigener Fotos." }
           ]
         },
         {
@@ -1622,7 +1640,7 @@ window.ADERA_CONTENT = {
       ],
       "foto": "assets/wuerenlingen-bau/07-fertig.webp",
       "fotoAlt": "Das fertige Mehrfamilienhaus in Würenlingen mit weissem Verputz und einem verglasten Treppenhaus über alle Geschosse, unter blauem Himmel mit Wolken.",
-      "fotoText": "Würenlingen · Mehrfamilienhaus · fertig 2024 · verkauft",
+      "fotoText": "Würenlingen, Mehrfamilienhaus, fertig 2024 und verkauft",
       "fotoHinweis": "Foto",
       "knopf": "Für neue Projekte vormerken"
     },
@@ -1700,6 +1718,11 @@ window.ADERA_CONTENT = {
       "titel": "Für Eigentümer, Käufer und Mieter.",
       "text": "",
       "darstellung": "grundriss",
+      "ansichten": [
+        { "raum": 0, "bild": "assets/wohnung/wohnen-1200.webp", "bildHoch": "assets/wohnung/wohnen-hoch-800.webp", "alt": "Wohnen und Essen in einer hellen Wohnung: Eichenparkett, Sofa vor grossen Fenstern, Esstisch vor der Balkontür, Küche mit Insel. Visualisierung.", "hinweis": "Visualisierung" },
+        { "raum": 2, "bild": "assets/wohnung/zimmer-1200.webp", "bildHoch": "assets/wohnung/zimmer-hoch-800.webp", "alt": "Zimmer mit Einbauschrank, Doppelbett und Fenster mit hellen Vorhängen. Visualisierung.", "hinweis": "Visualisierung" },
+        { "raum": 4, "bild": "assets/wohnung/bad-1200.webp", "bildHoch": "assets/wohnung/bad-hoch-800.webp", "alt": "Bad mit Badewanne unter dem Fenster, Waschtisch aus Holz mit Spiegelschrank und WC an der Wand. Visualisierung.", "hinweis": "Visualisierung" }
+      ],
       "liste": [
         { "icon": "grundstueck", "titel": "Ankauf", "text": "Wir kaufen Grundstücke, Einfamilienhäuser und Mehrfamilienhäuser, auch mit Sanierungsbedarf. Wir prüfen jedes Angebot.", "thema": "Grundstück oder Liegenschaft verkaufen" },
         { "icon": "planung", "titel": "Projektentwicklung", "text": "Wir klären, was auf einem Grundstück gebaut werden darf, und rechnen durch, ob sich ein Projekt lohnt.", "thema": "Grundstück oder Liegenschaft verkaufen" },
@@ -1733,9 +1756,9 @@ window.ADERA_CONTENT = {
       "kicker": "Arbeitsweise",
       "titel": "So arbeiten wir.",
       "liste": [
-        { "titel": "Ehrliche Einschätzung", "text": "Wir sagen Ihnen, was ein Grundstück oder eine Liegenschaft hergibt, auch wenn die Antwort nicht die erhoffte ist.", "bild": "assets/img/klingnau-dachterrasse-900.jpg", "fokus": "38% 50%", "bildtext": "Klingnau · Dachterrasse", "alt": "Dachterrasse mit grossen Platten und Geländer, Blick über das Dorf mit dem Kirchturm auf die Hügel" },
-        { "titel": "Eigene Bauprojekte", "text": "Wir entwickeln und bauen auch selbst, zuletzt in Würenlingen und Klingnau.", "bild": "assets/img/klingnau-gartenseite-900.jpg", "fokus": "52% 50%", "bildtext": "Klingnau · Reihenhäuser", "alt": "Gartenseite der Reihenhäuser in Klingnau mit hellen Fassaden, grossen Fenstern und dunklen Sichtschutzwänden" },
-        { "titel": "Kurze Bauzeit", "text": "In Würenlingen war das Mehrfamilienhaus ab der Bodenplatte in 12 Monaten fertig.", "bild": "assets/img/wuerenlingen-glasfront-900.jpg", "fokus": "62% 50%", "bildtext": "Würenlingen · fertig 2024", "alt": "Seitenfassade des Mehrfamilienhauses in Würenlingen mit dem verglasten Treppenhaus über alle Geschosse" }
+        { "titel": "Ehrliche Einschätzung", "text": "Wir sagen Ihnen, was ein Grundstück oder eine Liegenschaft hergibt, auch wenn die Antwort nicht die erhoffte ist.", "bild": "assets/img/klingnau-dachterrasse-900.jpg", "fokus": "38% 50%", "bildtext": "Klingnau, Dachterrasse", "alt": "Dachterrasse mit grossen Platten und Geländer, Blick über das Dorf mit dem Kirchturm auf die Hügel" },
+        { "titel": "Eigene Bauprojekte", "text": "Wir entwickeln und bauen auch selbst, zuletzt in Würenlingen und Klingnau.", "bild": "assets/img/klingnau-gartenseite-900.jpg", "fokus": "52% 50%", "bildtext": "Klingnau, Reihenhäuser", "alt": "Gartenseite der Reihenhäuser in Klingnau mit hellen Fassaden, grossen Fenstern und dunklen Sichtschutzwänden" },
+        { "titel": "Kurze Bauzeit", "text": "In Würenlingen war das Mehrfamilienhaus ab der Bodenplatte in 12 Monaten fertig.", "bild": "assets/img/wuerenlingen-glasfront-900.jpg", "fokus": "62% 50%", "bildtext": "Würenlingen, fertig 2024", "alt": "Seitenfassade des Mehrfamilienhauses in Würenlingen mit dem verglasten Treppenhaus über alle Geschosse" }
       ]
     },
     "team": {
@@ -1784,7 +1807,7 @@ window.ADERA_CONTENT = {
       "hinweis": "Die Eintragung ist unverbindlich. Ob und wann ein passendes Projekt entsteht, können wir nicht versprechen.",
       "bild": "assets/img/wuerenlingen-wohnen-900.jpg",
       "bildAlt": "Heller Wohn- und Essraum mit grossen Platten am Boden und raumhohen Fenstern zum Garten. Vorne rechts die Abdeckung der Küche.",
-      "bildtext": "Würenlingen · Wohnen und Essen",
+      "bildtext": "Würenlingen, Wohnen und Essen",
       "themen": "Wohnung oder Haus kaufen\nWohnung mieten",
       "knopf": "Eintragen",
       "danke": "Danke. Ihre Angaben sind bei uns angekommen. Passt ein neues Projekt dazu, informieren wir Sie per E-Mail."

@@ -5,66 +5,74 @@
    ========================================================================== */
 
 /* ---------- Einblick ---------- */
-.eb { position: relative; height: 270vh; height: 270svh; padding: 0; overflow: clip; background: #fff; }   /* .hero hat overflow: hidden, das hält sticky auf; clip nicht */
+/* Runde 34: Wörter mit dem engen Ausschnitt des Fotos, Fahrt durch einen Buchstaben aufs ganze Haus. Keine Karte über
+   dem Foto: Titel, Text und Knöpfe stehen darunter auf Weiss (.eb__unten). Ohne Ecken und ohne Liste am Rand. */
+.eb { position: relative; height: 240vh; height: 240svh; padding: 0; overflow: clip; background: #fff; }   /* .hero hat overflow: hidden, das hält sticky auf; clip nicht */
 .eb::before { content: none; }   /* heller Kreis von .hero: ragte rechts hinaus (seitlicher Überlauf) */
 .eb__buehne { position: sticky; top: 0; height: 100vh; height: 100svh; overflow: hidden; isolation: isolate; background: #fff; }
 .eb__foto { position: absolute; inset: 0; z-index: 0; overflow: hidden; background: #dfe6ea; }
+/* Rahmen für Foto und Film: geht beim Scrollen vom engen Ausschnitt (data-fokus, data-nah) aufs ganze Haus */
+.eb__zoom { position: absolute; inset: 0; transform-origin: 50% 60%; will-change: transform; }
 .eb__foto picture, .eb__foto img { display: block; width: 100%; height: 100%; }
-.eb__foto img { object-fit: cover; object-position: 50% 58%; transform: scale(1.16); transform-origin: 50% 60%; will-change: transform; }
+.eb__foto img, .eb__film { object-fit: cover; object-position: 50% 40%; }
+.eb__film { position: absolute; z-index: 1; inset: 0; display: block; width: 100%; height: 100%; margin: 0; opacity: 0; transition: opacity .4s ease; pointer-events: none; }
+.eb__film.is-an { opacity: 1; }
 .eb__maske { position: absolute; inset: 0; z-index: 1; display: flex; align-items: center; padding: calc(var(--header-h) + 3vh) var(--gutter) 9vh; background: #fff; mix-blend-mode: screen; pointer-events: none; will-change: opacity; }
 .eb__worte { margin: 0; color: #000; font-family: var(--font); font-weight: 800; font-size: 100px; line-height: .84; letter-spacing: -.062em; white-space: nowrap; transform-origin: 0 0; will-change: transform; }
 .eb__worte span { display: block; width: max-content; }
 .eb__worte b { font-weight: inherit; }
-/* Trennstelle: am PC bleibt das Wort ganz, am Handy hochkant zwei Zeilen («An-» / «kauf»), siehe initEinblick */
+/* Trennstelle: am PC bleibt das Wort ganz, auf Tablets hochkant zwei Zeilen («An-» / «kauf»), siehe initEinblick */
 .eb__worte .eb__teil { display: inline; width: auto; }
 .eb__tr { display: none; font-style: normal; }
 .eb--zwei .eb__worte .eb__teil { display: block; width: max-content; }
 .eb--zwei .eb__tr { display: inline; }
 .eb--zwei .eb__maske { padding-top: calc(var(--header-h) + 56px); padding-bottom: 4vh; }
-.eb__rand { position: absolute; inset: 0; z-index: 2; pointer-events: none; font: 500 12.5px/1.3 var(--mono); letter-spacing: .14em; text-transform: uppercase; color: var(--ink); }
-.eb__ecke { position: absolute; }
-.eb__ecke--ro { top: calc(var(--header-h) + 22px); right: var(--gutter); color: var(--muted); }
-.eb__ecke--lu { left: var(--gutter); bottom: 26px; }
-.eb__ecke--ru { right: var(--gutter); bottom: 26px; display: inline-flex; align-items: center; gap: 12px; }
-.eb__ecke--ru i { width: 1px; height: 34px; background: currentColor; animation: eb-lauf 2.4s var(--ease-aus) infinite; }
-@keyframes eb-lauf { 0% { transform: scaleY(0); transform-origin: 50% 0; } 45% { transform: scaleY(1); transform-origin: 50% 0; }
-  55% { transform: scaleY(1); transform-origin: 50% 100%; } 100% { transform: scaleY(0); transform-origin: 50% 100%; } }
-.eb__legende { position: absolute; right: var(--gutter); top: 50%; transform: translateY(-50%); margin: 0; padding: 0; list-style: none; font: 500 12px/1 var(--mono); letter-spacing: .1em; text-transform: uppercase; color: var(--muted); }
-.eb__legende li { display: flex; gap: 14px; align-items: baseline; padding: 11px 0 11px; border-top: 1px solid var(--line); min-width: 220px; }
-.eb__legende li:last-child { border-bottom: 1px solid var(--line); }
-.eb__legende b { font-weight: 600; color: var(--brand-ink); }
-@media (max-width: 1180px) { .eb__legende { display: none; } }
-.eb__karte { position: absolute; z-index: 3; left: 0; right: 0; bottom: clamp(20px, 5vh, 56px); opacity: 0; visibility: hidden; will-change: transform, opacity; }
-.eb__box { max-width: 660px; padding: clamp(24px, 2.8vw, 42px); border-radius: var(--radius-l); background: #fff; box-shadow: 0 30px 70px rgba(8, 24, 34, .22); }
-.eb__box .kicker { margin-bottom: 16px; }
-.eb__box h1 { margin: 0 0 16px; font-size: clamp(32px, 3.7vw, 58px); line-height: 1; letter-spacing: -.045em; }
-.eb__box .lead { margin: 0 0 24px; font-size: clamp(16px, 1.15vw, 18.5px); }
-.eb__punkte { display: flex; flex-wrap: wrap; gap: 8px 22px; margin: 22px 0 0; padding: 16px 0 0; border-top: 1px solid var(--line); list-style: none;
-  font: 500 11.5px/1.3 var(--mono); letter-spacing: .1em; text-transform: uppercase; color: var(--muted); }
-.eb__unterschrift { position: absolute; z-index: 3; right: var(--gutter); bottom: clamp(20px, 5vh, 56px); margin: 0; padding: 6px 12px; border-radius: 999px;
-  background: rgba(255, 255, 255, .92); font: 500 12px/1.2 var(--mono); letter-spacing: .04em; color: var(--ink); opacity: 0; }
-@media (max-width: 1100px) { .eb__unterschrift { top: calc(var(--header-h) + 14px); bottom: auto; } }
-@media (max-width: 760px) {
-  .eb { height: 230vh; height: 230svh; }
-  .eb__maske { padding-top: calc(var(--header-h) + 2vh); padding-bottom: 6vh; }
-  .eb__ecke--ro, .eb__ecke--ru { display: none; }
-  .eb__karte { bottom: 14px; }
-  .eb__box { padding: 22px 20px; }
-  .eb__box .lead { margin-bottom: 18px; }
-  .eb__punkte { gap: 6px 16px; margin-top: 16px; padding-top: 12px; }
+/* fester Hinweis im Bild (z.B. «Visualisierung auf Basis eigener Fotos»): unten rechts, auch über den Wörtern */
+.eb__hinweis { position: absolute; z-index: 3; right: var(--gutter); bottom: clamp(16px, 3vh, 28px); margin: 0; padding: 5px 10px; border-radius: 999px;
+  background: rgba(255, 255, 255, .94); box-shadow: 0 1px 6px rgba(10, 20, 28, .14); font: 600 13px/1.2 var(--font); letter-spacing: .01em; color: var(--ink); pointer-events: none; }
+.eb__unterschrift { position: absolute; z-index: 3; left: var(--gutter); bottom: clamp(16px, 3vh, 28px); max-width: calc(100% - 2 * var(--gutter) - 300px); margin: 0; padding: 5px 10px; border-radius: 999px;
+  background: rgba(255, 255, 255, .94); font: 500 13px/1.2 var(--font); color: var(--ink); opacity: 0; pointer-events: none; }
+/* Titel, Text und Knöpfe unter dem Foto, auf Weiss (deckt den Bau, der dahinter fest steht) */
+.eb__unten { position: relative; z-index: 2; background: #fff; padding: clamp(44px, 6vw, 104px) 0 clamp(56px, 7.5vw, 128px); }
+.eb__unten-in { display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: clamp(32px, 6vw, 112px); row-gap: clamp(24px, 3vw, 44px); align-items: end; }
+/* Titel: 112 px am PC; am Handy so gross, dass «Schlüsselübergabe» noch auf eine Zeile passt (ohne Trennung) */
+.eb__unten h1 { grid-column: 1 / -1; margin: 0; max-width: 15em; font-size: clamp(34px, 10.4vw, 112px); }
+.eb__text .lead { margin: 0; max-width: 46ch; color: var(--muted); }
+.eb__punkte { display: flex; flex-wrap: wrap; gap: 6px 26px; margin: 22px 0 0; padding: 0; list-style: none; font: 400 15px/1.45 var(--font); color: var(--muted); }
+.eb__wege { display: flex; flex-direction: column; gap: 12px; min-width: 264px; }
+.eb__wege .btn { width: 100%; }
+.eb__wege--alt .btns, .eb__wege--alt { margin: 0; }
+@media (max-width: 900px) {
+  .eb__unten-in { grid-template-columns: minmax(0, 1fr); align-items: start; }
+  .eb__wege { flex-direction: row; flex-wrap: wrap; min-width: 0; }
+  .eb__wege .btn { width: auto; }
 }
-/* fester Hinweis im Bild (z.B. «Visualisierung auf Basis eigener Fotos») */
-.eb__hinweis { position: absolute; z-index: 3; top: calc(var(--header-h) + 16px); right: var(--gutter); margin: 0; padding: 5px 10px; border-radius: 999px;
-  background: rgba(255, 255, 255, .92); box-shadow: 0 1px 6px rgba(10, 20, 28, .14); font: 600 13px/1.2 var(--font); letter-spacing: .02em; color: var(--ink); pointer-events: none; }
+@media (max-width: 560px) {
+  .eb__wege { flex-direction: column; }
+  .eb__wege .btn { width: 100%; }
+}
 /* Einblick im Startbereich mit dem Bau über die ganze Seite (Immobilien): liegt über der festen Bühne, klebt trotzdem */
 .hero--eb { overflow: clip; padding: 0; }
 .hero--eb > .eb { z-index: 2; }
-/* ohne Bewegung und im Admin: Foto mit Titel, ohne Fahrt */
+/* ohne Bewegung und im Admin: das Foto steht, ohne Wörter und ohne Fahrt; Titel darunter */
 .eb--ruhig { height: auto; }
-.eb--ruhig .eb__buehne { position: relative; height: min(100vh, 940px); height: min(100svh, 940px); min-height: 620px; }
-.eb--ruhig .eb__maske, .eb--ruhig .eb__rand { display: none; }
-.eb--ruhig .eb__foto img { transform: none; }
-.eb--ruhig .eb__karte, .eb--ruhig .eb__unterschrift { opacity: 1; visibility: visible; transform: none; }
+.eb--ruhig .eb__buehne { position: relative; height: min(88vh, 900px); height: min(88svh, 900px); min-height: 520px; }
+.eb--ruhig .eb__maske { display: none; }
+.eb--ruhig .eb__zoom { transform: none; }
+.eb--ruhig .eb__unterschrift { opacity: 1; }
+/* Handy hochkant (hero.einblick.handyOhneWorte): keine Wörter, das Foto randlos in 4:5, Titel darunter */
+@media (max-width: 760px) {
+  .eb:not(.eb--ruhig) { height: 220vh; height: 220svh; }
+  .eb.eb--handy-ohne { height: auto; }
+  .eb--handy-ohne .eb__buehne { position: relative; height: auto; min-height: 0; aspect-ratio: 4 / 5; }
+  .eb--handy-ohne .eb__maske { display: none; }
+  .eb--handy-ohne .eb__zoom { transform: none; }
+  .eb--handy-ohne .eb__unterschrift { display: none; }
+  .eb__unten { padding: 28px 0 56px; }
+  .eb__punkte { gap: 4px 18px; margin-top: 16px; font-size: 14px; }
+}
+/* Foto quer (4:3) im Hochformat: das Haus steht links der Mitte. Bilder und Filme im Hochformat schneidet das nicht seitlich. */
+@media (max-width: 760px) and (orientation: portrait) { .eb--handy-ohne :is(.eb__foto img, .eb__film) { object-position: 35% 40%; } }
 
 /* ---------- Rohbau ---------- */
 .rb { position: relative; padding: var(--section) 0; overflow: clip; }
@@ -404,19 +412,19 @@
 .zl__ring::before, .zl__ring::after { content: ""; position: absolute; }
 .zl__ring::before { left: 50%; top: -11px; bottom: -11px; width: 2px; margin-left: -1px; background: linear-gradient(#fff 0 11px, transparent 11px calc(100% - 11px), #fff calc(100% - 11px)); }
 .zl__ring::after { top: 50%; left: -11px; right: -11px; height: 2px; margin-top: -1px; background: linear-gradient(90deg, #fff 0 11px, transparent 11px calc(100% - 11px), #fff calc(100% - 11px)); }
-.zl__marke, .zl__jetzt { padding: 6px 10px; border-radius: 999px; white-space: nowrap; background: rgba(255, 255, 255, .94); font: 500 11px/1 var(--mono); letter-spacing: .08em; text-transform: uppercase; color: var(--ink); }
+.zl__marke, .zl__jetzt { padding: 6px 11px; border-radius: 999px; white-space: nowrap; background: rgba(255, 255, 255, .94); font: 500 13px/1 var(--font); letter-spacing: 0; color: var(--ink); font-variant-numeric: tabular-nums; }
 .zl__marke { position: absolute; left: 50%; top: 100%; transform: translate(-50%, 14px); }
 .zl__jetzt { position: absolute; left: 14px; top: 14px; z-index: 1; }
 .zl__rahmen.is-offen { cursor: default; }
-.zl__bild figcaption { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 6px 18px; margin-top: 12px; font: 500 12px/1.45 var(--mono); letter-spacing: .03em; color: var(--muted); }
+.zl__bild figcaption { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 6px 18px; margin-top: 12px; font: 400 14px/1.45 var(--font); letter-spacing: 0; color: var(--muted); }
 /* Zeitleiste wie eine Masslinie: ein Strich pro Monat, rechts «heute» */
 .zl__zeit { margin-top: clamp(22px, 3vw, 36px); }
 .zl__leiste { position: relative; display: grid; grid-template-columns: repeat(var(--n), minmax(0, 1fr)); touch-action: pan-y; }
 .zl__linie { position: absolute; top: 9px; height: 2px; left: calc(50% / var(--n)); right: calc(50% / var(--n)); background: var(--line-2); pointer-events: none; }
 .zl__fuell { position: absolute; inset: 0; background: var(--brand); transform-origin: 100% 50%; transition: transform .45s cubic-bezier(.2, .7, .2, 1); }
 .zl__m { position: relative; display: flex; flex-direction: column; align-items: center; gap: 2px; min-width: 0; padding: 28px 0 6px; border: 0; background: none;
-  font: 500 12.5px/1.2 var(--mono); letter-spacing: .04em; color: var(--muted); cursor: pointer; -webkit-tap-highlight-color: transparent; }
-.zl__m small { font: inherit; font-size: 11px; color: var(--line-3, #9aa3a8); }
+  font: 500 14px/1.2 var(--font); letter-spacing: 0; font-variant-numeric: tabular-nums; color: var(--muted); cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.zl__m small { font: inherit; font-size: 12.5px; color: var(--line-3, #9aa3a8); }
 .zl__m::before { content: ""; position: absolute; top: 4px; left: 50%; width: 2px; height: 12px; margin-left: -1px; background: var(--line-2); transition: all .25s ease; }
 button.zl__m:hover { color: var(--ink); }
 button.zl__m:focus-visible { outline: 2px solid var(--brand); outline-offset: 2px; border-radius: 6px; }
@@ -432,8 +440,8 @@ button.zl__m:focus-visible { outline: 2px solid var(--brand); outline-offset: 2p
   .zl__kopf { grid-template-columns: minmax(0, 1fr); }
   .zl__rahmen { aspect-ratio: 1 / 1; }
   .zl__basis, .zl__frueher { object-position: 34% 58%; }
-  .zl__m { font-size: 11.5px; }
-  .zl__m small { font-size: 10px; }
+  .zl__m { font-size: 13px; }
+  .zl__m small { font-size: 11.5px; }
 }
 
 /* Bauablauf mit 6 oder 9 Schritten: am PC 3 pro Reihe */
@@ -516,7 +524,7 @@ button.zl__m:focus-visible { outline: 2px solid var(--brand); outline-offset: 2p
 .gr__marke.is-an b, .gr__marke.is-hover b { background: var(--brand-ink); color: #fff; }
 .gr__marke.is-an span { color: var(--brand-ink); }
 .gr__unter { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 6px 16px; margin-top: 14px; padding-top: 10px; border-top: 1px solid var(--line);
-  font: 500 11.5px/1.3 var(--mono); letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+  font: 400 14px/1.35 var(--font); letter-spacing: 0; color: var(--muted); }
 .gr__tipp { color: var(--brand-ink); }
 /* rechts: gewähltes Angebot, darunter die Knöpfe */
 .gr__seite { display: grid; gap: clamp(26px, 3vw, 40px); }
@@ -524,7 +532,7 @@ button.zl__m:focus-visible { outline: 2px solid var(--brand); outline-offset: 2p
 .gr__panel { grid-area: 1 / 1; position: relative; padding-top: 24px; border-top: 1px solid var(--ink); visibility: hidden; opacity: 0; transform: translate3d(0, 12px, 0);
   transition: opacity .25s, transform .4s var(--ease-aus), visibility 0s .25s; }
 .gr__panel.is-an { visibility: visible; opacity: 1; transform: none; transition: opacity .45s .05s, transform .7s var(--ease-aus) .05s; }
-.gr__kopf { margin: 0 0 22px; font: 500 12.5px/1 var(--mono); letter-spacing: .1em; color: var(--muted); }
+.gr__kopf { margin: 0 0 22px; font: 500 14px/1 var(--font); letter-spacing: 0; font-variant-numeric: tabular-nums; color: var(--muted); }
 .gr__kopf b { font-weight: 600; color: var(--brand-ink); }
 .gr__icon { position: absolute; top: 18px; right: 0; color: var(--brand-ink); }
 .gr__icon .i { width: 30px; height: 30px; stroke-width: 1.4; }
@@ -534,7 +542,7 @@ button.zl__m:focus-visible { outline: 2px solid var(--brand); outline-offset: 2p
 .gr__wahl { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 18px; }
 .gr__knopf { display: flex; align-items: baseline; gap: 10px; min-height: 50px; padding: 13px 0 12px; border: 0; border-top: 1px solid var(--line); background: none;
   color: var(--ink); font: 600 15.5px/1.2 var(--font); letter-spacing: -.01em; text-align: left; cursor: pointer; transition: color .25s; }
-.gr__knopf b { flex: none; font: 500 11.5px/1 var(--mono); letter-spacing: .08em; color: var(--muted); transition: color .25s; }
+.gr__knopf b { flex: none; font: 500 13px/1 var(--font); letter-spacing: 0; font-variant-numeric: tabular-nums; color: var(--muted); transition: color .25s; }
 .gr__knopf:hover, .gr__knopf.is-an, .gr__knopf.is-an b { color: var(--brand-ink); }
 .gr__knopf.is-an { box-shadow: inset 0 2px 0 var(--brand-ink); }
 .gr__knopf:focus-visible { outline: 2px solid var(--brand); outline-offset: 2px; }
@@ -548,7 +556,7 @@ button.zl__m:focus-visible { outline: 2px solid var(--brand); outline-offset: 2p
   .gr__marke b { padding: 4px 6px 3px; font-size: 12.5px; }
 }
 @media (max-width: 700px) {
-  .gr__unter { font-size: 10.5px; }
+  .gr__unter { font-size: 13px; }
   .gr__panel h3 { font-size: 30px; }
   .gr__panel p:not(.gr__kopf) { font-size: 16.5px; }
   .gr__knopf { font-size: 15px; min-height: 48px; }
