@@ -95,3 +95,5 @@ const MAIL_SET_ENVELOPE_FROM = true;
 // von RATE_LIMIT_WINDOW Sekunden (3600 = 1 Stunde).
 const RATE_LIMIT_MAX = 5;
 const RATE_LIMIT_WINDOW = 3600;
+// Höchstens so viele Anfragen von allen zusammen im gleichen Zeitfenster (gegen viele Adressen auf einmal)
+const RATE_LIMIT_ALLE = 60;

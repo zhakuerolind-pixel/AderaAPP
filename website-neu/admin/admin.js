@@ -418,7 +418,11 @@
     pw.input.focus();
   }
   function login(password) {
-    return api('auth.php?action=login', { method: 'POST', json: { password: password } }).then(function (d) { S.csrf = d.csrf; return d; });
+    /* danach den Status neu holen: PHP-Version, GD und uploadMax gibt der Server erst nach der Anmeldung heraus */
+    return api('auth.php?action=login', { method: 'POST', json: { password: password } }).then(function (d) {
+      S.csrf = d.csrf;
+      return api('auth.php?action=status').then(function (st) { S.status = st; if (st && st.csrf) S.csrf = st.csrf; return d; }, function () { return d; });
+    });
   }
   var reloginWait = null;
   function relogin() {

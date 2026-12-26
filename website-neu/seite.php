@@ -22,6 +22,9 @@
 
 declare(strict_types=1);
 
+// Keine Fehlermeldungen mit Serverpfaden an Besucher (auch wenn der Hoster display_errors eingeschaltet hat)
+@ini_set('display_errors', '0');
+
 const US_DOMAIN = ['haustechnik' => 'aderapartner.ch', 'immobilien' => 'aderaimmobilien.ch'];
 const US_SLUG = '/^[a-z0-9]+(?:-[a-z0-9]+)*$/D';
 const US_ZAHL = ['', 'einem', 'zwei', 'drei', 'vier', 'fünf', 'sechs', 'sieben', 'acht', 'neun', 'zehn', 'elf', 'zwölf'];
@@ -32,8 +35,8 @@ const US_GR_KOPF = '(max-width: 900px) 92vw, 46vw';
 const US_GR_REF = '(max-width: 900px) 100vw, 1200px';
 
 $US = [
-    'firma' => (string) ($_GET['firma'] ?? ''),
-    'slug' => strtolower(substr((string) ($_GET['seite'] ?? ''), 0, 81)),
+    'firma' => is_string($_GET['firma'] ?? null) ? $_GET['firma'] : '',
+    'slug' => is_string($_GET['seite'] ?? null) ? strtolower(substr($_GET['seite'], 0, 81)) : '',
     'sitemap' => isset($_GET['sitemap']),
     'root' => rtrim(str_replace('\\', '/', dirname((string) ($_SERVER['SCRIPT_NAME'] ?? '/seite.php'))), '/') . '/',
     'shell' => '',
@@ -924,7 +927,11 @@ $slug = $US['slug'];
 // Adresse der Website (wie webVon() in unterseiten.js)
 $E = is_array($C['einstellungen'] ?? null) ? $C['einstellungen'] : [];
 $dom = us_t($E[$key === 'haustechnik' ? 'domainHaustechnik' : 'domainImmobilien'] ?? '') ?: US_DOMAIN[$key];
-$dom = preg_replace(['~^https?://~i', '~^www\.~i', '~/.*$~'], '', $dom) ?? US_DOMAIN[$key];
+$dom = strtolower((string) preg_replace(['~^\s+|\s+$~', '~^https?://~i', '~^www\.~i', '~[/:?#].*$~', '~\.$~'], '', $dom));
+// Nur ein gültiger Domainname (aus dem Admin), sonst die feste Domain der Firma
+if (preg_match('/^(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z]{2,}$/D', $dom) !== 1) {
+    $dom = US_DOMAIN[$key];
+}
 $web = 'https://www.' . $dom . '/';
 
 // Stand: Inhalte, HTML-Datei, dieses Skript und die Darstellung der Unterseiten
@@ -949,7 +956,7 @@ if ($US['sitemap']) {
         $urls[] = [$web . $d, is_file($p) ? date('Y-m-d', (int) filemtime($p)) : ''];
     }
     $xml = '<?xml version="1.0" encoding="UTF-8"?>' . "\n"
-        . '<!-- sitemap.xml für www.' . $dom . ', erzeugt von seite.php aus den Inhalten im Admin -->' . "\n"
+        . '<!-- sitemap.xml, erzeugt von seite.php aus den Inhalten im Admin -->' . "\n"
         . '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">' . "\n";
     foreach ($urls as $u) {
         $xml .= '  <url><loc>' . us_h($u[0]) . '</loc>' . ($u[1] !== '' ? '<lastmod>' . $u[1] . '</lastmod>' : '') . '</url>' . "\n";

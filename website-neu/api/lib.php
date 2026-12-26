@@ -404,7 +404,7 @@ function login_guard_open()
             }
         }
     }
-    $handle = @fopen(DATA_DIR . '/login-' . adera_pruefwert('login', $ip) . '.txt', 'c+');
+    $handle = @fopen(DATA_DIR . '/login-' . adera_pruefwert('login', adera_ip_schluessel($ip)) . '.txt', 'c+');
     if ($handle === false) {
         return null;
     }

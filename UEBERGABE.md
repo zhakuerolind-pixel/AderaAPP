@@ -1,6 +1,6 @@
 # Übergabe Website Adera
 
-Stand: 16.12.2026. Für den Informatiker, der die zwei Websites online bringt und betreut.
+Stand: 26.12.2026. Für den Informatiker, der die zwei Websites online bringt und betreut.
 
 ## Was es ist
 
@@ -41,6 +41,7 @@ Stand: 16.12.2026. Für den Informatiker, der die zwei Websites online bringt un
 | 11 | `api/daten/` muss für PHP beschreibbar sein. Dort legt der Server beim ersten Gebrauch den Schlüssel für die Prüfwerte der IP-Adressen an (`geheim.php`, nicht im Git). Ohne den Ordner läuft alles, aber die Prüfwerte sind schwächer. | Informatiker |
 | 12 | Fotos in den Formularen (Störung, Grundstück): in Plesk die PHP-Grenzen prüfen und je eine Meldung mit 3 Fotos senden, siehe «Formulare mit Fotos». | Informatiker |
 | 13 | Unterseiten prüfen: `/lueftung/` und `/klingnau/` öffnen (200), `/services/heizung/` muss auf `/heizung-waermepumpen/` führen (301), eine unbekannte Adresse gibt 404. Siehe «Unterseiten und Suchmaschinen». | Informatiker |
+| 14 | Sicherheit auf dem Server prüfen, siehe «Sicherheit (Prüfung 26.12.2026)». | Informatiker |
 
 ## Programme
 
@@ -99,9 +100,33 @@ Seit 13.12.2026 zeigen beide Seiten nur noch eigene Fotos. KI wird nur noch gebr
 
 - Alle Formulare senden an `api/kontakt.php`. Das Feld `art` sagt, welches Formular es ist (Anfrage, Störung, Wartung, Schnupperlehre, Check, Grundstück, Interessentenliste). Betreff der E-Mail: «[Website] Störung – 8957 Spreitenbach».
 - Fotos gibt es nur bei Störung und Grundstück: höchstens 3, je höchstens 8 MB, JPG, PNG, WebP oder HEIC. Der Server prüft den Typ am Inhalt, hängt die Fotos an die E-Mail und speichert nichts.
+- Die Formulare der Website verkleinern Fotos im Browser und schicken sie ohne EXIF und GPS. Kommt trotzdem ein Foto mit Metadaten an (z.B. direkt an `api/kontakt.php` gesendet), speichert der Server JPG, PNG und WebP vor dem Versand neu, ohne Metadaten. Dafür braucht PHP die Erweiterung GD. HEIC kann GD nicht lesen, es geht so weiter, wie es gesendet wurde.
+- Pro Anschluss gehen höchstens 5 Anfragen pro Stunde durch (IPv6 pro /64-Netz), von allen zusammen höchstens 60 pro Stunde (`RATE_LIMIT_MAX`, `RATE_LIMIT_ALLE` in `api/config.php`). Danach meldet das Formular, man solle später schreiben oder anrufen. Die Zähler liegen in `api/daten/kontakt-limit/`, ohne IP-Adressen (nur Prüfwerte und Zeitpunkte). Ist der Ordner nicht beschreibbar, läuft das Formular ohne Grenze weiter, mit Eintrag im PHP-Fehlerlog.
 - PHP-Einstellungen in Plesk (PHP-Einstellungen der Domain): `upload_max_filesize` mindestens `8M`, `post_max_size` mindestens `25M`, `max_file_uploads` mindestens `3`. Ist weniger eingestellt, sagt das Formular, wie gross ein Foto sein darf.
 - Mit 3 Fotos zu je 8 MB wird die E-Mail etwa 33 MB gross. Bei hosttech fragen, wie gross eine E-Mail sein darf, die PHP verschickt. Microsoft 365 nimmt standardmässig E-Mails bis 35 MB an. Meist sind die Fotos viel kleiner, weil der Browser sie vor dem Senden verkleinert. Nimmt der Mailserver die E-Mail nicht an, meldet das Formular einen Fehler mit der Telefonnummer.
 - Lokal testen ohne Versand: Die Datei `website-neu/api/daten/mail-test.php` mit dem Inhalt `<?php return '/pfad/zu/einem/ordner';` anlegen und die Website mit `php -S 127.0.0.1:8080 -t website-neu` starten. Dann schreibt das Formular jede E-Mail als `.eml`-Datei in diesen Ordner. Das geht nur mit `php -S`, und die Datei kommt nie ins Git (`api/daten/.gitignore`).
+
+## Sicherheit (Prüfung 26.12.2026)
+
+Geprüft wurden der Admin, die Formulare, das Hochladen, die Unterseiten und die `.htaccess`, auf einem Apache mit PHP 8.3 wie bei hosttech. Kein schwerer Befund. Behoben:
+
+- Formulare: Zähler für die Grenze in `api/daten/` statt im Temp-Ordner, IPv6 pro /64, Grenze für alle zusammen, strengere Prüfung der E-Mail-Adresse (kein `"`, `<`, `>`, `,`, `;` usw. im Reply-To), Fotos mit Metadaten werden neu gespeichert.
+- Admin: Sperre nach 8 falschen Passwörtern zählt IPv6 pro /64. PHP-Version, GD und die Grenzen für Dateien zeigt der Server erst nach der Anmeldung. Einzelbilder von Bildfolgen mit EXIF werden neu gespeichert.
+- `.htaccess`: `AcceptPathInfo Off`, `seite.php`, `api/lib.php` und `api/config.php` von aussen 404 (auch mit `/…` dahinter), alle Weiterleitungen mit `https://` und fester Domain, HSTS mit 1 Tag (`max-age=86400`).
+- `seite.php` und `site.js`: Fehler werden nicht angezeigt, Parameter nur als Text, Domain aus dem Admin wird geprüft, Symbole nur aus der eigenen Liste. Impressum und Datenschutz der Domains erkennen die Firma über `data-firma` am `<body>` (das frühere Inline-Skript hat die CSP blockiert).
+
+Auf dem Server nach dem Aufschalten prüfen:
+
+1. In Plesk «Statische Dateien direkt durch nginx» aus lassen, sonst gelten die Regeln der `.htaccess` für Bilder und Dateien nicht.
+2. `REMOTE_ADDR` muss die Adresse der Besucher sein, nicht die von nginx (sonst zählen alle als ein Anschluss und die Grenzen greifen sofort). Test: Formular zweimal von zwei Geräten senden.
+3. PHP: `display_errors` aus, GD vorhanden (Admin › Einstellungen › Server zeigt beides nach der Anmeldung).
+4. `curl -sI https://www.aderapartner.ch/haustechnik.html` zeigt `Location: https://www.aderapartner.ch/`, und `Strict-Transport-Security: max-age=86400` steht im Kopf. Nach 2 bis 4 Wochen ohne Probleme auf `max-age=31536000` erhöhen. `includeSubDomains` erst, wenn alle Subdomains (auch `autodiscover`, `statistik`) HTTPS haben.
+5. `https://www.aderapartner.ch/seite.php/x` und `/api/config.php` geben 404.
+6. `api/daten/passwort.php` mit Rechten 0600, `api/daten/` nicht von aussen lesbar (403 oder 404).
+7. Für die Absender `website@aderapartner.ch` und `website@aderaimmobilien.ch` SPF und DKIM einrichten, sonst landen Anfragen im Spam.
+8. Wenn hosttech es anbietet: `ServerTokens Prod` und `TraceEnable Off`.
+9. Freiwillig, zusätzlicher Schutz: In Plesk für den Ordner `/admin/` einen Verzeichnisschutz mit zweitem Passwort setzen. Nicht für `/api/`, sonst gehen die Formulare nicht mehr.
+10. Wird die Statistik eingeschaltet, die Adresse von Matomo in die CSP aufnehmen (siehe «Statistik»).
 
 ## Unterseiten und Suchmaschinen
 

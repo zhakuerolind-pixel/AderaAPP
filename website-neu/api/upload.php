@@ -92,7 +92,11 @@ function upload_file(): void
     ok(['url' => 'uploads/' . $sub . '/' . $name, 'type' => $kind]);
 }
 
-/** Ein Einzelbild einer Bildfolge hochladen (wird nicht neu kodiert). */
+/**
+ * Ein Einzelbild einer Bildfolge hochladen. Bilder ohne Metadaten (so macht sie der Admin im Browser)
+ * werden unverändert gespeichert, damit sie nicht ein zweites Mal komprimiert werden. Hat ein Bild
+ * EXIF, XMP oder Kommentare (z. B. direkt von der Kamera), wird es mit GD neu gespeichert.
+ */
 function upload_frame(): void
 {
     $set = frame_set();
@@ -113,7 +117,18 @@ function upload_frame(): void
     if (!ensure_dir($dir)) {
         fail(500, 'Der Ordner «uploads/frames/» ist nicht beschreibbar. Bitte die Schreibrechte prüfen.');
     }
-    if (!store_uploaded($file['tmp'], $dir . '/' . sprintf('%04d', (int) $index) . '.' . FRAME_TYPES[$mime])) {
+    $ext = FRAME_TYPES[$mime];
+    $ziel = $dir . '/' . sprintf('%04d', (int) $index) . '.' . $ext;
+    if (bild_hat_metadaten($file['tmp'], $mime)) {
+        if (gd_can_process($mime) && ($ext === 'jpg' || function_exists('imagewebp'))) {
+            $orientation = $mime === 'image/jpeg' ? exif_orientation($file['tmp']) : 1;
+            if (reencode_image($file['tmp'], $mime, (int) $info[0], (int) $info[1], $orientation, $ziel, $ext) !== null) {
+                ok();
+            }
+        }
+        error_log('Admin-Upload: Einzelbild mit Metadaten konnte nicht neu gespeichert werden (GD fehlt), Original wird gespeichert.');
+    }
+    if (!store_uploaded($file['tmp'], $ziel)) {
         fail(500, 'Das Einzelbild konnte nicht gespeichert werden. Bitte die Schreibrechte des Ordners «uploads/» prüfen.');
     }
     ok();
@@ -425,6 +440,43 @@ function gd_can_process(string $mime): bool
     }
     return $mime === 'image/webp' && function_exists('imagecreatefromwebp')
         && (function_exists('imagewebp') || function_exists('imagejpeg'));
+}
+
+/** Hat ein JPEG oder WebP Metadaten (EXIF, XMP, IPTC, Kommentar)? Bilder aus dem Canvas haben keine. */
+function bild_hat_metadaten(string $path, string $mime): bool
+{
+    $d = (string) @file_get_contents($path, false, null, 0, 4 * 1048576);
+    $n = strlen($d);
+    if ($mime === 'image/jpeg') {
+        $p = 2;
+        while ($p + 4 <= $n && $d[$p] === "\xFF") {
+            $m = ord($d[$p + 1]);
+            if ($m === 0xDA || $m === 0xD9) {
+                return false;
+            }
+            if ($m === 0xFF || ($m >= 0xD0 && $m <= 0xD7) || $m === 0x01) {
+                $p++;
+                continue;
+            }
+            if (($m >= 0xE1 && $m <= 0xED) || $m === 0xEF || $m === 0xFE) {
+                return true;
+            }
+            $p += 2 + (ord($d[$p + 2]) << 8 | ord($d[$p + 3]));
+        }
+        return false;
+    }
+    if ($mime === 'image/webp') {
+        $p = 12;
+        while ($p + 8 <= $n) {
+            $art = substr($d, $p, 4);
+            if ($art === 'EXIF' || $art === 'XMP ') {
+                return true;
+            }
+            $len = (int) unpack('V', substr($d, $p + 4, 4))[1];
+            $p += 8 + $len + ($len & 1);
+        }
+    }
+    return false;
 }
 
 /** EXIF-Ausrichtung eines JPEG (1–8, 1 = normal). Ohne exif-Erweiterung immer 1. */

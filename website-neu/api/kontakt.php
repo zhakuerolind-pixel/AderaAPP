@@ -153,7 +153,9 @@ $extra = read_extra($invalid);
 if ($extra === null) {
     respond(400, 'Die Anfrage enthält ungültige Daten.', $firma['firma']);
 }
-if ($data['email'] !== '' && filter_var($data['email'], FILTER_VALIDATE_EMAIL) === false && !in_array('E-Mail', $invalid, true)) {
+// FILTER_VALIDATE_EMAIL nimmt auch "x>,y@z,<w"@example.com an (zitierter Teil): im Reply-To irreführend
+if ($data['email'] !== '' && (filter_var($data['email'], FILTER_VALIDATE_EMAIL) === false
+        || preg_match('/["<>,;\\\\\s()]/', $data['email']) === 1) && !in_array('E-Mail', $invalid, true)) {
     $invalid[] = 'E-Mail';
 }
 if (($_POST['datenschutz'] ?? '') !== 'ja') {
@@ -403,10 +405,11 @@ function encoded_words(string $text): string
 }
 
 /**
- * Einfaches Rate-Limit pro IP-Adresse über kleine Dateien im temporären Verzeichnis.
- * Gespeichert wird nicht die IP-Adresse, sondern ein Prüfwert davon (mit geheimem
- * Schlüssel, geheim.php) und die Zeitpunkte der Anfragen. Einträge, die älter als RATE_LIMIT_WINDOW sind, werden gelöscht.
- * Fehlen Schreibrechte, läuft das Formular ohne Rate-Limit weiter.
+ * Rate-Limit: höchstens RATE_LIMIT_MAX Anfragen pro IP-Adresse (IPv6 pro /64) und RATE_LIMIT_ALLE
+ * von allen zusammen innerhalb von RATE_LIMIT_WINDOW Sekunden. Die Zähler liegen in
+ * api/daten/kontakt-limit (von aussen gesperrt). Gespeichert wird nicht die IP-Adresse, sondern ein
+ * Prüfwert davon (mit geheimem Schlüssel, geheim.php) und die Zeitpunkte der Anfragen.
+ * Fehlen Schreibrechte, läuft das Formular ohne Rate-Limit weiter, mit Hinweis im Fehler-Log.
  */
 function rate_limit_reached(): bool
 {
@@ -415,15 +418,13 @@ function rate_limit_reached(): bool
         return false;
     }
 
-    $dir = rtrim(sys_get_temp_dir(), '/\\') . DIRECTORY_SEPARATOR . 'adera-kontakt';
-    if (!@is_dir($dir)) {
-        @mkdir($dir, 0700);
+    $dir = __DIR__ . DIRECTORY_SEPARATOR . 'daten' . DIRECTORY_SEPARATOR . 'kontakt-limit';
+    if (!@is_dir($dir) && !@mkdir($dir, 0700, true) && !@is_dir($dir)) {
+        error_log('Kontaktformular: Ordner api/daten/kontakt-limit fehlt und lässt sich nicht anlegen, Rate-Limit aus.');
+        return false;
     }
-    @chmod($dir, 0700);
-    clearstatcache();
-    // Nur ein eigenes, für andere Benutzer gesperrtes Verzeichnis verwenden
-    $perms = @fileperms($dir);
-    if (!@is_dir($dir) || @is_link($dir) || !@is_writable($dir) || $perms === false || ($perms & 0077) !== 0) {
+    if (@is_link($dir) || !@is_writable($dir)) {
+        error_log('Kontaktformular: api/daten/kontakt-limit ist nicht beschreibbar, Rate-Limit aus.');
         return false;
     }
 
@@ -438,13 +439,24 @@ function rate_limit_reached(): bool
         }
     }
 
-    $file = $dir . DIRECTORY_SEPARATOR . adera_pruefwert('kontakt', $ip) . '.txt';
+    $eigene = $dir . DIRECTORY_SEPARATOR . adera_pruefwert('kontakt', adera_ip_schluessel($ip)) . '.txt';
+    if (rate_zaehlen($eigene, RATE_LIMIT_MAX, $now)) {
+        return true;
+    }
+    return rate_zaehlen($dir . DIRECTORY_SEPARATOR . 'alle.txt', RATE_LIMIT_ALLE, $now);
+}
+
+/** Zeitpunkte in $file zählen; ist $max nicht erreicht, den neuen Zeitpunkt dazuschreiben. true = erreicht. */
+function rate_zaehlen(string $file, int $max, int $now): bool
+{
     $handle = @fopen($file, 'c+');
     if ($handle === false) {
+        error_log('Kontaktformular: Zähler in api/daten/kontakt-limit lässt sich nicht öffnen, Rate-Limit aus.');
         return false;
     }
     if (!@flock($handle, LOCK_EX)) {
         fclose($handle);
+        error_log('Kontaktformular: Zähler in api/daten/kontakt-limit lässt sich nicht sperren, Rate-Limit aus.');
         return false;
     }
 
@@ -454,7 +466,7 @@ function rate_limit_reached(): bool
             $times[] = (int) $line;
         }
     }
-    $reached = count($times) >= RATE_LIMIT_MAX;
+    $reached = count($times) >= $max;
     if (!$reached) {
         $times[] = $now;
         ftruncate($handle, 0);
@@ -580,11 +592,143 @@ function read_fotos(string $art, string $firmaName): array
         if ($typ === '') {
             respond(422, $nr . ' ist kein Bild im Format JPG, PNG, WebP oder HEIC.', $firmaName);
         }
+        // EXIF, GPS und Kommentare entfernen (die Formulare der Website schicken JPG ohne Metadaten,
+        // das gilt für Fotos, die direkt an den Server gehen). HEIC kann GD nicht lesen, es bleibt, wie es ist.
+        if (foto_hat_metadaten($pfad, $typ)) {
+            $sauber = foto_ohne_metadaten($pfad, $typ);
+            if ($sauber !== null) {
+                $pfad = $sauber;
+                $groesse = (int) filesize($sauber);
+            } else {
+                error_log('Kontaktformular: Foto mit Metadaten konnte nicht neu gespeichert werden (GD fehlt oder Bild zu gross).');
+            }
+        }
         $name = foto_name($original, $i + 1, FOTO_TYPEN[$typ], $vergeben);
         $vergeben[] = strtolower($name);
         $fotos[] = ['name' => $name, 'typ' => $typ, 'pfad' => $pfad, 'groesse' => $groesse];
     }
     return $fotos;
+}
+
+/**
+ * Hat das Foto Metadaten (EXIF, XMP, IPTC, Kommentare, Text in PNG)? Geht die Segmente bzw. Chunks durch.
+ * Fotos aus dem Formular der Website (Canvas) haben keine.
+ */
+function foto_hat_metadaten(string $pfad, string $typ): bool
+{
+    $d = (string) @file_get_contents($pfad, false, null, 0, 4 * 1048576);
+    $n = strlen($d);
+    if ($typ === 'image/jpeg') {
+        $p = 2;
+        while ($p + 4 <= $n && $d[$p] === "\xFF") {
+            $m = ord($d[$p + 1]);
+            if ($m === 0xDA || $m === 0xD9) {
+                return false;                      // Bilddaten beginnen: danach keine Metadaten mehr
+            }
+            if ($m === 0xFF || ($m >= 0xD0 && $m <= 0xD7) || $m === 0x01) {
+                $p++;
+                continue;
+            }
+            if (($m >= 0xE1 && $m <= 0xED) || $m === 0xEF || $m === 0xFE) {
+                return true;                       // APP1 (EXIF, XMP) bis APP13 (IPTC), APP15, Kommentar
+            }
+            $p += 2 + (ord($d[$p + 2]) << 8 | ord($d[$p + 3]));
+        }
+        return false;
+    }
+    if ($typ === 'image/png') {
+        $p = 8;
+        while ($p + 8 <= $n) {
+            $len = (int) unpack('N', substr($d, $p, 4))[1];
+            $art = substr($d, $p + 4, 4);
+            if (in_array($art, ['eXIf', 'tEXt', 'zTXt', 'iTXt'], true)) {
+                return true;
+            }
+            if ($art === 'IEND') {
+                return false;
+            }
+            $p += 12 + $len;
+        }
+        return false;
+    }
+    if ($typ === 'image/webp') {
+        $p = 12;
+        while ($p + 8 <= $n) {
+            $art = substr($d, $p, 4);
+            if ($art === 'EXIF' || $art === 'XMP ') {
+                return true;
+            }
+            $len = (int) unpack('V', substr($d, $p + 4, 4))[1];
+            $p += 8 + $len + ($len & 1);
+        }
+        return false;
+    }
+    return false;
+}
+
+/**
+ * Foto mit GD neu speichern (ohne Metadaten), JPG nach der EXIF-Ausrichtung gedreht. Format und
+ * Grösse bleiben. null ohne GD, wenn der Arbeitsspeicher nicht reicht oder das Bild nicht lesbar ist.
+ * Die neue Datei wird am Ende der Anfrage gelöscht.
+ */
+function foto_ohne_metadaten(string $pfad, string $typ): ?string
+{
+    $lesen = ['image/jpeg' => 'imagecreatefromjpeg', 'image/png' => 'imagecreatefrompng', 'image/webp' => 'imagecreatefromwebp'];
+    $schreiben = ['image/jpeg' => 'imagejpeg', 'image/png' => 'imagepng', 'image/webp' => 'imagewebp'];
+    if (!isset($lesen[$typ]) || !function_exists($lesen[$typ]) || !function_exists($schreiben[$typ])) {
+        return null;
+    }
+    $info = @getimagesize($pfad);
+    if (!is_array($info) || $info[0] < 1 || $info[1] < 1) {
+        return null;
+    }
+    // Arbeitsspeicher: gut 4 Byte pro Pixel, beim Drehen eine Kopie
+    $grenze = ini_groesse((string) ini_get('memory_limit'));
+    if ($grenze > 0 && memory_get_usage() + $info[0] * $info[1] * 10 + 8 * 1048576 > $grenze) {
+        return null;
+    }
+    $bild = @$lesen[$typ]($pfad);
+    if (!$bild) {
+        return null;
+    }
+    if ($typ === 'image/jpeg' && function_exists('exif_read_data') && function_exists('imagerotate')) {
+        try {
+            $exif = @exif_read_data($pfad);
+        } catch (Throwable $e) {
+            $exif = false;
+        }
+        $winkel = [3 => 180, 6 => 270, 8 => 90][is_array($exif) ? (int) ($exif['Orientation'] ?? 1) : 1] ?? 0;
+        if ($winkel) {
+            $gedreht = @imagerotate($bild, $winkel, 0);
+            if ($gedreht) {
+                imagedestroy($bild);
+                $bild = $gedreht;
+            }
+        }
+    }
+    $ziel = @tempnam(sys_get_temp_dir(), 'adera-foto');
+    if (!is_string($ziel) || $ziel === '') {
+        imagedestroy($bild);
+        return null;
+    }
+    if ($typ === 'image/png') {
+        imagesavealpha($bild, true);
+        $ok = @imagepng($bild, $ziel, 6);
+    } elseif ($typ === 'image/webp') {
+        $ok = @imagewebp($bild, $ziel, 85);
+    } else {
+        $ok = @imagejpeg($bild, $ziel, 88);
+    }
+    imagedestroy($bild);
+    clearstatcache();
+    if (!$ok || (int) @filesize($ziel) === 0) {
+        @unlink($ziel);
+        return null;
+    }
+    register_shutdown_function(function () use ($ziel): void {
+        @unlink($ziel);
+    });
+    return $ziel;
 }
 
 /**

@@ -35,11 +35,11 @@ if ($action === 'status') {
         'loggedIn'    => $loggedIn,
         'setupNeeded' => $setup,
         'csrf'        => $csrf,
-        // Genaue PHP-Version nur für den Admin (bzw. bei der Einrichtung), sonst nur 8.3 o. ä.
-        'php'         => ($loggedIn || $setup) ? PHP_VERSION : PHP_MAJOR_VERSION . '.' . PHP_MINOR_VERSION,
-        'gd'          => extension_loaded('gd') && function_exists('imagecreatetruecolor'),
-        'uploadMax'   => (string) ini_get('upload_max_filesize'),
-        'postMax'     => (string) ini_get('post_max_size'),
+        // Technik (PHP-Version, GD, Limits) nur für den Admin und bei der Einrichtung
+        'php'         => ($loggedIn || $setup) ? PHP_VERSION : null,
+        'gd'          => ($loggedIn || $setup) ? (extension_loaded('gd') && function_exists('imagecreatetruecolor')) : null,
+        'uploadMax'   => ($loggedIn || $setup) ? (string) ini_get('upload_max_filesize') : null,
+        'postMax'     => ($loggedIn || $setup) ? (string) ini_get('post_max_size') : null,
         'limits'      => [
             'imageMb'    => MAX_IMAGE_MB,
             'pdfMb'      => MAX_PDF_MB,

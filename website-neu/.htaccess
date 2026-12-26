@@ -16,6 +16,8 @@
 # =============================================================================
 
 Options -Indexes
+# Kein Pfad hinter einer Datei (/seite.php/x, /api/config.php/x): sonst greifen die Sperren unten nicht
+AcceptPathInfo Off
 DirectoryIndex index.html
 # Fehlerseite: auf den zwei Domains die Seite der Firma (domains/…/404.html), sonst neutral
 ErrorDocument 404 /404.html
@@ -51,10 +53,10 @@ ErrorDocument 404 /404.html
   RewriteRule (^|/)\.(?!well-known/) - [R=404,L]
   RewriteRule ^(api/daten|content/backups)(/|$) - [R=404,L]
   RewriteRule ^content/content\.json$ - [R=404,L]
-  RewriteRule ^api/(lib|config)\.php$ - [R=404,L]
+  RewriteRule ^api/(lib|config)\.php(/|$) - [R=404,L]
   # seite.php nur über die Regeln 4, 5 und 7 (sonst liesse sich die Firma über ?firma= wählen)
   RewriteCond %{ENV:REDIRECT_STATUS} ^$
-  RewriteRule ^seite\.php$ - [R=404,L]
+  RewriteRule ^seite\.php(/|$) - [R=404,L]
 
   # ---------------------------------------------------------------------------
   # 3. Inhalte für die Seiten und den Admin: content/content.js kommt aus api/inhalte.php.
@@ -92,17 +94,17 @@ ErrorDocument 404 /404.html
   RewriteCond %{QUERY_STRING} !(^|&)vorschau=1(&|$)
   RewriteCond %{HTTP_HOST} (^|\.)aderapartner\.ch\.?$ [NC]
   RewriteCond %{QUERY_STRING} (^|&)seite=([a-z0-9]+(-[a-z0-9]+)*)(&|$)
-  RewriteRule ^(index\.html|haustechnik\.html)?$ /%2/? [R=301,L]
+  RewriteRule ^(index\.html|haustechnik\.html)?$ https://www.aderapartner.ch/%2/? [R=301,L]
   RewriteCond %{QUERY_STRING} !(^|&)vorschau=1(&|$)
   RewriteCond %{HTTP_HOST} (^|\.)aderaimmobilien\.ch\.?$ [NC]
   RewriteCond %{QUERY_STRING} (^|&)seite=([a-z0-9]+(-[a-z0-9]+)*)(&|$)
-  RewriteRule ^(index\.html|immobilien\.html)?$ /%2/? [R=301,L]
+  RewriteRule ^(index\.html|immobilien\.html)?$ https://www.aderaimmobilien.ch/%2/? [R=301,L]
 
   # /index.html direkt aufgerufen -> / (eine Adresse pro Seite)
   RewriteCond %{QUERY_STRING} !(^|&)vorschau=1(&|$)
   RewriteCond %{HTTP_HOST} (^|\.)(aderapartner|aderaimmobilien)\.ch\.?$ [NC]
   RewriteCond %{THE_REQUEST} \s/index\.html[\s?]
-  RewriteRule ^index\.html$ / [R=301,L]
+  RewriteRule ^index\.html$ https://%{HTTP_HOST}/ [R=301,L]
 
   # / zeigt die Seite der Firma, index.html nur in der Vorschau im Admin.
   # seite.php nimmt haustechnik.html bzw. immobilien.html und legt den Text dazu.
@@ -129,11 +131,11 @@ ErrorDocument 404 /404.html
   RewriteCond %{QUERY_STRING} !(^|&)vorschau=1(&|$)
   RewriteCond %{HTTP_HOST} (^|\.)aderapartner\.ch\.?$ [NC]
   RewriteCond %{THE_REQUEST} \s/haustechnik\.html[\s?]
-  RewriteRule ^haustechnik\.html$ / [R=301,L]
+  RewriteRule ^haustechnik\.html$ https://www.aderapartner.ch/ [R=301,L]
   RewriteCond %{QUERY_STRING} !(^|&)vorschau=1(&|$)
   RewriteCond %{HTTP_HOST} (^|\.)aderaimmobilien\.ch\.?$ [NC]
   RewriteCond %{THE_REQUEST} \s/immobilien\.html[\s?]
-  RewriteRule ^immobilien\.html$ / [R=301,L]
+  RewriteRule ^immobilien\.html$ https://www.aderaimmobilien.ch/ [R=301,L]
 
   # ---------------------------------------------------------------------------
   # 6. Alte Adressen der früheren WordPress-Seite (aderapartner.ch bis 2026)
@@ -141,11 +143,11 @@ ErrorDocument 404 /404.html
   #    Admin ausgeschaltet, die Zeile hier anpassen, sonst endet die alte Adresse mit 404.
   # ---------------------------------------------------------------------------
   RewriteCond %{HTTP_HOST} (^|\.)aderapartner\.ch\.?$ [NC]
-  RewriteRule ^services/heizung/?$ /heizung-waermepumpen/ [R=301,L]
+  RewriteRule ^services/heizung/?$ https://www.aderapartner.ch/heizung-waermepumpen/ [R=301,L]
   RewriteCond %{HTTP_HOST} (^|\.)aderapartner\.ch\.?$ [NC]
-  RewriteRule ^services/(lueftung|sanitaer)/?$ /$1/ [R=301,L]
-  RewriteRule ^(haustechnik|unternehmen|services(/(haustechnik|heizung|lueftung|sanitaer))?)/?$ / [R=301,L]
-  RewriteRule ^kontakt/?$ /#kontakt [R=301,NE,L]
+  RewriteRule ^services/(lueftung|sanitaer)/?$ https://www.aderapartner.ch/$1/ [R=301,L]
+  RewriteRule ^(haustechnik|unternehmen|services(/(haustechnik|heizung|lueftung|sanitaer))?)/?$ https://%{HTTP_HOST}/ [R=301,L]
+  RewriteRule ^kontakt/?$ https://%{HTTP_HOST}/#kontakt [R=301,NE,L]
   # WordPress gibt es hier nicht mehr: dauerhaft weg (410)
   RewriteRule ^(wp-admin|wp-content|wp-includes|wp-json|feed|comments|category|tag|author|quote-post)(/.*)?$ - [G,L]
   RewriteRule ^(wp-login\.php|xmlrpc\.php|wp-sitemap[^/]*\.xml)$ - [G,L]
@@ -159,7 +161,7 @@ ErrorDocument 404 /404.html
   RewriteCond %{HTTP_HOST} (^|\.)(aderapartner|aderaimmobilien)\.ch\.?$ [NC]
   RewriteCond %{REQUEST_FILENAME} !-f
   RewriteCond %{REQUEST_FILENAME} !-d
-  RewriteRule ^([a-z0-9]+(-[a-z0-9]+)*)$ /$1/ [R=301,L]
+  RewriteRule ^([a-z0-9]+(-[a-z0-9]+)*)$ https://%{HTTP_HOST}/$1/ [R=301,L]
   RewriteCond %{HTTP_HOST} (^|\.)aderapartner\.ch\.?$ [NC]
   RewriteCond %{REQUEST_FILENAME} !-d
   RewriteRule ^([a-z0-9]+(-[a-z0-9]+)*)/$ seite.php?firma=haustechnik&seite=$1 [L]
@@ -255,7 +257,8 @@ FileETag None
   Header always set Content-Security-Policy "default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'self'"
   Header unset X-Powered-By
   Header always unset X-Powered-By
-  # HSTS: erst einschalten (# entfernen), wenn HTTPS auf beiden Domains einige Wochen
-  # ohne Fehler läuft. Danach verlangen Browser ein Jahr lang HTTPS.
-  # Header always set Strict-Transport-Security "max-age=31536000" "expr=%{HTTPS} == 'on'"
+  # HSTS: Browser verlangen danach HTTPS (gegen das Umleiten auf http in fremden WLANs).
+  # Zuerst nur einen Tag (86400). Läuft HTTPS auf beiden Domains einige Wochen ohne Fehler,
+  # auf ein Jahr erhöhen (31536000). includeSubDomains erst, wenn alle Subdomains HTTPS haben.
+  Header always set Strict-Transport-Security "max-age=86400" "expr=%{HTTPS} == 'on' || %{HTTP:X-Forwarded-Proto} == 'https'"
 </IfModule>

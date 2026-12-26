@@ -49,6 +49,20 @@ function adera_geheim(): string
     return $geheim = hash('sha256', __DIR__ . '|' . php_uname());
 }
 
+/**
+ * Schlüssel einer IP-Adresse für Sperren und Zähler. IPv6 zählt pro /64-Netz (ein Anschluss hat
+ * meist ein ganzes /64, sonst gäbe jede neue Adresse daraus neue Versuche). IPv4 und IPv4 in IPv6
+ * (::ffff:…) bleiben, wie sie sind.
+ */
+function adera_ip_schluessel(string $ip): string
+{
+    $bin = @inet_pton($ip);
+    if (is_string($bin) && strlen($bin) === 16 && substr($bin, 0, 12) !== str_repeat("\0", 10) . "\xff\xff") {
+        return bin2hex(substr($bin, 0, 8)) . '/64';
+    }
+    return $ip;
+}
+
 /** Prüfwert einer IP-Adresse für einen Zweck ('kontakt', 'login'), nicht zurückrechenbar ohne den Schlüssel. */
 function adera_pruefwert(string $zweck, string $ip): string
 {
