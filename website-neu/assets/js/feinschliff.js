@@ -184,7 +184,19 @@
     /* Runde 34: nur hier der eigene Zeiger, sonst der des Browsers. Im Vorher – nachher gilt der Doppelpfeil des
        Browsers (cursor: ew-resize in vergleich.css), er zeigt am deutlichsten, dass man ziehen kann. */
     var ZONE = '.sch, .pzb, .pzv, .gr, .ph__buehne, #haus3d, .band__plan, .ik__plan, [data-hw], [data-zl]';
-    function inZone(t) { return !!(t && t.nodeType === 1 && t.closest(ZONE)); }
+    /* Über dem ersten Foto des Bodenaufbaus (.sch__vor, pointer-events: none) gilt der Zeiger des Browsers:
+       Dort ist noch kein Plan, also auch kein Planfeld. Erst wenn das Foto aufgeht, kommt das Fadenkreuz. */
+    function ueberFoto(z, px, py) {
+      var vr = z.querySelector('.sch__vor-rahmen'), vo = vr && vr.parentNode;
+      if (!vr || !vo || vo.style.visibility === 'hidden' || +getComputedStyle(vr).opacity < 0.5) return false;
+      var b = vr.getBoundingClientRect();
+      return b.width > 0 && px >= b.left && px <= b.right && py >= b.top && py <= b.bottom;
+    }
+    function inZone(t, px, py) {
+      var z = t && t.nodeType === 1 && t.closest(ZONE);
+      if (!z) return false;
+      return !(px != null && z.classList.contains('sch') && ueberFoto(z, px, py));
+    }
 
     /* Planfeld wie im Rahmen des Startbereichs: 8 Spalten A–H über die Breite, 4 Zeilen unter dem Kopf */
     var rahmen = null;
@@ -297,7 +309,7 @@
     }
     D.addEventListener('pointermove', function (e) {
       if (e.pointerType && e.pointerType !== 'mouse') return;
-      if (!inZone(e.target)) { if (aktiv) stoppen(); return; }
+      if (!inZone(e.target, e.clientX, e.clientY)) { if (aktiv) stoppen(); return; }
       var neu = !aktiv;
       starten();
       x = e.clientX; y = e.clientY;
@@ -329,7 +341,7 @@
         nachScroll = 0;
         rahmen = null;
         var t = D.elementFromPoint(x, y);
-        if (!inZone(t)) { stoppen(); return; }
+        if (!inZone(t, x, y)) { stoppen(); return; }
         setzeArt(artVon(t));
         if (CAD) feldSetzen();
       });
