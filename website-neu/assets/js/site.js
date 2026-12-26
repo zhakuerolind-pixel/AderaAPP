@@ -3809,9 +3809,30 @@
     return (z.length > 1 ? '<ul class="hs__liste">' + z.map(function (s) { return '<li>' + fakten(s) + '</li>'; }).join('') + '</ul>' :
       z.length ? '<p class="lead">' + esc(z[0]) + '</p>' : '') + (h ? '<p class="hs__hinweis">' + esc(h) + '</p>' : '');
   }
+  /* Bäder und Küchen (Haustechnik, Runde 34): eine Reihe zum Wischen (Handy) oder Ziehen mit der Maus (PC), klebt nie
+     (initGallery). Fotos 3:4 ohne Rundung, darunter die Zeile, was zu sehen ist, rechts «Foto» (oder der Hinweis).
+     Pro Foto freiwillig ein Film (film, MP4, 4 bis 6 s): läuft einmal ohne Ton, sobald das Foto zur Hälfte zu sehen ist
+     (initKartenfilme); solange er läuft, steht rechts filmHinweis (leer: «Visualisierung»). */
+  function projekteHaustechnik(P, items) {
+    var sizes = '(max-width: 760px) 80vw, (max-width: 1500px) 34vw, 540px';
+    return '<section class="hs hs--wisch" id="projekte"><div class="hs__sticky">' +
+      '<div class="wrap"><div class="sec-head"><div>' + kicker(P.kicker) + '<h2>' + esc(P.titel) + '</h2></div>' +
+      '<div>' + projektText(P) + '</div></div></div>' +
+      '<div class="hs__row" tabindex="0" role="region" aria-label="' + esc(P.titel || P.kicker || 'Projektfotos') + '">' + items.map(function (x, i) {
+        var note = String(x.hinweis || '').trim() || 'Foto', film = String(x.film || '').trim();
+        var alt = x.alt && x.alt !== x.titel ? x.alt : '';
+        return '<figure class="hs__fig"' + (film ? ' data-film="' + esc(film) + '" data-text-film="' + esc(String(x.filmHinweis || '').trim() || 'Visualisierung') + '"' : '') + '>' +
+          '<button type="button" class="hs__item" data-lb="' + i + '">' + pic(x.bild, alt, sizes) + '<span class="sr">' + esc(x.titel ? x.titel + ' vergrössern' : 'Foto vergrössern') + '</span></button>' +
+          '<figcaption class="hs__unter"><span>' + esc(x.titel) + '</span><small class="hs__marke">' + esc(note) + '</small></figcaption></figure>';
+      }).join('') + '</div>' +
+      '<div class="hs__fuss"><div class="hs__bar" aria-hidden="true"><span></span></div>' +
+      '<div class="hs__nav"><button type="button" data-hs="-1" aria-label="Zurück">' + icon('left') + '</button><button type="button" data-hs="1" aria-label="Weiter">' + icon('right') + '</button></div></div>' +
+      '</div></section>';
+  }
   function projects(co) {
     var P = co.projekte || {}, items = list(P.liste).filter(function (x) { return x.bild; });
     if (!P.aktiv || !items.length) return '';
+    if (keyVon(co) === 'haustechnik') return projekteHaustechnik(P, items);
     var quer = P.format === 'quer', karte = projektKarten(P, co);
     var sizes = quer ? '(max-width: 700px) 88vw, (max-width: 1500px) 60vw, 960px' : '(max-width: 700px) 78vw, 30vw';
     return '<section class="hs' + (quer ? ' hs--quer' : '') + '" id="projekte"><div class="hs__sticky">' +
@@ -3960,15 +3981,18 @@
     var logoBilder = co.logos ? '<img src="assets/img/logo-suissetec.svg" alt="Mitglied bei suissetec" width="150" height="54"><img src="assets/img/vignette-lehrbetrieb.svg" alt="Lehrbetrieb" width="54" height="54">' : '';
     var pk = people.length ? '' : plankopf(co, logoBilder);
     var logos = logoBilder && !pk ? '<div class="logos">' + logoBilder + '</div>' : '';
-    /* freiwilliges Bild (3:2): am PC neben dem Text, am Handy darunter (site.css «Unternehmen») */
-    var bild = pk ? '' : String(T.bild || '').trim(), bh = String(T.bildHinweis || '').trim();
-    var fig = bild ? '<figure class="team__bild">' + pic(bild, String(T.bildAlt || '').trim() || altFor(co, bild), '(max-width: 860px) 92vw, (max-width: 1300px) 45vw, 600px') +
+    /* freiwilliges Bild (3:2): am PC neben dem Text, am Handy darunter (site.css «Unternehmen»).
+       Mit Plankopf (Runde 34): breit über Text und Plankopf, 21:9 (am Handy 3:2), Klassen team--pk team--bild. */
+    var bild = String(T.bild || '').trim(), bh = String(T.bildHinweis || '').trim();
+    var fig = bild ? '<figure class="team__bild">' + pic(bild, String(T.bildAlt || '').trim() || altFor(co, bild),
+      pk ? '(max-width: 860px) 92vw, (max-width: 1600px) 90vw, 1380px' : '(max-width: 860px) 92vw, (max-width: 1300px) 45vw, 600px') +
       (bh ? '<span class="hero__tag">' + esc(bh) + '</span>' : '') + '</figure>' : '';
-    return '<section class="sec sec--soft" id="unternehmen"><div class="wrap team' + (people.length ? '' : pk ? ' team--pk' : bild ? ' team--bild' : ' team--ohne') + '"><div>' + kicker(T.kicker) + '<h2>' + esc(T.titel) + '</h2>' +
+    return '<section class="sec sec--soft" id="unternehmen"><div class="wrap team' + (people.length ? '' : pk ? ' team--pk' + (bild ? ' team--bild' : '') : bild ? ' team--bild' : ' team--ohne') + '">' +
+      (pk ? fig : '') + '<div>' + kicker(T.kicker) + '<h2>' + esc(T.titel) + '</h2>' +
       (T.text ? '<p class="lead">' + esc(T.text) + '</p>' : '') + logos + '</div>' +
       (people.length ? '<div class="team__people">' + people.map(function (p) {
         return '<div class="person"><div><b>' + esc(p.name) + '</b>' + (String(p.rolle || '').trim() ? '<span>' + esc(p.rolle) + '</span>' : '') + '</div></div>';
-      }).join('') + '</div>' : '') + pk + fig +
+      }).join('') + '</div>' : '') + pk + (pk ? '' : fig) +
       '</div></section>';
   }
 
@@ -7090,7 +7114,8 @@
     if (!sec) return;
     var row = sec.querySelector('.hs__row'), bar = sec.querySelector('.hs__bar span'), dist = 0;
     var sticky = sec.querySelector('.hs__sticky'), ROOT = D.documentElement;
-    function pinned() { return W.innerWidth >= 960 && W.innerHeight >= 600 && !REDUCED; }
+    var wisch = sec.classList.contains('hs--wisch');   /* Haustechnik: Reihe zum Wischen und Ziehen, klebt nie */
+    function pinned() { return !wisch && W.innerWidth >= 960 && W.innerHeight >= 600 && !REDUCED; }
     function layout() {
       var p = pinned();
       sec.classList.toggle('is-pinned', p);
@@ -7157,7 +7182,49 @@
       return { bild: projektGross(x), titel: x.titel || '', hinweis: String(x.hinweis || '').trim(), alt: x.alt || '' };
     });
     on(row, 'click', function (e) { var b = e.target.closest('[data-lb]'); if (b) lightbox(items, +b.getAttribute('data-lb'), b); });
+    if (wisch) ziehReihe(row);
     layout();
+  }
+  /* Ziehen mit der Maus (Runde 34): die Reihe folgt der Maus, beim Loslassen rastet sie am nächsten Foto ein.
+     Ein Klick nach dem Ziehen öffnet keine Grossansicht. Finger und Stift wischen wie gewohnt (Browser). */
+  function ziehReihe(row) {
+    var id = null, x0 = 0, s0 = 0, zieh = false, sperre = false, warte = 0;
+    function einrasten() {
+      var pl = parseFloat(W.getComputedStyle(row).scrollPaddingLeft) || 0, best = row.scrollLeft, d = Infinity;
+      [].forEach.call(row.children, function (el) {
+        var z = clamp(el.offsetLeft - pl, 0, row.scrollWidth - row.clientWidth);
+        if (Math.abs(z - row.scrollLeft) < d) { d = Math.abs(z - row.scrollLeft); best = z; }
+      });
+      row.scrollTo({ left: best, behavior: REDUCED ? 'auto' : 'smooth' });
+      clearTimeout(warte);
+      warte = setTimeout(function () { row.classList.remove('is-ziehen'); }, REDUCED ? 0 : 520);
+    }
+    on(row, 'pointerdown', function (e) {
+      if (e.pointerType !== 'mouse' || e.button !== 0) return;
+      id = e.pointerId; x0 = e.clientX; s0 = row.scrollLeft; zieh = false;
+    });
+    on(row, 'pointermove', function (e) {
+      if (id !== e.pointerId) return;
+      var dx = e.clientX - x0;
+      if (!zieh && Math.abs(dx) > 6) {
+        zieh = true; clearTimeout(warte); row.classList.add('is-ziehen');
+        try { row.setPointerCapture(id); } catch (x) { /* egal */ }
+      }
+      if (zieh) row.scrollLeft = s0 - dx;
+    });
+    function los(e) {
+      if (id === null || e.pointerId !== id) return;
+      id = null;
+      if (!zieh) return;
+      zieh = false; sperre = true;
+      setTimeout(function () { sperre = false; }, 0);
+      einrasten();
+    }
+    on(row, 'pointerup', los);
+    on(row, 'pointercancel', los);
+    on(row, 'lostpointercapture', los);
+    on(row, 'click', function (e) { if (sperre) { e.preventDefault(); e.stopPropagation(); sperre = false; } }, true);
+    on(row, 'dragstart', function (e) { e.preventDefault(); });
   }
 
   /* Bauablauf in Fotos: Klick aufs Foto öffnet die Grossansicht, mit Pfeilen durch alle Schritte */
@@ -7510,17 +7577,18 @@
      Kommt die Karte gerade herein (initRein), startet der Film erst danach, damit Bild und Film gleich gross sind. */
   var kartenTakt = 0;
   function kartenFilm(fig, fertig) {
-    var img = fig.querySelector('img'), tag = fig.querySelector('.card__tag');
+    /* Projektfotos Haustechnik (.hs__fig): der Film liegt im Knopf über dem Foto, der Hinweis steht in der Zeile darunter */
+    var box = fig.querySelector('.hs__item') || fig, img = box.querySelector('img'), tag = fig.querySelector('.card__tag, .hs__marke');
     var text = tag ? tag.textContent : '', textFilm = fig.getAttribute('data-text-film') || 'Visualisierung';
     /* einmal abspielen; der Film endet auf seinem ersten Bild, danach steht wieder das Foto mit seinem Hinweis */
-    var v = filmEl('card__film', fig.getAttribute('data-film'), img ? img.currentSrc || img.getAttribute('src') : '', false, 'none');
+    var v = filmEl(box === fig ? 'card__film' : 'hs__film', fig.getAttribute('data-film'), img ? img.currentSrc || img.getAttribute('src') : '', false, 'none');
     var tot = false, warte = 0;
     function hinweis(film) { if (tag) { var t = film ? textFilm : text; tag.textContent = t; tag.hidden = !t; } }
     function weg() { if (tot) return; tot = true; clearTimeout(warte); filmWeg(v); hinweis(false); fertig(); }
     on(v, 'playing', function () { nachBild(v, function () { if (!tot && !v.paused) { v.classList.add('is-an'); hinweis(true); } }); });
     on(v, 'ended', function () { v.classList.remove('is-an'); hinweis(false); warte = setTimeout(weg, 700); });
     on(v, 'error', weg);
-    fig.insertBefore(v, tag);
+    if (tag && tag.parentNode === box) box.insertBefore(v, tag); else box.appendChild(v);
     function an() {
       clearTimeout(warte);
       if (tot) return;
@@ -7535,7 +7603,7 @@
     return { an: an, aus: function () { clearTimeout(warte); if (!tot) v.pause(); }, weg: weg };
   }
   function initKartenfilme() {
-    var figs = [].slice.call(D.querySelectorAll('.card__bild[data-film]'));
+    var figs = [].slice.call(D.querySelectorAll('.card__bild[data-film], .hs__fig[data-film]'));
     if (!figs.length || !filmeErlaubt() || !('IntersectionObserver' in W)) return;
     var io = new IntersectionObserver(function (en) {
       en.forEach(function (e) {

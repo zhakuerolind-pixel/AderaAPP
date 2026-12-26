@@ -727,3 +727,46 @@
   .ftr--ht .fh, .ftr--ht .fh--pdf { grid-template-columns: minmax(0, 1fr); }
 }
 @media (max-width: 600px), (pointer: coarse) { .fh__melden, .fh__profil { min-height: 44px; } }
+
+/* ---------- Bäder und Küchen (Runde 34): Reihe zum Wischen und Ziehen, klebt nie ----------
+   Fotos 3:4 ohne Rundung und ohne Verlauf, die Zeile steht unter dem Foto (14 px), rechts «Foto».
+   Höhe aus --hs-h: am PC gut zwei Drittel des Fensters, am Handy 80 % der Breite im Hochformat. */
+.hs--wisch { --hs-h: clamp(240px, 66svh, 760px); }
+.hs--wisch .hs__row { gap: clamp(12px, 1.4vw, 24px); padding-bottom: 2px; overscroll-behavior-x: contain; }
+.hs--wisch .hs__fig { flex: none; width: calc(var(--hs-h) * .75); margin: 0; scroll-snap-align: start; }
+.hs--wisch .hs__item { display: block; width: 100%; height: var(--hs-h); aspect-ratio: auto; border-radius: 0; background: var(--soft); scroll-snap-align: none; }
+.hs--wisch .hs__item::after { content: none; }
+.hs--wisch .hs__item img { transition: none; }
+.hs--wisch .hs__item:hover img { transform: none; }
+.hs--wisch .hs__item:focus-visible { outline: 3px solid var(--brand-ink); outline-offset: -3px; }
+.hs--wisch .hs__film { position: absolute; inset: 0; display: block; width: 100%; height: 100%; object-fit: cover; opacity: 0; transition: opacity .6s ease; pointer-events: none; }
+.hs--wisch .hs__film.is-an { opacity: 1; }
+.hs__unter { display: flex; align-items: baseline; justify-content: space-between; gap: 16px; margin-top: 12px; font: 500 14px/1.45 var(--font); color: var(--ink); }
+.hs__marke { flex: none; font: 400 13px/1.45 var(--font); color: var(--muted); }
+.hs--wisch .hs__fuss { display: flex; align-items: center; gap: clamp(16px, 2vw, 28px); margin: clamp(22px, 2.6vw, 36px) var(--rand) 0; }
+.hs--wisch .hs__bar { flex: 1; height: 1px; margin: 0; border-radius: 0; }
+.hs--wisch .hs__nav { flex: none; margin: 0; gap: 8px; }
+.hs--wisch .hs__nav button { width: 44px; height: 44px; }
+@media (hover: hover) and (pointer: fine) {
+  .hs--wisch .hs__row { cursor: grab; }
+  .hs--wisch .hs__row.is-ziehen { cursor: grabbing; scroll-snap-type: none; -webkit-user-select: none; user-select: none; }
+  .hs--wisch .hs__row.is-ziehen .hs__item { cursor: grabbing; }
+}
+@media (max-width: 760px) {
+  .hs--wisch { --hs-h: calc(80vw * 4 / 3); }
+  .hs--wisch .hs__fig { width: 80vw; }
+  .hs--wisch .hs__row { gap: 10px; }
+}
+@media (max-width: 760px) and (orientation: landscape), (max-height: 520px) {
+  .hs--wisch { --hs-h: clamp(220px, 64svh, 420px); }
+  .hs--wisch .hs__fig { width: calc(var(--hs-h) * .75); }
+}
+@media (prefers-reduced-motion: reduce) { .hs--wisch .hs__film { display: none; } }
+@media print { .hs--wisch .hs__film { display: none !important; } }
+
+/* ---------- Unternehmen mit Plankopf und Bild (Runde 34) ----------
+   Das Bild steht breit über Text und Plankopf (21:9, am Handy 3:2), ohne Rundung. Ohne Bild wie bisher. */
+.team__bild { border-radius: 0; }
+.team--pk.team--bild { align-items: start; }
+.team--pk.team--bild > .team__bild { grid-column: 1 / -1; aspect-ratio: 21 / 9; margin-bottom: clamp(8px, 2vw, 24px); }
+@media (max-width: 860px) { .team--pk.team--bild > .team__bild { aspect-ratio: 3 / 2; margin-bottom: 0; } }

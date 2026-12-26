@@ -237,7 +237,7 @@ html.fs-zeiger dialog.htd :is(input:not([type="checkbox"], [type="radio"], [type
 .hc__sys-blatt { display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); gap: 24px clamp(24px, 3vw, 44px); align-items: start; padding: clamp(18px, 2.2vw, 28px);
   border: 1px solid var(--line-2); background: #fff; background-image: linear-gradient(#f1f4f6 1px, transparent 1px), linear-gradient(90deg, #f1f4f6 1px, transparent 1px); background-size: 20px 20px; background-position: -1px -1px; }
 .hc__schema { margin: 0; }
-.hs { display: block; width: 100%; height: auto; overflow: visible; }
+svg.hs { display: block; width: 100%; height: auto; overflow: visible; }   /* nur das Schema, nicht die Galerie (section.hs) */
 .hs path, .hs rect, .hs circle { vector-effect: non-scaling-stroke; }
 .hs text { font: 500 9.5px var(--font); fill: var(--ink); }
 .hs .hs-klein { font-size: 8px; fill: var(--muted); font-family: var(--mono); letter-spacing: .04em; }

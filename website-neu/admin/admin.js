@@ -1182,9 +1182,14 @@
     return [aktiv(P), grp('Text', null, [txt(P, 'kicker', 'Kleine Zeile'), area(P, 'titel', 'Titel', { rows: 2 }), area(P, 'text', 'Text')]),
       listEd(P, 'liste', 'Fotos', {
         item: 'Foto', open: false, thumb: function (it) { return it.bild; },
-        hint: 'Nur eigene Fotos, ohne Personen und ohne Adresse. Fotos vor der Schlüsselübergabe sind in Ordnung, bei Bädern in bewohnten Wohnungen vorher das Einverständnis der Kunden einholen. Der Titel ist auch der Text für Suchmaschinen und Screenreader.',
-        make: function () { return { bild: '', titel: '' }; },
-        fields: function (it, i, re) { return [media(it, 'bild', 'Foto', 'image', { on: re }), txt(it, 'titel', 'Titel')]; }
+        hint: (k === 'haustechnik' ? 'Die Fotos stehen in einer Reihe zum Wischen (Handy) oder Ziehen mit der Maus (Computer), Hochformat 3:4. ' : '') +
+          'Nur eigene Fotos, ohne Personen und ohne Adresse. Fotos vor der Schlüsselübergabe sind in Ordnung, bei Bädern in bewohnten Wohnungen vorher das Einverständnis der Kunden einholen. Der Titel ist auch der Text für Suchmaschinen und Screenreader.',
+        make: function () { return k === 'haustechnik' ? { bild: '', titel: '', film: '', filmHinweis: '' } : { bild: '', titel: '' }; },
+        fields: function (it, i, re) {
+          return [media(it, 'bild', 'Foto', 'image', { on: re }), txt(it, 'titel', 'Titel', k === 'haustechnik' ? { hint: 'Steht unter dem Foto. Sagen, was zu sehen ist, z.B. «Waschtisch mit Lichtband».' } : {})].concat(k === 'haustechnik' ? [
+            media(it, 'film', 'Film (MP4)', 'video', { maxMb: 30, path: true, none: 'Kein Film', hint: 'Optional. Läuft einmal ohne Ton, sobald das Foto zur Hälfte zu sehen ist, danach steht wieder das Foto. MP4 (H.264), 4 bis 6 Sekunden, höchstens 1.5 MB, gleicher Ausschnitt wie das Foto (Hochformat 3:4).' }),
+            txt(it, 'filmHinweis', 'Hinweis zum Film', { ph: 'Visualisierung', hint: 'Steht unter dem Foto, solange der Film läuft. Leer: «Visualisierung». Sonst steht dort «Foto».' })] : []);
+        }
       })];
   }
   function buildObjekte(k) {
@@ -1485,7 +1490,7 @@
     var co = S.c[k], T = obj(co, 'team'), ht = k === 'haustechnik', P = ht ? obj(T, 'plankopf') : null;
     return [aktiv(T), grp('Text', null, [txt(T, 'kicker', 'Kleine Zeile'), area(T, 'titel', 'Titel', { rows: 2 }), area(T, 'text', 'Text', { rows: 5 }),
       ht ? sw(co, 'logos', 'Logos suissetec und Lehrbetrieb zeigen', { hint: 'Mit Plankopf stehen sie unten im Plankopf.' }) : null]),
-      ht ? grp('Plankopf', 'Steht neben dem Text wie der Kopf auf unseren Plänen. Nur Fakten, keine Namen von Personen. Er erscheint nur, wenn unten keine Personen eingetragen sind. Das Bild fällt dann weg.', [
+      ht ? grp('Plankopf', 'Steht neben dem Text wie der Kopf auf unseren Plänen. Nur Fakten, keine Namen von Personen. Er erscheint nur, wenn unten keine Personen eingetragen sind. Ist ein Bild gewählt, steht es breit darüber.', [
         sw(P, 'aktiv', 'Plankopf zeigen'),
         txt(P, 'inhalt', 'Planinhalt', { ph: 'z.B. Firmenporträt' }),
         txt(P, 'plannr', 'Plan-Nr.', { ph: 'z.B. U-01', spell: false }),
@@ -1494,7 +1499,8 @@
       ht ? listEd(P, 'zeilen', 'Zeilen im Plankopf', { item: 'Zeile', hint: 'Links der Titel, rechts der Wert. Zeilen ohne Titel oder ohne Wert werden nicht gezeigt.',
         title: function (it) { return [val(it.titel).trim(), val(it.wert).trim()].filter(Boolean).join(': '); }, make: function () { return { titel: '', wert: '' }; },
         fields: function (it) { return [txt(it, 'titel', 'Titel', { ph: 'z.B. Gegründet' }), txt(it, 'wert', 'Wert', { ph: 'z.B. Januar 2022' })]; } }) : null,
-      grp('Bild', 'Freiwillig. Am PC steht es neben dem Text, am Handy darunter. Querformat 3:2.' + (ht ? ' Wird nicht gezeigt, solange der Plankopf eingeschaltet ist.' : ''), [
+      grp('Bild', ht ? 'Freiwillig, nur eigene Fotos ohne Personen. Mit Plankopf steht es breit über Text und Plankopf (am PC 21:9, am Handy 3:2). Ohne Plankopf steht es am PC neben dem Text (3:2), am Handy darunter. Ohne Bild bleibt der Abschnitt wie bisher.'
+        : 'Freiwillig. Am PC steht es neben dem Text, am Handy darunter. Querformat 3:2.', [
         media(T, 'bild', 'Bild', 'image', { none: 'Kein Bild' }),
         txt(T, 'bildAlt', 'Bildbeschreibung', { ph: 'z.B. Wärmepumpen im Technikraum' }),
         txt(T, 'bildHinweis', 'Hinweis im Bild', { ph: 'z.B. Foto', hint: 'Bei Bildern, die mit KI bearbeitet wurden, «Visualisierung» eintragen.' })]),
