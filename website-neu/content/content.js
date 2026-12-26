@@ -266,23 +266,23 @@ window.ADERA_CONTENT = {
       "hinweis": "Zeichnung: Beispiel, schematisch. Leitungsführung vereinfacht.",
       "rohbau": true,
       "rohbauTag": "In der Lupe: Visualisierung",
-      "rohbauHinweis": "In der Lupe: Visualisierung auf Basis eigener Fotos. Leitungen in den Farben unserer Pläne."
+      "rohbauHinweis": "In der Lupe: Visualisierung auf Basis eigener Fotos."
     },
     "vergleich": {
       "aktiv": true,
       "freigestellt": true,
       "kicker": "Badumbau",
       "titel": "Vorher, Rohbau, nachher.",
-      "text": "Dasselbe Bad in drei Schritten. Ziehen Sie die Linien: links das alte Bad, in der Mitte der Rohbau mit den neuen Leitungen in den Farben unserer Pläne, rechts das fertige Bad.",
+      "text": "Dasselbe Bad in drei Schritten. Ziehen Sie die Linien: links das alte Bad, in der Mitte der Rohbau mit der Vorwand und den neuen Leitungen, rechts das fertige Bad.",
       "format": "16:9",
       "hinweis": "Visualisierung",
       "unterschrift": "Beispiel, keine Referenz. Bilder mit KI erstellt.",
       "knopfVergleich": "Vergleich",
       "filmKnopf": "Umbau als Film",
       "filmKnopfZu": "Zurück zum Vergleich",
-      "film": "",
-      "filmHoch": "",
-      "filmBild": "",
+      "film": "assets/vergleich/bad-umbau.mp4",
+      "filmHoch": "assets/vergleich/bad-umbau-hoch.mp4",
+      "filmBild": "assets/vergleich/bad-umbau.webp",
       "stufen": [
         {
           "name": "Vorher",
@@ -293,10 +293,10 @@ window.ADERA_CONTENT = {
         },
         {
           "name": "Rohbau",
-          "text": "Vorwand mit WC- und Lavabo-Element, neue Leitungen in den Farben unserer Pläne, Duschrinne und Abdichtung.",
+          "text": "Vorwand mit WC- und Lavabo-Element, neue Leitungen für Trinkwasser und Abwasser, Duschrinne und Abdichtung.",
           "bild": "assets/vergleich/bad-rohbau-1200.webp",
           "bildHoch": "assets/vergleich/bad-rohbau-hoch-800.webp",
-          "alt": "Dasselbe Bad im Rohbau: Vorwand aus Metallprofilen mit WC- und Lavabo-Element, Leitungen in Grün, Rot und Orange, braune Abwasserrohre, abgedichteter Boden mit Duschrinne und Anschlüsse für den Heizkörper."
+          "alt": "Dasselbe Bad im Rohbau: Vorwand aus verzinkten Metallprofilen mit WC- und Lavabo-Element, Trinkwasserleitungen und schwarze Abwasserrohre, Unterputz-Armatur der Dusche, abgedichteter Boden mit Duschrinne und Anschlüsse für den Heizkörper."
         },
         {
           "name": "Nachher",
