@@ -104,6 +104,10 @@
   }
   /* Ältere gespeicherte Inhalte: neue Felder ergänzen. Hat content.js für Immobilien Bauphasen
      und stand dort noch die gezeichnete Animation, werden die Bauphasen übernommen (gleich wie in site.js). */
+  /* Runde 36: alle Flug-Plätze beider Firmen (site.js FLUEGE), Namen für die Auswahl auf den Unterseiten */
+  var FLUEGE = ['flug', 'rundgang', 'flugPlan', 'flugHeizung', 'flugLueftung', 'flugBad', 'flugWohnung', 'flugModell', 'flugInnen'];
+  var FLUG_NAMEN = { haustechnik: { flug: 'Vom Bad in den Technikraum', flugPlan: 'Vom Plan in die Decke', flugHeizung: 'Kameraflug Heizung', flugLueftung: 'Kameraflug Lüftung', flugBad: 'Kameraflug Bad' },
+    immobilien: { flug: 'Kameraflug Würenlingen', rundgang: 'Rundgang Klingnau', flugWohnung: 'Kameraflug Wohnung', flugModell: 'Kameraflug Modell', flugInnen: 'Kameraflug Klingnau innen' } };
   function upgrade(c) {
     var def = W.ADERA_CONTENT;
     if (!c) return c;
@@ -214,10 +218,31 @@
     })();
     /* R35 Immobilien: neuer Bereich «Im Verkauf» (vermarktung), solange er noch nie gespeichert wurde */
     if (c.immobilien && c.immobilien.vermarktung === undefined && def && def.immobilien && def.immobilien.vermarktung) c.immobilien.vermarktung = clone(def.immobilien.vermarktung);
-    /* Runde 35: Kameraflüge beim Scrollen (flug bei beiden Firmen, rundgang bei Immobilien), solange sie noch nie gespeichert wurden */
+    /* Runde 35: Kameraflüge beim Scrollen (flug bei beiden Firmen, rundgang bei Immobilien), solange sie noch nie gespeichert wurden.
+       Runde 36: alle Flug-Plätze (FLUEGE, gleich wie in site.js) */
     ['haustechnik', 'immobilien'].forEach(function (key) {
-      ['flug', 'rundgang'].forEach(function (f) { if (c[key] && c[key][f] === undefined && def && def[key] && def[key][f]) c[key][f] = clone(def[key][f]); });
+      FLUEGE.forEach(function (f) { if (c[key] && c[key][f] === undefined && def && def[key] && def[key][f]) c[key][f] = clone(def[key][f]); });
     });
+    /* Runde 36 Haustechnik (gleich wie in site.js): Flug auf den Unterseiten, So arbeiten wir als Protokoll, Titel in zwei Teilen */
+    (function () {
+      var h = c.haustechnik, dh = def && def.haustechnik;
+      if (!h || !dh) return;
+      if (Array.isArray(h.seiten) && Array.isArray(dh.seiten)) h.seiten.forEach(function (s) {
+        if (!s || s.flug !== undefined) return;
+        var d = dh.seiten.filter(function (x) { return x && x.slug === s.slug; })[0];
+        if (d && d.flug !== undefined) s.flug = d.flug;
+      });
+      if (h.werte && dh.werte && h.werte.darstellung === undefined && dh.werte.darstellung) {
+        h.werte.darstellung = dh.werte.darstellung;
+        if (Array.isArray(h.werte.liste) && Array.isArray(dh.werte.liste)) h.werte.liste.forEach(function (x, i) {
+          var d = dh.werte.liste[i];
+          if (x && d && x.phase === undefined && d.phase && x.titel === d.titel) x.phase = d.phase;
+        });
+      }
+      if (h.hero && dh.hero && h.hero.titelZusatz === undefined && dh.hero.titelZusatz !== undefined && h.hero.titel === 'Heizung, Lüftung und Sanitär aus Spreitenbach.') {
+        h.hero.titel = dh.hero.titel; h.hero.titelZusatz = dh.hero.titelZusatz;
+      }
+    })();
     /* Runde 35 Immobilien: neue Felder (gleich wie immoRunde35 in site.js). Fehlende Felder kommen aus content.js,
        gespeicherte Werte bleiben. Die Fenster im Bau über die ganze Seite sind im Admin nicht änderbar und kommen darum
        immer aus content.js (Kapitel mit demselben Namen). */
@@ -626,6 +651,7 @@
       if (k === 'immobilien') def(k + '-bauschritte', g, 'Bauschritte', k, 'bauablauf', function () { return buildBauschritte(k); }, { flag: 'bauablauf' });
       if (k === 'immobilien') def(k + '-vergleich', g, 'Vorher – nachher', k, 'vorher-nachher', function () { return buildVergleich(k); }, { flag: 'vergleich' });
       def(k + '-angebot', g, 'Angebot', k, 'angebot', function () { return buildAngebot(k); });
+      if (k === 'haustechnik') def(k + '-flug-plan', g, 'Vom Plan in die Decke', k, 'vom-plan-in-die-decke', function () { return buildRundgang(k, 'flugPlan', 'Steht nach dem Angebot. Beim Scrollen läuft der Film vor und zurück, die Schritte erscheinen nacheinander. Auf der Unterseite «Planung».'); }, { flag: 'flugPlan' });   /* Runde 36 */
       if (k === 'immobilien') def(k + '-rundgang', g, 'Rundgang Klingnau', k, 'rundgang', function () { return buildRundgang(k, 'rundgang', 'Steht nach «So arbeiten wir». Beim Scrollen läuft der Film vor und zurück, die Schritte erscheinen nacheinander.'); }, { flag: 'rundgang' });   /* Runde 35 */
       def(k + '-band', g, k === 'haustechnik' ? 'Störungsdienst' : 'Hinweis-Band', k, 'band', function () { return buildBand(k); }, { flag: 'band' });
       if (k === 'immobilien') def(k + '-flug-wohnung', g, 'Kameraflug: Wohnung', k, 'flug-wohnung', function () { return buildRundgang(k, 'flugWohnung', 'Steht nach dem Band. Gang durch die Beispielwohnung. Ausgeschaltet, bis der Film da ist.'); }, { flag: 'flugWohnung' });   /* Runde 36 */
@@ -637,6 +663,10 @@
       if (k === 'haustechnik') def(k + '-wand', g, 'Hinter der Wand', k, 'wand', function () { return buildWand(k); }, { flag: 'wand' });
       if (k === 'haustechnik') def(k + '-kameraflug', g, 'Vom Bad in den Technikraum', k, 'technikraum', function () { return buildRundgang(k, 'flug', 'Steht nach «Hinter der Wand». Beim Scrollen läuft der Film vor und zurück, die Schritte erscheinen nacheinander.'); }, { flag: 'flug' });   /* Runde 35 */
       if (k === 'haustechnik') def(k + '-projekte', g, 'Projektfotos', k, 'projekte', function () { return buildProjekte(k); }, { flag: 'projekte' });
+      /* Runde 36: weitere Kameraflüge der Haustechnik (zuerst aus, bis die Filme da sind) */
+      if (k === 'haustechnik') def(k + '-flug-bad', g, 'Kameraflug Bad', k, 'kameraflug-bad', function () { return buildRundgang(k, 'flugBad', 'Steht nach «Bäder und Küchen». Auf der Unterseite «Badumbau».'); }, { flag: 'flugBad' });
+      if (k === 'haustechnik') def(k + '-flug-heizung', g, 'Kameraflug Heizung', k, 'kameraflug-heizung', function () { return buildRundgang(k, 'flugHeizung', 'Steht nach dem Heizungsersatz-Check. Auf der Unterseite «Heizung und Wärmepumpen».'); }, { flag: 'flugHeizung' });
+      if (k === 'haustechnik') def(k + '-flug-lueftung', g, 'Kameraflug Lüftung', k, 'kameraflug-lueftung', function () { return buildRundgang(k, 'flugLueftung', 'Steht, wenn «Auf der Startseite» an ist, nach «So arbeiten wir». Auf der Unterseite «Lüftung».'); }, { flag: 'flugLueftung' });
       else def(k + '-objekte', g, 'Objekte', k, 'objekte', function () { return buildObjekte(k); }, { flag: 'objekte' });
       def(k + '-werte', g, 'Werte', k, 'werte', function () { return buildWerte(k); }, { flag: 'werte' });
       def(k + '-unternehmen', g, 'Unternehmen', k, 'unternehmen', function () { return buildTeam(k); }, { flag: 'team' });
@@ -904,7 +934,10 @@
   /* ---------- Startbereich ---------- */
   function buildHero(k) {
     var co = S.c[k], x = obj(co, 'hero');
-    var kids = [txt(x, 'kicker', 'Kleine Zeile über dem Titel'), area(x, 'titel', 'Titel', { rows: 2 }), area(x, 'text', 'Text'),
+    var kids = [txt(x, 'kicker', 'Kleine Zeile über dem Titel'), area(x, 'titel', 'Titel', { rows: 2 }),
+      /* Runde 36: zweite, kleinere Zeile im Titel (nur Bodenaufbau, Haustechnik) */
+      k === 'haustechnik' ? txt(x, 'titelZusatz', 'Zweite Zeile im Titel', { ph: 'Aus Spreitenbach.', hint: 'Steht kleiner unter dem grossen Titel und gehört für Google zum Titel. Leer: keine zweite Zeile.' }) : null,
+      area(x, 'text', 'Text'),
       txt(x, 'button', 'Button', { hint: 'Führt zum Kontaktformular.' }),
       /* Runde 35: kleiner Link unter den Knöpfen zum Heizungsersatz-Check (nur Haustechnik) */
       k === 'haustechnik' ? txt(x, 'checkLink', 'Link zum Heizungsersatz-Check', { ph: 'Heizung ersetzen? Zum Check', hint: 'Steht klein unter den Knöpfen und springt zum Check. Leer: kein Link. Erscheint nur, wenn der Check eingeschaltet ist.' }) : null,
@@ -1287,7 +1320,10 @@
     var co = S.c[k], L = obj(co, 'leistungen');
     var topics = function () { return [['', '(kein Thema)']].concat(lines(co.kontakt && co.kontakt.themen).map(function (t) { return [t, t]; })); };
     return [
-      grp('Text', null, [txt(L, 'kicker', 'Kleine Zeile'), area(L, 'titel', 'Titel', { rows: 2 }), area(L, 'text', 'Text')].concat(k === 'immobilien' ? [
+      grp('Text', null, [txt(L, 'kicker', 'Kleine Zeile'), area(L, 'titel', 'Titel', { rows: 2 }), area(L, 'text', 'Text')].concat(k === 'haustechnik' ? [
+        /* Runde 36: Zeilen über die ganze Breite (site.js leistZeilen) oder die Karten von Runde 35 */
+        pick(L, 'darstellung', 'Darstellung', [['', 'Zeilen über die ganze Breite, am PC folgt das Foto der Maus'], ['karten', 'Sechs Karten mit Foto']],
+          { hint: 'Zeilen: Jede Leistung hat eine Leitung in der Farbe der eigenen Pläne. Am Handy steht das Foto in der Zeile.' })] : []).concat(k === 'immobilien' ? [
         pick(L, 'darstellung', 'Darstellung', [['', 'Liste'], ['verzeichnis', 'Verzeichnis nach Gruppen, daneben Foto oder Zeichnung'], ['karten', 'Karten nach Gruppen, mit Foto oder Zeichnung'], ['grundriss', 'Grundriss: jeder Raum ein Angebot']],
           { hint: 'Verzeichnis: grosse Titel nach «Gruppe», am PC zeigt der Titel unter der Maus sein Foto oder seine Zeichnung, am Handy eine ruhige Liste. Karten: Die Leistungen stehen nach «Gruppe», jede mit eigenem Foto oder, ohne Foto, mit einer Zeichnung, dem ersten Satz und «Mehr zu …» zur Unterseite. Am Handy wischt man durch die Karten. Der Grundriss braucht genau 6 Leistungen, sonst zeigt die Website die Liste. Die Reihenfolge gilt von links oben nach rechts unten.' })] : [])),
       listEd(L, 'liste', 'Leistungen', {
@@ -1492,6 +1528,8 @@
     var R = obj(S.c[k], feld);
     arr(R, 'schritte');
     return [aktiv(R, 'Ohne Film erscheint der Abschnitt nicht. Ausgeschaltet bleibt alles gespeichert.'),
+      /* Runde 36: nur auf einer Unterseite zeigen (dort im Feld «Kameraflug» wählen) */
+      sw(R, 'aufStart', 'Auf der Startseite zeigen', { def: true, hint: 'Aus: Der Flug erscheint nur auf der Unterseite, die ihn unter «Kameraflug» gewählt hat. Auf der Startseite höchstens vier Flüge.' }),
       grp('Text', info, [
         txt(R, 'kicker', 'Kleine Zeile'), area(R, 'titel', 'Titel', { rows: 2 }), area(R, 'text', 'Text'),
         txt(R, 'alt', 'Beschreibung des Films', { hint: 'Was im Film zu sehen ist. Für Suchmaschinen und Screenreader.' }),
@@ -1504,7 +1542,7 @@
           txt(it, 'bei', 'Bei (Prozent des Films)', { ph: 'z.B. 40', hint: 'Leer: gleichmässig verteilt.' })]; }
       }),
       grp('Film und Bilder', 'MP4 (H.264) ohne Ton. Das erste Bild steht, bis der Film geladen ist, das letzte bei «Bewegung reduzieren» und «Datensparen». Damit das Spulen ruckelfrei geht, braucht der Film kurze Abstände der Schlüsselbilder: neue Filme am besten über «An Claude» einbauen lassen.', [
-        pick(R, 'format', 'Format', [['quer', 'Quer (16:9), über den ganzen Bildschirm'], ['hoch', 'Hoch (9:16), am PC im Rahmen neben den Schritten']], { redo: true }),
+        pick(R, 'format', 'Format', [['quer', 'Quer (16:9), über den ganzen Bildschirm; am Handy der Film fürs Handy (9:16) über den ganzen Bildschirm'], ['hoch', 'Hoch (9:16), am PC im Rahmen neben den Schritten']], { redo: true }),
         media(R, 'film', 'Film (Computer)', 'video', { maxMb: 30, path: true, none: 'Kein Film, der Abschnitt erscheint nicht' }),
         media(R, 'filmHandy', 'Film (Handy)', 'video', { maxMb: 30, path: true, none: 'Kein eigener Film fürs Handy, dort läuft der Film für den Computer',
           hint: R.format === 'hoch' ? 'Hochformat 9:16, über den ganzen Bildschirm.' : 'Hochformat 9:16 über den ganzen Bildschirm, oder mit «Am Handy im Rahmen 4:5» ein Ausschnitt 4:5.' }),
@@ -1741,12 +1779,18 @@
   }
   function buildWerte(k) {
     var V = obj(S.c[k], 'werte');
-    return [aktiv(V), grp(null, null, [txt(V, 'kicker', 'Kleine Zeile', { ph: 'z.B. Arbeitsweise' }), area(V, 'titel', 'Titel', { rows: 2 })]),
+    var htW = k === 'haustechnik';
+    return [aktiv(V), grp(null, null, [txt(V, 'kicker', 'Kleine Zeile', { ph: 'z.B. Arbeitsweise' }), area(V, 'titel', 'Titel', { rows: 2 })].concat(htW ? [
+        /* Runde 36: Protokoll (site.js values, seite-haustechnik.css) */
+        pick(V, 'darstellung', 'Darstellung', [['protokoll', 'Protokoll: jeder Punkt eine Zeile mit Häkchen, ohne Fotos'], ['', 'Drei Punkte mit Foto']],
+          { redo: true, hint: 'Protokoll: Die Häkchen setzen sich beim Scrollen. Die Phase steht rechts in der Zeile (z.B. Offerte, Übergabe, Betrieb).' })] : [])),
       listEd(V, 'liste', 'Werte', { item: 'Wert', thumb: function (it) { return it.bild; },
         hint: 'Am besten genau drei. Zu jedem Punkt ein eigenes Foto, ohne Personen, fremde Logos und Autokennzeichen. Ohne Foto steht nur der Text.',
         make: function () { return { titel: '', text: '', bild: '', alt: '' }; },
         fields: function (it, i, re) {
-          return [txt(it, 'titel', 'Titel'), area(it, 'text', 'Text'), media(it, 'bild', 'Foto', 'image', { on: re }),
+          return [txt(it, 'titel', 'Titel'), area(it, 'text', 'Text'),
+            htW ? txt(it, 'phase', 'Phase (Protokoll)', { ph: 'z.B. Übergabe', hint: 'Ein Wort, steht im Protokoll rechts in der Zeile.' }) : null,
+            media(it, 'bild', 'Foto', 'image', { on: re }),
             txt(it, 'bildtext', 'Zeile im Foto', { ph: 'z.B. Heizungsraum', hint: 'Kurz, steht klein unten im Foto. Leer lassen, wenn keine Zeile gewünscht ist.' }),
             txt(it, 'alt', 'Bildbeschreibung', { ph: 'z.B. Heizungsraum mit Speicher und Manometern', hint: 'Für Suchmaschinen und Screenreader. Was ist auf dem Foto zu sehen?' }),
             txt(it, 'fokus', 'Bildausschnitt', { ph: 'z.B. 50% 40%', spell: false, hint: 'Welcher Teil des Fotos sichtbar bleibt: zuerst waagrecht (0% links, 100% rechts), dann senkrecht (0% oben, 100% unten). Leer = Mitte.' })];
@@ -1967,6 +2011,12 @@
               pick(kn, 'thema', 'Thema im Formular', themen(), { on: knAn, hint: 'Leer: das Thema der Karte im Angebot. Die Themen stehen unter «Kontakt».' })]),
             r35.ohneProjekt(grp('Vorher – nachher', 'Zeigt den Vergleich aus dem Bereich «Vorher – nachher» dieser Firma auch auf dieser Seite, z.B. bei Badumbau oder Umbau und Sanierung. Er erscheint nur, wenn er dort eingeschaltet ist und Bilder hat. Hat ein Schritt im Ablauf eine Stufe, steht der Vergleich neben dem Ablauf und wechselt am PC beim Scrollen mit. Sonst steht er oben statt des grossen Fotos.', [
               sw(it, 'vergleich', 'Vorher – nachher auf dieser Seite zeigen')])),
+            /* Runde 36: Kameraflug der Firma auf dieser Unterseite (site.js rundgang(), unterseiten.js) */
+            grp('Kameraflug', 'Zeigt einen Kameraflug dieser Firma als eigenen Abschnitt nach dem ersten Abschnitt. Er erscheint nur, wenn er in seinem Bereich eingeschaltet ist und einen Film hat, auch wenn er dort «Auf der Startseite» aus hat.', [
+              pick(it, 'flug', 'Kameraflug', [['', '(keiner)']].concat(FLUEGE.filter(function (f) { var R = S.c[k] && S.c[k][f]; return R && typeof R === 'object'; }).map(function (f) {
+                var R = S.c[k][f], n = (FLUG_NAMEN[k] && FLUG_NAMEN[k][f]) || val(R.kicker).trim() || f;
+                return [f, n + (R.aktiv ? '' : ' (noch aus)')];
+              })))]),
             r35.oben,
             usListe(it, 'fakten', 'Eckdaten', {
               item: 'Angabe', open: true, hint: 'Kurze Angaben oben auf der Seite, z.B. «Gebiet: Limmattal und Kanton Aargau». Nur, was sicher stimmt.',

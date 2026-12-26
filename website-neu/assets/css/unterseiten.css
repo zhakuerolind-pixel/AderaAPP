@@ -705,3 +705,36 @@ a.pj-ul__a:hover > .i:last-child { transform: translateX(4px); }
   .pj-tab__rahmen { display: block !important; }
   .pj-karten, .pj-filter { display: none !important; }
 }
+
+/* ==========================================================================
+   Runde 36: Unterseiten Haustechnik (nur [data-page="haustechnik"])
+   Titel breit wie eine Planbeschriftung, das Kopffoto zeichnet sich wie ein Plan (zuerst die Linie, dann füllt sich das
+   Bild), «Weitere Leistungen» ohne Kartenkasten: Foto mit Rahmen, darunter Titel und Linie. Der Kameraflug
+   (seiten[i].flug) steht als eigener Abschnitt nach dem ersten Abschnitt (unterseiten.js, rundgang.css).
+   ========================================================================== */
+[data-page="haustechnik"] .us-kopf h1 { max-width: 11ch; font-size: clamp(44px, 6.4vw, 108px); font-stretch: 120%; font-weight: 780; line-height: .92; letter-spacing: -.045em; }
+@media (max-width: 699px) {
+  [data-page="haustechnik"] .us-kopf h1 { max-width: none; font-size: clamp(34px, 10.4vw, 52px); font-stretch: 116%; }
+}
+[data-page="haustechnik"] .us-kopf__unter { font-stretch: 106%; }
+[data-page="haustechnik"] .us-kopf__bild { border-radius: 3px; box-shadow: 0 0 0 1px var(--line-2); }
+[data-page="haustechnik"] .us-kopf__foto::before { content: ""; position: absolute; z-index: 2; left: 0; right: 0; top: -10px; height: 3px; background: var(--brand-ink);
+  transform-origin: 0 50%; }
+@media (prefers-reduced-motion: no-preference) {
+  [data-page="haustechnik"] .us-kopf__foto::before { animation: usLinie .8s var(--ease-aus) .1s both; }
+  [data-page="haustechnik"] .us-kopf__bild { animation: usFuellen 1s var(--ease-aus) .55s both; }
+}
+@keyframes usLinie { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+@keyframes usFuellen { from { clip-path: inset(0 0 100% 0); } to { clip-path: inset(0 0 0 0); } }
+[data-page="haustechnik"] .us-fakten { border-top-width: 2px; }
+[data-page="haustechnik"] .us-fakten__z dd { font-stretch: 110%; }
+/* Weitere Leistungen: Foto mit feinem Rahmen, Titel breit, Linie in der Firmenfarbe beim Darüberfahren */
+[data-page="haustechnik"] .us-karte { background: transparent; border: 0; border-radius: 0; box-shadow: none; transform: none; }
+[data-page="haustechnik"] .us-karte:hover { box-shadow: none; transform: none; }
+[data-page="haustechnik"] .us-karte__bild { border-radius: 3px; box-shadow: 0 0 0 1px var(--line-2); }
+[data-page="haustechnik"] .us-karte__titel { position: relative; margin: 18px 0 8px; padding-top: 16px; font-size: clamp(22px, 1.9vw, 30px); font-stretch: 115%; font-weight: 720; letter-spacing: -.03em; }
+[data-page="haustechnik"] .us-karte__titel::before { content: ""; position: absolute; left: 0; top: 0; width: 44px; height: 3px; background: var(--brand-ink); transition: width .5s var(--ease-aus); }
+[data-page="haustechnik"] .us-karte:hover .us-karte__titel::before, [data-page="haustechnik"] .us-karte:focus-within .us-karte__titel::before { width: 100%; }
+[data-page="haustechnik"] .us-karte__text { margin-left: 0; margin-right: 0; }
+[data-page="haustechnik"] .us-karte__mehr { margin-left: 0; margin-right: 0; }
+[data-page="haustechnik"] .us-karte__link::after { border-radius: 0; }

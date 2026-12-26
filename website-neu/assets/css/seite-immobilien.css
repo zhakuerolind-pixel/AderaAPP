@@ -1369,6 +1369,14 @@ body.im-ton-selbst #inhalt > [data-ton] { background-color: var(--ton-bg); }
 }
 
 /* ---------- Unterseiten (Runde 36): Kopf im Ton «Putz» wie die Startseite, Titel leicht statt fett ---------- */
-[data-page="immobilien"] .us-kopf { background: #edece8; }
+[data-page="immobilien"] .us-kopf { background: var(--bg, #edece8); }
 [data-page="immobilien"] .us-kopf h1 { font-size: clamp(42px, 5.6vw, 96px); font-weight: 330; line-height: .97; letter-spacing: -.05em; }
 [data-page="immobilien"] .us-kopf__unter { font-weight: 450; }
+
+/* Runde 36 mit den Tönen von G: Helle Flächen in dunklen Abschnitten bekommen ton-hell (feinschliff.js). Der helle Knopf
+   im Abend gehört aber zum Ton und bleibt hell mit dunkler Schrift (sonst wird er zum dunklen Knopf auf dunklem Grund). */
+[data-page="immobilien"] [data-ton-dunkel] .btn.ton-hell { --knopf: var(--ton-knopf); --knopf-fg: var(--ton-knopf-fg); }
+/* Kontakt im Ton: Reiter und Blatt in der Fläche des Tons (--soft) statt Weiss, die Felder bleiben hell */
+[data-page="immobilien"] [data-ton] .ik__weg:hover { background: color-mix(in srgb, var(--soft) 60%, transparent); }
+[data-page="immobilien"] [data-ton] .ik__weg[aria-selected="true"] { background: var(--soft); }
+[data-page="immobilien"] [data-ton] .ik__blatt { background: var(--soft); box-shadow: none; }

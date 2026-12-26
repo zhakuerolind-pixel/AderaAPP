@@ -1164,6 +1164,12 @@
       : vgNeben ? [ablauf(T, s, vgNeben), ueberblick(T, s), beispielwohnung(T, s), vormerken(T, s), galerie(T, s)]
       : [ueberblick(T, s), beispielwohnung(T, s), ablauf(T, s), vormerken(T, s), galerie(T, s)])
       .concat([fragen(T, s), verwandt(T, s, basis)])).filter(Boolean);
+    /* Runde 36: Kameraflug der Firma (seiten[i].flug = Schlüssel eines Flug-Blocks derselben Firma, z.B. «flugHeizung»), als
+       eigener Abschnitt nach dem ersten. Er erscheint auch, wenn er auf der Firmenseite aus ist (aufStart: false), aber nur,
+       wenn er eingeschaltet ist und einen Film hat (rundgang() in site.js). */
+    var flugKey = t(s.flug), flugHtml = '';
+    if (flugKey && T.rundgang && (T.FLUEGE || []).indexOf(flugKey) > -1 && co[flugKey] && typeof co[flugKey] === 'object') flugHtml = T.rundgang(co, co[flugKey], 'kameraflug', { unterseite: true });
+    if (flugHtml) teile.splice(Math.min(1, teile.length), 0, flugHtml);
     /* Weiss und Hellgrau abwechselnd, der Abschnitt vor dem Kontakt (hellgrau) ist weiss */
     teile = teile.map(function (h, i) { return (teile.length - 1 - i) % 2 ? h.replace('class="sec ', 'class="sec sec--soft ') : h; });
     /* R35: Projekt im Verkauf mit Namen und Gemeinde am <main> (für die Vorwahl im Kontakt), danach der Vorbehalt */
@@ -1171,6 +1177,7 @@
     var html = T.header(T.key, co, basis) +
       '<main id="inhalt" class="us us--' + typ + ' us--' + T.key + (dossierAn ? ' us--dossier' : '') + '"' + mainPj + '>' + aus + kopf + teile.join('') + nach + T.contact(T.key, co) + '</main>' +
       T.footer(T.key, co, basis);
+    if (T.toene) html = T.toene(html);   /* Runde 36 */
     return {
       html: html,
       danach: function () {
