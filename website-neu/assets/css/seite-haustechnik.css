@@ -208,6 +208,9 @@
 #zahlen { padding: var(--section) 0; background: var(--soft); }
 #zahlen + .sec { padding-top: var(--section); }
 #zahlen + .rb.is-pinned { padding-top: 0; }   /* klebender Rohbau direkt nach den Zahlen: der Abstand steckt in der Bühne */
+/* nach dem klebenden Rohbau (unten ohne Abstand) bringt der nächste weisse Abschnitt seinen Abstand selber mit,
+   sonst steht sein Titel direkt unter der Linie (site.css: zwei weisse Abschnitte, ein Abstand) */
+.rb.is-pinned + .sec:not(.sec--soft):not([style*="margin-top"]) { padding-top: var(--section); }
 
 /* ---------- Zahlen (Runde 34): ruhig ----------
    Keine grossen Zahlen und kein Hochzählen (initZahlen lässt die Haustechnik aus): vier Werte in einer Reihe, so gross wie
