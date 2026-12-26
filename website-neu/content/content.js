@@ -493,7 +493,8 @@ window.ADERA_CONTENT = {
       "aktiv": true,
       "kicker": "Projekte",
       "titel": "Bäder und Küchen.",
-      "text": "Alle Fotos stammen aus unseren eigenen Projekten.",
+      "text": "Fotos aus unseren eigenen Projekten. Die zwei Filme sind Visualisierungen auf Basis dieser Fotos.",
+      "menu": "Ausführung",
       "liste": [
         { "bild": "assets/img/waschtisch-blau-led-v2-900.jpg", "titel": "Waschtisch mit Lichtband", "film": "assets/clips/bad-waschtisch-blau-licht.mp4", "filmHinweis": "Visualisierung auf Basis eigener Fotos", "filmBild": "assets/clips/bad-waschtisch-blau-licht-start.webp" },
         { "bild": "assets/img/dusche-armatur-bronze-v2-900.jpg", "titel": "Duscharmatur in Bronze" },

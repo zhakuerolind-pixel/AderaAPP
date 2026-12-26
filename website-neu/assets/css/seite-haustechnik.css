@@ -794,6 +794,9 @@
 .hs__unter { flex-wrap: wrap; row-gap: 2px; }
 .hs__unter > span { flex: 1 1 14em; min-width: 0; }
 .hs__fig[data-film] .hs__unter { min-height: 2.9em; }
+/* Runde 35: Angaben zur Referenz (nur wenn ausgefüllt) auf eigener Zeile, in Mono wie im Plankopf */
+.hs__ref { flex: 1 0 100%; order: 3; font: 500 12px/1.5 var(--mono); letter-spacing: .04em; color: var(--muted); }
+.hs__ref i { font-style: normal; }
 .hs--wisch .hs__fuss { display: flex; align-items: center; gap: clamp(16px, 2vw, 28px); margin: clamp(22px, 2.6vw, 36px) var(--rand) 0; }
 .hs--wisch .hs__bar { flex: 1; height: 1px; margin: 0; border-radius: 0; }
 .hs--wisch .hs__nav { flex: none; margin: 0; gap: 8px; }

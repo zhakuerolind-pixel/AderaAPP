@@ -1246,7 +1246,8 @@
   }
   function buildProjekte(k) {
     var P = obj(S.c[k], 'projekte');
-    return [aktiv(P), grp('Text', null, [txt(P, 'kicker', 'Kleine Zeile'), area(P, 'titel', 'Titel', { rows: 2 }), area(P, 'text', 'Text')]),
+    return [aktiv(P), grp('Text', null, [txt(P, 'kicker', 'Kleine Zeile'), area(P, 'titel', 'Titel', { rows: 2 }), area(P, 'text', 'Text'),
+        k === 'haustechnik' ? txt(P, 'menu', 'Name im Menü', { ph: 'Ausführung', hint: 'Steht im Menü oben. Leer: «Ausführung». Am Computer muss das Menü in eine Zeile passen, darum kurz.' }) : null]),
       listEd(P, 'liste', 'Fotos', {
         item: 'Foto', open: false, thumb: function (it) { return it.bild; },
         hint: (k === 'haustechnik' ? 'Die Fotos stehen in einer Reihe zum Wischen (Handy) oder Ziehen mit der Maus (Computer), Hochformat 3:4. ' : '') +
@@ -1256,7 +1257,13 @@
           return [media(it, 'bild', 'Foto', 'image', { on: re }), txt(it, 'titel', 'Titel', k === 'haustechnik' ? { hint: 'Steht unter dem Foto. Sagen, was zu sehen ist, z.B. «Waschtisch mit Lichtband».' } : {})].concat(k === 'haustechnik' ? [
             media(it, 'film', 'Film (MP4)', 'video', { maxMb: 30, path: true, none: 'Kein Film', hint: 'Optional. Läuft einmal ohne Ton, sobald das Foto zur Hälfte zu sehen ist, danach steht wieder das Foto. MP4 (H.264), 4 bis 6 Sekunden, höchstens 1.5 MB, gleicher Ausschnitt wie das Foto (Hochformat 3:4).' }),
             txt(it, 'filmHinweis', 'Hinweis zum Film', { ph: 'Visualisierung', hint: 'Steht unter dem Foto, solange der Film läuft. Leer: «Visualisierung». Sonst steht dort «Foto».' }),
-            media(it, 'filmBild', 'Startbild des Films', 'image', { path: true, none: 'Kein Startbild, bis zum Film steht das Foto', hint: 'Optional, nur mit Film. Das erste Bild des Films (z.B. Licht aus). Es steht schon da, wenn man zum Abschnitt kommt, und trägt den Hinweis zum Film. So springt das Bild nicht, wenn der Film beginnt.' })] : []);
+            media(it, 'filmBild', 'Startbild des Films', 'image', { path: true, none: 'Kein Startbild, bis zum Film steht das Foto', hint: 'Optional, nur mit Film. Das erste Bild des Films (z.B. Licht aus). Es steht schon da, wenn man zum Abschnitt kommt, und trägt den Hinweis zum Film. So springt das Bild nicht, wenn der Film beginnt.' }),
+            /* Runde 35: Angaben für echte Referenzen, erscheinen nur, wenn sie ausgefüllt sind */
+            grp('Angaben zur Referenz', 'Optional. Stehen klein unter dem Titel, nur was ausgefüllt ist. Nur eintragen, was stimmt und was die Kunden erlauben, keine Adresse und keine Namen.', [
+              h('div', { class: 'row2 row2--even' }, [txt(it, 'ort', 'Ort', { ph: 'z.B. Spreitenbach' }), txt(it, 'jahr', 'Jahr', { ph: 'z.B. 2025' })]),
+              txt(it, 'art', 'Art', { ph: 'z.B. Badumbau im Mehrfamilienhaus', list: ['Neubau', 'Umbau', 'Badumbau', 'Sanierung', 'Reparatur'] }),
+              txt(it, 'umfang', 'Umfang', { ph: 'z.B. 2 Bäder, 1 Küche' }),
+              txt(it, 'gewerke', 'Gewerke', { ph: 'z.B. Sanitär, Lüftung' })])] : []);
         }
       })];
   }

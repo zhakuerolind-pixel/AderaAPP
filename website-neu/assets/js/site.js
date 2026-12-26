@@ -4075,7 +4075,13 @@
      (initGallery). Fotos 3:4 ohne Rundung, darunter die Zeile, was zu sehen ist, rechts «Foto» (oder der Hinweis).
      Pro Foto freiwillig ein Film (film, MP4, 4 bis 6 s): läuft einmal ohne Ton, sobald das Foto zur Hälfte zu sehen ist
      (initKartenfilme); solange er läuft, steht rechts filmHinweis (leer: «Visualisierung»). Mit filmBild (erstes Bild
-     des Films, z.B. Licht aus) steht dieses Bild schon da, wenn man zum Abschnitt kommt, damit der Film nicht springt. */
+     des Films, z.B. Licht aus) steht dieses Bild schon da, wenn man zum Abschnitt kommt, damit der Film nicht springt.
+     Runde 35: Angaben für echte Referenzen (ort, art, umfang, gewerke, jahr) stehen unter dem Titel, nur wenn ausgefüllt. */
+  var HS_REF = [['ort', 'Ort'], ['art', 'Art'], ['umfang', 'Umfang'], ['gewerke', 'Gewerke'], ['jahr', 'Jahr']];
+  function projektRef(x) {
+    var r = HS_REF.map(function (f) { var v = String(x[f[0]] || '').trim(); return v ? '<span><span class="sr">' + f[1] + ': </span>' + esc(v) + '</span>' : ''; }).filter(Boolean);
+    return r.length ? '<span class="hs__ref">' + r.join('<i aria-hidden="true"> · </i>') + '</span>' : '';
+  }
   function projekteHaustechnik(P, items) {
     var sizes = '(max-width: 760px) 80vw, (max-width: 1500px) 34vw, 540px';
     return '<section class="hs hs--wisch" id="projekte"><div class="hs__sticky">' +
@@ -4088,7 +4094,7 @@
         return '<figure class="hs__fig"' + (film ? ' data-film="' + esc(film) + '" data-text-film="' + esc(String(x.filmHinweis || '').trim() || 'Visualisierung') + '"' +
           (fb ? ' data-film-bild="' + esc(fb) + '"' : '') : '') + '>' +
           '<button type="button" class="hs__item" data-lb="' + i + '">' + pic(x.bild, alt, sizes) + '<span class="sr">' + esc(x.titel ? x.titel + ' vergrössern' : 'Foto vergrössern') + '</span></button>' +
-          '<figcaption class="hs__unter"><span>' + esc(x.titel) + '</span><small class="hs__marke">' + esc(note) + '</small></figcaption></figure>';
+          '<figcaption class="hs__unter"><span>' + esc(x.titel) + '</span><small class="hs__marke">' + esc(note) + '</small>' + projektRef(x) + '</figcaption></figure>';
       }).join('') + '</div>' +
       '<div class="hs__fuss"><div class="hs__bar" aria-hidden="true"><span></span></div>' +
       '<div class="hs__nav"><button type="button" data-hs="-1" aria-label="Zurück">' + icon('left') + '</button><button type="button" data-hs="1" aria-label="Weiter">' + icon('right') + '</button></div></div>' +
