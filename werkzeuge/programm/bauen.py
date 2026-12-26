@@ -129,6 +129,10 @@ def main():
     for p in [q for q in noetig if re.match(r'^assets/schichten/.+-\d{3,4}\.jpg$', q)]:
         b0 = re.sub(r'-\d{3,4}\.jpg$', '', os.path.basename(p)); d0 = os.path.dirname(p)
         noetig |= {d0 + '/' + f for f in os.listdir(os.path.join(repo, d0)) if re.match(re.escape(b0) + r'-\d{3,4}\.jpg$', f)}
+    # Vorher – nachher: im Inhalt steht eine Grösse, site.js setzt die anderen dazu (vgQuelle), also alle mitnehmen
+    for p in [q for q in noetig if re.match(r'^assets/vergleich/.+-\d{3,4}\.webp$', q)]:
+        b0 = re.sub(r'-\d{3,4}\.webp$', '', os.path.basename(p)); d0 = os.path.dirname(p)
+        noetig |= {d0 + '/' + f for f in os.listdir(os.path.join(repo, d0)) if re.match(re.escape(b0) + r'-\d{3,4}\.webp$', f)}
     # Filme: im Programm nur die PC-Bilder (d/). Ohne «m» in film.json nimmt site.js auch am Handy d/. Grenze 512 Dateien.
     filme = sorted({m.group(1) for q in noetig for m in [re.match(r'^(assets/filme/[^/]+)/film\.json$', q)] if m})
     for f in filme:

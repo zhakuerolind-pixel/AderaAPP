@@ -73,6 +73,10 @@
     /* Zeitlinse (neu, Immobilien) und Hinter der Wand (neu, Haustechnik): ebenso */
     if (c.immobilien && c.immobilien.zeitlinse === undefined && def && def.immobilien && def.immobilien.zeitlinse) c.immobilien.zeitlinse = JSON.parse(JSON.stringify(def.immobilien.zeitlinse));
     if (c.haustechnik && c.haustechnik.wand === undefined && def && def.haustechnik && def.haustechnik.wand) c.haustechnik.wand = JSON.parse(JSON.stringify(def.haustechnik.wand));
+    /* Vorher – nachher (Runde 34, beide Firmen): ebenso */
+    ['haustechnik', 'immobilien'].forEach(function (key) {
+      if (c[key] && c[key].vergleich === undefined && def && def[key] && def[key].vergleich) c[key].vergleich = JSON.parse(JSON.stringify(def[key].vergleich));
+    });
     /* Referenzen Immobilien (neu): aus content.js übernehmen, solange der Bereich noch nie gespeichert wurde */
     if (c.immobilien && c.immobilien.projekte === undefined && def && def.immobilien && def.immobilien.projekte) c.immobilien.projekte = JSON.parse(JSON.stringify(def.immobilien.projekte));
     /* Bauablauf in Fotos Immobilien (neu): ebenso */
@@ -1487,6 +1491,75 @@
         '<div class="zl__fuss"><p class="zl__text" aria-live="polite"><b>' + esc(L[st].monat || '') + '</b> <span>' + esc(L[st].text || '') + '</span></p>' +
           '<button type="button" class="btn btn--ghost btn--sm zl__knopf" aria-pressed="false" data-auf="' + esc(Z.knopf || 'Ganzes Bild') + '" data-zu="' + esc(Z.knopfZu || 'Zurück zur Linse') + '">' + esc(Z.knopf || 'Ganzes Bild') + '</button></div>' +
       '</div>' +
+    '</div></section>';
+  }
+
+  /* ---------- Vorher – nachher (Runde 34) ----------
+     Derselbe Blick in zwei oder drei Stufen (z.B. Vorher, Rohbau, Nachher), die Bilder liegen genau übereinander.
+     Zwischen zwei Stufen steht je eine Grenze: mit Maus, Finger oder Tasten verschieben (WAI-ARIA «slider»), ein Klick
+     ins Bild holt die nächste Grenze dorthin. Unter dem Bild wählt die Leiste eine Stufe ganz oder den Vergleich.
+     Am Handy das Bild hoch (bildHoch), sonst das Bild quer. Optional ein Film vom Umbau (film, filmHoch, filmBild).
+     Bilder in assets/vergleich: quer <name>-1200.webp und -2000.webp, hoch <name>-hoch-800.webp und -1200.webp; eine
+     Grösse eintragen, site.js setzt die anderen dazu (ebenso ein Pfad ohne Endung). Sonst ein Foto aus assets/img
+     (-600/-900/-1200.jpg) oder eine einzelne Datei (z.B. hochgeladen im Admin). Was nicht echt fotografiert ist, trägt den Hinweis
+     (Feld «hinweis», z.B. «Visualisierung»). Code: vergleich(), vgBild(), initVergleich(); Gestaltung: vergleich.css. */
+  var VG_GROESSE = { quer: [1200, 2000], hoch: [800, 1200] };
+  var VG_FORMAT = { '16:9': '16 / 9', '3:2': '3 / 2', '4:3': '4 / 3' };
+  function vgQuelle(b, art) {
+    b = String(b || '').trim();
+    if (!b) return null;
+    var m = /^(assets\/img\/.+)-(600|900|1200)\.jpg$/.exec(b);
+    if (m) return { src: m[1] + '-1200.jpg', set: [600, 900, 1200].map(function (w) { return m[1] + '-' + w + '.jpg ' + w + 'w'; }).join(', ') };
+    /* eigene Bilder in assets/vergleich: eine Grösse eingetragen, alle Grössen im srcset */
+    var v = /^(assets\/vergleich\/.+)-\d{3,4}\.webp$/.exec(b);
+    if (!v && (/\.[a-z0-9]{3,4}$/i.test(b) || b.indexOf('/_blob/') === 0)) return { src: b, set: '' };
+    if (v) b = v[1];
+    var g = VG_GROESSE[art];
+    return { src: b + '-' + g[0] + '.webp', set: g.map(function (w) { return b + '-' + w + '.webp ' + w + 'w'; }).join(', ') };
+  }
+  function vgBild(s, hoch) {
+    var q = vgQuelle(s.bild, 'quer'), h = hoch ? vgQuelle(s.bildHoch, 'hoch') : null;
+    if (!q) return '';
+    return '<picture>' + (h ? '<source media="(max-width: 720px)" srcset="' + esc(h.set || h.src) + '"' + (h.set ? ' sizes="100vw"' : '') + '>' : '') +
+      '<img src="' + esc(q.src) + '"' + (q.set ? ' srcset="' + esc(q.set) + '" sizes="(max-width: 720px) 100vw, (max-width: 1400px) 92vw, 1280px"' : '') +
+      ' alt="' + esc(s.alt || s.name || '') + '" loading="lazy" decoding="async"></picture>';
+  }
+  /* Ruhestellung der Grenzen in Prozent der Breite: halb-halb, bei drei Stufen je ein Drittel */
+  function vgRuhe(n) { var r = []; for (var j = 1; j < n; j++) r.push(Math.round(j / n * 1000) / 10); return r; }
+  function vergleich(co) {
+    var V = co.vergleich;
+    if (!V || V.aktiv === false) return '';
+    var st = list(V.stufen).filter(function (s) { return String(s.bild || '').trim(); }).slice(0, 3);
+    if (st.length < 2) return '';
+    var n = st.length, ruhe = vgRuhe(n), name = function (s, i) { return String(s.name || '').trim() || 'Stufe ' + (i + 1); };
+    var hoch = st.every(function (s) { return String(s.bildHoch || '').trim(); });
+    var hw = String(V.hinweis || '').trim(), film = String(V.film || '').trim();
+    var lagen = st.map(function (s, i) {
+      return '<div class="vg__lage" data-vg-lage="' + i + '"' + (i ? ' style="clip-path: inset(0 0 0 ' + ruhe[i - 1] + '%)"' : '') + '>' + vgBild(s, hoch) + '</div>';
+    }).join('');
+    var namen = st.map(function (s, i) {
+      return '<span class="vg__name' + (i === n - 1 ? ' vg__name--r' : '') + '" data-vg-name="' + i + '"' + (i && i < n - 1 ? ' style="left: calc(' + ruhe[i - 1] + '% + 14px)"' : '') + '>' + esc(name(s, i)) + '</span>';
+    }).join('');
+    var grenzen = st.slice(1).map(function (s, j) {
+      return '<div class="vg__grenze" data-vg-grenze="' + j + '" role="slider" tabindex="0" aria-orientation="horizontal" aria-valuemin="0" aria-valuemax="100" aria-valuenow="' + Math.round(ruhe[j]) + '"' +
+        ' aria-label="' + esc('Grenze zwischen ' + name(st[j], j) + ' und ' + name(s, j + 1)) + '" style="left: ' + ruhe[j] + '%">' +
+        '<span class="vg__griff" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M9.5 7 4.5 12l5 5M14.5 7l5 5-5 5"/></svg></span></div>';
+    }).join('');
+    var leiste = '<ol class="vg__stufen" role="list">' + st.map(function (s, i) {
+      return '<li><button type="button" class="vg__stufe" data-vg-stufe="' + i + '" aria-pressed="false"><span class="vg__nr">' + pad(i + 1) + '</span>' +
+        '<span class="vg__st"><b>' + esc(name(s, i)) + '</b>' + (s.text ? '<span>' + esc(s.text) + '</span>' : '') + '</span></button></li>';
+    }).join('') + '</ol>';
+    var knoepfe = '<div class="vg__knoepfe"><button type="button" class="btn btn--ghost btn--sm vg__alle" data-vg-alle aria-pressed="true">' + esc(V.knopfVergleich || 'Vergleich') + '</button>' +
+      (film ? '<button type="button" class="btn btn--sm vg__film" data-vg-film aria-pressed="false" data-film="' + esc(film) + '"' + (V.filmHoch ? ' data-hoch="' + esc(V.filmHoch) + '"' : '') +
+        (V.filmBild ? ' data-bild="' + esc(V.filmBild) + '"' : '') + ' data-auf="' + esc(V.filmKnopf || 'Umbau als Film') + '" data-zu="' + esc(V.filmKnopfZu || 'Zurück zum Vergleich') + '">' +
+        '<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l11-6.5z"/></svg><span>' + esc(V.filmKnopf || 'Umbau als Film') + '</span></button>' : '') + '</div>';
+    var format = VG_FORMAT[V.format] || VG_FORMAT['16:9'];
+    return '<section class="sec vg vg--' + n + (hoch ? ' vg--hoch' : '') + '" id="vorher-nachher" aria-labelledby="vg-titel"><div class="wrap">' +
+      '<div class="vg__kopf">' + kicker(V.kicker) + '<h2 id="vg-titel">' + esc(V.titel || 'Vorher – nachher.') + '</h2>' + (V.text ? '<p class="lead">' + esc(V.text) + '</p>' : '') + '</div>' +
+      '<figure class="vg__bild"><div class="vg__rahmen" data-vg data-n="' + n + '" style="--vg-format: ' + format + '">' + lagen + namen + grenzen +
+        (hw ? '<span class="hero__tag vg__tag">' + esc(hw) + '</span>' : '') + '</div>' +
+        (V.unterschrift ? '<figcaption class="vg__unter">' + esc(V.unterschrift) + '</figcaption>' : '') + '</figure>' +
+      '<div class="vg__leiste">' + leiste + knoepfe + '</div>' +
     '</div></section>';
   }
 
@@ -4184,9 +4257,9 @@
        Fenster das Haus in Würenlingen und gleich danach sein Bauablauf in Fotos, dann Angebot, Werte, Band und Kontakt.
        Das Menü folgt derselben Reihenfolge (navItems). Haustechnik: Projektfotos nach dem Band. */
     if (key === 'immobilien') return header(key, co) + '<main id="inhalt">' + hero(key, co) + ticker(co) + projects(co) + zahlen(co) + planhaus(co) + story(key, co) + zeitlinse(co) +
-      objekt3d(co) + bauschritte(co) + services(co) + objects(co) + values(co) + bandImmobilien(co) + team(co) + jobs(co) + kontaktImmobilien(key, co) + '</main>' + footerImmobilien(key, co);
+      objekt3d(co) + bauschritte(co) + vergleich(co) + services(co) + objects(co) + values(co) + bandImmobilien(co) + team(co) + jobs(co) + kontaktImmobilien(key, co) + '</main>' + footerImmobilien(key, co);
     return header(key, co) + '<main id="inhalt">' + hero(key, co) + ticker(co) + durchblick(co) + story(key, co) + rohbau(co) + zahlen(co) + services(co) + checkHaustechnik(co) + bandHaustechnik(co) +
-      wand(co) + projects(co) + values(co) + team(co) + jobsHaustechnik(co) + kontaktHaustechnik(key, co) + '</main>' + fussHaustechnik(key, co);
+      vergleich(co) + wand(co) + projects(co) + values(co) + team(co) + jobsHaustechnik(co) + kontaktHaustechnik(key, co) + '</main>' + fussHaustechnik(key, co);
   }
 
   function startPage() {
@@ -6259,6 +6332,185 @@
     zeichnen(0);
   }
 
+  /* Vorher – nachher: Grenzen ziehen (Maus, Finger), Tasten auf der Grenze, Klick ins Bild, Stufen in der Leiste und
+     Film vom Umbau. Beim ersten Hereinscrollen gleitet die Grenze einmal von «Vorher» in die Ruhestellung. */
+  function initVergleich() {
+    [].slice.call(D.querySelectorAll('[data-vg]')).forEach(function (rahmen) {
+      var sec = rahmen.closest('.vg'), n = +rahmen.getAttribute('data-n') || 2;
+      var lagen = [].slice.call(rahmen.querySelectorAll('[data-vg-lage]'));
+      var grenzen = [].slice.call(rahmen.querySelectorAll('[data-vg-grenze]'));
+      var namen = [].slice.call(rahmen.querySelectorAll('[data-vg-name]'));
+      var stufen = [].slice.call(sec.querySelectorAll('[data-vg-stufe]'));
+      var alle = sec.querySelector('[data-vg-alle]'), filmK = sec.querySelector('[data-vg-film]');
+      var ruhe = vgRuhe(n), L = ruhe.slice(), anim = 0, breite = 1, nameB = [], gesehen = !!(REDUCED || PREVIEW), video = null;
+      var namenTxt = namen.map(function (x) { return x.textContent; });
+      [].slice.call(rahmen.querySelectorAll('img')).forEach(function (im) { im.draggable = false; });
+      function messen() { breite = rahmen.clientWidth || 1; nameB = namen.map(function (x) { return x.offsetWidth; }); }
+      /* welche Stufe ganz zu sehen ist; -2 = Ruhestellung, -1 = irgendwo dazwischen */
+      function stufeGanz() {
+        for (var s = 0; s < n; s++) {
+          var ganz = true;
+          for (var j = 0; j < n - 1; j++) if (j < s ? L[j] > .5 : L[j] < 99.5) { ganz = false; break; }
+          if (ganz) return s;
+        }
+        for (var k = 0; k < n - 1; k++) if (Math.abs(L[k] - ruhe[k]) > .5) return -1;
+        return -2;
+      }
+      function zeigen() {
+        grenzen.forEach(function (g, j) {
+          var p = L[j];
+          lagen[j + 1].style.clipPath = 'inset(0 0 0 ' + p + '%)';
+          g.style.left = p + '%';
+          g.setAttribute('aria-valuenow', String(Math.round(p)));
+          g.setAttribute('aria-valuetext', namenTxt[j] + ' bis ' + Math.round(p) + ' Prozent, danach ' + namenTxt[j + 1]);
+          g.classList.toggle('is-links', p < 3);
+          g.classList.toggle('is-rechts', p > 97);
+        });
+        namen.forEach(function (el, i) {
+          var a = i ? L[i - 1] : 0, b = i < n - 1 ? L[i] : 100;
+          el.classList.toggle('is-weg', (b - a) / 100 * breite < (nameB[i] || 70) + 28);
+          if (i && i < n - 1) el.style.left = 'calc(' + a + '% + 14px)';
+        });
+        var g = stufeGanz();
+        stufen.forEach(function (b, i) { b.setAttribute('aria-pressed', String(g === i)); });
+        if (alle) alle.setAttribute('aria-pressed', String(g === -2));
+      }
+      function halt() { if (anim) cancelAnimationFrame(anim); anim = 0; }
+      function nach(ziel, dauer) {
+        halt();
+        if (REDUCED || !dauer) { L = ziel.slice(); zeigen(); return; }
+        var von = L.slice(), t0 = 0;
+        function schritt(t) {
+          if (!t0) t0 = t;
+          var u = Math.min(1, (t - t0) / dauer), e = u < .5 ? 4 * u * u * u : 1 - Math.pow(-2 * u + 2, 3) / 2;
+          L = von.map(function (v, j) { return v + (ziel[j] - v) * e; });
+          zeigen();
+          anim = u < 1 ? requestAnimationFrame(schritt) : 0;
+        }
+        anim = requestAnimationFrame(schritt);
+      }
+      function stufeZiel(s) { var z = []; for (var j = 0; j < n - 1; j++) z.push(j < s ? 0 : 100); return z; }
+      /* eine Grenze setzen, ohne die Nachbarn zu überholen */
+      function grenzeBei(j, p) { return clamp(p, j ? L[j - 1] : 0, j < n - 2 ? L[j + 1] : 100); }
+
+      /* Ziehen: die nächste Grenze folgt. Liegen zwei aufeinander, entscheidet die Richtung der ersten Bewegung. */
+      var zug = null;
+      function xVon(e) { var r = rahmen.getBoundingClientRect(); return clamp((e.clientX - r.left) / (r.width || 1) * 100, 0, 100); }
+      function naechste(x) {
+        var best = Infinity, kand = [];
+        L.forEach(function (p, j) { var d = Math.abs(p - x); if (d < best - .2) { best = d; kand = [j]; } else if (Math.abs(d - best) <= .2) kand.push(j); });
+        return { d: best, kand: kand };
+      }
+      on(rahmen, 'pointerdown', function (e) {
+        if ((e.pointerType === 'mouse' && e.button !== 0) || video) return;
+        halt(); gesehen = true; messen();
+        var x = xVon(e), nb = naechste(x);
+        zug = { id: e.pointerId, x0: x, j: nb.kand.length === 1 ? nb.kand[0] : -1, kand: nb.kand, nah: nb.d / 100 * breite < 28, los: false };
+        if (e.pointerType === 'mouse') {
+          e.preventDefault();   /* kein Ziehen des Bildes, keine Textauswahl */
+          var gz = e.target.closest && e.target.closest('[data-vg-grenze]');
+          if (gz) gz.focus({ preventScroll: true });
+        }
+      });
+      on(rahmen, 'pointermove', function (e) {
+        if (!zug || e.pointerId !== zug.id) return;
+        var x = xVon(e);
+        if (!zug.los) {
+          if (Math.abs(x - zug.x0) / 100 * breite < 4) return;
+          zug.los = true;
+          if (zug.j < 0) zug.j = x < zug.x0 ? zug.kand[0] : zug.kand[zug.kand.length - 1];
+          try { rahmen.setPointerCapture(e.pointerId); } catch (err) { /* Finger schon weg */ }
+          rahmen.classList.add('is-ziehen');
+        }
+        L[zug.j] = grenzeBei(zug.j, x);
+        zeigen();
+      });
+      function ende(e) {
+        if (!zug || (e && e.pointerId !== zug.id)) return;
+        var z = zug;
+        zug = null;
+        rahmen.classList.remove('is-ziehen');
+        if (z.los || !e || e.type !== 'pointerup') return;
+        /* Klick ins Bild: die nächste Grenze gleitet dorthin */
+        var j = z.j >= 0 ? z.j : (z.x0 < L[z.kand[0]] ? z.kand[0] : z.kand[z.kand.length - 1]);
+        var ziel = L.slice();
+        ziel[j] = grenzeBei(j, z.x0);
+        nach(ziel, z.nah ? 0 : 420);
+      }
+      on(rahmen, 'pointerup', ende);
+      on(rahmen, 'pointercancel', ende);
+      on(rahmen, 'lostpointercapture', function (e) { if (zug && zug.los && e.pointerId === zug.id) ende(null); });
+      grenzen.forEach(function (g, j) {
+        on(g, 'keydown', function (e) {
+          var d = { ArrowLeft: -2, ArrowDown: -2, ArrowRight: 2, ArrowUp: 2, PageDown: -10, PageUp: 10, Home: -100, End: 100 }[e.key];
+          if (!d) return;
+          e.preventDefault();
+          halt(); gesehen = true;
+          L[j] = grenzeBei(j, L[j] + d);
+          zeigen();
+        });
+      });
+
+      /* Film vom Umbau: läuft im Bild, stumm. Ein Klick auf den Film startet ihn nochmals. */
+      function filmZu() {
+        if (!video) return;
+        video.pause();
+        video.removeAttribute('src');
+        video.load();
+        if (video.parentNode) video.parentNode.removeChild(video);
+        video = null;
+        rahmen.classList.remove('is-film');
+        filmK.setAttribute('aria-pressed', 'false');
+        filmK.querySelector('span').textContent = filmK.getAttribute('data-auf');
+      }
+      if (filmK) {
+        offs.push(filmZu);
+        on(filmK, 'click', function () {
+          if (video) { filmZu(); return; }
+          halt();
+          var hoch = filmK.getAttribute('data-hoch'), klein = W.matchMedia && W.matchMedia('(max-width: 720px)').matches;
+          var v = video = D.createElement('video');
+          v.className = 'vg__video';
+          v.muted = true; v.defaultMuted = true; v.playsInline = true;
+          v.setAttribute('muted', ''); v.setAttribute('playsinline', '');
+          v.preload = 'auto';
+          if (filmK.getAttribute('data-bild')) v.poster = filmK.getAttribute('data-bild');
+          v.src = (klein && hoch) || filmK.getAttribute('data-film');
+          v.setAttribute('aria-label', filmK.getAttribute('data-auf'));
+          v.addEventListener('click', function () { v.currentTime = 0; var q = v.play(); if (q && q.catch) q.catch(function () {}); });
+          rahmen.insertBefore(v, rahmen.querySelector('.vg__tag'));
+          rahmen.classList.add('is-film');
+          filmK.setAttribute('aria-pressed', 'true');
+          filmK.querySelector('span').textContent = filmK.getAttribute('data-zu');
+          var p = v.play();
+          if (p && p.catch) p.catch(function () { v.controls = true; });
+        });
+      }
+      stufen.forEach(function (b, i) {
+        on(b, 'click', function () { filmZu(); gesehen = true; nach(stufeGanz() === i ? ruhe : stufeZiel(i), 700); });
+      });
+      if (alle) on(alle, 'click', function () { filmZu(); gesehen = true; nach(ruhe, 700); });
+
+      offs.push(halt);
+      on(W, 'resize', function () { messen(); zeigen(); });
+      if (!gesehen && 'IntersectionObserver' in W) {
+        L = stufeZiel(0);   /* bis man hinschaut, steht alles auf «Vorher» */
+        var io = new IntersectionObserver(function (es) {
+          if (!es[0].isIntersecting) return;
+          io.disconnect();
+          if (gesehen) return;
+          gesehen = true;
+          nach(ruhe, 1700);
+        }, { threshold: .45 });
+        io.observe(rahmen);
+        offs.push(function () { io.disconnect(); });
+      }
+      messen();
+      zeigen();
+      if (D.fonts && D.fonts.ready) D.fonts.ready.then(function () { if (rahmen.isConnected) { messen(); zeigen(); } });
+    });
+  }
+
   /* === R33 Immobilien: Verkaufen, Interessentenliste und Kontakt mit drei Wegen ===
      Nur auf der Seite der Adera Immobilien AG. Der Kontakt hat drei Wege als Reiter (Planregister): Grundstück oder
      Liegenschaft anbieten (immobilien.verkaufen, art=grundstueck), Interessentenliste für neue Projekte
@@ -7850,7 +8102,8 @@
       },
       footer: function (k, c) { return k === 'immobilien' ? footerImmobilien(k, c) : fussHaustechnik(k, c); }, pageOf: pageOf, lightbox: lightbox, on: on, offs: offs, LOGO_MASS: LOGO_MASS,
       seiteHref: seiteHref, seitenVon: seitenVon, seiteFinden: seiteFinden, seiteAn: seiteAn, seiteZuKarte: seiteZuKarte,
-      seiteZuProjekt: seiteZuProjekt, slugVon: slugVon, keyVon: keyVon
+      seiteZuProjekt: seiteZuProjekt, slugVon: slugVon, keyVon: keyVon,
+      vergleich: vergleich   /* Runde 34: Vorher – nachher der Firma, auf Wunsch auch auf der Unterseite (Feld «vergleich») */
     });
   }
   /* Übergang zur Unterseite (View Transitions, nur wo der Browser es kann, ohne «Bewegung reduzieren», unterseiten.css):
@@ -7931,6 +8184,7 @@
     initGrundriss();
     initPlanHaus();
     initZeitlinse();
+    initVergleich();
     initRohbau();
     initZahlen();
     initGallery();

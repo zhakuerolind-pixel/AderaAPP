@@ -219,7 +219,7 @@
       var z = t && t.closest ? t.closest('.hs__row, .rb__bahn, .bauschritte__liste') : null;
       return z && z.scrollWidth > z.clientWidth + 4 && W.getComputedStyle(z).overflowX !== 'visible' && !z.closest('.is-pinned') ? z : null;
     }
-    function ziehbar(t) { return !!(t.closest('.pzv.is-zoom .pzv__blatt') || reiheVon(t)); }
+    function ziehbar(t) { return !!(t.closest('.pzv.is-zoom .pzv__blatt, [data-vg]:not(.is-film)') || reiheVon(t)); }   /* [data-vg]: Vorher – nachher */
     var zug = null;
     D.addEventListener('pointerdown', function (e) {
       if (e.pointerType !== 'mouse' || e.button !== 0) return;

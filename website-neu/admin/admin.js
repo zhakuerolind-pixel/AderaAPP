@@ -183,6 +183,10 @@
     if (c.immobilien && def && def.immobilien) ['verkaufen', 'interessenten'].forEach(function (x) { if (c.immobilien[x] === undefined && def.immobilien[x]) c.immobilien[x] = clone(def.immobilien[x]); });
     if (c.immobilien && c.immobilien.kontakt && c.immobilien.kontakt.wege === undefined && def && def.immobilien && def.immobilien.kontakt && def.immobilien.kontakt.wege) c.immobilien.kontakt.wege = clone(def.immobilien.kontakt.wege);
     if (c.immobilien && c.immobilien.firma && c.immobilien.firma.profilPdf === undefined) c.immobilien.firma.profilPdf = (def && def.immobilien && def.immobilien.firma && def.immobilien.firma.profilPdf) || '';
+    /* Runde 34: neuer Bereich «Vorher – nachher» (beide Firmen, gleich wie in site.js) */
+    ['haustechnik', 'immobilien'].forEach(function (key) {
+      if (c[key] && c[key].vergleich === undefined && def && def[key] && def[key].vergleich) c[key].vergleich = clone(def[key].vergleich);
+    });
     /* neuer Bereich «Zeitlinse» Immobilien (gleich wie in site.js) */
     if (c.immobilien && c.immobilien.zeitlinse === undefined && def && def.immobilien && def.immobilien.zeitlinse) c.immobilien.zeitlinse = clone(def.immobilien.zeitlinse);
     /* neuer Bereich «Bauschritte» Immobilien, Bauablauf in Fotos (gleich wie in site.js) */
@@ -515,11 +519,13 @@
       if (k === 'immobilien') def(k + '-planhaus', g, 'Vom Plan zum Haus', k, 'vom-plan-zum-haus', function () { return buildPlanhaus(k); }, { flag: 'planhaus' });
       if (k === 'immobilien') def(k + '-zeitlinse', g, 'Zeitlinse', k, 'zeitlinse', function () { return buildZeitlinse(k); }, { flag: 'zeitlinse' });
       if (k === 'immobilien') def(k + '-bauschritte', g, 'Bauschritte', k, 'bauablauf', function () { return buildBauschritte(k); }, { flag: 'bauablauf' });
+      if (k === 'immobilien') def(k + '-vergleich', g, 'Vorher – nachher', k, 'vorher-nachher', function () { return buildVergleich(k); }, { flag: 'vergleich' });
       def(k + '-angebot', g, 'Angebot', k, 'angebot', function () { return buildAngebot(k); });
       def(k + '-band', g, k === 'haustechnik' ? 'Störungsdienst' : 'Hinweis-Band', k, 'band', function () { return buildBand(k); }, { flag: 'band' });
       if (k === 'haustechnik') def(k + '-haus3d', g, 'Haus in 3D', k, 'haus3d', function () { return buildDurchblick(k); }, { flag: 'durchblick' });
       if (k === 'haustechnik') def(k + '-check', g, 'Heizungsersatz', k, 'heizungsersatz', function () { return buildHtCheck(k); }, { flag: 'check' });
       if (k === 'haustechnik') def(k + '-melden', g, 'Störung melden und Wartung', k, 'band', function () { return buildHtMelden(k); });
+      if (k === 'haustechnik') def(k + '-vergleich', g, 'Vorher – nachher', k, 'vorher-nachher', function () { return buildVergleich(k); }, { flag: 'vergleich' });
       if (k === 'haustechnik') def(k + '-wand', g, 'Hinter der Wand', k, 'wand', function () { return buildWand(k); }, { flag: 'wand' });
       if (k === 'haustechnik') def(k + '-projekte', g, 'Projektfotos', k, 'projekte', function () { return buildProjekte(k); }, { flag: 'projekte' });
       else def(k + '-objekte', g, 'Objekte', k, 'objekte', function () { return buildObjekte(k); }, { flag: 'objekte' });
@@ -675,7 +681,7 @@
       wrap.textContent = '';
       wrap.appendChild(h('div', { class: 'lst__head' }, [
         h('h2', { class: 'lst__t' }, [label, h('span', { class: 'lst__n', text: String(a.length) })]),
-        o.fixed ? null : btn(o.item + ' hinzufügen', function () { a.push(o.make()); changed(); draw(a.length - 1); var last = wrap.querySelector('.itm:last-child'); if (last) { last.scrollIntoView({ block: 'nearest' }); var f = last.querySelector('input, textarea'); if (f) f.focus(); } }, 'btn--sm', 'plus')
+        o.fixed || (o.max && a.length >= o.max) ? null : btn(o.item + ' hinzufügen', function () { a.push(o.make()); changed(); draw(a.length - 1); var last = wrap.querySelector('.itm:last-child'); if (last) { last.scrollIntoView({ block: 'nearest' }); var f = last.querySelector('input, textarea'); if (f) f.focus(); } }, 'btn--sm', 'plus')
       ]));
       if (o.hint) wrap.appendChild(h('p', { class: 'grp__h', text: o.hint }));
       if (!a.length) wrap.appendChild(h('p', { class: 'lst__empty', text: o.empty || 'Noch keine Einträge.' }));
@@ -1405,6 +1411,36 @@
         fields: function (it) { return [txt(it, 'monat', 'Monat', { ph: 'z.B. Juli 2025' }), area(it, 'text', 'Text', { rows: 2 })]; }
       })];
   }
+  /* Runde 34: Vorher – nachher (beide Firmen). Zwei oder drei Stufen, die Bilder liegen genau übereinander (site.js vergleich()). */
+  function buildVergleich(k) {
+    var V = obj(S.c[k], 'vergleich'), ht = k === 'haustechnik';
+    return [aktiv(V, 'Erscheint erst, wenn mindestens zwei Stufen ein Bild haben. Ausgeschaltet bleibt alles gespeichert.'),
+      grp('Text', null, [
+        txt(V, 'kicker', 'Kleine Zeile', { ph: ht ? 'z.B. Badumbau' : 'z.B. Vorher – nachher' }), area(V, 'titel', 'Titel', { rows: 2 }), area(V, 'text', 'Text'),
+        txt(V, 'hinweis', 'Hinweis im Bild', { ph: 'Visualisierung', hint: 'Bei Bildern oder Filmen, die mit KI gemacht oder bearbeitet sind, immer «Visualisierung» eintragen. Leer nur bei echten Fotos ohne Bearbeitung.' }),
+        txt(V, 'unterschrift', 'Zeile unter dem Bild', { ph: 'z.B. Beispiel einer Sanierung, keine Referenz.', hint: 'Ist es ein Beispiel und kein eigenes Projekt, hier sagen, dass es keine Referenz ist.' }),
+        pick(V, 'format', 'Format am PC', [['16:9', 'Breit (16:9)'], ['3:2', 'Mittel (3:2)'], ['4:3', 'Hoch (4:3)']], { hint: 'Am Handy steht das Bild hoch (4:5), wenn alle Stufen ein Bild hoch haben, sonst 4:3.' }),
+        txt(V, 'knopfVergleich', 'Knopf für den Vergleich', { ph: 'Vergleich' })]),
+      listEd(V, 'stufen', 'Stufen', {
+        item: 'Stufe', min: 2, max: 3, num: true,
+        hint: 'Zwei oder drei Stufen, z.B. Vorher, Rohbau, Nachher. Alle Bilder zeigen genau denselben Ausschnitt in derselben Grösse, sonst passt der Vergleich nicht. Keine Personen, keine fremden Logos, keine Autokennzeichen.',
+        title: function (it) { return val(it.name).trim(); },
+        thumb: function (it) { return val(it.bild).trim(); },
+        make: function () { return { name: '', text: '', bild: '', bildHoch: '', alt: '' }; },
+        fields: function (it, i, re) {
+          return [txt(it, 'name', 'Name', { ph: i ? 'z.B. Nachher' : 'z.B. Vorher' }), area(it, 'text', 'Text in der Leiste unter dem Bild', { rows: 2 }),
+            media(it, 'bild', 'Bild quer (PC)', 'image', { on: re, path: true }),
+            media(it, 'bildHoch', 'Bild hoch 4:5 (Handy, freiwillig)', 'image', { path: true, none: 'Kein Bild hoch' }),
+            txt(it, 'alt', 'Bildbeschreibung', { hint: 'Was auf dem Bild zu sehen ist. Für Suchmaschinen und Screenreader.' })];
+        }
+      }),
+      grp('Film (freiwillig)', 'Ein kurzer Film ohne Ton, der im selben Rahmen läuft, z.B. der Umbau im Zeitraffer. Der Hinweis oben gilt auch für den Film.', [
+        media(V, 'film', 'Film quer (PC)', 'video', { path: true, none: 'Kein Film' }),
+        media(V, 'filmHoch', 'Film hoch (Handy, freiwillig)', 'video', { path: true, none: 'Kein Film hoch' }),
+        media(V, 'filmBild', 'Standbild, bis der Film läuft', 'image', { path: true, none: 'Kein Standbild' }),
+        txt(V, 'filmKnopf', 'Knopf', { ph: ht ? 'Umbau als Film' : 'Sanierung als Film' }),
+        txt(V, 'filmKnopfZu', 'Knopf, wenn der Film läuft', { ph: 'Zurück zum Vergleich' })])];
+  }
   function buildZahlen(k) {
     var Z = obj(S.c[k], 'zahlen'), im = k === 'immobilien';
     return [aktiv(Z), grp('Text', null, [txt(Z, 'kicker', 'Kleine Zeile'), area(Z, 'titel', 'Titel', { rows: 2 })]),
@@ -1480,7 +1516,7 @@
     'wp-admin', 'wp-content', 'wp-includes', 'wp-json', 'feed', 'comments', 'category', 'tag', 'author', 'quote-post'];
   var US_SLUG = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
   /* Ordner ohne eigene Fotos (Zeichnungen, Bilder genau übereinander) und die ausgeschalteten KI-Bilder */
-  var US_KEINE_FOTOS = /^assets\/(icons|fonts|schichten|zeitlinse|planhaus|durchblick|flug|filme|adera-bauablauf|adera-haustechnik|rohinstallation)\/|logo|\/og-/;
+  var US_KEINE_FOTOS = /^assets\/(icons|fonts|schichten|zeitlinse|planhaus|durchblick|vergleich|flug|filme|adera-bauablauf|adera-haustechnik|rohinstallation)\/|logo|\/og-/;
   function usSeiten(k) { return Array.isArray(S.c[k].seiten) ? S.c[k].seiten.filter(function (x) { return x && typeof x === 'object'; }) : []; }
   function usDomain(k) {
     var E = S.c.einstellungen || {};
@@ -1628,6 +1664,8 @@
               txt(kn, 'text', 'Text auf dem Knopf', { ph: 'Anfrage stellen', on: knAn }),
               pick(kn, 'art', 'Art der Anfrage im Formular', US_ARTEN, { on: knAn, hint: 'So kommt die Anfrage mit der richtigen Art an (z.B. Störung oder Interessent).' }),
               pick(kn, 'thema', 'Thema im Formular', themen(), { on: knAn, hint: 'Leer: das Thema der Karte im Angebot. Die Themen stehen unter «Kontakt».' })]),
+            grp('Vorher – nachher', 'Zeigt den Vergleich aus dem Bereich «Vorher – nachher» dieser Firma auch auf dieser Seite, z.B. bei Badumbau oder Umbau und Sanierung. Er erscheint nur, wenn er dort eingeschaltet ist und Bilder hat.', [
+              sw(it, 'vergleich', 'Vorher – nachher auf dieser Seite zeigen')]),
             usListe(it, 'fakten', 'Eckdaten', {
               item: 'Angabe', open: true, hint: 'Kurze Angaben oben auf der Seite, z.B. «Gebiet: Limmattal und Kanton Aargau». Nur, was sicher stimmt.',
               title: function (x) { return val(x.name).trim() + (val(x.wert).trim() ? ': ' + val(x.wert).trim() : ''); },

@@ -265,6 +265,44 @@ window.ADERA_CONTENT = {
       "alt": "Fertiges Bad mit Lavabo, Wand-WC und bodenebener Dusche",
       "hinweis": "Zeichnung: Beispiel, schematisch. Leitungsführung vereinfacht."
     },
+    "vergleich": {
+      "aktiv": false,
+      "kicker": "Badumbau",
+      "titel": "Vorher, Rohbau, nachher.",
+      "text": "Dasselbe Bad in drei Schritten. Ziehen Sie die Linien: links das alte Bad, in der Mitte der Rohbau mit den neuen Leitungen in den Farben unserer Pläne, rechts das fertige Bad.",
+      "format": "16:9",
+      "hinweis": "Visualisierung",
+      "unterschrift": "Beispiel, keine Referenz. Bilder mit KI erstellt.",
+      "knopfVergleich": "Vergleich",
+      "filmKnopf": "Umbau als Film",
+      "filmKnopfZu": "Zurück zum Vergleich",
+      "film": "",
+      "filmHoch": "",
+      "filmBild": "",
+      "stufen": [
+        {
+          "name": "Vorher",
+          "text": "Altes Bad mit Wanne und Fliesen bis an die Decke.",
+          "bild": "",
+          "bildHoch": "",
+          "alt": "Altes Bad mit Badewanne und alten Fliesen"
+        },
+        {
+          "name": "Rohbau",
+          "text": "Neue Leitungen für Kalt- und Warmwasser, Abwasser und Lüftung.",
+          "bild": "",
+          "bildHoch": "",
+          "alt": "Bad im Rohbau mit neuen Leitungen in den Farben der Pläne"
+        },
+        {
+          "name": "Nachher",
+          "text": "Bodenebene Dusche, Wand-WC und neue Platten.",
+          "bild": "",
+          "bildHoch": "",
+          "alt": "Fertiges Bad mit bodenebener Dusche und Wand-WC"
+        }
+      ]
+    },
     "durchblick": {
       "aktiv": true,
       "kicker": "Haus in 3D",
@@ -881,6 +919,7 @@ window.ADERA_CONTENT = {
       },
       {
         "slug": "badumbau",
+        "vergleich": true,
         "typ": "leistung",
         "aktiv": true,
         "titel": "Badumbau",
@@ -1594,6 +1633,37 @@ window.ADERA_CONTENT = {
         { "bild": "assets/zeitlinse/2026-02", "monat": "Februar 2026", "text": "Wege und Gärten entstehen." }
       ]
     },
+    "vergleich": {
+      "aktiv": false,
+      "kicker": "Vorher – nachher",
+      "titel": "Gleiches Haus. Saniert.",
+      "text": "Ziehen Sie die Linie und sehen Sie, was eine Sanierung an einem Mehrfamilienhaus verändert: Fassade, Fenster, Balkone, Dach und Umgebung.",
+      "format": "16:9",
+      "hinweis": "Visualisierung",
+      "unterschrift": "Beispiel einer Sanierung, keine Referenz. Bilder mit KI erstellt.",
+      "knopfVergleich": "Vergleich",
+      "filmKnopf": "Sanierung als Film",
+      "filmKnopfZu": "Zurück zum Vergleich",
+      "film": "",
+      "filmHoch": "",
+      "filmBild": "",
+      "stufen": [
+        {
+          "name": "Vorher",
+          "text": "Mehrfamilienhaus aus den 1970er-Jahren, Fassade und Fenster im Originalzustand.",
+          "bild": "",
+          "bildHoch": "",
+          "alt": "Mehrfamilienhaus vor der Sanierung"
+        },
+        {
+          "name": "Nachher",
+          "text": "Gedämmte Fassade, neue Fenster und Balkone, Umgebung neu angelegt.",
+          "bild": "",
+          "bildHoch": "",
+          "alt": "Dasselbe Mehrfamilienhaus nach der Sanierung"
+        }
+      ]
+    },
     "bauablauf": {
       "aktiv": true,
       "kicker": "Bauablauf Würenlingen",
@@ -1944,6 +2014,7 @@ window.ADERA_CONTENT = {
       },
       {
         "slug": "umbau-sanierung",
+        "vergleich": true,
         "typ": "leistung",
         "aktiv": true,
         "titel": "Umbau und Sanierung",

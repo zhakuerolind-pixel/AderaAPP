@@ -1,0 +1,82 @@
+/* ==========================================================================
+   ADERA – Vorher – nachher (Runde 34)
+   Abschnitt #vorher-nachher aus site.js (vergleich(), initVergleich()), lädt nach feinschliff.css.
+   Die Bilder liegen genau übereinander. Jede obere Lage ist erst ab ihrer Grenze zu sehen (clip-path aus site.js).
+   ========================================================================== */
+.vg { position: relative; z-index: 4; }
+.vg__kopf { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: 18px clamp(32px, 6vw, 112px); align-items: end; margin-bottom: clamp(24px, 3.5vw, 44px); }
+.vg__kopf .kicker { grid-column: 1 / -1; margin-bottom: -4px; }
+[data-page] .vg h2 { margin: 0; max-width: 13ch; font-size: clamp(36px, 4.4vw, 72px); line-height: .96; letter-spacing: -.05em; }
+.vg__kopf .lead { margin: 0; max-width: 46ch; }
+.vg__bild { margin: 0; }
+.vg__rahmen { position: relative; overflow: hidden; aspect-ratio: var(--vg-format, 16 / 9); border-radius: var(--radius); background: var(--soft); isolation: isolate;
+  cursor: ew-resize; touch-action: pan-y; -webkit-user-select: none; user-select: none; -webkit-tap-highlight-color: transparent; }
+.vg__lage { position: absolute; inset: 0; }
+.vg__lage picture, .vg__lage img { display: block; width: 100%; height: 100%; }
+.vg__lage img { object-fit: cover; object-position: 50% 50%; -webkit-user-drag: none; }
+.vg__lage + .vg__lage { will-change: clip-path; }
+
+/* Grenze: weisse Linie mit Griff; der feine Schatten hält sie auch auf hellen Bildern sichtbar */
+.vg__grenze { position: absolute; top: 0; bottom: 0; left: 50%; z-index: 3; width: 44px; margin-left: -22px; outline: none; cursor: ew-resize; touch-action: pan-y; }
+.vg__grenze::before { content: ""; position: absolute; top: 0; bottom: 0; left: 50%; width: 2px; margin-left: -1px; background: #fff;
+  box-shadow: 0 0 0 .5px rgba(10, 20, 28, .16), 0 0 16px rgba(10, 20, 28, .22); }
+.vg__griff { position: absolute; left: 50%; top: 50%; display: grid; place-items: center; width: 50px; height: 50px; margin: -25px 0 0 -25px; border-radius: 50%;
+  background: #fff; color: var(--ink); box-shadow: 0 2px 4px rgba(10, 20, 28, .12), 0 14px 34px rgba(10, 20, 28, .24);
+  transition: transform .3s var(--ease-aus, ease), box-shadow .25s ease; }
+.vg__griff svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.vg__grenze:hover .vg__griff, .vg__rahmen.is-ziehen .vg__griff { transform: scale(1.07); }
+.vg__grenze:focus-visible .vg__griff { box-shadow: 0 0 0 3px #fff, 0 0 0 6px var(--brand), 0 14px 34px rgba(10, 20, 28, .24); }
+/* am Rand bleibt der Griff ganz im Bild */
+.vg__grenze.is-links .vg__griff { transform: translateX(28px); }
+.vg__grenze.is-rechts .vg__griff { transform: translateX(-28px); }
+
+/* Namen der Stufen oben im Bild; zu schmal, dann ausgeblendet */
+.vg__name { position: absolute; top: 14px; left: 14px; z-index: 2; padding: 7px 11px; border-radius: 999px; background: rgba(255, 255, 255, .94); color: var(--ink);
+  font: 500 11px/1 var(--mono); letter-spacing: .08em; text-transform: uppercase; white-space: nowrap; pointer-events: none; transition: opacity .25s ease; }
+.vg__name--r { left: auto; right: 14px; }
+.vg__name.is-weg { opacity: 0; }
+.vg__tag { top: auto; bottom: 14px; right: 14px; z-index: 4; }
+
+/* Film vom Umbau im selben Rahmen */
+.vg__video { position: absolute; inset: 0; z-index: 3; display: block; width: 100%; height: 100%; object-fit: cover; background: var(--soft); cursor: pointer; }
+.vg__rahmen.is-film { cursor: default; }
+.vg__rahmen.is-film .vg__grenze, .vg__rahmen.is-film .vg__name { visibility: hidden; }
+.vg__unter { margin-top: 12px; font: 500 12px/1.45 var(--mono); letter-spacing: .03em; color: var(--muted); }
+
+/* Leiste: die Stufen wie eine Legende auf dem Plan, rechts Vergleich und Film */
+.vg__leiste { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: 14px 24px; margin-top: clamp(18px, 2.4vw, 28px); }
+.vg__stufen { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); flex: 1 1 560px; gap: 10px; margin: 0; padding: 0; list-style: none; }
+.vg--3 .vg__stufen { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.vg__stufen li { display: flex; }
+.vg__stufe { display: flex; align-items: flex-start; gap: 12px; width: 100%; padding: 14px 16px; border: 1px solid var(--line); border-radius: var(--radius); background: #fff;
+  color: var(--text); text-align: left; font: inherit; cursor: pointer; -webkit-tap-highlight-color: transparent;
+  transition: border-color .2s ease, box-shadow .2s ease; }
+.vg__stufe:hover { border-color: var(--line-2); }
+.vg__stufe:focus-visible { outline: 2px solid var(--brand); outline-offset: 2px; }
+.vg__stufe[aria-pressed="true"] { border-color: var(--brand); box-shadow: inset 0 0 0 1px var(--brand); }
+.vg__nr { flex: none; padding-top: 3px; font: 500 12px/1 var(--mono); letter-spacing: .06em; color: var(--brand-ink, var(--brand)); }
+.vg__st { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.vg__st b { font-size: 16px; line-height: 1.2; font-weight: 600; color: var(--ink); }
+.vg__st span { font-size: 14px; line-height: 1.4; color: var(--muted); }
+.vg__knoepfe { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; padding-top: 6px; }
+.vg__alle[aria-pressed="true"] { background: var(--ink); color: #fff; border-color: var(--ink); }
+.vg__alle[aria-pressed="true"]::before { background: #000; background: color-mix(in srgb, var(--ink) 70%, #000); }   /* Haustechnik: Füllung beim Darüberfahren */
+.vg__film svg { width: 16px; height: 16px; fill: currentColor; }
+.vg__film[aria-pressed="true"] svg { display: none; }
+
+@media (max-width: 899px) {
+  .vg__kopf { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 720px) {
+  .vg__rahmen { aspect-ratio: 4 / 3; }
+  .vg--hoch .vg__rahmen { aspect-ratio: 4 / 5; }
+  .vg__stufen, .vg--3 .vg__stufen { grid-template-columns: minmax(0, 1fr); flex-basis: 100%; gap: 8px; }
+  .vg__stufe { padding: 12px 14px; }
+  .vg__griff { width: 46px; height: 46px; margin: -23px 0 0 -23px; }
+  .vg__name { top: 10px; left: 10px; padding: 6px 9px; font-size: 10.5px; }
+  .vg__name--r { left: auto; right: 10px; }
+  .vg__tag { bottom: 10px; right: 10px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .vg__griff, .vg__name, .vg__stufe { transition: none; }
+}

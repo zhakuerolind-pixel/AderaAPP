@@ -578,7 +578,9 @@
     var kopf = typ === 'referenz' ? kopfReferenz(T, s, ctx) : T.key === 'haustechnik' ? kopfPlan(T, s, ctx) : kopfBau(T, s, ctx);
     var aus = !T.seiteAn(s) ? '<div class="us-aus" role="note"><div class="wrap">Vorschau: Diese Unterseite ist ausgeschaltet. Online erscheint sie erst, wenn sie im Admin eingeschaltet ist.</div></div>' : '';
     /* Referenz: zuerst das fertige Haus (Fotos), dann der Bauablauf. Leistung und Gebiet: zuerst der Ablauf. */
-    var teile = (typ === 'referenz' ? [ueberblick(T, s), galerie(T, s), ablauf(T, s)] : [ueberblick(T, s), ablauf(T, s), galerie(T, s)])
+    /* Runde 34: Vorher – nachher der Firma, wenn bei der Unterseite eingeschaltet (und im Bereich selbst eingeschaltet) */
+    var vg = s.vergleich === true && T.vergleich ? T.vergleich(co) : '';
+    var teile = (typ === 'referenz' ? [ueberblick(T, s), galerie(T, s), vg, ablauf(T, s)] : [ueberblick(T, s), ablauf(T, s), vg, galerie(T, s)])
       .concat([fragen(T, s), verwandt(T, s, basis)]).filter(Boolean);
     /* Weiss und Hellgrau abwechselnd, der Abschnitt vor dem Kontakt (hellgrau) ist weiss */
     teile = teile.map(function (h, i) { return (teile.length - 1 - i) % 2 ? h.replace('class="sec ', 'class="sec sec--soft ') : h; });
