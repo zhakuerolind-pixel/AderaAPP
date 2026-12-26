@@ -1719,7 +1719,7 @@ window.ADERA_CONTENT = {
       "text": "",
       "darstellung": "grundriss",
       "ansichten": [
-        { "raum": 0, "bild": "assets/wohnung/wohnen-1200.webp", "bildHoch": "assets/wohnung/wohnen-hoch-800.webp", "alt": "Wohnen und Essen in einer hellen Wohnung: Eichenparkett, Sofa vor grossen Fenstern, Esstisch vor der Balkontür, Küche mit Insel. Visualisierung.", "hinweis": "Visualisierung" },
+        { "raum": 0, "bild": "assets/wohnung/wohnen-1200.webp", "bildHoch": "assets/wohnung/wohnen-hoch-800.webp", "alt": "Wohnen und Essen in einer hellen Wohnung: Eichenparkett, Sofa vor grossen Fenstern, Esstisch vor der Balkontür, Sideboard neben der Tür zum Korridor. Visualisierung.", "hinweis": "Visualisierung" },
         { "raum": 2, "bild": "assets/wohnung/zimmer-1200.webp", "bildHoch": "assets/wohnung/zimmer-hoch-800.webp", "alt": "Zimmer mit Einbauschrank, Doppelbett und Fenster mit hellen Vorhängen. Visualisierung.", "hinweis": "Visualisierung" },
         { "raum": 4, "bild": "assets/wohnung/bad-1200.webp", "bildHoch": "assets/wohnung/bad-hoch-800.webp", "alt": "Bad mit Badewanne unter dem Fenster, Waschtisch aus Holz mit Spiegelschrank und WC an der Wand. Visualisierung.", "hinweis": "Visualisierung" }
       ],
