@@ -1624,7 +1624,7 @@ window.ADERA_CONTENT = {
       ],
       "foto": "assets/wuerenlingen-bau/07-fertig.webp",
       "fotoAlt": "Das fertige Mehrfamilienhaus in Würenlingen mit weissem Verputz und einem verglasten Treppenhaus über alle Geschosse, unter blauem Himmel mit Wolken.",
-      "fotoText": "Würenlingen · Mehrfamilienhaus · fertig 2024 · verkauft",
+      "fotoText": "Würenlingen, Mehrfamilienhaus, fertig 2024 und verkauft",
       "fotoHinweis": "Foto",
       "knopf": "Für neue Projekte vormerken"
     },
@@ -1701,6 +1701,11 @@ window.ADERA_CONTENT = {
       "titel": "Für Eigentümer, Käufer und Mieter.",
       "text": "",
       "darstellung": "grundriss",
+      "ansichten": [
+        { "raum": 0, "bild": "assets/wohnung/wohnen-1200.webp", "bildHoch": "assets/wohnung/wohnen-hoch-800.webp", "alt": "Wohnen und Essen in einer hellen Wohnung: Eichenparkett, Sofa vor grossen Fenstern, Esstisch vor der Balkontür, Küche mit Insel. Visualisierung.", "hinweis": "Visualisierung" },
+        { "raum": 2, "bild": "assets/wohnung/zimmer-1200.webp", "bildHoch": "assets/wohnung/zimmer-hoch-800.webp", "alt": "Zimmer mit Einbauschrank, Doppelbett und Fenster mit hellen Vorhängen. Visualisierung.", "hinweis": "Visualisierung" },
+        { "raum": 4, "bild": "assets/wohnung/bad-1200.webp", "bildHoch": "assets/wohnung/bad-hoch-800.webp", "alt": "Bad mit Badewanne unter dem Fenster, Waschtisch aus Holz mit Spiegelschrank und WC an der Wand. Visualisierung.", "hinweis": "Visualisierung" }
+      ],
       "liste": [
         { "icon": "grundstueck", "titel": "Ankauf", "text": "Wir kaufen Grundstücke, Einfamilienhäuser und Mehrfamilienhäuser, auch mit Sanierungsbedarf. Wir prüfen jedes Angebot.", "thema": "Grundstück oder Liegenschaft verkaufen" },
         { "icon": "planung", "titel": "Projektentwicklung", "text": "Wir klären, was auf einem Grundstück gebaut werden darf, und rechnen durch, ob sich ein Projekt lohnt.", "thema": "Grundstück oder Liegenschaft verkaufen" },

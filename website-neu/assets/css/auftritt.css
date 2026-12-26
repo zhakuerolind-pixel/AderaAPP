@@ -509,7 +509,7 @@ button.zl__m:focus-visible { outline: 2px solid var(--brand); outline-offset: 2p
 .gr__marke.is-an b, .gr__marke.is-hover b { background: var(--brand-ink); color: #fff; }
 .gr__marke.is-an span { color: var(--brand-ink); }
 .gr__unter { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 6px 16px; margin-top: 14px; padding-top: 10px; border-top: 1px solid var(--line);
-  font: 500 11.5px/1.3 var(--mono); letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+  font: 400 14px/1.35 var(--font); letter-spacing: 0; color: var(--muted); }
 .gr__tipp { color: var(--brand-ink); }
 /* rechts: gewähltes Angebot, darunter die Knöpfe */
 .gr__seite { display: grid; gap: clamp(26px, 3vw, 40px); }
@@ -517,7 +517,7 @@ button.zl__m:focus-visible { outline: 2px solid var(--brand); outline-offset: 2p
 .gr__panel { grid-area: 1 / 1; position: relative; padding-top: 24px; border-top: 1px solid var(--ink); visibility: hidden; opacity: 0; transform: translate3d(0, 12px, 0);
   transition: opacity .25s, transform .4s var(--ease-aus), visibility 0s .25s; }
 .gr__panel.is-an { visibility: visible; opacity: 1; transform: none; transition: opacity .45s .05s, transform .7s var(--ease-aus) .05s; }
-.gr__kopf { margin: 0 0 22px; font: 500 12.5px/1 var(--mono); letter-spacing: .1em; color: var(--muted); }
+.gr__kopf { margin: 0 0 22px; font: 500 14px/1 var(--font); letter-spacing: 0; font-variant-numeric: tabular-nums; color: var(--muted); }
 .gr__kopf b { font-weight: 600; color: var(--brand-ink); }
 .gr__icon { position: absolute; top: 18px; right: 0; color: var(--brand-ink); }
 .gr__icon .i { width: 30px; height: 30px; stroke-width: 1.4; }
@@ -527,7 +527,7 @@ button.zl__m:focus-visible { outline: 2px solid var(--brand); outline-offset: 2p
 .gr__wahl { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 18px; }
 .gr__knopf { display: flex; align-items: baseline; gap: 10px; min-height: 50px; padding: 13px 0 12px; border: 0; border-top: 1px solid var(--line); background: none;
   color: var(--ink); font: 600 15.5px/1.2 var(--font); letter-spacing: -.01em; text-align: left; cursor: pointer; transition: color .25s; }
-.gr__knopf b { flex: none; font: 500 11.5px/1 var(--mono); letter-spacing: .08em; color: var(--muted); transition: color .25s; }
+.gr__knopf b { flex: none; font: 500 13px/1 var(--font); letter-spacing: 0; font-variant-numeric: tabular-nums; color: var(--muted); transition: color .25s; }
 .gr__knopf:hover, .gr__knopf.is-an, .gr__knopf.is-an b { color: var(--brand-ink); }
 .gr__knopf.is-an { box-shadow: inset 0 2px 0 var(--brand-ink); }
 .gr__knopf:focus-visible { outline: 2px solid var(--brand); outline-offset: 2px; }
@@ -541,7 +541,7 @@ button.zl__m:focus-visible { outline: 2px solid var(--brand); outline-offset: 2p
   .gr__marke b { padding: 4px 6px 3px; font-size: 12.5px; }
 }
 @media (max-width: 700px) {
-  .gr__unter { font-size: 10.5px; }
+  .gr__unter { font-size: 13px; }
   .gr__panel h3 { font-size: 30px; }
   .gr__panel p:not(.gr__kopf) { font-size: 16.5px; }
   .gr__knopf { font-size: 15px; min-height: 48px; }

@@ -1186,8 +1186,24 @@
             txt(it, 'filmHinweis', 'Hinweis zum Film', { ph: 'Visualisierung', hint: 'Steht im Bild, solange der Film läuft. Leer: «Visualisierung».' })]);
         }
       })
-    ];
+    ].concat(k === 'immobilien' ? [
+      /* Runde 34: Blicke in die Wohnung (site.js grundriss(), leistungen.ansichten) */
+      listEd(L, 'ansichten', 'Blicke in die Wohnung', {
+        item: 'Blick', max: 3, thumb: function (it) { return it.bild; },
+        hint: 'Nur mit der Darstellung «Grundriss». Höchstens drei, je Raum einer. Im Plan steht ein kleiner Kegel, das Bild erscheint gross neben dem Plan. Unter den Bildern steht «Beispielwohnung, Bilder mit KI erstellt».',
+        title: function (it) { var r = GR_RAEUME[+it.raum]; return r ? r[1] : ''; },
+        make: function () { return { raum: 0, bild: '', bildHoch: '', alt: '', hinweis: 'Visualisierung' }; },
+        fields: function (it, i, re) {
+          return [pick(it, 'raum', 'Raum im Plan', GR_RAEUME, { on: function () { it.raum = parseInt(it.raum, 10) || 0; }, hint: 'Der Kegel steht in diesem Raum. Wählt man den Raum, erscheint das Bild.' }),
+            media(it, 'bild', 'Bild quer', 'image', { on: re, hint: 'Querformat 3:2, mindestens 1200 px breit.' }),
+            media(it, 'bildHoch', 'Bild hoch (Handy)', 'image', { hint: 'Hochformat 4:5. Leer: das Bild quer.' }),
+            txt(it, 'alt', 'Bildbeschrieb', { hint: 'Was auf dem Bild zu sehen ist. Für Suchmaschinen und Screenreader.' }),
+            txt(it, 'hinweis', 'Hinweis im Bild', { ph: 'Visualisierung', hint: 'Bilder, die mit KI erstellt wurden, tragen immer «Visualisierung».' })];
+        }
+      })] : []);
   }
+  /* Räume des Grundrisses (wie GR_RAUM in site.js, gleiche Reihenfolge) */
+  var GR_RAEUME = [['0', 'Wohnen/Essen'], ['1', 'Küche'], ['2', 'Zimmer oben rechts'], ['3', 'Korridor'], ['4', 'Bad'], ['5', 'Zimmer unten rechts']];
   function buildBand(k) {
     var b = obj(S.c[k], 'band');
     return [aktiv(b), grp(null, k === 'haustechnik' ? 'Auffälliger Streifen mit der Telefonnummer für Störungen.' : 'Auffälliger Streifen mit einem Hinweis und einem Button.', [

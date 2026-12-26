@@ -21,7 +21,7 @@
 /* Bilder */
 [data-page="immobilien"] :is(.hs__item, .bauschritt__bild, .zl__rahmen, .lb__bild img) { border-radius: var(--im-r-bild); }
 /* Hinweis im Bild: eine Form, immer oben rechts; auf Vollbildern am Seitenrand (--gutter) wie im Startbereich */
-[data-page="immobilien"] :is(.eb__hinweis, .bau__hinweis, .bau__tag, .hero__tag, .bauschritt__tag) { padding: 5px 10px; border-radius: 999px; background: rgba(255, 255, 255, .92);
+[data-page="immobilien"] :is(.eb__hinweis, .bau__hinweis, .bau__tag, .hero__tag, .bauschritt__tag, .gr__tag) { padding: 5px 10px; border-radius: 999px; background: rgba(255, 255, 255, .92);
   box-shadow: 0 1px 6px rgba(30, 26, 20, .14); font: 600 12.5px/1.2 var(--font); letter-spacing: .01em; color: var(--ink); }
 [data-page="immobilien"] .bau[data-scroll] .bau__hinweis { right: var(--gutter); }
 .seite-ganz [data-page="immobilien"] .bau--seite[data-scroll] .bau__hinweis { right: var(--gutter); }
@@ -183,6 +183,47 @@
   [data-page="immobilien"] .zahlen__liste[data-n] .zahl__wert { font-size: 52px; }
   [data-page="immobilien"] .zahl__info { padding-top: 0; }
   [data-page="immobilien"] .zahlen__hinweis { margin-top: 0; font-size: 15px; }
+}
+
+/* ---------- Angebot: drei Blicke in die Wohnung (Runde 34) ----------
+   site.js grundriss() mit leistungen.ansichten: Kegel im Plan (Knöpfe, gr__blick) und das Bild gross daneben, am Handy
+   darunter. Am PC stehen Plan und Bild gleich hoch nebeneinander, darunter Text und Liste der Angebote. */
+@media (min-width: 1001px) {
+  [data-page="immobilien"] .gr--blicke { grid-template-columns: minmax(0, 1fr) minmax(0, 1.07fr); grid-template-areas: "plan ansicht" "text wahl"; align-items: start; row-gap: clamp(40px, 4.4vw, 64px); }
+  [data-page="immobilien"] .gr--blicke .gr__plan { grid-area: plan; }
+  [data-page="immobilien"] .gr--blicke .gr__ansicht { grid-area: ansicht; }
+  [data-page="immobilien"] .gr--blicke .gr__seite { display: contents; }
+  [data-page="immobilien"] .gr--blicke .gr__panels { grid-area: text; }
+  [data-page="immobilien"] .gr--blicke .gr__wahl { grid-area: wahl; align-self: start; }
+}
+[data-page="immobilien"] .gr__blicke { position: absolute; z-index: 2; inset: 0; pointer-events: none; }
+[data-page="immobilien"] .gr__blick { position: absolute; width: 32px; height: 32px; margin: -16px 0 0 -16px; padding: 0; border: 0; border-radius: 50%; background: none;
+  color: var(--brand-ink); cursor: pointer; pointer-events: auto; -webkit-tap-highlight-color: transparent; }
+[data-page="immobilien"] .gr__blick svg { display: block; width: 100%; height: 100%; overflow: visible; transform: rotate(var(--r, 0deg)); }
+[data-page="immobilien"] .gr__feld { fill: var(--brand); fill-opacity: .2; transition: fill-opacity .3s var(--ease-aus); }
+[data-page="immobilien"] .gr__kante { fill: none; stroke: currentColor; stroke-width: 1.3; stroke-linecap: round; stroke-linejoin: round; }
+[data-page="immobilien"] .gr__blick circle { fill: currentColor; stroke: #fff; stroke-width: 1.4; }
+[data-page="immobilien"] .gr__blick:hover .gr__feld { fill-opacity: .36; }
+[data-page="immobilien"] .gr__blick.is-an .gr__feld { fill: var(--brand-ink); fill-opacity: .5; }
+[data-page="immobilien"] .gr__blick.is-an .gr__kante { stroke-width: 1.7; }
+[data-page="immobilien"] .gr__blick:focus-visible { outline: 2px solid var(--brand-ink); outline-offset: 1px; }
+[data-page="immobilien"] .gr__ansicht { margin: 0; }
+[data-page="immobilien"] .gr__fenster { position: relative; overflow: hidden; aspect-ratio: 3 / 2; border-radius: var(--im-r-bild); background: var(--soft); }
+[data-page="immobilien"] .gr__bild { position: absolute; inset: 0; visibility: hidden; opacity: 0; transition: opacity .5s var(--ease-aus), visibility 0s linear .5s; }
+[data-page="immobilien"] .gr__bild.is-an { visibility: visible; opacity: 1; transition: opacity .5s var(--ease-aus); }
+[data-page="immobilien"] .gr__bild :is(picture, img) { display: block; width: 100%; height: 100%; }
+[data-page="immobilien"] .gr__bild img { object-fit: cover; }
+[data-page="immobilien"] .gr__tag { position: absolute; z-index: 2; top: 12px; right: 12px; }
+@media (max-width: 560px) {
+  [data-page="immobilien"] .gr__fenster { aspect-ratio: 4 / 5; max-height: min(64svh, 125vw); margin-inline: calc(-1 * var(--gutter)); border-radius: 0; }
+  [data-page="immobilien"] .gr__ansicht .gr__unter { margin-top: 10px; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  [data-page="immobilien"] .gr--an:not(.gr--ruhig) .gr__blick { opacity: 0; }
+  [data-page="immobilien"] .gr--an.gr--da .gr__blick { opacity: 1; transition: opacity .6s 1.5s; }
+}
+@media (prefers-reduced-motion: reduce) {
+  [data-page="immobilien"] .gr__bild, [data-page="immobilien"] .gr__bild.is-an { transition: none; }
 }
 
 /* ---------- Zeitraffer und Zeitlinse Klingnau (Runde 34) ----------
@@ -419,7 +460,7 @@
 [data-page="immobilien"] .ph--3d .ph__gl { opacity: 0; transition: opacity .9s var(--ease-aus); }
 [data-page="immobilien"] .ph--3d.is-bereit .ph__gl { opacity: 1; }
 /* Schleier über dem Modell, während das Foto kommt */
-[data-page="immobilien"] .ph--3d .ph__bild::after { content: ""; position: absolute; z-index: 1; inset: 0; background: #fff; opacity: calc(var(--ph-w, 0) * .72); pointer-events: none; }
+[data-page="immobilien"] .ph--3d .ph__bild::after { content: ""; position: absolute; z-index: 1; inset: 0; background: #fff; opacity: min(1, calc(var(--ph-w, 0) * 1.6)); pointer-events: none; }
 [data-page="immobilien"] .ph--3d .ph__foto { position: absolute; z-index: 2; visibility: hidden; clip-path: inset(0 100% 0 0); }
 [data-page="immobilien"] .ph--3d.is-foto .ph__foto { visibility: visible; }
 [data-page="immobilien"] .ph--3d .ph__fotobox { box-shadow: 0 28px 70px rgba(30, 26, 20, .2); }
@@ -436,7 +477,7 @@
 [data-page="immobilien"] .ph--3d.is-foto-gross .ph__foto .ph__tag { top: calc(12px + (var(--header-h) + 4px) * var(--ph-g, 0)); right: calc(12px + (var(--gutter) - 12px) * var(--ph-g, 0)); }
 [data-page="immobilien"] .ph--3d.is-foto-gross .ph__foto figcaption { opacity: 0; }
 [data-page="immobilien"] .ph--3d .ph__hinweis { transition: opacity .4s var(--ease-aus); }
-[data-page="immobilien"] .ph--3d.is-foto-gross .ph__hinweis { opacity: 0; }
+[data-page="immobilien"] .ph--3d.is-foto .ph__hinweis { opacity: 0; }
 [data-page="immobilien"] .ph--3d .ph__hinweis { top: calc(var(--header-h) + 16px); right: var(--gutter); }
 [data-page="immobilien"] .ph--3d .ph__unten { position: absolute; z-index: 4; left: 0; right: 0; bottom: 0; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr);
   align-items: end; gap: 20px clamp(32px, 5vw, 96px); padding: 56px var(--rand) clamp(18px, 3.4vh, 40px);

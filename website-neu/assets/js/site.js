@@ -3310,6 +3310,28 @@
     { n: 'Bad', x: 532, y: 572, w: 288, h: 298, lx: 688, ly: 714 },
     { n: 'Zimmer', x: 832, y: 572, w: 438, h: 298, lx: 1005, ly: 712 }
   ];
+  /* Blickpunkte (Runde 34, leistungen.ansichten): pro Raum ein Standort und die Blickrichtung in Grad (0 = Norden, im
+     Uhrzeigersinn), wie die Kegel auf einem Architektenplan. Die Kegel sind Knöpfe über dem Plan (gr__blicke), damit man
+     sie mit Tastatur und Finger erreicht; es gibt sie nur mit Ansichten. Gesetzt so, dass Kegel, Beschriftungen, Möbel und
+     Türen frei bleiben (geprüft von 390 bis 1920 px Breite). */
+  var GR_BLICK = [
+    { x: 395, y: 98, r: 188 },    /* Wohnen/Essen: von der Nordwand zum Esstisch und zur Balkontür */
+    { x: 640, y: 330, r: 0 },     /* Küche */
+    { x: 930, y: 300, r: 0 },     /* Zimmer: von der Tür zum Fenster */
+    { x: 1205, y: 476, r: 270 },  /* Korridor: vom Eingang */
+    { x: 700, y: 594, r: 180 },   /* Bad: von der Tür zur Badewanne */
+    { x: 1000, y: 606, r: 180 }   /* Zimmer */
+  ];
+  /* höchstens 3 Ansichten, je Raum eine, nur mit Bild */
+  function grAnsichten(L) {
+    var da = {};
+    return list(L && L.ansichten).map(function (a) {
+      var i = parseInt(a.raum, 10);
+      if (!String(a.bild || '').trim() || !(i >= 0 && i < GR_RAUM.length) || da[i]) return null;
+      da[i] = true;
+      return { i: i, a: a };
+    }).filter(Boolean).slice(0, 3);
+  }
   function grundrissSvg() {
     var r = function (x, y, w, h) { return 'M' + x + ' ' + y + 'h' + w + 'v' + h + 'h' + (-w) + 'z'; };
     var P = function (c, d, lang) { return '<path class="' + c + '" d="' + d + '"' + (lang ? ' pathLength="1"' : '') + '/>'; };
@@ -3378,7 +3400,7 @@
       var q = GR_RAUM[i];
       return '<span class="gr__marke' + (i ? '' : ' is-an') + '" data-i="' + i + '" style="left:' + pc(q.lx, GR_VB[0], GR_VB[2]) + ';top:' + pc(q.ly, GR_VB[1], GR_VB[3]) +
         ';max-width:' + ((q.mw || q.w - 40) / GR_VB[2] * 100).toFixed(2) + '%;--d:' + (1.1 + i * 0.12).toFixed(2) + 's">' +
-        '<b>' + pad(i + 1) + '</b><span>' + trennWeich(x.titel) + '</span><small>' + esc(q.n) + ' · ' + flaeche(q) + '</small></span>';
+        '<b>' + pad(i + 1) + '</b><span>' + trennWeich(x.titel) + '</span><small>' + esc(q.n) + ' ' + flaeche(q) + '</small></span>';
     }).join('');
     var panels = items.map(function (x, i) {
       return '<div class="gr__panel' + (i ? '' : ' is-an') + '" data-i="' + i + '" id="gr-text-' + i + '">' +
@@ -3390,11 +3412,28 @@
       return '<button type="button" class="gr__knopf' + (i ? '' : ' is-an') + '" data-i="' + i + '" aria-pressed="' + (i ? 'false' : 'true') + '" aria-controls="gr-text-' + i + '">' +
         '<b>' + pad(i + 1) + '</b><span>' + trennWeich(x.titel) + '</span></button>';
     }).join('');
+    /* Drei Blicke in die Wohnung (Runde 34): Kegel im Plan, das Bild gross daneben (am Handy darunter). Raum, Kegel oder
+       Knopf wählen zeigt den Text des Angebots und, wenn der Raum einen Blick hat, sein Bild. */
+    var V = grAnsichten(L);
+    var blicke = V.length ? '<div class="gr__blicke">' + V.map(function (v, k) {
+      var b = GR_BLICK[v.i];
+      return '<button type="button" class="gr__blick' + (k ? '' : ' is-an') + '" data-i="' + v.i + '" data-v="' + k + '" style="left:' + pc(b.x, GR_VB[0], GR_VB[2]) + ';top:' + pc(b.y, GR_VB[1], GR_VB[3]) +
+        ';--r:' + b.r + 'deg" aria-pressed="' + (k ? 'false' : 'true') + '" aria-controls="gr-ansicht" aria-label="Ansicht ' + esc(GR_RAUM[v.i].n) + '">' +
+        '<svg viewBox="-20 -20 40 40" aria-hidden="true" focusable="false"><path class="gr__feld" d="M0 0L-11.7 -15A19 19 0 0 1 11.7 -15Z"/>' +
+        '<path class="gr__kante" d="M-11.7 -15L0 0L11.7 -15"/><circle r="3.3"/></svg></button>';
+    }).join('') + '</div>' : '';
+    var ansicht = V.length ? '<figure class="gr__ansicht" id="gr-ansicht"><div class="gr__fenster">' + V.map(function (v, k) {
+      var a = v.a, bild = String(a.bild).trim(), hoch = String(a.bildHoch || '').trim(), note = String(a.hinweis || '').trim() || 'Visualisierung';
+      var gross = /-1200\.webp$/.test(bild) ? bild.replace(/-1200\.webp$/, '-2000.webp') : '';
+      return '<div class="gr__bild' + (k ? '' : ' is-an') + '" data-v="' + k + '"><picture>' + (hoch ? '<source media="(max-width: 560px)" srcset="' + esc(hoch) + '">' : '') +
+        '<img src="' + esc(bild) + '"' + (gross ? ' srcset="' + esc(bild) + ' 1200w, ' + esc(gross) + ' 2000w" sizes="(max-width: 1000px) 100vw, 50vw"' : '') +
+        ' alt="' + esc(a.alt || '') + '" loading="lazy" decoding="async"></picture><span class="gr__tag">' + esc(note) + '</span></div>';
+    }).join('') + '</div><figcaption class="gr__unter"><span data-gr-name>' + esc(GR_RAUM[V[0].i].n) + '</span><span>Beispielwohnung, Bilder mit KI erstellt</span></figcaption></figure>' : '';
     return '<section class="sec gr-sec" id="angebot"><div class="wrap">' + head(L) +
-      '<div class="gr" data-gr><figure class="gr__plan"><div class="gr__blatt">' + grundrissSvg() +
-        '<div class="gr__marken" aria-hidden="true">' + marken + '</div></div>' +
+      '<div class="gr' + (V.length ? ' gr--blicke' : '') + '" data-gr><figure class="gr__plan"><div class="gr__blatt">' + grundrissSvg() +
+        '<div class="gr__marken" aria-hidden="true">' + marken + '</div>' + blicke + '</div>' +
         '<figcaption class="gr__unter"><span>Beispiel-Grundriss, ohne Massstab</span><span class="gr__tipp" data-maus="Raum anklicken" data-finger="Raum antippen"></span></figcaption></figure>' +
-      '<div class="gr__seite"><div class="gr__panels">' + panels + '</div>' +
+      ansicht + '<div class="gr__seite"><div class="gr__panels">' + panels + '</div>' +
         '<div class="gr__wahl" role="group" aria-label="' + esc(String(L.kicker || '').trim() || 'Angebot') + ' wählen">' + knoepfe + '</div></div>' +
       '</div></div></section>';
   }
@@ -6205,11 +6244,21 @@
     var tipp = gr.querySelector('.gr__tipp'), svg = gr.querySelector('.gr__svg');
     var maus = !!(W.matchMedia && W.matchMedia('(pointer: fine)').matches);
     if (tipp) tipp.textContent = tipp.getAttribute(maus ? 'data-maus' : 'data-finger');
+    /* Blicke in die Wohnung: Kegel im Plan und die Bilder daneben (nur mit leistungen.ansichten) */
+    var blicke = [].slice.call(gr.querySelectorAll('.gr__blick')), ansBilder = [].slice.call(gr.querySelectorAll('.gr__bild'));
+    var ansName = gr.querySelector('[data-gr-name]'), raumBlick = {};
+    blicke.forEach(function (b) { raumBlick[b.getAttribute('data-i')] = +b.getAttribute('data-v'); });
+    function zeigeBlick(v) {
+      blicke.forEach(function (el, k) { el.classList.toggle('is-an', k === v); el.setAttribute('aria-pressed', String(k === v)); });
+      ansBilder.forEach(function (el, k) { el.classList.toggle('is-an', k === v); });
+      if (ansName && blicke[v]) ansName.textContent = GR_RAUM[+blicke[v].getAttribute('data-i')].n;
+    }
     function waehle(i) {
       raeume.forEach(function (el, j) { el.classList.toggle('is-an', j === i); });
       marken.forEach(function (el, j) { el.classList.toggle('is-an', j === i); });
       panels.forEach(function (el, j) { el.classList.toggle('is-an', j === i); });
       knoepfe.forEach(function (el, j) { el.classList.toggle('is-an', j === i); el.setAttribute('aria-pressed', String(j === i)); });
+      if (raumBlick[i] !== undefined) zeigeBlick(raumBlick[i]);
     }
     var hover = -1;
     function schwebe(i) {
@@ -6221,9 +6270,11 @@
     on(svg, 'click', function (e) {
       var r = e.target.closest && e.target.closest('.gr__raum');
       if (!r) return;
-      waehle(+r.getAttribute('data-i'));
-      /* am Handy steht der Text unter dem Plan: so weit scrollen, dass er ganz zu sehen ist */
-      if (!maus) {
+      var ri = +r.getAttribute('data-i');
+      waehle(ri);
+      /* am Handy steht der Text unter dem Plan: so weit scrollen, dass er ganz zu sehen ist. Mit Blick steht das Bild
+         direkt unter dem Plan und wechselt sichtbar: dann nicht scrollen. */
+      if (!maus && raumBlick[ri] === undefined) {
         var p = gr.querySelector('.gr__panels').getBoundingClientRect();
         if (p.bottom > W.innerHeight - 12) W.scrollBy({ top: p.bottom - W.innerHeight + 24, behavior: REDUCED ? 'auto' : 'smooth' });
       }
@@ -6234,6 +6285,10 @@
       knoepfe.forEach(function (b) { on(b, 'pointerenter', function () { schwebe(+b.getAttribute('data-i')); }); on(b, 'pointerleave', function () { schwebe(-1); }); });
     }
     knoepfe.forEach(function (b) { on(b, 'click', function () { waehle(+b.getAttribute('data-i')); }); });
+    blicke.forEach(function (b) {
+      on(b, 'click', function () { waehle(+b.getAttribute('data-i')); });
+      if (maus) { on(b, 'pointerenter', function () { schwebe(+b.getAttribute('data-i')); }); on(b, 'pointerleave', function () { schwebe(-1); }); }
+    });
     gr.classList.add('gr--an');
     if (REDUCED || PREVIEW || !('IntersectionObserver' in W)) { gr.classList.add('gr--da', 'gr--ruhig'); return; }
     var io = new IntersectionObserver(function (en) {
