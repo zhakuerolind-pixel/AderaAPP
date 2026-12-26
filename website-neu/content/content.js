@@ -73,6 +73,7 @@ window.ADERA_CONTENT = {
       "titel": "Heizung, Lüftung und Sanitär aus Spreitenbach.",
       "text": "Wir planen, installieren und warten die Haustechnik für Private und Firmen im Limmattal. Zudem ersetzen wir alte Heizungen durch Wärmepumpen und bauen Bäder um.",
       "button": "Offerte anfragen",
+      "checkLink": "Heizung ersetzen? Zum Check",
       "buehne": false,
       "ablauf": "Rohinstallation",
       "ganzeSeite": true,
@@ -96,7 +97,7 @@ window.ADERA_CONTENT = {
       "bild2": "assets/img/heizraum-v3-900.jpg",
       "bild3": "assets/img/kueche-armatur-schwarz-v2-900.jpg",
       "bild4": "assets/img/wanne-marmor-v2-900.jpg",
-      "punkte": "Mitglied bei suissetec\nLehrbetrieb\nFamilienbetrieb, gegründet\u00a02022",
+      "punkte": "Störungsdienst rund um die Uhr\nMitglied bei suissetec\nLehrbetrieb\nFamilienbetrieb, gegründet\u00a02022",
       "hinweis": "",
       "alt": {
         "assets/img/bad-marmor-schwarz-v2-900.jpg": "Bad mit dunklen Wandplatten in Marmoroptik, Waschtisch mit langem Becken, schwarzem Wand-WC und Glasdusche",
@@ -115,11 +116,11 @@ window.ADERA_CONTENT = {
         "hinweis": "Visualisierung auf Basis eigener Fotos. Beispiel, nicht massstäblich.",
         "echt": true,
         "vorspann": {
-          "bild": "assets/schichten/decke-voll-1600.jpg",
-          "bildHandy": "assets/schichten/decke-voll-hoch-720.jpg",
+          "bild": "",
+          "bildHandy": "",
           "alt": "Decke vor dem Betonieren mit Armierung, blauen Lüftungsleitungen, zwei Lüftungsverteilern aus Blech und einer roten Leitung",
-          "film": "assets/clips/haustechnik-decke-pc.mp4",
-          "filmHandy": "assets/clips/haustechnik-decke-handy.mp4",
+          "film": "",
+          "filmHandy": "",
           "hinweis": "Foto"
         },
         "liste": [
@@ -222,6 +223,14 @@ window.ADERA_CONTENT = {
       "titel": "Was später niemand mehr sieht.",
       "text": "Leitungen in Decken und Wänden verschwinden im Beton. Darum legen wir sie nach Plan und kontrollieren sie, bevor betoniert wird. Alle Fotos stammen von unseren Baustellen.",
       "liste": [
+        {
+          "bild": "assets/img/rohbau-decke-verteiler-1200.jpg",
+          "format": "quer",
+          "titel": "Die ganze Decke vor dem Betonieren",
+          "text": "Lüftungsleitungen und Verteiler liegen auf der Armierung, bevor der Beton kommt.",
+          "alt": "Decke vor dem Betonieren mit Armierung, blauen Lüftungsleitungen, zwei Lüftungsverteilern aus Blech und einer roten Leitung",
+          "hinweis": "Foto"
+        },
         {
           "bild": "assets/img/rohbau-decke-rot-blau-1200.jpg",
           "format": "hoch",

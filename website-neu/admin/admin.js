@@ -816,7 +816,10 @@
   function buildHero(k) {
     var co = S.c[k], x = obj(co, 'hero');
     var kids = [txt(x, 'kicker', 'Kleine Zeile über dem Titel'), area(x, 'titel', 'Titel', { rows: 2 }), area(x, 'text', 'Text'),
-      txt(x, 'button', 'Button', { hint: 'Führt zum Kontaktformular.' }), linesF(x, 'punkte', 'Punkte', 'Ein Punkt pro Zeile, am besten drei. Sie stehen unten nebeneinander.')];
+      txt(x, 'button', 'Button', { hint: 'Führt zum Kontaktformular.' }),
+      /* Runde 35: kleiner Link unter den Knöpfen zum Heizungsersatz-Check (nur Haustechnik) */
+      k === 'haustechnik' ? txt(x, 'checkLink', 'Link zum Heizungsersatz-Check', { ph: 'Heizung ersetzen? Zum Check', hint: 'Steht klein unter den Knöpfen und springt zum Check. Leer: kein Link. Erscheint nur, wenn der Check eingeschaltet ist.' }) : null,
+      linesF(x, 'punkte', 'Punkte', 'Ein Punkt pro Zeile, am besten drei. Sie stehen unten nebeneinander.')];
     var pics = grp('Bilder', 'Bis zu vier eigene Fotos. Sie stehen rechts über die ganze Höhe und wechseln sich langsam ab. ' +
       'Ohne Bilder zeigt die Seite die Zeichnung aus dem Bauablauf' + (k === 'immobilien' ? ' (das fertige Haus).' : '.'),
       [media(x, 'bild1', 'Bild 1', 'image', { none: 'Kein Bild, es wird die Zeichnung gezeigt' }), media(x, 'bild2', 'Bild 2', 'image', { none: 'Kein zweites Bild' }),

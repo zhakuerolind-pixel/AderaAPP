@@ -386,15 +386,25 @@
   function mitBasis(items, basis) {
     return basis ? items.map(function (x) { return { href: x.href.charAt(0) === '#' ? basis + x.href : x.href, t: x.t }; }) : items;
   }
+  /* Haustechnik (Runde 35): Störungsdienst im Kopf. Aus firma.hinweis (z.B. «Störungsdienst rund um die Uhr») wird
+     «Störungsdienst 24 h»; ohne «rund um die Uhr» oder «24» im Hinweis bleibt der Knopf wie bisher. */
+  function htStoerKurz(key, co) {
+    var hw = key === 'haustechnik' && co ? String(co.firma.hinweis || '').trim() : '';
+    if (!hw || !/rund um die uhr|\b24\s*(h|std|stunden)\b/i.test(hw)) return '';
+    return hw.replace(/\s*rund um die uhr/i, ' 24 h').replace(/\s+/g, ' ').trim();
+  }
   function header(key, co, basis) {
     var f = co ? co.firma : C.haustechnik.firma;
     var items = mitBasis(navItems(key, co), basis);
     var home = co ? pageOf(key) : startOf();
     var label = co ? f.name + ', zur Startseite' : 'Adera, zur Startseite';
+    var sd = htStoerKurz(key, co), hw = sd ? String(f.hinweis).trim() : '';
     return '<a class="skip" href="#inhalt">Zum Inhalt springen</a>' +
       '<header class="hdr"><div class="wrap hdr__in">' + brandLink(co, home, label) +
       '<nav class="nav" aria-label="Hauptnavigation">' + items.map(function (x) { return '<a href="' + x.href + '">' + esc(x.t) + '</a>'; }).join('') + '</nav>' +
-      '<a class="hdr__call" href="' + telHref(f.telefon) + '" aria-label="Anrufen: ' + esc(f.telefon) + '">' + icon('phone') + '<span>' + esc(f.telefon) + '</span></a>' +
+      (sd ? '<a class="hdr__call hdr__call--sd" href="' + telHref(f.telefon) + '" aria-label="' + esc(hw + ', anrufen: ' + f.telefon) + '">' + icon('phone') +
+          '<span class="hdr__sd"><small>' + esc(sd) + '</small>' + esc(f.telefon) + '</span><b class="hdr__24" aria-hidden="true">24 h</b></a>'
+        : '<a class="hdr__call" href="' + telHref(f.telefon) + '" aria-label="Anrufen: ' + esc(f.telefon) + '">' + icon('phone') + '<span>' + esc(f.telefon) + '</span></a>') +
       '<button class="burger" type="button" aria-label="Menü" aria-expanded="false" aria-controls="mnav"><span></span><span></span><span></span></button>' +
       '</div></header>' +
       mnav(co, f, items);
@@ -796,6 +806,13 @@
       '</picture><span class="sch__vor-tag hero__start-hinweis" data-text-bild="Foto" data-text-film="' + esc(String(v.hinweis || '').trim() || 'Visualisierung') + '">Foto</span>' +
       '</figure></div>';
   }
+  /* Kleiner Textlink unter den Knöpfen zum Heizungsersatz-Check (hero.checkLink, Runde 35), nur mit eingeschaltetem Check.
+     Fehlt das Feld in älteren gespeicherten Inhalten, gilt der Text aus content.js. */
+  function heroCheckLink(co, h) {
+    var t = h.checkLink !== undefined ? h.checkLink : htStd('hero').checkLink;
+    t = String(t || '').trim();
+    return t && htOf(co, 'check').aktiv ? '<p class="sch__check"><a class="arrow-link" href="#heizungsersatz">' + esc(t) + icon('arrow') + '</a></p>' : '';
+  }
   function heroSchichten(co) {
     var h = co.hero || {}, f = co.firma, S = schichtenOf(h), L = S.liste, V = vorspannOf(S), echt = S.s.echt === true;
     var pts = V ? [] : lines(h.punkte), hw = String(S.s.hinweis || '').trim();
@@ -818,7 +835,7 @@
           '<div class="sch__zonen sch__zonen--l">' + zonen('1234') + '</div></div>' +
         '<svg class="sch__quelle" aria-hidden="true" focusable="false"></svg>' +
         '<div class="sch__text">' + (hw ? '<p class="sch__hinweis">' + esc(hw) + '</p>' : '') + '<div class="sch__box">' + (V ? '' : kicker(h.kicker)) +
-          '<h1 id="sch-titel">' + esc(h.titel) + '</h1>' + (h.text ? '<p class="lead">' + esc(h.text) + '</p>' : '') + heroBtns(h, f) +
+          '<h1 id="sch-titel">' + esc(h.titel) + '</h1>' + (h.text ? '<p class="lead">' + esc(h.text) + '</p>' : '') + heroBtns(h, f) + heroCheckLink(co, h) +
           (pts.length ? '<ul class="sch__punkte">' + pts.map(function (p) { return '<li>' + esc(p) + '</li>'; }).join('') + '</ul>' : '') +
         '</div></div>' +
         '<div class="sch__szene" aria-hidden="true"><div class="sch__kamera"><div class="sch__schatten"></div>' + lagen + '</div></div>' +
@@ -6065,8 +6082,8 @@
   }
   function initZahlen() {
     var els = [].slice.call(D.querySelectorAll('.zahlen__liste [data-zahl]'));
-    /* Haustechnik (Runde 34): ruhige Werte, nicht hochzählen */
-    if (PAGE === 'haustechnik' || !els.length || REDUCED || PREVIEW || !('IntersectionObserver' in W)) return;
+    /* Haustechnik (Runde 35): zählt wieder hoch, wie vor Runde 34 */
+    if (!els.length || REDUCED || PREVIEW || !('IntersectionObserver' in W)) return;
     function ende(el) { cancelAnimationFrame(el._raf); el.textContent = el.getAttribute('data-zahl'); el.style.minWidth = ''; el._zahl = null; }
     function alleEnde() { els.forEach(function (el) { if (el._zahl) ende(el); }); }
     var io = new IntersectionObserver(function (en) {
@@ -8394,11 +8411,15 @@
   /* Lage der zwei Leitungen (x), für die Leitungen im Startbereich (initSchichten) */
   var strangLage = null;
   function initStrang() {
-    if (PAGE !== 'haustechnik' || PREVIEW) return;
+    if (PAGE !== 'haustechnik') return;
     var main = D.getElementById('inhalt');
     if (!main) return;
     var A = abschnitte(main), eb = main.querySelector('[data-eb]') || main.querySelector('[data-sch]'), startK = eb ? null : main.querySelector('#start .kicker');
-    if (!A.length) return;
+    /* Runde 35: Planpositionen wie vor Runde 34, die Kicker der Abschnitte bekommen ihre Nummer (seite-haustechnik.css).
+       Auch in der Vorschau im Admin; die Leitungen nicht. */
+    var nr = 0;
+    A.forEach(function (a) { if (a.el.classList.contains('kicker') && !a.el.querySelector('.pulse')) a.el.setAttribute('data-nr', pad(++nr)); });
+    if (PREVIEW || !A.length) return;
     var svg = svgEl('svg', { 'class': 'strang', 'aria-hidden': 'true', focusable: 'false' });
     BODY.appendChild(svg);
     offs.push(function () { if (svg.parentNode) svg.parentNode.removeChild(svg); });
