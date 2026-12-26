@@ -404,3 +404,304 @@
   .us-kette *, .us-kette::after, .us-folge * { opacity: 1 !important; transform: none !important; }
   .us-frage::details-content { block-size: auto; }
 }
+
+/* ==========================================================================
+   R35 Immobilien: Projekt im Verkauf (.pj-*), Projektdossier (.us-dossier, .us-station*), Verkauf
+   (Beispielwohnung, «Neue Projekte») und «Im Verkauf» auf der Startseite (.imv*). Hell, Linien wie im Plan.
+   ========================================================================== */
+/* Footer Immobilien mit drei Gruppen Unterseiten (Angebot, Referenzen, Im Verkauf): zweispaltig bleibt keine Zelle leer */
+@media (min-width: 601px) and (max-width: 1000px) {
+  [data-page="immobilien"] .fim__kopf:has(> .ftr__seiten) > .fim__zelle:last-child:nth-child(6) { grid-column: 1 / -1; border-left: 0; }
+}
+/* Lange Wörter in den Eckdaten («Eigentumswohnungen», «Sanierungsbedarf») trennen statt abschneiden (.us-fakten schneidet ab) */
+[data-page="immobilien"] .us-fakten__z dd { hyphens: auto; -webkit-hyphens: auto; overflow-wrap: break-word; }
+/* Eckdaten in zwei Zeilen (mehr als sechs) */
+@media (min-width: 901px) {
+  .us-fakten--pj .us-fakten__z { margin-top: -1px; border-top: 1px solid var(--line-2); }
+  .us-fakten--pj .us-fakten__z--anfang { padding-left: 0; }
+}
+.us-kopf--pj .us-ref__text .btns { flex-wrap: wrap; }
+
+/* ---------- Stand: Meilensteine als Linie ---------- */
+.pj-stand { position: relative; display: grid; grid-template-columns: repeat(var(--n, 4), minmax(0, 1fr)); margin: 0; padding: 0; list-style: none; }
+.pj-stand__s { position: relative; display: flex; flex-direction: column; gap: 6px; min-width: 0; padding: 34px clamp(12px, 1.6vw, 24px) 0 0; }
+.pj-stand__s::before { content: ""; position: absolute; left: 9px; right: 0; top: 9px; height: 1px;
+  background: repeating-linear-gradient(90deg, var(--line-3) 0 6px, transparent 6px 11px); }
+.pj-stand__s--fertig::before { top: 8.5px; height: 2px; background: var(--ink); }
+.pj-stand__s:last-child::before { display: none; }
+.pj-stand__p { position: absolute; left: 0; top: 0; z-index: 1; width: 19px; height: 19px; border: 1.5px solid var(--line-3); border-radius: 50%; background: #fff; box-sizing: border-box; }
+.pj-stand__s--fertig .pj-stand__p { border-color: var(--ink); background: var(--ink); }
+.pj-stand__s--fertig .pj-stand__p::after { content: ""; position: absolute; left: 5.5px; top: 3px; width: 4px; height: 8px; border: solid #fff; border-width: 0 1.6px 1.6px 0; transform: rotate(45deg); }
+.pj-stand__s--jetzt .pj-stand__p { border: 2px solid var(--brand-ink); box-shadow: 0 0 0 5px rgba(0, 158, 227, .14); }
+.pj-stand__s--jetzt .pj-stand__p::after { content: ""; position: absolute; inset: 3.5px; border-radius: 50%; background: var(--brand-ink); }
+.pj-stand__t { font: 600 clamp(16px, 1.2vw, 18px)/1.3 var(--font); letter-spacing: -.01em; color: var(--ink); }
+.pj-stand__s--jetzt .pj-stand__t { color: var(--brand-ink); }
+.pj-stand__s--offen .pj-stand__t { color: var(--text); font-weight: 500; }
+.pj-stand__d { font: 500 14px/1.4 var(--font); color: var(--muted); }
+@media (max-width: 899px) {
+  .pj-stand { grid-template-columns: minmax(0, 1fr); }
+  .pj-stand__s { padding: 0 0 24px 36px; }
+  .pj-stand__s::before { left: 9px; right: auto; top: 19px; bottom: 0; width: 1px; height: auto;
+    background: repeating-linear-gradient(180deg, var(--line-3) 0 6px, transparent 6px 11px); }
+  .pj-stand__s--fertig::before { left: 8.5px; top: 19px; width: 2px; height: auto; background: var(--ink); }
+}
+
+/* ---------- Das macht das Projekt aus ---------- */
+.pj-hl { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(28px, 3vw, 44px) clamp(24px, 3vw, 48px); margin: 0; padding: 0; list-style: none; }
+.pj-hl--3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+@media (min-width: 1100px) { .pj-hl--4 { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+.pj-hl__p { min-width: 0; padding-top: 18px; border-top: 1px solid var(--ink); }
+.pj-hl__p h3 { margin: 0 0 10px; font-size: clamp(20px, 1.6vw, 25px); }
+.pj-hl__p p { margin: 0 0 8px; max-width: 46ch; font-size: 16px; line-height: 1.6; color: var(--text); }
+.pj-hl__p p:last-child { margin-bottom: 0; }
+@media (max-width: 899px) { .pj-hl, .pj-hl--3, .pj-hl--4 { grid-template-columns: minmax(0, 1fr); } }
+
+/* ---------- Status: Ring (frei), schraffiert (reserviert), voll (verkauft), immer mit Text ---------- */
+.pj-st { display: inline-flex; align-items: center; gap: 8px; font: 600 14px/1.2 var(--font); color: var(--ink); white-space: nowrap; }
+.pj-st--verkauft { color: var(--muted); }
+.pj-st__z, .pj-leg__z { flex: none; display: inline-block; box-sizing: border-box; }
+.pj-st__z { width: 14px; height: 14px; border-radius: 50%; }
+.pj-leg__z { width: 20px; height: 13px; border-radius: 2px; }
+.pj-st__z--frei, .pj-leg__z--frei { border: 2px solid var(--brand-ink); background: #fff; }
+.pj-st__z--reserviert, .pj-leg__z--reserviert { border: 1.5px solid var(--ink); background: repeating-linear-gradient(-45deg, var(--ink) 0 1.4px, #fff 1.4px 4px); }
+.pj-st__z--verkauft, .pj-leg__z--verkauft { background: var(--muted); }
+
+/* ---------- Wohnungsspiegel: Filter, Tabelle (PC), Karten (Handy), Hausschema ---------- */
+.pj-sp { display: grid; grid-template-columns: minmax(0, 1fr); gap: clamp(24px, 3vw, 40px); }
+.pj-sp__liste { min-width: 0; }
+@media (min-width: 1100px) {
+  .pj-sp--schema { grid-template-columns: minmax(260px, .44fr) minmax(0, 1fr); gap: clamp(32px, 4vw, 64px); align-items: start; }
+  .pj-sp__schema { position: sticky; top: calc(var(--header-h) + 24px); }
+}
+@media (min-width: 700px) and (max-width: 1099px) { .pj-sp__schema { max-width: 560px; } }
+.pj-filter { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 24px; margin: 0 0 18px; }
+.pj-filter__z { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.pj-filter__l { margin-right: 4px; font: 500 14px/1.4 var(--font); color: var(--muted); }
+.pj-chip { min-width: 48px; min-height: 40px; padding: 0 14px; border: 1px solid var(--line-3); border-radius: 999px; background: #fff; color: var(--ink);
+  font: 600 15px/1 var(--font); font-variant-numeric: tabular-nums; cursor: pointer; transition: background-color .2s, color .2s, border-color .2s; }
+.pj-chip:hover { border-color: var(--ink); }
+.pj-chip[aria-pressed="true"] { border-color: var(--ink); background: var(--ink); color: #fff; }
+.pj-filter__frei { display: inline-flex; align-items: center; gap: 10px; min-height: 40px; font: 500 15px/1.3 var(--font); color: var(--ink); cursor: pointer; }
+.pj-filter__frei input { width: 20px; height: 20px; margin: 0; accent-color: var(--ink); }
+.pj-filter__n { margin: 0 0 0 auto; font: 500 14px/1.4 var(--font); font-variant-numeric: tabular-nums; color: var(--muted); }
+.pj-tab__rahmen { overflow-x: auto; border-top: 1px solid var(--ink); }
+.pj-tab { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+.pj-tab th, .pj-tab td { padding: 14px 16px 14px 0; border-bottom: 1px solid var(--line-2); text-align: left; vertical-align: middle; font-size: 16px; line-height: 1.35; color: var(--ink); white-space: nowrap; }
+.pj-tab thead th { padding-top: 12px; padding-bottom: 12px; font: 500 13px/1.3 var(--font); color: var(--muted); }
+.pj-tab tbody th { font-weight: 600; }
+.pj-tab td small { margin-left: 6px; font-size: 13px; color: var(--muted); }
+.pj-tab tr[hidden] { display: none; }
+.pj-z > * { transition: background-color .2s; }
+.pj-z.is-mark > * { background: rgba(0, 158, 227, .08); }
+.pj-z.is-ziel > * { animation: pj-ziel 1.6s var(--ease-aus); }
+@keyframes pj-ziel { from { background-color: rgba(0, 158, 227, .26); } }
+.pj-z--verkauft > :not(.pj-z__st) { color: var(--muted); }
+.pj-tab tr, .pj-karte { scroll-margin: calc(var(--header-h) + 12px) 0 24px; }
+.pj-pdf { display: inline-flex; align-items: center; gap: 6px; min-height: 32px; font: 600 14px/1.2 var(--font); color: var(--brand-ink); text-decoration: none; }
+.pj-pdf .i { width: 18px; height: 18px; }
+a.pj-pdf:hover { text-decoration: underline; }
+.pj-pdf--aus { color: var(--muted); cursor: default; }
+.pj-karten { display: none; margin: 0; padding: 0; list-style: none; }
+.pj-leer { margin: 18px 0 0; font-size: 16px; color: var(--muted); }
+@media (max-width: 699px) {
+  .pj-tab__rahmen { display: none; }
+  .pj-karten { display: grid; gap: 10px; }
+  .pj-karte { padding: 14px 16px 12px; border: 1px solid var(--line-2); border-radius: var(--im-r-karte, 6px); background: #fff; transition: border-color .2s; }
+  .pj-karte[hidden] { display: none; }
+  .pj-karte.is-mark { border-color: var(--ink); }
+  .pj-karte.is-ziel { animation: pj-ziel-k 1.6s var(--ease-aus); }
+  .pj-karte--verkauft .pj-karte__nr, .pj-karte--verkauft dd { color: var(--muted); }
+  .pj-karte__kopf { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+  .pj-karte__nr { margin: 0; font-size: 20px; font-variant-numeric: tabular-nums; }
+  .pj-karte__daten { display: grid; grid-template-columns: repeat(auto-fit, minmax(76px, 1fr)); gap: 8px 12px; margin: 12px 0 0; padding: 10px 0 0; border-top: 1px solid var(--line); }
+  .pj-karte__daten dt { font: 500 12.5px/1.3 var(--font); color: var(--muted); }
+  .pj-karte__daten dd { margin: 3px 0 0; font: 600 15px/1.3 var(--font); font-variant-numeric: tabular-nums; color: var(--ink); }
+  .pj-karte__daten small { display: block; font: 500 12.5px/1.3 var(--font); color: var(--muted); }
+  .pj-karte__daten dd { hyphens: auto; -webkit-hyphens: auto; overflow-wrap: break-word; }
+  .pj-karte__aussen { grid-column: span 2; }   /* «48 m² Gartensitzplatz» */
+  .pj-karte__fuss { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 10px; padding-top: 8px; border-top: 1px solid var(--line); }
+  .pj-karte__preis { font: 600 17px/1.3 var(--font); font-variant-numeric: tabular-nums; color: var(--ink); }
+  .pj-filter { gap: 10px 18px; }
+  .pj-filter__n { flex-basis: 100%; margin-left: 0; }
+}
+@keyframes pj-ziel-k { from { box-shadow: 0 0 0 4px rgba(0, 158, 227, .35); } }
+.pj-schema { margin: 0; container-type: inline-size; }
+.pj-schema__bau { display: grid; grid-template-columns: auto repeat(var(--h, 1), minmax(0, 1fr)); column-gap: clamp(10px, 4cqi, 22px); padding-top: 4px; }
+.pj-schema__gl { grid-column: 1; align-self: center; padding-right: 4px; font: 500 12.5px/1.2 var(--font); color: var(--muted); white-space: nowrap; }
+.pj-schema__g { display: flex; gap: 4px; min-width: 0; margin-top: -1px; padding: 5px; border: 1px solid var(--ink); background: #fff; }
+.pj-schema__g.is-oben { border-top-width: 3px; }
+.pj-schema__g.is-attika { margin-left: 14%; margin-right: 14%; }
+.pj-schema__g.is-ug { border-style: dashed; border-color: var(--line-3); background: transparent; }
+.pj-schema__boden { grid-column: 2 / -1; align-self: stretch; margin: 0 -10px; border-top: 1.5px solid var(--ink);
+  background: repeating-linear-gradient(-45deg, var(--line-3) 0 1px, transparent 1px 6px); }
+.pj-schema__haus { padding-top: 8px; text-align: center; font: 600 13px/1.2 var(--font); color: var(--ink); }
+.pj-w { flex: 1 1 0; min-width: 0; min-height: 30px; padding: 0 2px; border: 0; border-radius: 2px; cursor: pointer; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  font: 600 12px/1 var(--font); font-variant-numeric: tabular-nums; transition: box-shadow .2s, opacity .2s; }
+.pj-w--frei { background: #fff; color: var(--brand-ink); box-shadow: inset 0 0 0 2px var(--brand-ink); }
+.pj-w--reserviert { background: repeating-linear-gradient(-45deg, #d6d8d9 0 3px, #fff 3px 7px); color: var(--ink); box-shadow: inset 0 0 0 1.5px var(--ink); }
+.pj-w--verkauft { background: var(--muted); color: #fff; }
+.pj-w:hover, .pj-w.is-mark { box-shadow: inset 0 0 0 2px var(--ink), 0 0 0 3px rgba(0, 158, 227, .35); }
+.pj-w--verkauft:hover, .pj-w--verkauft.is-mark { box-shadow: 0 0 0 3px rgba(0, 158, 227, .35); }
+.pj-w.is-aus { opacity: .28; }
+.pj-w:focus-visible { outline: 3px solid var(--brand-ink); outline-offset: 2px; }
+.pj-schema__leg { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; margin-top: 16px; font: 500 13px/1.3 var(--font); color: var(--ink); }
+.pj-leg { display: inline-flex; align-items: center; gap: 7px; }
+.pj-schema__hinweis { flex-basis: 100%; color: var(--muted); }
+@container (max-width: 320px) { .pj-w { min-height: 26px; font-size: 10.5px; } .pj-schema__g { gap: 3px; padding: 3px; } }
+
+/* ---------- Kurzbaubeschrieb: Reiter ---------- */
+.pj-bb__reiter { display: flex; flex-wrap: wrap; gap: 0 clamp(18px, 2.4vw, 36px); margin: 0 0 clamp(22px, 2.6vw, 34px); border-bottom: 1px solid var(--line-2); }
+.pj-bb__r { position: relative; min-height: 48px; padding: 0; border: 0; background: none; color: var(--muted); font: 600 clamp(16px, 1.2vw, 18px)/1.2 var(--font); cursor: pointer; }
+.pj-bb__r::after { content: ""; position: absolute; left: 0; right: 0; bottom: -1px; height: 2px; background: var(--ink); transform: scaleX(0); transform-origin: 0 50%; transition: transform .35s var(--ease-aus); }
+.pj-bb__r:hover, .pj-bb__r[aria-selected="true"] { color: var(--ink); }
+.pj-bb__r[aria-selected="true"]::after { transform: none; }
+.pj-bb__p:focus-visible { outline: 2px solid var(--brand-ink); outline-offset: 6px; }
+.pj-bb__druck { display: none; }
+.pj-bb--eins h3 { margin: 0 0 16px; font-size: clamp(20px, 1.6vw, 25px); }
+.pj-bb__liste { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 clamp(20px, 3vw, 48px); margin: 0; padding: 0; list-style: none; border-bottom: 1px solid var(--line); }
+.pj-bb__liste li { display: flex; gap: 12px; padding: 12px 0 13px; border-top: 1px solid var(--line); font-size: 16.5px; line-height: 1.5; color: var(--text); }
+.pj-bb__liste li::before { content: ""; flex: none; width: 12px; height: 2px; margin-top: .72em; background: var(--brand); }
+@media (max-width: 699px) {
+  .pj-bb__liste { grid-template-columns: minmax(0, 1fr); }
+  .pj-bb__reiter { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; margin: 0 calc(-1 * var(--gutter)) 22px; padding: 0 var(--gutter); }
+  .pj-bb__r { flex: none; }
+}
+
+/* ---------- Lage ---------- */
+.pj-lage { display: grid; grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr); gap: clamp(32px, 5vw, 96px); align-items: start; }
+.pj-lage__text h2 { margin: 0 0 22px; }
+.pj-lage__text p { margin: 0 0 12px; max-width: 56ch; font-size: clamp(17px, 1.2vw, 19px); line-height: 1.6; color: var(--text); }
+.pj-lage__text .pj-lage__hinweis { margin-top: 18px; font-size: 14px; color: var(--muted); }
+.pj-dist { margin: 0; padding: 0; list-style: none; border-top: 1px solid var(--ink); }
+.pj-dist__z { display: grid; grid-template-columns: 96px minmax(0, 1fr) auto; align-items: baseline; gap: 4px 16px; padding: 16px 0 17px; border-bottom: 1px solid var(--line-2); }
+.pj-dist__min { font: 600 clamp(20px, 1.6vw, 25px)/1.1 var(--font); font-variant-numeric: tabular-nums; letter-spacing: -.02em; color: var(--ink); white-space: nowrap; }
+.pj-dist__ziel { font: 500 17px/1.35 var(--font); color: var(--ink); }
+.pj-dist__mittel { font: 500 14px/1.3 var(--font); color: var(--muted); text-align: right; }
+@media (max-width: 899px) { .pj-lage { grid-template-columns: minmax(0, 1fr); } }
+@media (max-width: 499px) { .pj-dist__z { grid-template-columns: 80px minmax(0, 1fr); } .pj-dist__mittel { grid-column: 2; text-align: left; } }
+
+/* ---------- Baufortschritt ---------- */
+.pj-fs { position: relative; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(16px, 2vw, 28px); margin: 0; padding: 0; list-style: none; }
+.pj-fs__f { min-width: 0; }
+.pj-fs__b { position: relative; display: block; width: 100%; aspect-ratio: 4 / 3; padding: 0; border: 0; overflow: hidden; background: var(--line); cursor: zoom-in; border-radius: var(--im-r-bild, 2px); }
+.pj-fs__b picture { display: contents; }
+.pj-fs__b img { position: absolute; inset: 0; display: block; width: 100%; height: 100%; object-fit: cover; transition: transform .9s var(--ease-aus); }
+.pj-fs__b:hover img { transform: scale(1.035); }
+.pj-fs__b .hero__tag { top: 10px; right: 10px; }
+.pj-fs__d { margin: 12px 0 0; font: 600 15px/1.3 var(--font); color: var(--ink); }
+@media (max-width: 1099px) { .pj-fs { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 699px) {
+  .pj-fs { grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: 80%; gap: 16px; overflow-x: auto; overscroll-behavior-x: contain; scroll-snap-type: x mandatory;
+    margin: 0 calc(-1 * var(--gutter)); padding: 4px var(--gutter) 14px; scroll-padding: 0 var(--gutter); scrollbar-width: thin; }
+  .pj-fs__f { scroll-snap-align: start; }
+  .pj-fs__b .hero__tag { top: 8px; right: 8px; padding: 4px 8px; font-size: 11px; }
+}
+
+/* ---------- Unterlagen ---------- */
+.pj-ul { max-width: 880px; margin: 0; padding: 0; list-style: none; border-top: 1px solid var(--ink); }
+.pj-ul__z { border-bottom: 1px solid var(--line-2); }
+.pj-ul .pj-ul__a { display: grid; grid-template-columns: 24px minmax(0, 1fr) auto 22px; align-items: center; gap: 14px; min-height: 64px; padding: 10px 0; color: var(--ink); text-decoration: none; }
+.pj-ul .pj-ul__a.pj-pdf--aus { grid-template-columns: 24px minmax(0, 1fr) auto; cursor: default; }
+.pj-ul__a .i { width: 22px; height: 22px; color: var(--brand-ink); transition: transform .35s var(--ease-aus); }
+.pj-ul__a.pj-pdf--aus .i { color: var(--muted); }
+.pj-ul__t { font: 600 clamp(17px, 1.3vw, 20px)/1.3 var(--font); letter-spacing: -.01em; }
+.pj-ul__m { font: 500 14px/1.3 var(--font); color: var(--muted); text-align: right; }
+a.pj-ul__a:hover .pj-ul__t { color: var(--brand-ink); }
+a.pj-ul__a:hover > .i:last-child { transform: translateX(4px); }
+@media (max-width: 499px) { .pj-ul .pj-ul__a { grid-template-columns: 22px minmax(0, 1fr) 20px; } .pj-ul .pj-ul__a.pj-pdf--aus { grid-template-columns: 22px minmax(0, 1fr); } .pj-ul__m { grid-column: 2; grid-row: 2; text-align: left; } }
+
+/* ---------- Vorbehalt am Schluss der Projektseite ---------- */
+.us-vorbehalt { padding: 0 0 clamp(40px, 4vw, 64px); background: #fff; }
+.us-vorbehalt p { max-width: 80ch; margin: 0; padding-top: 18px; border-top: 1px solid var(--line-2); font: 400 14px/1.55 var(--font); color: var(--muted); }
+
+/* ---------- Projektdossier: Kasten «Projektdaten» und Stationen ---------- */
+.us-dossier__grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: clamp(28px, 4vw, 48px); }
+@media (min-width: 1100px) {
+  .us-dossier__grid { grid-template-columns: minmax(0, 1fr) minmax(280px, 340px); gap: clamp(40px, 5vw, 88px); align-items: start; }
+  .us-dossier__daten { position: sticky; top: calc(var(--header-h) + 24px); }
+}
+.us-dossier__daten { padding: 20px 24px 8px; border: 1px solid var(--line-2); border-top: 2px solid var(--ink); background: #fff; }
+.us-dossier__k { margin: 0 0 4px; font: 500 14px/1.4 var(--font); color: var(--muted); }
+.us-dossier__daten dl { margin: 0; }
+.us-dossier__z { display: grid; grid-template-columns: 104px minmax(0, 1fr); gap: 12px; padding: 12px 0; border-top: 1px solid var(--line); }
+.us-dossier__z:first-child { border-top: 0; }
+.us-dossier__z dt { font: 500 14px/1.4 var(--font); color: var(--muted); }
+.us-dossier__z dd { margin: 0; font: 600 16px/1.4 var(--font); color: var(--ink); }
+.us-stationen { margin: 0; padding: 0; list-style: none; border-top: 1px solid var(--ink); }
+.us-station { display: grid; grid-template-columns: minmax(0, 1fr); gap: 18px; padding: clamp(26px, 3vw, 44px) 0; border-bottom: 1px solid var(--line-2); }
+.us-station__kopf { display: grid; grid-template-columns: 44px minmax(0, 1fr); gap: 0 12px; align-content: start; }
+.us-station__nr { padding-top: .4em; font: 600 15px/1.2 var(--font); font-variant-numeric: tabular-nums; color: var(--brand-ink); }
+.us-station h3 { margin: 0 0 6px; font-size: clamp(22px, 1.8vw, 30px); }
+.us-station__zeit { margin: 0 0 10px; font: 500 14px/1.4 var(--font); color: var(--muted); }
+.us-station__text p { margin: 0 0 8px; max-width: 46ch; font-size: 16px; line-height: 1.6; color: var(--text); }
+.us-station__text p:last-child { margin-bottom: 0; }
+.us-station__bilder { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(10px, 1.2vw, 16px); margin: 0; padding: 0; list-style: none; }
+.us-station__f { min-width: 0; }
+.us-station__bilder--1 .us-station__f, .us-station__f:last-child:nth-child(odd) { grid-column: 1 / -1; }
+.us-station__b { position: relative; display: block; width: 100%; aspect-ratio: 4 / 3; padding: 0; border: 0; overflow: hidden; background: var(--line); cursor: zoom-in; border-radius: var(--im-r-bild, 2px); }
+.us-station__bilder--1 .us-station__b { aspect-ratio: 3 / 2; }
+.us-station__b picture { display: contents; }
+.us-station__b img { position: absolute; inset: 0; display: block; width: 100%; height: 100%; object-fit: cover; transition: transform .9s var(--ease-aus); }
+.us-station__b:hover img { transform: scale(1.035); }
+.us-station__b .hero__tag { top: 8px; right: 8px; padding: 4px 8px; font-size: 11px; }
+.us-station__t { margin: 8px 0 0; font: 500 14px/1.35 var(--font); color: var(--muted); }
+@media (min-width: 700px) {
+  .us-station__bilder { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+  .us-station__f, .us-station__f:last-child:nth-child(odd) { grid-column: span 2; }
+  .us-station__bilder--1 .us-station__f:only-child { grid-column: 1 / -1; }   /* stärker als :last-child:nth-child(odd) oben */
+  .us-station__bilder--2 .us-station__f, .us-station__bilder--4 .us-station__f, .us-station__bilder--5 .us-station__f:nth-child(-n+2) { grid-column: span 3; }
+  .us-station__b .hero__tag { top: 10px; right: 10px; padding: 5px 10px; font-size: 12.5px; }
+}
+@media (min-width: 1000px) {
+  .us-station { grid-template-columns: minmax(0, 4fr) minmax(0, 8fr); gap: clamp(32px, 4vw, 72px); align-items: start; }
+  .us-station__kopf { position: sticky; top: calc(var(--header-h) + 24px); }
+}
+
+/* ---------- Verkauf: Beispielwohnung auf Weiss wie ein Blatt, Kasten «Neue Projekte» ---------- */
+.us .gr-sec.sec--soft .gr__blatt { background-color: #fff; }
+.us-vormerken { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 24px clamp(32px, 5vw, 80px); align-items: end; padding: clamp(26px, 3.4vw, 48px);
+  border: 1px solid var(--line-2); border-top: 2px solid var(--ink); background: #fff; }
+.us-vormerken h2 { margin: 0 0 14px; font-size: clamp(30px, 3.4vw, 52px); }
+.us-vormerken .lead { margin: 0; max-width: 52ch; }
+.us-vormerken .btns { margin: 0; }
+@media (max-width: 699px) { .us-vormerken { grid-template-columns: minmax(0, 1fr); align-items: start; } }
+
+/* ---------- Startseite Immobilien: «Im Verkauf» ---------- */
+.imv__liste { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(16px, 2vw, 28px); margin: 0; padding: 0; list-style: none; }
+.imv__liste--1 { grid-template-columns: minmax(0, 1fr); }
+.imv__liste--2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.imv__karte { position: relative; display: flex; flex-direction: column; min-width: 0; border: 1px solid var(--line-2); border-radius: var(--im-r-karte, 6px); background: #fff;
+  transition: border-color .25s, box-shadow .4s var(--ease-aus), transform .4s var(--ease-aus); }
+.imv__karte:hover { border-color: var(--ink); box-shadow: var(--im-schatten, 0 18px 44px rgba(20, 40, 55, .1)); transform: translate3d(0, -3px, 0); }
+.imv__bild { position: relative; display: block; aspect-ratio: 3 / 2; overflow: hidden; border-radius: 5px 5px 0 0; background: var(--soft); }
+.imv__bild picture { display: contents; }
+.imv__bild img { display: block; width: 100%; height: 100%; object-fit: cover; transition: transform .9s var(--ease-aus); }
+.imv__karte:hover .imv__bild img { transform: scale(1.04); }
+.imv__bild .hero__tag { top: 10px; right: 10px; }
+.imv__text { display: flex; flex: 1 1 auto; flex-direction: column; padding: 20px 22px 22px; }
+.imv__ort { margin: 0 0 8px; font: 500 14px/1.4 var(--font); color: var(--muted); }
+.imv__titel { margin: 0 0 14px; font-size: clamp(22px, 1.8vw, 30px); }
+.imv__link { color: var(--ink); text-decoration: none; }
+.imv__link::after { content: ""; position: absolute; inset: 0; z-index: 1; border-radius: var(--im-r-karte, 6px); }
+.imv__link:focus-visible { outline: none; }
+.imv__link:focus-visible::after { outline: 3px solid var(--brand-ink); outline-offset: 3px; }
+.imv__daten { margin: 0 0 18px; border-top: 1px solid var(--line-2); }
+.imv__daten div { display: grid; grid-template-columns: 96px minmax(0, 1fr); gap: 10px; padding: 9px 0; border-bottom: 1px solid var(--line); }
+.imv__daten dt { font: 500 14px/1.4 var(--font); color: var(--muted); }
+.imv__daten dd { margin: 0; font: 600 15px/1.4 var(--font); color: var(--ink); }
+.imv__mehr { align-self: flex-start; margin-top: auto; }
+@media (min-width: 900px) {
+  .imv__liste--1 .imv__karte { flex-direction: row; }
+  .imv__liste--1 .imv__bild { flex: 0 0 58%; min-height: 380px; aspect-ratio: auto; border-radius: 5px 0 0 5px; }
+  .imv__liste--1 .imv__text { justify-content: center; padding: clamp(24px, 3vw, 44px); }
+}
+@media (max-width: 899px) { .imv__liste, .imv__liste--2 { grid-template-columns: minmax(0, 1fr); } }
+
+@media print {
+  .pj-bb__p[hidden] { display: block !important; }
+  .pj-bb__reiter { display: none; }
+  .pj-bb__druck { display: block; margin: 18px 0 8px; }
+  .pj-sp__schema, .us-dossier__daten, .us-station__kopf { position: static; }
+  .pj-tab__rahmen { display: block !important; }
+  .pj-karten, .pj-filter { display: none !important; }
+}

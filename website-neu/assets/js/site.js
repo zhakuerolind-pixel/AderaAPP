@@ -3573,20 +3573,25 @@
       return k > 0 ? esc(z.slice(0, k).join('')) + '&shy;' + esc(z.slice(k).join('')) : esc(w);
     }).join(' ');
   }
-  function grundriss(co, L, items) {
+  /* R35 Immobilien: o (Unterseite «verkauf», über T.grundriss) zeigt dieselbe Wohnung ohne das Angebot: o.raeume (die
+     sechs Räume aus GR_RAUM mit Fläche statt der Leistungen), o.id (statt «angebot»), o.kopf (HTML statt head(L)) und
+     o.bildText (Zeile unter den Blicken). Ohne o bleibt alles wie bisher. */
+  function grundriss(co, L, items, o) {
+    o = o || {};
     var pc = function (v, a, b) { return ((v - a) / b * 100).toFixed(2) + '%'; };
     var flaeche = function (q) { return (Math.round(q.w * q.h / 1000) / 10).toFixed(1) + ' m²'; };
+    if (o.raeume) items = GR_RAUM.map(function (q) { return { titel: q.n, text: 'Fläche ' + flaeche(q) }; });
     var marken = items.map(function (x, i) {
       var q = GR_RAUM[i];
       return '<span class="gr__marke' + (i ? '' : ' is-an') + '" data-i="' + i + '" style="left:' + pc(q.lx, GR_VB[0], GR_VB[2]) + ';top:' + pc(q.ly, GR_VB[1], GR_VB[3]) +
         ';max-width:' + ((q.mw || q.w - 40) / GR_VB[2] * 100).toFixed(2) + '%;--d:' + (1.1 + i * 0.12).toFixed(2) + 's">' +
-        '<b>' + pad(i + 1) + '</b><span>' + trennWeich(x.titel) + '</span><small>' + esc(q.n) + ' ' + flaeche(q) + '</small></span>';
+        '<b>' + pad(i + 1) + '</b><span>' + trennWeich(x.titel) + '</span><small>' + (o.raeume ? '' : esc(q.n) + ' ') + flaeche(q) + '</small></span>';
     }).join('');
     var panels = items.map(function (x, i) {
       return '<div class="gr__panel' + (i ? '' : ' is-an') + '" data-i="' + i + '" id="gr-text-' + i + '">' +
-        '<p class="gr__kopf"><b>' + pad(i + 1) + '</b> / ' + pad(items.length) + '</p><span class="gr__icon" aria-hidden="true">' + icon(x.icon) + '</span>' +
+        '<p class="gr__kopf"><b>' + pad(i + 1) + '</b> / ' + pad(items.length) + '</p>' + (o.raeume ? '' : '<span class="gr__icon" aria-hidden="true">' + icon(x.icon) + '</span>') +
         '<h3>' + esc(x.titel) + '</h3>' + (x.text ? '<p>' + esc(x.text) + '</p>' : '') +
-        (x.thema ? '<a class="arrow-link" href="#formular" data-thema="' + esc(x.thema) + '">Anfrage stellen' + icon('arrow') + '</a>' : '') + mehrKarte(co, x) + '</div>';
+        (x.thema ? '<a class="arrow-link" href="#formular" data-thema="' + esc(x.thema) + '">Anfrage stellen' + icon('arrow') + '</a>' : '') + (o.raeume ? '' : mehrKarte(co, x)) + '</div>';
     }).join('');
     var knoepfe = items.map(function (x, i) {
       return '<button type="button" class="gr__knopf' + (i ? '' : ' is-an') + '" data-i="' + i + '" aria-pressed="' + (i ? 'false' : 'true') + '" aria-controls="gr-text-' + i + '">' +
@@ -3608,7 +3613,7 @@
       return '<div class="gr__bild' + (k ? '' : ' is-an') + '" data-v="' + k + '"><picture>' + (hoch ? '<source media="(max-width: 560px)" srcset="' + esc(hoch) + '">' : '') +
         '<img src="' + esc(bild) + '"' + (gross ? ' srcset="' + esc(bild) + ' 1200w, ' + esc(gross) + ' 2000w" sizes="(max-width: 1000px) 100vw, 50vw"' : '') +
         ' alt="' + esc(a.alt || '') + '" loading="lazy" decoding="async"></picture><span class="gr__tag">' + esc(note) + '</span></div>';
-    }).join('') + '</div><figcaption class="gr__unter"><span data-gr-name>' + esc(GR_RAUM[V[0].i].n) + '</span><span>Beispielwohnung, Bilder mit KI erstellt</span></figcaption></figure>' : '';
+    }).join('') + '</div><figcaption class="gr__unter"><span data-gr-name>' + esc(GR_RAUM[V[0].i].n) + '</span><span>' + esc(o.bildText || 'Beispielwohnung, Bilder mit KI erstellt') + '</span></figcaption></figure>' : '';
     /* Grundriss in 3D (Runde 34, leistungen.modell): dieselbe Wohnung als Modell, im Blatt über dem Plan. Der Umschalter
        steht in der Zeile unter dem Plan. Bild mit -1600.webp im Namen: site.js setzt -960 und -2400 dazu. */
     var M = L.modell || {}, mBild = String(M.bild || '').trim(), mGross = /-1600\.webp$/.test(mBild);
@@ -3619,13 +3624,13 @@
     var art = mBild ? '<span class="gr__art" role="group" aria-label="Ansicht des Grundrisses">' +
       '<button type="button" class="gr__art-knopf is-an" data-art="plan" aria-pressed="true">Plan</button>' +
       '<button type="button" class="gr__art-knopf" data-art="modell" aria-pressed="false">3D</button></span>' : '';
-    return '<section class="sec gr-sec" id="angebot"><div class="wrap">' + head(L) +
+    return '<section class="sec gr-sec' + (o.raeume ? ' gr-sec--wohnung' : '') + '" id="' + (o.id || 'angebot') + '"><div class="wrap">' + (o.kopf != null ? o.kopf : head(L)) +
       '<div class="gr' + (V.length ? ' gr--blicke' : '') + (mBild ? ' gr--modell' : '') + '" data-gr><figure class="gr__plan"><div class="gr__blatt">' + grundrissSvg() +
         '<div class="gr__marken" aria-hidden="true">' + marken + '</div>' + blicke + modell + '</div>' +
         '<figcaption class="gr__unter">' + art + '<span data-gr-art-text data-plan="Beispiel-Grundriss, ohne Massstab" data-modell="' + esc(String(M.text || '').trim() || 'Dieselbe Wohnung als Modell') + '">Beispiel-Grundriss, ohne Massstab</span>' +
         '<span class="gr__tipp" data-maus="Raum anklicken" data-finger="Raum antippen"></span></figcaption></figure>' +
       ansicht + '<div class="gr__seite"><div class="gr__panels">' + panels + '</div>' +
-        '<div class="gr__wahl" role="group" aria-label="' + esc(String(L.kicker || '').trim() || 'Angebot') + ' wählen">' + knoepfe + '</div></div>' +
+        '<div class="gr__wahl" role="group" aria-label="' + (o.raeume ? 'Raum' : esc(String(L.kicker || '').trim() || 'Angebot')) + ' wählen">' + knoepfe + '</div></div>' +
       '</div></div></section>';
   }
 
@@ -4132,6 +4137,40 @@
       }).join('') + karte.rest() + '</div>' +
       '<div class="hs__bar" aria-hidden="true"><span></span></div>' +
       '</div></section>';
+  }
+
+  /* ---------- R35 Immobilien: «Im Verkauf» (nach den Referenzen) ----------
+     Karten der eingeschalteten Unterseiten vom Typ «projekt» (content.immobilien.vermarktung: aktiv, kicker, titel, text,
+     seiten = Adressen in der gewünschten Reihenfolge, leer = alle). Erscheint nur, wenn der Bereich eingeschaltet und
+     mindestens ein Projekt online ist. Keine Preise auf der Karte, die stehen auf der Projektseite. */
+  function vermarktungSeiten(co) {
+    var alle = seitenVon(co).filter(function (s) { return s.typ === 'projekt' && seiteAn(s); });
+    var wahl = list(co.vermarktung && co.vermarktung.seiten).map(function (x) { return String(x).trim().toLowerCase(); });
+    if (!wahl.length) return alle;
+    return wahl.map(function (slug) { return alle.filter(function (s) { return s.slug === slug; })[0]; }).filter(function (s, i, a) { return s && a.indexOf(s) === i; });
+  }
+  function vermarktung(co) {
+    var V = co.vermarktung || {}, S = V.aktiv ? vermarktungSeiten(co) : [], key = keyVon(co);
+    if (!S.length) return '';
+    var tx = function (v) { return String(v == null ? '' : v).trim(); };
+    return '<section class="sec imv" id="im-verkauf" aria-labelledby="imv-t"><div class="wrap">' +
+      '<div class="sec-head"><div>' + kicker(tx(V.kicker) || 'Im Verkauf') + '<h2 id="imv-t">' + esc(tx(V.titel) || 'Aktuelle Projekte.') + '</h2></div>' + (tx(V.text) ? '<p class="lead">' + esc(V.text) + '</p>' : '') + '</div>' +
+      '<ul class="imv__liste imv__liste--' + Math.min(S.length, 3) + '" role="list">' + S.map(function (s) {
+        var st = list(s.stand).filter(function (x) { return x && x.erledigt === true && tx(x.titel); });
+        var stand = tx(s.standText) || (st.length ? tx(st[st.length - 1].titel) : '');
+        var W = list(s.wohnungen).filter(function (x) { return x && typeof x === 'object' && (tx(x.nr) || tx(x.zimmer) || tx(x.flaeche)); });
+        var frei = W.filter(function (x) { return !/^(verkauft|vergeben|vermietet|reserviert)/i.test(tx(x.status)); }).length;
+        var haus = s.einheit === 'haus', einheit = W.length === 1 ? (haus ? 'Haus' : 'Wohnung') : (haus ? 'Häuser' : 'Wohnungen');
+        var anzahl = !W.length ? '' : W.length === 1 ? (frei ? 'frei' : 'reserviert oder verkauft') : W.length + ', ' + (frei === W.length ? 'alle frei' : frei ? 'davon ' + frei + ' frei' : 'keine frei');
+        var Z = [['Stand', stand], ['Bezug', tx(s.bezug)], [einheit, anzahl]].filter(function (d) { return d[1]; });
+        var ort = [tx(s.gemeinde), tx(s.art)].filter(Boolean).join(' · '), hw = tx(s.hinweis), href = seiteHref(key, s.slug);
+        return '<li class="imv__karte">' + (tx(s.bild) ? '<span class="imv__bild">' + pic(s.bild, s.alt, '(max-width: 700px) 92vw, (max-width: 1100px) 46vw, 560px') +
+            (hw ? '<span class="hero__tag">' + esc(hw) + '</span>' : '') + '</span>' : '') +
+          '<div class="imv__text">' + (ort ? '<p class="imv__ort">' + esc(ort) + '</p>' : '') +
+          '<h3 class="imv__titel"><a class="imv__link" href="' + esc(href) + '" data-us-seite="' + esc(s.slug) + '">' + esc(tx(s.titel) || s.slug) + '</a></h3>' +
+          (Z.length ? '<dl class="imv__daten">' + Z.map(function (d) { return '<div><dt>' + esc(d[0]) + '</dt><dd>' + esc(d[1]) + '</dd></div>'; }).join('') + '</dl>' : '') +
+          '<span class="btn btn--sm imv__mehr" aria-hidden="true">Projekt ansehen' + icon('arrow') + '</span></div></li>';
+      }).join('') + '</ul></div></section>';
   }
 
   /* ---------- Bauablauf in Fotos (Immobilien) ---------- */
@@ -4716,7 +4755,7 @@
        im einzigen Fenster das Haus in Würenlingen und gleich danach sein Bauablauf in Fotos, dann Klingnau im Zeitraffer mit
        der Zeitlinse, Vorher – nachher, Angebot, Werte, Band und Kontakt. Klebende Abschnitte (Start, Referenzen, Planhaus,
        Zeitraffer) stehen nie direkt hintereinander. Das Menü folgt derselben Reihenfolge (navItems). */
-    if (key === 'immobilien') return header(key, co) + '<main id="inhalt">' + hero(key, co) + ticker(co) + projects(co) + zahlen(co) + planhaus(co) + bauschritte(co) + story(key, co) + zeitlinse(co) +
+    if (key === 'immobilien') return header(key, co) + '<main id="inhalt">' + hero(key, co) + ticker(co) + projects(co) + vermarktung(co) + zahlen(co) + planhaus(co) + bauschritte(co) + story(key, co) + zeitlinse(co) +
       objekt3d(co) + vergleich(co) + services(co) + objects(co) + values(co) + bandImmobilien(co) + team(co) + jobs(co) + kontaktImmobilien(key, co) + '</main>' + footerImmobilien(key, co);
     /* Haustechnik (Runde 35): Start (Planblatt mit Bodenaufbau, klebt), Zahlen, Haus in 3D (klebt), Angebot (klebt nicht),
        Störungsdienst-Band, Rohbau (klebt am PC), Bäder und Küchen, Hinter der Wand, Heizungsersatz-Check, So arbeiten wir,
@@ -8933,7 +8972,8 @@
   /* auf (Haustechnik, Runde 34): jede Gruppe als <details>, am Handy zugeklappt, am PC offen (initFussAuf) */
   function fussSeiten(key, co, zelle, auf) {
     var an = seitenVon(co).filter(seiteAn);
-    return [['leistung', 'Angebot'], ['referenz', 'Referenzen'], ['gebiet', 'Gebiete']].map(function (g) {
+    /* R35 Immobilien: Projekte im Verkauf (typ «projekt») als eigene Spalte */
+    return [['leistung', 'Angebot'], ['referenz', 'Referenzen'], ['projekt', 'Im Verkauf'], ['gebiet', 'Gebiete']].map(function (g) {
       var l = an.filter(function (s) { return (s.typ || 'leistung') === g[0]; });
       var links = '<ul class="ftr__links">' + l.map(function (s) {
         return '<li><a href="' + esc(seiteHref(key, s.slug)) + '" data-us-seite="' + esc(s.slug) + '">' + esc(s.titel || s.slug) + '</a></li>';
@@ -9002,12 +9042,14 @@
       contact: function (k, c) {
         if (k !== 'immobilien') return kontaktHaustechnik(k, c);
         var s = seiteFinden(c, SEITE), art = s && s.knopf && typeof s.knopf === 'object' ? s.knopf.art : '';
+        if (s && s.typ === 'projekt') art = 'interessent';   /* R35: Projekt im Verkauf, immer die Interessentenliste */
         return kontaktImmobilien(k, c, { grundstueck: 'verkaufen', interessent: 'interessent', anfrage: 'anfrage' }[art] || '');
       },
       footer: function (k, c) { return k === 'immobilien' ? footerImmobilien(k, c) : fussHaustechnik(k, c); }, pageOf: pageOf, lightbox: lightbox, on: on, offs: offs, LOGO_MASS: LOGO_MASS,
       seiteHref: seiteHref, seitenVon: seitenVon, seiteFinden: seiteFinden, seiteAn: seiteAn, seiteZuKarte: seiteZuKarte,
       seiteZuProjekt: seiteZuProjekt, slugVon: slugVon, keyVon: keyVon,
-      vergleich: vergleich   /* Runde 34: Vorher – nachher der Firma, auf Wunsch auch auf der Unterseite (Feld «vergleich») */
+      vergleich: vergleich,   /* Runde 34: Vorher – nachher der Firma, auf Wunsch auch auf der Unterseite (Feld «vergleich») */
+      grundriss: grundriss    /* R35 Immobilien: Beispielwohnung auf der Unterseite «verkauf» (Feld «grundriss») */
     });
   }
   /* Übergang zur Unterseite (View Transitions, nur wo der Browser es kann, ohne «Bewegung reduzieren», unterseiten.css):

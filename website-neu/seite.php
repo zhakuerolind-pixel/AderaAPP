@@ -28,7 +28,7 @@ declare(strict_types=1);
 const US_DOMAIN = ['haustechnik' => 'aderapartner.ch', 'immobilien' => 'aderaimmobilien.ch'];
 const US_SLUG = '/^[a-z0-9]+(?:-[a-z0-9]+)*$/D';
 const US_ZAHL = ['', 'einem', 'zwei', 'drei', 'vier', 'fünf', 'sechs', 'sieben', 'acht', 'neun', 'zehn', 'elf', 'zwölf'];
-const US_TYP_KICKER = ['leistung' => 'Angebot', 'referenz' => 'Referenz', 'gebiet' => 'Gebiet'];
+const US_TYP_KICKER = ['leistung' => 'Angebot', 'referenz' => 'Referenz', 'gebiet' => 'Gebiet', 'projekt' => 'Projekt'];   // R35: projekt
 const US_HINWEIS_VIS = 'Bilder mit dem Hinweis «Visualisierung» sind auf Basis eigener Fotos bearbeitet.';
 // Grössen des grossen Fotos (gleich in unterseiten.js), für den Preload
 const US_GR_KOPF = '(max-width: 900px) 92vw, 46vw';
@@ -224,7 +224,7 @@ function us_an(?array $s): bool
 function us_typ(array $s): string
 {
     $t = $s['typ'] ?? '';
-    return $t === 'referenz' || $t === 'gebiet' ? $t : 'leistung';
+    return $t === 'referenz' || $t === 'gebiet' || $t === 'projekt' ? $t : 'leistung';   // R35: projekt (Projekt im Verkauf)
 }
 function us_passt_zu(array $s, string $titel): bool
 {
@@ -447,7 +447,7 @@ function us_fuss(array $co, string $key, string $root): string
     $f = $co['firma'];
     $spalten = '';
     $an = array_values(array_filter(us_seiten($co), 'us_an'));
-    foreach (['leistung' => 'Angebot', 'referenz' => 'Referenzen', 'gebiet' => 'Gebiete'] as $typ => $titel) {
+    foreach (['leistung' => 'Angebot', 'referenz' => 'Referenzen', 'projekt' => 'Im Verkauf', 'gebiet' => 'Gebiete'] as $typ => $titel) {   // R35: Im Verkauf
         $l = '';
         foreach ($an as $s) {
             if (us_typ($s) === $typ) {
@@ -616,6 +616,7 @@ function us_text_firma(array $co, string $key, string $root): string
     if (is_array($J) && us_wahr($J['aktiv'] ?? null)) {
         $teile['jobs'] = '<section id="jobs">' . us_abschnitt_kopf($J) . us_eintraege(us_objs($J['liste'] ?? null)) . '</section>';
     }
+    $teile['projekte'] = ($teile['projekte'] ?? '') . us_r35_vermarktung($co, $key, $root);   // R35: «Im Verkauf» nach den Referenzen
     $reihe = $key === 'immobilien'
         ? ['start', 'projekte', 'zahlen', 'vom-plan-zum-haus', 'ablauf', 'zeitlinse', 'bauablauf', 'angebot', 'objekte', 'werte', 'band', 'unternehmen', 'jobs']
         : ['start', 'haus3d', 'ablauf', 'rohbau', 'zahlen', 'angebot', 'band', 'wand', 'projekte', 'werte', 'unternehmen', 'jobs'];
@@ -629,6 +630,9 @@ function us_text_firma(array $co, string $key, string $root): string
 /** Unterseite: dieselben Teile und Titel wie seite() in unterseiten.js */
 function us_text_seite(array $co, string $key, array $s, string $root): string
 {
+    if (us_typ($s) === 'projekt') {
+        return us_text_projekt($co, $s, $root);   // R35 Immobilien: Projekt im Verkauf (eigener Block unten)
+    }
     $typ = us_typ($s);
     $url = $root . us_t($s['slug']) . '/';
     $f = $co['firma'];
@@ -690,7 +694,9 @@ function us_text_seite(array $co, string $key, array $s, string $root): string
         $fotos = '<section id="fotos"><p>Fotos</p><h2>Eigene Fotos.</h2>' . ($vis ? '<p>' . us_h(US_HINWEIS_VIS) . '</p>' : '')
             . ($titel ? '<ul><li>' . implode('</li><li>', array_map('us_h', $titel)) . '</li></ul>' : '') . '</section>';
     }
-    $h .= $typ === 'referenz' ? $ueber . $fotos . $schritte : $ueber . $schritte . $fotos;
+    // R35 Immobilien: Projektdossier (Stationen) und Verkauf (Beispielwohnung, «Neue Projekte»); null = wie bisher
+    $r35 = us_r35_mitte($co, $s, $root, $ueber, $schritte, $fotos);
+    $h .= $r35 !== null ? $r35 : ($typ === 'referenz' ? $ueber . $fotos . $schritte : $ueber . $schritte . $fotos);
     // Fragen
     $Q = us_fragen($s);
     if ($Q) {
@@ -784,7 +790,7 @@ function us_ld(array $co, string $key, array $s, string $web, string $url): arra
             $bilder = [];
             foreach (array_merge([us_t($s['bild'] ?? '')], array_map(function ($x) {
                 return us_t($x['bild'] ?? '');
-            }, us_galerie($s))) as $b) {
+            }, us_galerie($s)), us_r35_stationen_bilder($s)) as $b) {   // R35: auch die Fotos der Stationen
                 $a = us_absolut($web, $b);
                 if ($a !== '' && !in_array($a, $bilder, true)) {
                     $bilder[] = $a;
@@ -794,6 +800,8 @@ function us_ld(array $co, string $key, array $s, string $web, string $url): arra
                 $about['image'] = $bilder;
             }
             $P['about'] = $about;
+        } elseif ($typ === 'projekt') {
+            $P['about'] = us_r35_ld_about($s, $titel);   // R35: nur Gemeinde und Kanton, keine Angebote
         } elseif ($titel !== '') {
             $P['about'] = ['@type' => 'Place', 'name' => $titel];
         }
@@ -811,6 +819,462 @@ function us_ld(array $co, string $key, array $s, string $web, string $url): arra
     }
     return ['@context' => 'https://schema.org', '@graph' => $g];
 }
+
+// ===========================================================================
+// R35 Immobilien: Projekt im Verkauf (typ «projekt»), Projektdossier (Referenz mit «stationen»), Verkauf
+// (seiten[i].grundriss, seiten[i].vormerken) und «Im Verkauf» auf der Firmenseite (vermarktung).
+// Gleich aufgebaut wie der Block «R35 Immobilien» in assets/js/unterseiten.js und vermarktung() in site.js:
+// Wer Titel, Wörter oder Regeln hier ändert, ändert sie dort auch. Lage: nur die Gemeinde, nie Strasse oder Hausnummer.
+// ===========================================================================
+
+const US_PJ_VORBEHALT = 'Visualisierungen zeigen das Projekt beispielhaft. Es gelten die Baupläne, der Baubeschrieb und der Kaufvertrag.';
+const US_PJ_STATUS = ['frei' => 'Frei', 'reserviert' => 'Reserviert', 'verkauft' => 'Verkauft'];
+
+function us_pj_klein(string $s): string
+{
+    return function_exists('mb_strtolower') ? mb_strtolower($s, 'UTF-8') : strtolower($s);
+}
+function us_pj_einheit(array $s): array
+{
+    return ($s['einheit'] ?? '') === 'haus'
+        ? ['eins' => 'Haus', 'viele' => 'Häuser', 'der' => 'Das', 'kicker' => 'Übersicht']
+        : ['eins' => 'Wohnung', 'viele' => 'Wohnungen', 'der' => 'Die', 'kicker' => 'Wohnungsspiegel'];
+}
+/** «verkauft», «vergeben» (wie im Modell objekt3d) und «vermietet» gelten als verkauft */
+function us_pj_status(array $x): string
+{
+    $v = us_pj_klein(us_t($x['status'] ?? ''));
+    return preg_match('/^(verkauft|vergeben|vermietet)/u', $v) ? 'verkauft' : (preg_match('/^reserviert/u', $v) ? 'reserviert' : 'frei');
+}
+function us_pj_zahl($v): ?float
+{
+    $s = is_string($v) || is_int($v) || is_float($v) ? (string) $v : '';
+    $s = preg_replace('/\s*½/u', '.5', $s, 1) ?? '';
+    $s = preg_replace("/[’'\\s]/u", '', $s) ?? '';
+    $s = preg_replace('/,/', '.', $s, 1) ?? '';
+    $s = preg_replace('/(m²|m2)$/iu', '', $s) ?? '';
+    return preg_match('/^-?\d+(\.\d+)?$/D', $s) ? (float) $s : null;
+}
+/** Zahl wie String() in JavaScript (höchstens eine Stelle nach dem Punkt) */
+function us_pj_num(float $n): string
+{
+    $n = round($n * 10) / 10;
+    return $n == floor($n) ? (string) (int) $n : number_format($n, 1, '.', '');
+}
+function us_pj_zimmer($v): string
+{
+    $n = us_pj_zahl($v);
+    if ($n === null) {
+        return us_t($v);
+    }
+    $g = floor($n);
+    return abs($n - $g - 0.5) < 0.01 ? ($g ? (string) (int) $g : '') . '½' : us_pj_num($n);
+}
+/** Flächen mit Punkt wie im Grundriss («41.2 m²») */
+function us_pj_flaeche($v): string
+{
+    $n = us_pj_zahl($v);
+    return $n !== null ? us_pj_num($n) . ' m²' : us_t($v);
+}
+function us_pj_tausend(float $n): string
+{
+    return number_format(round($n), 0, '', '’');
+}
+function us_pj_preis_zahl($v): ?float
+{
+    $s = preg_replace('/^(chf|fr\.?)\s*/iu', '', us_t($v)) ?? '';
+    $s = preg_replace('/\s*[.,][-–]+$/u', '', $s) ?? '';
+    $s = preg_replace("/[’'\\s]/u", '', $s) ?? '';
+    return preg_match('/^\d{4,}$/D', $s) ? (float) $s : null;
+}
+/** Preis: Betrag («CHF 890’000»), «Auf Anfrage» oder leer «Preis folgt»; anderer Text bleibt, wie er ist */
+function us_pj_preis($v): string
+{
+    $s = us_t($v);
+    if ($s === '') {
+        return 'Preis folgt';
+    }
+    if (preg_match('/anfrage/iu', $s)) {
+        return 'Auf Anfrage';
+    }
+    $n = us_pj_preis_zahl($s);
+    return $n !== null ? 'CHF ' . us_pj_tausend($n) : $s;
+}
+/** Geschoss: Name, wie er eingetragen ist (Zahlen: EG, UG, n. OG, n. UG) */
+function us_pj_geschoss($v): string
+{
+    $s = us_t($v);
+    $k = preg_replace('/\s+/u', '', us_pj_klein($s)) ?? '';
+    if (preg_match('/^-?\d+$/D', $k)) {
+        $n = (int) $k;
+        return $n === 0 ? 'EG' : ($n === -1 ? 'UG' : ($n < 0 ? (-$n) . '. UG' : $n . '. OG'));
+    }
+    return $s;
+}
+/** Wohnungen mit Nummer, Zimmern oder Fläche (Nummer sonst fortlaufend) */
+function us_pj_wohnungen(array $s): array
+{
+    $r = [];
+    foreach (us_objs($s['wohnungen'] ?? null) as $x) {
+        if (us_t($x['nr'] ?? '') === '' && us_t($x['zimmer'] ?? '') === '' && us_t($x['flaeche'] ?? '') === '') {
+            continue;
+        }
+        $z = us_pj_zahl($x['zimmer'] ?? '');
+        $r[] = ['x' => $x, 'nr' => us_t($x['nr'] ?? '') !== '' ? us_t($x['nr']) : (string) (count($r) + 1), 'haus' => us_t($x['haus'] ?? ''),
+            'g' => us_pj_geschoss($x['geschoss'] ?? ''), 'z' => $z !== null ? round($z * 10) / 10 : null, 'st' => us_pj_status($x)];
+    }
+    return $r;
+}
+function us_pj_spanne(array $a, callable $f): string
+{
+    if (!$a) {
+        return '';
+    }
+    $lo = min($a);
+    $hi = max($a);
+    return $lo == $hi ? $f($lo) : preg_replace('/ m²$/u', '', $f($lo)) . ' bis ' . $f($hi);
+}
+/** Eckdaten: zuerst die aus den Feldern des Projekts, dann die eigenen (fakten) mit anderem Namen */
+function us_pj_fakten(array $s, array $W, array $E): array
+{
+    $F = [];
+    $push = function (string $n, $w) use (&$F) {
+        $w = us_t($w);
+        if ($w !== '') {
+            $F[] = ['name' => $n, 'wert' => $w];
+        }
+    };
+    $push('Gemeinde', $s['gemeinde'] ?? '');
+    $push('Art', $s['art'] ?? '');
+    if ($W) {
+        $frei = array_values(array_filter($W, function ($w) { return $w['st'] === 'frei'; }));
+        $n = count($W);
+        $nf = count($frei);
+        $push($n === 1 ? $E['eins'] : $E['viele'], $n === 1 ? ($nf ? 'frei' : 'reserviert oder verkauft')
+            : $n . ', ' . ($nf === $n ? 'alle frei' : ($nf ? 'davon ' . $nf . ' frei' : 'keine frei')));
+        $push('Zimmer', us_pj_spanne(array_values(array_filter(array_map(function ($w) { return $w['z']; }, $W), function ($z) { return $z !== null; })), 'us_pj_zimmer'));
+        $push('Wohnfläche', us_pj_spanne(array_values(array_filter(array_map(function ($w) { return us_pj_zahl($w['x']['flaeche'] ?? ''); }, $W), function ($z) { return $z !== null; })), 'us_pj_flaeche'));
+        $P = array_values(array_filter(array_map(function ($w) { return us_pj_preis_zahl($w['x']['preis'] ?? ''); }, $frei), function ($z) { return $z !== null; }));
+        if ($P) {
+            $push('Preis', 'ab CHF ' . us_pj_tausend(min($P)));
+        }
+    }
+    $push('Bezug', $s['bezug'] ?? '');
+    $namen = array_map(function ($x) { return us_pj_klein($x['name']); }, $F);
+    foreach (us_fakten($s) as $x) {
+        if (!in_array(us_pj_klein($x['name']), $namen, true)) {
+            $F[] = $x;
+        }
+    }
+    return $F;
+}
+function us_pj_zaehler(array $W, array $E): string
+{
+    $n = count($W);
+    $weg = count(array_filter($W, function ($w) { return $w['st'] !== 'frei'; }));
+    if ($n === 1) {
+        return $E['der'] . ' ' . $E['eins'] . ' ist ' . ($weg ? 'reserviert oder verkauft.' : 'frei.');
+    }
+    if (!$weg) {
+        return 'Alle ' . $n . ' ' . $E['viele'] . ' sind frei.';
+    }
+    if ($weg === $n) {
+        return 'Alle ' . $n . ' ' . $E['viele'] . ' sind reserviert oder verkauft.';
+    }
+    return $weg . ' von ' . $n . ' ' . $E['viele'] . ' reserviert oder verkauft.';
+}
+/** Link auf eine Datei (PDF), nie javascript: oder data: */
+function us_pj_datei($u): string
+{
+    $u = us_t($u);
+    return $u !== '' && !preg_match('/^(javascript|data|vbscript):/i', preg_replace('/[\s\x00-\x1f]/', '', $u) ?? '') ? $u : '';
+}
+function us_pj_gemeinde(array $s): string
+{
+    return preg_replace('/\s+[A-Z]{2}$/u', '', us_t($s['gemeinde'] ?? '')) ?? '';
+}
+/** Fragen und «Mehr dazu» wie in us_text_seite() */
+function us_pj_fragen_mehr(array $co, array $s, string $root): string
+{
+    $h = '';
+    $Q = us_fragen($s);
+    if ($Q) {
+        $h .= '<section id="fragen"><p>Fragen</p><h2>Häufige Fragen.</h2>';
+        foreach ($Q as $x) {
+            $h .= '<h3>' . us_h(us_t($x['frage'])) . '</h3>' . us_absaetze(us_t($x['antwort']));
+        }
+        $h .= '</section>';
+    }
+    $V = us_verwandt($co, $s, $root);
+    if ($V) {
+        $arten = array_unique(array_map(function ($o) {
+            return $o['typ'] === 'referenz' ? 'r' : 'l';
+        }, $V));
+        $t = count($arten) > 1 ? 'Weitere Seiten.' : (reset($arten) === 'r' ? 'Weitere Referenzen.' : 'Weitere Leistungen.');
+        $h .= '<section id="mehr"><p>Mehr dazu</p><h2>' . $t . '</h2><ul>';
+        foreach ($V as $o) {
+            $h .= '<li><h3><a href="' . us_h($o['href']) . '">' . us_h($o['titel']) . '</a></h3>' . ($o['text'] !== '' ? '<p>' . us_h($o['text']) . '</p>' : '') . '</li>';
+        }
+        $h .= '</ul></section>';
+    }
+    return $h;
+}
+
+/** Projekt im Verkauf: dieselben Teile und Titel wie projektTeile() in unterseiten.js. Leere Teile fehlen. */
+function us_text_projekt(array $co, array $s, string $root): string
+{
+    $url = $root . us_t($s['slug']) . '/';
+    $f = $co['firma'];
+    $E = us_pj_einheit($s);
+    $W = us_pj_wohnungen($s);
+    $knopf = is_array($s['knopf'] ?? null) ? $s['knopf'] : [];
+    $h = '<nav aria-label="Brotkrumen"><ol><li><a href="' . us_h($root) . '">' . us_h(us_t($f['name'] ?? '')) . '</a></li><li aria-current="page">'
+        . us_h(us_t($s['titel'] ?? '') ?: us_t($s['slug'])) . '</li></ol></nav>';
+    // Kopf mit Eckdaten
+    $h .= '<section id="start"><p>' . US_TYP_KICKER['projekt'] . '</p><h1>' . us_h(us_t($s['titel'] ?? '')) . '</h1>'
+        . (us_t($s['untertitel'] ?? '') !== '' ? '<p>' . us_h(us_t($s['untertitel'])) . '</p>' : '')
+        . (us_t($s['kurz'] ?? '') !== '' ? '<p>' . us_h(us_t($s['kurz'])) . '</p>' : '')
+        . '<p><a href="' . us_h($url) . '#kontakt">' . us_h(us_t($knopf['text'] ?? '') ?: 'Vormerken') . '</a>'
+        . ($W ? ' · <a href="' . us_h($url) . '#wohnungen">' . us_h($E['viele'] . ' ansehen') . '</a>' : '')
+        . ' · <a href="' . us_h(us_tel_href(us_t($f['telefon'] ?? ''))) . '">' . us_h(us_t($f['telefon'] ?? '')) . '</a></p>';
+    $F = us_pj_fakten($s, $W, $E);
+    if ($F) {
+        $h .= '<dl>';
+        foreach ($F as $x) {
+            $h .= '<dt>' . us_h($x['name']) . '</dt><dd>' . us_h($x['wert']) . '</dd>';
+        }
+        $h .= '</dl>';
+    }
+    $h .= '</section>';
+    // Stand
+    $S = array_values(array_filter(us_objs($s['stand'] ?? null), function ($x) { return us_t($x['titel'] ?? '') !== ''; }));
+    if (us_t($s['bezug'] ?? '') !== '' && !array_filter($S, function ($x) { return preg_match('/bezug/iu', us_t($x['titel'])); })) {
+        $S[] = ['titel' => 'Bezug', 'datum' => us_t($s['bezug'])];
+    }
+    $lead = trim(us_t($s['standText'] ?? '') . (us_t($s['aktualisiert'] ?? '') !== '' ? ' Stand der Angaben: ' . us_t($s['aktualisiert']) . '.' : ''));
+    if ($S || us_t($s['standText'] ?? '') !== '') {
+        $h .= '<section id="stand"><p>Stand</p><h2>So weit ist das Projekt.</h2>' . ($lead !== '' ? '<p>' . us_h($lead) . '</p>' : '');
+        if ($S) {
+            $h .= '<ol>';
+            foreach ($S as $x) {
+                $h .= '<li>' . us_h(us_t($x['titel'])) . (us_t($x['datum'] ?? '') !== '' ? ': ' . us_h(us_t($x['datum'])) : '')
+                    . (($x['erledigt'] ?? null) === true ? ' (erledigt)' : '') . '</li>';
+            }
+            $h .= '</ol>';
+        }
+        $h .= '</section>';
+    }
+    // Das macht das Projekt aus
+    $H = array_values(array_filter(us_objs($s['highlights'] ?? null), function ($x) { return us_t($x['titel'] ?? '') !== '' || us_t($x['text'] ?? '') !== ''; }));
+    if ($H) {
+        $h .= '<section id="projekt"><p>Projekt</p><h2>Das macht das Projekt aus.</h2><ul>';
+        foreach ($H as $x) {
+            $h .= '<li>' . (us_t($x['titel'] ?? '') !== '' ? '<h3>' . us_h(us_t($x['titel'])) . '</h3>' : '') . us_absaetze(us_t($x['text'] ?? '')) . '</li>';
+        }
+        $h .= '</ul></section>';
+    }
+    // Überblick
+    $A = array_values(array_filter(us_objs($s['abschnitte'] ?? null), function ($a) {
+        return us_t($a['titel'] ?? '') !== '' || us_t($a['text'] ?? '') !== '' || us_zeilen($a['liste'] ?? null);
+    }));
+    if ($A) {
+        $h .= '<section id="ueberblick"><p>Überblick</p>';
+        foreach ($A as $a) {
+            $L = us_zeilen($a['liste'] ?? null);
+            $h .= (us_t($a['titel'] ?? '') !== '' ? '<h2>' . us_h(us_t($a['titel'])) . '</h2>' : '') . us_absaetze(us_t($a['text'] ?? ''))
+                . ($L ? '<ul><li>' . implode('</li><li>', array_map('us_h', $L)) . '</li></ul>' : '');
+        }
+        $h .= '</section>';
+    }
+    // Wohnungsspiegel
+    if ($W) {
+        $mit = ['haus' => false, 'g' => false, 'z' => false, 'f' => false, 'a' => false, 'pdf' => false];
+        foreach ($W as $w) {
+            $x = $w['x'];
+            $mit['haus'] = $mit['haus'] || $w['haus'] !== '';
+            $mit['g'] = $mit['g'] || $w['g'] !== '';
+            $mit['z'] = $mit['z'] || us_t($x['zimmer'] ?? '') !== '';
+            $mit['f'] = $mit['f'] || us_t($x['flaeche'] ?? '') !== '';
+            $mit['a'] = $mit['a'] || us_t($x['aussen'] ?? '') !== '' || us_t($x['aussenArt'] ?? '') !== '';
+            $mit['pdf'] = $mit['pdf'] || us_pj_datei($x['pdf'] ?? '') !== '';
+        }
+        $kopf = '<tr><th scope="col">Nr.</th>' . ($mit['haus'] ? '<th scope="col">Haus</th>' : '') . ($mit['g'] ? '<th scope="col">Geschoss</th>' : '')
+            . ($mit['z'] ? '<th scope="col">Zimmer</th>' : '') . ($mit['f'] ? '<th scope="col">Wohnfläche</th>' : '') . ($mit['a'] ? '<th scope="col">Aussen</th>' : '')
+            . '<th scope="col">Preis</th><th scope="col">Status</th>' . ($mit['pdf'] ? '<th scope="col">Grundriss</th>' : '') . '</tr>';
+        $zeilen = '';
+        foreach ($W as $w) {
+            $x = $w['x'];
+            $aussen = us_t($x['aussen'] ?? '') !== '' ? us_pj_flaeche($x['aussen']) . (us_t($x['aussenArt'] ?? '') !== '' ? ' ' . us_t($x['aussenArt']) : '') : (us_t($x['aussenArt'] ?? '') ?: '–');
+            $pdf = us_pj_datei($x['pdf'] ?? '');
+            $zeilen .= '<tr><th scope="row">' . us_h($w['nr']) . '</th>' . ($mit['haus'] ? '<td>' . us_h($w['haus'] ?: '–') . '</td>' : '')
+                . ($mit['g'] ? '<td>' . us_h($w['g'] ?: '–') . '</td>' : '') . ($mit['z'] ? '<td>' . us_h(us_pj_zimmer($x['zimmer'] ?? '') ?: '–') . '</td>' : '')
+                . ($mit['f'] ? '<td>' . us_h(us_t($x['flaeche'] ?? '') !== '' ? us_pj_flaeche($x['flaeche']) : '–') . '</td>' : '') . ($mit['a'] ? '<td>' . us_h($aussen) . '</td>' : '')
+                . '<td>' . us_h($w['st'] === 'frei' ? us_pj_preis($x['preis'] ?? '') : '–') . '</td><td>' . US_PJ_STATUS[$w['st']] . '</td>'
+                . ($mit['pdf'] ? '<td>' . ($pdf !== '' ? '<a href="' . us_h($pdf) . '">PDF</a>' : '') . '</td>' : '') . '</tr>';
+        }
+        $hw = us_t($s['wohnungenHinweis'] ?? '');
+        $h .= '<section id="wohnungen"><p>' . $E['kicker'] . '</p><h2>' . us_h('Alle ' . $E['viele'] . '.') . '</h2><p>' . us_h(us_pj_zaehler($W, $E) . ($hw !== '' ? ' ' . $hw : '')) . '</p>'
+            . '<table><caption>' . us_h('Alle ' . $E['viele'] . ' mit Preis und Status') . '</caption><thead>' . $kopf . '</thead><tbody>' . $zeilen . '</tbody></table></section>';
+    }
+    // Bilder
+    $Ga = us_galerie($s);
+    if ($Ga) {
+        $vis = false;
+        $alle = true;
+        $titel = [];
+        foreach ($Ga as $x) {
+            $v = stripos(us_t($x['hinweis'] ?? ''), 'visualisierung') !== false;
+            $vis = $vis || $v;
+            $alle = $alle && $v;
+            if (us_t($x['titel'] ?? '') !== '') {
+                $titel[] = us_t($x['titel']);
+            }
+        }
+        $h .= '<section id="fotos"><p>Bilder</p><h2>' . ($alle ? 'Visualisierungen.' : 'Bilder zum Projekt.') . '</h2>'
+            . ($vis ? '<p>Bilder mit dem Hinweis «Visualisierung» zeigen das Projekt beispielhaft.</p>' : '')
+            . ($titel ? '<ul><li>' . implode('</li><li>', array_map('us_h', $titel)) . '</li></ul>' : '') . '</section>';
+    }
+    // Kurzbaubeschrieb
+    $B = '';
+    foreach (us_objs($s['baubeschrieb'] ?? null) as $x) {
+        $P = us_zeilen($x['punkte'] ?? null);
+        if (us_t($x['titel'] ?? '') !== '' && $P) {
+            $B .= '<h3>' . us_h(us_t($x['titel'])) . '</h3><ul><li>' . implode('</li><li>', array_map('us_h', $P)) . '</li></ul>';
+        }
+    }
+    if ($B !== '') {
+        $h .= '<section id="baubeschrieb"><p>Kurzbaubeschrieb</p><h2>Bauweise und Ausbau.</h2>' . $B . '</section>';
+    }
+    // Lage (nur die Gemeinde)
+    $L = is_array($s['lage'] ?? null) ? $s['lage'] : [];
+    $D = array_values(array_filter(us_objs($L['distanzen'] ?? null), function ($x) { return us_t($x['ziel'] ?? '') !== ''; }));
+    if (us_t($L['text'] ?? '') !== '' || $D) {
+        $gem = us_pj_gemeinde($s);
+        $h .= '<section id="lage"><p>Lage</p><h2>' . us_h($gem !== '' ? $gem . '.' : 'Lage.') . '</h2>' . us_absaetze(us_t($L['text'] ?? ''))
+            . (us_t($L['hinweis'] ?? '') !== '' ? '<p>' . us_h(us_t($L['hinweis'])) . '</p>' : '');
+        if ($D) {
+            $h .= '<ul>';
+            foreach ($D as $x) {
+                $m = preg_replace('/\s*min\.?$/iu', '', us_t($x['minuten'] ?? '')) ?? '';
+                $h .= '<li>' . us_h(($m !== '' ? $m . ' Min.' : '–') . ' ' . us_t($x['ziel'])) . (us_t($x['mittel'] ?? '') !== '' ? ' (' . us_h(us_t($x['mittel'])) . ')' : '') . '</li>';
+            }
+            $h .= '</ul>';
+        }
+        $h .= '</section>';
+    }
+    // Baufortschritt
+    $Fs = array_values(array_filter(us_objs($s['fortschritt'] ?? null), 'us_mit_bild'));
+    if ($Fs) {
+        $d = array_values(array_filter(array_map(function ($x) { return us_t($x['datum'] ?? ''); }, $Fs), function ($x) { return $x !== ''; }));
+        $h .= '<section id="baufortschritt"><p>Baufortschritt</p><h2>Fotos von der Baustelle.</h2>'
+            . ($d ? '<ul><li>' . implode('</li><li>', array_map('us_h', $d)) . '</li></ul>' : '') . '</section>';
+    }
+    // Unterlagen: PDF oder auf Anfrage (Kontakt)
+    $U = '';
+    foreach (us_objs($s['unterlagen'] ?? null) as $x) {
+        $t = us_t($x['titel'] ?? '');
+        $d = us_pj_datei($x['datei'] ?? '');
+        if ($t === '' || ($d === '' && ($x['aufAnfrage'] ?? null) !== true)) {
+            continue;
+        }
+        $U .= '<li>' . ($d !== '' ? '<a href="' . us_h($d) . '">' . us_h($t) . '</a> (PDF)' : '<a href="' . us_h($url) . '#kontakt">' . us_h($t) . '</a>, auf Anfrage') . '</li>';
+    }
+    if ($U !== '') {
+        $h .= '<section id="unterlagen"><p>Unterlagen</p><h2>Dokumente zum Projekt.</h2><ul>' . $U . '</ul></section>';
+    }
+    return $h . us_pj_fragen_mehr($co, $s, $root) . '<aside><p>' . us_h(US_PJ_VORBEHALT) . '</p></aside>' . us_kontakt($co);
+}
+/** JSON-LD: das Projekt mit Gemeinde und Kanton («Gemeinde AG»), ohne Strasse, ohne Angebote und Preise */
+function us_r35_ld_about(array $s, string $titel): array
+{
+    $gem = us_t($s['gemeinde'] ?? '');
+    $about = ['@type' => ($s['einheit'] ?? '') === 'haus' ? 'Residence' : 'ApartmentComplex', 'name' => $titel];
+    if ($gem !== '') {
+        $kt = preg_match('/^(.*\S)\s+([A-Z]{2})$/u', $gem, $m) ? $m : null;
+        $about['address'] = ['@type' => 'PostalAddress', 'addressLocality' => $kt ? $kt[1] : $gem, 'addressCountry' => 'CH'];
+        if ($kt) {
+            $about['address']['addressRegion'] = $kt[2];
+        }
+    }
+    return $about;
+}
+
+/** Stationen des Projektdossiers (Referenz) mit Titel, Text oder Foto */
+function us_r35_stationen(array $s): array
+{
+    return array_values(array_filter(us_objs($s['stationen'] ?? null), function ($x) {
+        return us_t($x['titel'] ?? '') !== '' || us_t($x['text'] ?? '') !== '' || array_filter(us_objs($x['bilder'] ?? null), 'us_mit_bild');
+    }));
+}
+/** Fotos der Stationen (höchstens 6 pro Station, wie stationenBilder() in unterseiten.js) */
+function us_r35_stationen_bilder(array $s): array
+{
+    $r = [];
+    foreach (us_r35_stationen($s) as $x) {
+        foreach (array_slice(array_values(array_filter(us_objs($x['bilder'] ?? null), 'us_mit_bild')), 0, 6) as $b) {
+            $r[] = us_t($b['bild']);
+        }
+    }
+    return $r;
+}
+/** Mitte einer Unterseite mit R35-Teilen; null = keine, dann gilt die bisherige Reihenfolge */
+function us_r35_mitte(array $co, array $s, string $root, string $ueber, string $schritte, string $fotos): ?string
+{
+    $St = us_typ($s) === 'referenz' ? us_r35_stationen($s) : [];
+    if ($St) {
+        $h = '<section id="stationen"><p>Bauablauf</p><h2>' . us_schritte_titel(count($St)) . '</h2><ol>';
+        foreach ($St as $x) {
+            $h .= '<li><h3>' . us_h(us_t($x['titel'] ?? '')) . '</h3>' . (us_t($x['zeit'] ?? '') !== '' ? '<p>' . us_h(us_t($x['zeit'])) . '</p>' : '')
+                . us_absaetze(us_t($x['text'] ?? '')) . '</li>';
+        }
+        return $ueber . $h . '</ol></section>' . $fotos;
+    }
+    if (us_typ($s) !== 'leistung') {
+        return null;
+    }
+    $wohnung = ($s['grundriss'] ?? null) === true
+        ? '<section id="beispielwohnung"><p>Beispielwohnung</p><h2>So kann eine Wohnung aussehen.</h2><p>Ein Beispiel: der Plan, Blicke in drei Räume und dieselbe Wohnung als Modell.</p></section>'
+        : '';
+    $I = is_array($co['interessenten'] ?? null) ? $co['interessenten'] : [];
+    $vormerken = ($s['vormerken'] ?? null) === true && us_wahr($I['aktiv'] ?? null)
+        ? '<section id="neue-projekte"><p>Interessentenliste</p><h2>Neue Projekte</h2>' . (us_t($I['text'] ?? '') !== '' ? '<p>' . us_h(us_t($I['text'])) . '</p>' : '')
+            . '<p><a href="' . us_h($root . us_t($s['slug']) . '/') . '#kontakt">Vormerken</a></p></section>'
+        : '';
+    return $wohnung === '' && $vormerken === '' ? null : $ueber . $wohnung . $schritte . $vormerken . $fotos;
+}
+/** Firmenseite: «Im Verkauf» (wie vermarktung() in site.js), nur eingeschaltet und mit eingeschalteten Projekten */
+function us_r35_vermarktung(array $co, string $key, string $root): string
+{
+    $V = is_array($co['vermarktung'] ?? null) ? $co['vermarktung'] : [];
+    if ($key !== 'immobilien' || !us_wahr($V['aktiv'] ?? null)) {
+        return '';
+    }
+    $alle = array_values(array_filter(us_seiten($co), function ($s) { return us_typ($s) === 'projekt' && us_an($s); }));
+    $wahl = array_map(function ($x) { return strtolower($x); }, us_zeilen($V['seiten'] ?? null));
+    $S = $alle;
+    if ($wahl) {
+        $S = [];
+        foreach (array_unique($wahl) as $slug) {
+            foreach ($alle as $s) {
+                if (us_t($s['slug']) === $slug) {
+                    $S[] = $s;
+                }
+            }
+        }
+    }
+    if (!$S) {
+        return '';
+    }
+    $li = '';
+    foreach ($S as $s) {
+        $ort = implode(' · ', array_filter([us_t($s['gemeinde'] ?? ''), us_t($s['art'] ?? '')], function ($x) { return $x !== ''; }));
+        $li .= '<li><h3><a href="' . us_h($root . us_t($s['slug']) . '/') . '">' . us_h(us_t($s['titel'] ?? '') ?: us_t($s['slug'])) . '</a></h3>'
+            . ($ort !== '' ? '<p>' . us_h($ort) . '</p>' : '') . '</li>';
+    }
+    return '<section id="im-verkauf">' . us_abschnitt_kopf(['kicker' => us_t($V['kicker'] ?? '') ?: 'Im Verkauf', 'titel' => us_t($V['titel'] ?? '') ?: 'Aktuelle Projekte.', 'text' => $V['text'] ?? ''])
+        . '<ul>' . $li . '</ul></section>';
+}
+// ======================== Ende R35 Immobilien ========================
 
 // ===========================================================================
 // HTML-Datei anpassen
@@ -1030,7 +1494,7 @@ if ($slug === '') {
         // Im Kopf steht der Vergleich statt des grossen Fotos: dessen Bilder vorladen
         $html = us_setzen($html, '~<link rel="preload" href="assets/fonts/~', us_vg_vorladen($vgKopf), 'vor');
     } elseif ($bild !== '') {
-        $groesse = us_typ($s) === 'referenz' ? US_GR_REF : US_GR_KOPF;
+        $groesse = us_typ($s) === 'referenz' || us_typ($s) === 'projekt' ? US_GR_REF : US_GR_KOPF;   // R35: Projekt mit dem Kopf der Referenz
         if (preg_match('~^(assets/img/.+)-(600|900|1200)\.jpg$~', $bild, $m) && is_file(__DIR__ . '/' . $m[1] . '-1200.avif')) {
             $set = $m[1] . '-600.avif 600w, ' . $m[1] . '-900.avif 900w, ' . $m[1] . '-1200.avif 1200w';
             $pre = '<link rel="preload" as="image" type="image/avif" imagesrcset="' . us_h($set) . '" imagesizes="' . us_h($groesse) . '" fetchpriority="high">';
