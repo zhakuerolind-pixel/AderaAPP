@@ -1,4 +1,4 @@
-# Offene Fragen an den Inhaber (Stand 16.12.2026)
+# Offene Fragen an den Inhaber (Stand 26.12.2026)
 
 Kurz beantworten genügt (ja, nein oder ein paar Wörter). Bis zur Antwort bleibt auf der Website die vorsichtige Fassung stehen.
 
@@ -43,3 +43,16 @@ Kurz beantworten genügt (ja, nein oder ein paar Wörter). Bis zur Antwort bleib
 25. Bautafel: für welche Baustelle, welches Material, welche Druckerei? Ist 1000 × 700 mm richtig?
 26. Othmarsingen: eigenes Referenzblatt, sobald Bilder freigegeben sind?
 27. Selbst formulierte Sätze in den Unterlagen freigeben (alle aus Angaben der Website abgeleitet): «Für wen wir arbeiten» (Generalunternehmer, Architekten und Planer, Verwaltungen, Private), «Planung, Installation und Service.» auf der Bautafel, «So gehen wir bei eigenen Bauprojekten vor …» und die Bildtexte.
+
+## Runde 35 (26.12.2026)
+
+28. Haustechnik, Zahlen: Stimmen 215 (in Auftrag) und 17 (in Bauleitung) noch, Stand Dezember 2026?
+29. Störungsdienst: Wie schnell sind wir in der Regel vor Ort? (Bis dahin steht keine Reaktionszeit auf der Seite. Zuschläge siehe Frage 2.)
+30. Bäder und Küchen: Welche Angaben dürfen wir pro Projekt nennen (Ort, Art, Umfang, Gewerke, Jahr)?
+31. Gibt es ein echtes Vorher – nachher eines Bads (eigene Fotos vor und nach dem Umbau)? Bis dahin ist der Vergleich auf der Seite Badumbau eine Visualisierung.
+32. Gibt es ein schärferes eigenes Foto vom Technikraum oder von einer Wärmepumpe?
+33. Kameraflug Klingnau: Der Durchgang zwischen den Häusern ist echt, der Gang dahinter ist gerechnet. Liegt der Hauseingang wirklich im Durchgang? Sonst ändere ich den Anfang.
+34. Dürfen wir bei Adera Immobilien «Familienunternehmen» schreiben?
+35. Bis wann melden wir uns nach einer Anfrage (zum Beispiel innert 2 Arbeitstagen)? Das Feld im Band ist leer.
+36. Gibt es eigene Fotos für die Karten Ankauf und Bewertung? Sonst bleiben dort Zeichnungen.
+37. Baukamera Klingnau: Auf den Bildern von Juli, August und November 2025 sind weit weg kleine Arbeiter zu sehen, ohne erkennbare Gesichter. In Ordnung, oder entfernen?
