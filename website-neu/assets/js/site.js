@@ -748,6 +748,20 @@
     var b = esc(m[1]), klein = /^assets\/schichten\//.test(m[1]) ? b + '-400.jpg 400w, ' : '';
     return '<img src="' + b + '-1000.jpg" srcset="' + klein + b + '-600.jpg 600w, ' + b + '-1000.jpg 1000w" sizes="' + SCH_SIZES + '"' + a + '>';
   }
+  /* Echte Schnittflächen (hero.schichten.echt): je Art die Fläche vorn und links, entzerrt aus einem gerechneten Bild
+     (werkzeuge/schichten), Visualisierung auf Basis eigener Fotos. Feste Pfade, damit die Bauskripte sie finden. */
+  var SCH_ECHT = {
+    belag: ['assets/schichten/schnitt-belag-vorn.jpg', 'assets/schichten/schnitt-belag-links.jpg'],
+    unterlagsboden: ['assets/schichten/schnitt-unterlagsboden-vorn.jpg', 'assets/schichten/schnitt-unterlagsboden-links.jpg'],
+    bodenheizung: ['assets/schichten/schnitt-bodenheizung-vorn.jpg', 'assets/schichten/schnitt-bodenheizung-links.jpg'],
+    daemmung: ['assets/schichten/schnitt-daemmung-vorn.jpg', 'assets/schichten/schnitt-daemmung-links.jpg'],
+    rohdecke: ['assets/schichten/schnitt-rohdecke-vorn.jpg', 'assets/schichten/schnitt-rohdecke-links.jpg']
+  };
+  function schnittFlaeche(a, echt, vorn, inhalt) {
+    var E = echt && SCH_ECHT[a], cls = 'sch__f ' + (vorn ? 'sch__vorn' : 'sch__links');
+    if (E) return '<div class="' + cls + ' sch__s--echt" data-schnitt="' + E[vorn ? 0 : 1] + '">' + inhalt + '</div>';
+    return '<div class="' + cls + ' sch__s--' + a + '">' + inhalt + schnittRohre(a, vorn) + '</div>';
+  }
   /* Rohre im Schnitt der Rohdecke (eingelegte Lüftungsrohre) */
   function schnittRohre(a, vorn) {
     if (a !== 'rohdecke') return '';
@@ -783,7 +797,7 @@
       '</figure></div>';
   }
   function heroSchichten(co) {
-    var h = co.hero || {}, f = co.firma, S = schichtenOf(h), L = S.liste, V = vorspannOf(S);
+    var h = co.hero || {}, f = co.firma, S = schichtenOf(h), L = S.liste, V = vorspannOf(S), echt = S.s.echt === true;
     var pts = V ? [] : lines(h.punkte), hw = String(S.s.hinweis || '').trim();
     /* Ecken der Oberfläche der untersten Schicht: dorthin legt sich das erste Bild */
     var ecken = '<i class="sch__ecke sch__ecke--1"></i><i class="sch__ecke sch__ecke--2"></i><i class="sch__ecke sch__ecke--3"></i><i class="sch__ecke sch__ecke--4"></i>';
@@ -791,15 +805,14 @@
       var a = schichtArt(x);
       return '<div class="sch__lage" data-art="' + a + '">' +
         '<div class="sch__f sch__oben">' + schichtBild(String(x.bild).trim()) + (V && i === L.length - 1 ? ecken : '') + '</div>' +
-        '<div class="sch__f sch__vorn sch__s--' + a + '"><i class="sch__anker"></i>' + schnittRohre(a, true) + '</div>' +
-        '<div class="sch__f sch__links sch__s--' + a + '">' + schnittRohre(a, false) + '</div></div>';
+        schnittFlaeche(a, echt, true, '<i class="sch__anker"></i>') + schnittFlaeche(a, echt, false, '') + '</div>';
     }).join('');
     var leg = L.map(function (x, i) {
       return '<li class="sch__marke"><b>' + pad(i + 1) + '</b><span><strong>' + esc(x.titel || '') + '</strong>' +
         (String(x.text || '').trim() ? '<em>' + esc(x.text) + '</em>' : '') + '</span></li>';
     }).join('');
     var zonen = function (z) { return z.split('').map(function (c) { return '<span>' + c + '</span>'; }).join(''); };
-    return '<section class="hero sch' + (V ? ' sch--vor' : '') + '" id="start" aria-labelledby="sch-titel" data-sch>' +
+    return '<section class="hero sch' + (V ? ' sch--vor' : '') + (echt ? ' sch--echt' : '') + '" id="start" aria-labelledby="sch-titel" data-sch>' +
       '<div class="sch__buehne">' +
         '<div class="sch__raster" aria-hidden="true"><div class="sch__zonen sch__zonen--o">' + zonen('ABCDEFGH') + '</div>' +
           '<div class="sch__zonen sch__zonen--l">' + zonen('1234') + '</div></div>' +
@@ -6219,6 +6232,14 @@
     var ecken = [].slice.call(sec.querySelectorAll('.sch__ecke')), vorTag = vor && vor.querySelector('.sch__vor-tag'), vorImg = vorR && vorR.querySelector('img');
     var vorK = 0, vorDy = 0, vorZu = false, vorAn = false, kvJetzt = 0;
     if (vor && ecken.length !== 4) { vor.parentNode.removeChild(vor); sec.classList.remove('sch--vor'); vor = vorR = null; }
+    /* Echte Schnittflächen (data-schnitt): mit erstem Bild erst nach dem Laden der Seite, dann sind sie noch verdeckt und
+       bremsen das Foto nicht. Ohne erstes Bild sofort. */
+    var schnitte = [].slice.call(sec.querySelectorAll('[data-schnitt]'));
+    function schnitteSetzen() {
+      schnitte.forEach(function (el) { el.style.backgroundImage = 'url("' + el.getAttribute('data-schnitt') + '")'; });
+      schnitte = [];
+    }
+    if (schnitte.length) { if (vor && D.readyState !== 'complete') W.addEventListener('load', schnitteSetzen, { once: true }); else schnitteSetzen(); }
     /* Signature «Die Leitung beginnt im Boden» (nur PC): Vor- und Rücklauf kommen unter dem Boden hervor, laufen unter dem
        Text nach links und gehen am Rand in den Strang über (initStrang beginnt dann an der Unterkante des Starts). */
     var qsvg = sec.querySelector('.sch__quelle'), qWeg = [], qText = [], qOk = false, buehneH = 0, textUnten = 0, kopfQ = null, blockUnten = 0;

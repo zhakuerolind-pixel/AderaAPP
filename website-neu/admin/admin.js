@@ -874,6 +874,7 @@
       schichten = grp('Bodenaufbau in 3D', 'Gilt, wenn oben bei «Anfang der Seite» der Bodenaufbau gewählt ist. Ein Boden aus Schichten: oben die Oberfläche als Foto, an den Seiten der Schnitt wie auf dem Plan. Beim Scrollen gehen die Schichten auseinander und bekommen Nummer, Titel und Text. Bei «Bewegung reduzieren» steht der Boden geöffnet still.', [
         txt(sc, 'planname', 'Name im Plankopf', { ph: 'z.B. Bodenaufbau mit Bodenheizung' }),
         txt(sc, 'hinweis', 'Hinweis', { ph: 'z.B. Beispiel, nicht massstäblich. Rohdecke, Bodenheizung und Belag aus eigenen Fotos.', hint: 'Steht im Plankopf, am Handy oben. Bei Bildern, die mit KI bearbeitet wurden, «Visualisierung» dazuschreiben.' }),
+        sw(sc, 'echt', 'Echte Schnitte an den Seiten', { def: false, hint: 'Ein: Die Seiten der Schichten zeigen echte Schnitte durch Platten, Unterlagsboden, Heizrohre, Dämmung und Beton (Visualisierung auf Basis eigener Fotos). Aus: Schnitt gezeichnet wie auf dem Plan, dann gilt unten «Schnitt an der Seite». Ist es ein, oben im Hinweis «Visualisierung» stehen lassen.' }),
         listEd(sc, 'liste', 'Schichten (von oben nach unten)', {
           item: 'Schicht', open: false, thumb: function (it) { return it.bild; },
           hint: 'Zwei bis sieben Schichten, die oberste zuerst. Foto quadratisch, von oben fotografiert, ohne Personen, fremde Logos und Aufdrucke von Herstellern.',

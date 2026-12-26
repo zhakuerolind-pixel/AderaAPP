@@ -112,7 +112,8 @@ window.ADERA_CONTENT = {
       },
       "schichten": {
         "planname": "Bodenaufbau mit Bodenheizung",
-        "hinweis": "Beispiel, nicht massstäblich. Rohdecke, Bodenheizung und Belag aus eigenen Fotos, Unterlagsboden und Dämmung gezeichnet.",
+        "hinweis": "Visualisierung auf Basis eigener Fotos. Beispiel, nicht massstäblich.",
+        "echt": true,
         "vorspann": {
           "bild": "assets/schichten/decke-voll-1600.jpg",
           "bildHandy": "assets/schichten/decke-voll-hoch-720.jpg",
@@ -123,9 +124,9 @@ window.ADERA_CONTENT = {
         },
         "liste": [
           { "titel": "Belag", "text": "Platten, verklebt", "bild": "assets/schichten/belag-1000.jpg", "art": "belag" },
-          { "titel": "Unterlagsboden", "text": "Zement, ca. 70 mm, mit Dehnfugen", "bild": "assets/schichten/unterlagsboden-1000.jpg", "art": "unterlagsboden" },
+          { "titel": "Unterlagsboden", "text": "Zement, ca. 70 mm, mit Dehnfugen", "bild": "assets/schichten/unterlagsboden-echt-1000.jpg", "art": "unterlagsboden" },
           { "titel": "Bodenheizung", "text": "Heizrohre im Abstand von 10 bis 15 cm, Vorlauf höchstens 35 °C", "bild": "assets/schichten/bodenheizung-1000.jpg", "art": "bodenheizung" },
-          { "titel": "Dämmung", "text": "Trittschall- und Wärmedämmung, Randdämmstreifen an der Wand", "bild": "assets/schichten/daemmung-1000.jpg", "art": "daemmung" },
+          { "titel": "Dämmung", "text": "Trittschall- und Wärmedämmung, Randdämmstreifen an der Wand", "bild": "assets/schichten/daemmung-echt-1000.jpg", "art": "daemmung" },
           { "titel": "Rohdecke", "text": "Stahlbeton mit eingelegten Lüftungsrohren", "bild": "assets/schichten/rohdecke-1000.jpg", "art": "rohdecke" }
         ]
       }

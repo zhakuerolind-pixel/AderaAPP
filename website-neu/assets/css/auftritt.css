@@ -256,6 +256,13 @@
   repeating-linear-gradient(90deg, transparent 0 calc(var(--w) / 3 - 1px), #8b9499 0 calc(var(--w) / 3)),
   linear-gradient(#bcc3c7, #bcc3c7) 0 100% / 100% 32% no-repeat, #f4f1ec; }
 .sch__s--andere { background: repeating-linear-gradient(45deg, rgba(62, 72, 78, .25) 0 1px, transparent 1px 6px), #eef0f1; }
+/* Echte Schnittflächen (hero.schichten.echt): Bild aus site.js (SCH_ECHT), Licht und Schatten sind im Bild. Die Kanten bleiben
+   nur als feine Linie, damit die Platten getrennt wirken, ohne gezeichnet auszusehen. */
+.sch__s--echt { background: #c9cccd 0 0 / 100% 100% no-repeat; }
+.sch--echt .sch__f::after { box-shadow: inset 0 0 0 1px rgba(30, 36, 40, .14); }
+.sch--echt .sch__vorn::after { background: none; }
+.sch--echt .sch__links::after { background: rgba(18, 30, 38, .06); }
+.sch--echt .sch__oben { background: #cfd2d3; }
 /* Beschriftung mit Hinweislinie */
 .sch__linien { position: absolute; z-index: 2; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
 .sch__linien path { fill: none; stroke: var(--ink); stroke-width: 1; stroke-dasharray: 1; stroke-dashoffset: 1; }
