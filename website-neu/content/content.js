@@ -1625,6 +1625,13 @@ window.ADERA_CONTENT = {
         { "bild": "assets/img/klingnau-zimmer-900.jpg", "titel": "Klingnau · Zimmer", "alt": "Leeres Zimmer mit Eichenparkett und weissen Wänden, im Fenster der Kirchturm.", "hinweis": "" }
       ]
     },
+    "vermarktung": {
+      "aktiv": false,
+      "kicker": "Im Verkauf",
+      "titel": "Aktuelle Projekte.",
+      "text": "",
+      "seiten": []
+    },
     "planhaus": {
       "aktiv": true,
       "kicker": "Vom Plan zum Haus",
@@ -2057,6 +2064,7 @@ window.ADERA_CONTENT = {
       {
         "slug": "umbau-sanierung",
         "vergleich": true,
+        "vergleichText": "Visualisierung. Beispiel, keine Referenz.",
         "typ": "leistung",
         "aktiv": true,
         "titel": "Umbau und Sanierung",
@@ -2269,10 +2277,13 @@ window.ADERA_CONTENT = {
           "klingnau"
         ],
         "knopf": {
-          "text": "Interesse melden",
-          "ziel": "#kontakt",
-          "art": "interessent"
-        }
+          "text": "Vormerken",
+          "ziel": "#formular",
+          "art": "interessent",
+          "thema": "Wohnung oder Haus kaufen"
+        },
+        "grundriss": true,
+        "vormerken": true
       },
       {
         "slug": "vermietung",
@@ -2383,9 +2394,10 @@ window.ADERA_CONTENT = {
           "bewertung"
         ],
         "knopf": {
-          "text": "Auf die Interessentenliste",
-          "ziel": "#kontakt",
-          "art": "interessent"
+          "text": "Vormerken",
+          "ziel": "#formular",
+          "art": "interessent",
+          "thema": "Wohnung mieten"
         }
       },
       {
@@ -2521,30 +2533,97 @@ window.ADERA_CONTENT = {
             "liste": []
           }
         ],
-        "ablauf": [
+        "stationen": [
           {
             "titel": "Aushub",
-            "text": "Die Baugrube wird ausgehoben."
+            "text": "Die Baugrube wird ausgehoben.",
+            "bilder": [
+              {
+                "bild": "assets/wuerenlingen-bau/01-aushub.webp",
+                "klein": "assets/wuerenlingen-bau/01-aushub-600.webp",
+                "alt": "Ausgehobene Baugrube an einem sonnigen Tag. Oben links ein gelber Raupenbagger, vorne liegen Holzpfähle und eine Baggerschaufel, hinter dem Bauzaun Nachbarhäuser.",
+                "hinweis": "Foto"
+              }
+            ]
           },
           {
             "titel": "Fundamente",
-            "text": "Die Fundamente sind betoniert, die Armierung liegt bereit."
+            "text": "Die Fundamente sind betoniert, die Armierung liegt bereit.",
+            "bilder": [
+              {
+                "bild": "assets/wuerenlingen-bau/02-fundamente.webp",
+                "klein": "assets/wuerenlingen-bau/02-fundamente-600.webp",
+                "alt": "Baugrube mit betonierten Fundamenten, darauf Bündel von Armierungseisen und gelbe Schalungsbretter, dazu Messgeräte auf Stativen. Die Böschung links ist mit Folie abgedeckt, oben hinter dem Bauzaun ein Nachbarhaus.",
+                "hinweis": "Foto"
+              }
+            ]
           },
           {
             "titel": "Bodenplatte",
-            "text": "Die Armierung der Bodenplatte ist verlegt. Ab hier dauerte der Bau 12 Monate."
+            "text": "Die Armierung der Bodenplatte ist verlegt. Ab hier dauerte der Bau 12 Monate.",
+            "bilder": [
+              {
+                "bild": "assets/wuerenlingen-bau/03-bodenplatte.webp",
+                "klein": "assets/wuerenlingen-bau/03-bodenplatte-600.webp",
+                "alt": "Verlegte Armierung der Bodenplatte, links stehen Anschlusseisen, schräg durch das Bild läuft ein langes, helles Betonteil. Hinten die Wand der Baugrube.",
+                "hinweis": "Foto"
+              }
+            ]
           },
           {
             "titel": "Rohbau",
-            "text": "Die Wände aus Beton und Backstein stehen, das Haus ist eingerüstet."
+            "text": "Die Wände aus Beton und Backstein stehen, das Haus ist eingerüstet.",
+            "bilder": [
+              {
+                "bild": "assets/wuerenlingen-bau/05-geruest.webp",
+                "klein": "assets/wuerenlingen-bau/05-geruest-600.webp",
+                "alt": "Rohbau mit Gerüst unter bedecktem Himmel. Die Wände sind aus Beton und Backstein, die Fensteröffnungen noch leer. Davor stehen mehrere Gerüstlagen mit Geländern.",
+                "hinweis": "Foto"
+              }
+            ]
           },
           {
             "titel": "Innenausbau",
-            "text": "Platten und Parkett werden verlegt."
+            "text": "Als Nächstes werden Platten und Parkett verlegt.",
+            "bilder": [
+              {
+                "bild": "assets/wuerenlingen-bau/06-innenausbau.webp",
+                "klein": "assets/wuerenlingen-bau/06-innenausbau-600.webp",
+                "alt": "Wohnraum im Innenausbau: weisse Wände, in der Decke Aussparungen für Leuchten, auf dem Unterlagsboden liegt ein Kabel. Rechts eine grosse Schiebetür zum Balkon, über den Fenstern blaue Bänder, draussen steht noch das Gerüst.",
+                "hinweis": "Foto"
+              }
+            ]
           },
           {
             "titel": "Fertig",
-            "text": "2024 ist das Mehrfamilienhaus fertig. Es ist verkauft."
+            "zeit": "2024",
+            "text": "Das Mehrfamilienhaus ist fertig und verkauft.",
+            "bilder": [
+              {
+                "bild": "assets/img/wuerenlingen-glasfront-900.jpg",
+                "alt": "Seitenfassade mit dem verglasten Treppenhaus über alle Geschosse, links der Garten mit frischer Erde",
+                "titel": "Treppenhaus",
+                "hinweis": "Foto"
+              },
+              {
+                "bild": "assets/img/wuerenlingen-wohnen-900.jpg",
+                "alt": "Heller Wohn- und Essraum mit grossen Platten am Boden und raumhohen Fenstern zum Garten, vorne rechts die Abdeckung der Küche",
+                "titel": "Wohnen und Essen",
+                "hinweis": "Foto"
+              },
+              {
+                "bild": "assets/img/wuerenlingen-kueche-900.jpg",
+                "alt": "Küche mit dunkelgrauen Fronten, Hochschränken in Eiche, Kochinsel mit Natursteinabdeckung und Eichenparkett",
+                "titel": "Küche",
+                "hinweis": "Foto"
+              },
+              {
+                "bild": "assets/img/wuerenlingen-bad-900.jpg",
+                "alt": "Bad mit grossen grauen Platten, bodenebener Dusche und Waschtisch aus Eiche mit grüner Natursteinplatte und Aufsatzbecken, darüber ein beleuchteter Spiegelschrank",
+                "titel": "Bad",
+                "hinweis": "Foto"
+              }
+            ]
           }
         ],
         "fakten": [
@@ -2572,63 +2651,11 @@ window.ADERA_CONTENT = {
         "fragen": [
           {
             "frage": "Sind in Würenlingen noch Wohnungen frei?",
-            "antwort": "Nein, das Haus ist verkauft. Zurzeit ist nichts ausgeschrieben. Tragen Sie sich in die Interessentenliste ein."
+            "antwort": "Nein, das Haus ist verkauft. Tragen Sie sich in die Interessentenliste ein, wenn Sie über neue Projekte informiert werden möchten."
           },
           {
             "frage": "Bauen Sie wieder ähnliche Häuser?",
             "antwort": "Wir entwickeln neue Projekte. Tragen Sie sich in die Interessentenliste ein, wenn Sie informiert werden möchten."
-          }
-        ],
-        "galerie": [
-          {
-            "bild": "assets/img/wuerenlingen-strasse-900.jpg",
-            "alt": "Mehrfamilienhaus in Würenlingen von oben: weisser Verputz, dunkle Fensterrahmen und ein Treppenhaus mit hoher Glasfront. Links die Strasse, entlang dem Trottoir eine Hecke. Die Hecke ist mit KI ergänzt.",
-            "hinweis": "Visualisierung auf Basis eigener Fotos"
-          },
-          {
-            "bild": "assets/img/wuerenlingen-gartenseite-900.jpg",
-            "alt": "Gartenseite des Mehrfamilienhauses in Würenlingen mit zwei Balkonen, dunklen Stabgeländern und grossen Fenstern. Vorne Rasen, rechts junge Thujen vor einer Hecke. Die Hecke ist mit KI ergänzt.",
-            "hinweis": "Visualisierung auf Basis eigener Fotos"
-          },
-          {
-            "bild": "assets/img/wuerenlingen-glasfront-900.jpg",
-            "alt": "Seitenfassade mit dem verglasten Treppenhaus über alle Geschosse, links der Garten mit frischer Erde",
-            "hinweis": "Foto"
-          },
-          {
-            "bild": "assets/img/wuerenlingen-kueche-900.jpg",
-            "alt": "Küche mit dunkelgrauen Fronten, Hochschränken in Eiche, Kochinsel mit Natursteinabdeckung und Eichenparkett",
-            "hinweis": "Foto"
-          },
-          {
-            "bild": "assets/img/wuerenlingen-wohnen-900.jpg",
-            "alt": "Heller Wohn- und Essraum mit grossen Platten am Boden und raumhohen Fenstern zum Garten, vorne rechts die Abdeckung der Küche",
-            "hinweis": "Foto"
-          },
-          {
-            "bild": "assets/img/wuerenlingen-bad-900.jpg",
-            "alt": "Bad mit grossen grauen Platten, bodenebener Dusche und Waschtisch aus Eiche mit grüner Natursteinplatte und Aufsatzbecken, darüber ein beleuchteter Spiegelschrank",
-            "hinweis": "Foto"
-          },
-          {
-            "bild": "assets/wuerenlingen-bau/01-aushub.webp",
-            "alt": "Ausgehobene Baugrube an einem sonnigen Tag. Oben links ein gelber Raupenbagger, vorne liegen Holzpfähle und eine Baggerschaufel, hinter dem Bauzaun Nachbarhäuser.",
-            "hinweis": "Foto"
-          },
-          {
-            "bild": "assets/wuerenlingen-bau/02-fundamente.webp",
-            "alt": "Baugrube mit betonierten Fundamenten, darauf Bündel von Armierungseisen und gelbe Schalungsbretter, dazu Messgeräte auf Stativen",
-            "hinweis": "Foto"
-          },
-          {
-            "bild": "assets/wuerenlingen-bau/05-geruest.webp",
-            "alt": "Rohbau mit Gerüst unter bedecktem Himmel. Die Wände sind aus Beton und Backstein, die Fensteröffnungen noch leer.",
-            "hinweis": "Foto"
-          },
-          {
-            "bild": "assets/wuerenlingen-bau/06-innenausbau.webp",
-            "alt": "Wohnraum im Innenausbau: weisse Wände, in der Decke Aussparungen für Leuchten, rechts eine grosse Schiebetür zum Balkon, draussen steht noch das Gerüst",
-            "hinweis": "Foto"
           }
         ],
         "verwandt": [
@@ -2637,9 +2664,10 @@ window.ADERA_CONTENT = {
           "verkauf"
         ],
         "knopf": {
-          "text": "Interesse an neuen Projekten melden",
-          "ziel": "#kontakt",
-          "art": "interessent"
+          "text": "Vormerken",
+          "ziel": "#formular",
+          "art": "interessent",
+          "thema": "Wohnung oder Haus kaufen"
         }
       },
       {
@@ -2669,26 +2697,150 @@ window.ADERA_CONTENT = {
             "liste": []
           }
         ],
-        "ablauf": [
+        "stationen": [
           {
-            "titel": "Dezember 2024",
-            "text": "Aushub der Baugrube."
+            "titel": "Aushub",
+            "zeit": "Dezember 2024",
+            "text": "Die Baugrube ist ausgehoben, die Böschung gesichert.",
+            "bilder": [
+              {
+                "bild": "assets/klingnau-zeitraffer/01-dezember-2024.webp",
+                "alt": "Dezember 2024, Bild der Baustellenkamera: Baugrube mit aufgewühlter Erde, ein Bagger und die gesicherte Böschung",
+                "titel": "Dezember 2024",
+                "hinweis": "Foto"
+              }
+            ]
           },
           {
-            "titel": "April 2025",
-            "text": "Die Wände im Untergeschoss stehen."
+            "titel": "Untergeschoss",
+            "zeit": "April 2025",
+            "text": "Die Wände im Untergeschoss stehen.",
+            "bilder": [
+              {
+                "bild": "assets/klingnau-zeitraffer/02-april-2025.webp",
+                "alt": "April 2025, Bild der Baustellenkamera: Betonwände des Untergeschosses in der Baugrube, oben schauen die Armierungseisen heraus",
+                "titel": "April 2025",
+                "hinweis": "Foto"
+              }
+            ]
           },
           {
-            "titel": "September 2025",
-            "text": "Der Rohbau steht, rundherum das Gerüst."
+            "titel": "Rohbau",
+            "zeit": "Juli bis September 2025",
+            "text": "Der Rohbau wächst. Im September steht er, rundherum das Gerüst.",
+            "bilder": [
+              {
+                "bild": "assets/zeitlinse/2025-07-1600.webp",
+                "klein": "assets/zeitlinse/2025-07-960.webp",
+                "alt": "Juli 2025, Bild der Baustellenkamera: Rohbau der Reihenhäuser im Gerüst, Wände aus Backstein und Beton, davor ein Bagger",
+                "titel": "Juli 2025",
+                "hinweis": "Foto"
+              },
+              {
+                "bild": "assets/zeitlinse/2025-08-1600.webp",
+                "klein": "assets/zeitlinse/2025-08-960.webp",
+                "alt": "August 2025, Bild der Baustellenkamera: Rohbau im Gerüst mit dem obersten Geschoss, davor ein Bagger",
+                "titel": "August 2025",
+                "hinweis": "Foto"
+              },
+              {
+                "bild": "assets/klingnau-zeitraffer/03-september-2025.webp",
+                "alt": "September 2025, Bild der Baustellenkamera: Rohbau der Reihenhäuser mit Gerüst, davor ein Bagger",
+                "titel": "September 2025",
+                "hinweis": "Foto"
+              }
+            ]
           },
           {
-            "titel": "Dezember 2025",
-            "text": "Die Fassade ist fertig, jetzt folgt die Umgebung."
+            "titel": "Fassade",
+            "zeit": "Oktober bis Dezember 2025",
+            "text": "Die Fassade wird gedämmt und verputzt, dann kommt das Gerüst weg. Im Dezember ist die Fassade fertig.",
+            "bilder": [
+              {
+                "bild": "assets/zeitlinse/2025-10-1600.webp",
+                "klein": "assets/zeitlinse/2025-10-960.webp",
+                "alt": "Oktober 2025, Bild der Baustellenkamera: Fassade mit Dämmplatten hinter dem Gerüst, vorne Material auf Paletten und ein Bagger",
+                "titel": "Oktober 2025",
+                "hinweis": "Foto"
+              },
+              {
+                "bild": "assets/zeitlinse/2025-11-1600.webp",
+                "klein": "assets/zeitlinse/2025-11-960.webp",
+                "alt": "November 2025, Bild der Baustellenkamera: weiss verputzte Fassade, ein Teil des Gerüsts ist abgebaut, vorne ein Bagger",
+                "titel": "November 2025",
+                "hinweis": "Foto"
+              },
+              {
+                "bild": "assets/klingnau-zeitraffer/04-dezember-2025.webp",
+                "alt": "Dezember 2025, Bild der Baustellenkamera: Reihenhäuser mit fertiger Fassade in Weiss und Beige, davor ein Bagger bei den Arbeiten für die Umgebung",
+                "titel": "Dezember 2025",
+                "hinweis": "Foto"
+              }
+            ]
           },
           {
-            "titel": "März 2026",
-            "text": "Fertig. Gärten und Sichtschutz sind angelegt."
+            "titel": "Umgebung",
+            "zeit": "Januar bis März 2026",
+            "text": "Wege und Gärten entstehen. Im März sind Gärten und Sichtschutz angelegt.",
+            "bilder": [
+              {
+                "bild": "assets/zeitlinse/2026-01-1600.webp",
+                "klein": "assets/zeitlinse/2026-01-960.webp",
+                "alt": "Januar 2026, Bild der Baustellenkamera: fertige Fassade in Weiss und Beige ohne Gerüst, davor ein Bagger auf der Erde für die Umgebung",
+                "titel": "Januar 2026",
+                "hinweis": "Foto"
+              },
+              {
+                "bild": "assets/zeitlinse/2026-02-1600.webp",
+                "klein": "assets/zeitlinse/2026-02-960.webp",
+                "alt": "Februar 2026, Bild der Baustellenkamera: fertige Reihenhäuser, vorne werden Wege und Gärten angelegt, rechts ein Bagger",
+                "titel": "Februar 2026",
+                "hinweis": "Foto"
+              },
+              {
+                "bild": "assets/klingnau-zeitraffer/05-maerz-2026.webp",
+                "alt": "März 2026, Bild der Baustellenkamera: fertige Reihenhäuser mit dunklen Sichtschutzwänden und frisch angelegten Gärten",
+                "titel": "März 2026",
+                "hinweis": "Foto"
+              }
+            ]
+          },
+          {
+            "titel": "Fertig",
+            "zeit": "2026",
+            "text": "Die Reihenhäuser sind fertig und verkauft.",
+            "bilder": [
+              {
+                "bild": "assets/img/klingnau-dachterrasse-900.jpg",
+                "alt": "Dachterrasse mit grossen Platten und Geländer, Blick über das Dorf mit dem Kirchturm auf die Hügel",
+                "titel": "Dachterrasse",
+                "hinweis": "Foto"
+              },
+              {
+                "bild": "assets/img/klingnau-kueche-900.jpg",
+                "alt": "Weisse Küche mit Kochinsel, schwarzer Abdeckung und Eichenparkett, dahinter Fenster und Fenstertüren",
+                "titel": "Küche",
+                "hinweis": "Foto"
+              },
+              {
+                "bild": "assets/img/klingnau-treppe-900.jpg",
+                "alt": "Treppe mit Stufen aus Eiche und einem Geländer aus dunklen Stäben, daneben der Gang mit Eichenparkett",
+                "titel": "Treppe",
+                "hinweis": "Foto"
+              },
+              {
+                "bild": "assets/img/klingnau-bad-900.jpg",
+                "alt": "Helles Bad mit grossen beigen Platten, Dusche mit Glaswand, Wand-WC, Badewanne und Waschtisch, rechts ein Fenster",
+                "titel": "Bad",
+                "hinweis": "Foto"
+              },
+              {
+                "bild": "assets/img/klingnau-zimmer-900.jpg",
+                "alt": "Leeres Zimmer mit Eichenparkett und weissen Wänden, im Fenster der Kirchturm",
+                "titel": "Zimmer",
+                "hinweis": "Foto"
+              }
+            ]
           }
         ],
         "fakten": [
@@ -2727,67 +2879,16 @@ window.ADERA_CONTENT = {
             "antwort": "Die Kamera zeigt den Bau vom Aushub im Dezember 2024 bis zu den fertigen Häusern im März 2026."
           }
         ],
-        "galerie": [
-          {
-            "bild": "assets/img/klingnau-dachterrasse-900.jpg",
-            "alt": "Dachterrasse mit grossen Platten und Geländer, Blick über das Dorf mit dem Kirchturm auf die Hügel",
-            "hinweis": "Foto"
-          },
-          {
-            "bild": "assets/img/klingnau-kueche-900.jpg",
-            "alt": "Weisse Küche mit Kochinsel, schwarzer Abdeckung und Eichenparkett, dahinter Fenster und Fenstertüren",
-            "hinweis": "Foto"
-          },
-          {
-            "bild": "assets/img/klingnau-treppe-900.jpg",
-            "alt": "Treppe mit Stufen aus Eiche und einem Geländer aus dunklen Stäben, daneben der Gang mit Eichenparkett",
-            "hinweis": "Foto"
-          },
-          {
-            "bild": "assets/img/klingnau-bad-900.jpg",
-            "alt": "Helles Bad mit grossen beigen Platten, Dusche mit Glaswand, Wand-WC, Badewanne und Waschtisch, rechts ein Fenster",
-            "hinweis": "Foto"
-          },
-          {
-            "bild": "assets/img/klingnau-zimmer-900.jpg",
-            "alt": "Leeres Zimmer mit Eichenparkett und weissen Wänden, im Fenster der Kirchturm",
-            "hinweis": "Foto"
-          },
-          {
-            "bild": "assets/klingnau-zeitraffer/01-dezember-2024.webp",
-            "alt": "Dezember 2024, Bild der Baustellenkamera: Baugrube mit aufgewühlter Erde, ein Bagger und die gesicherte Böschung",
-            "hinweis": "Foto"
-          },
-          {
-            "bild": "assets/klingnau-zeitraffer/02-april-2025.webp",
-            "alt": "April 2025, Bild der Baustellenkamera: Betonwände des Untergeschosses in der Baugrube, oben schauen die Armierungseisen heraus",
-            "hinweis": "Foto"
-          },
-          {
-            "bild": "assets/klingnau-zeitraffer/03-september-2025.webp",
-            "alt": "September 2025, Bild der Baustellenkamera: Rohbau der Reihenhäuser mit Gerüst, davor ein Bagger",
-            "hinweis": "Foto"
-          },
-          {
-            "bild": "assets/klingnau-zeitraffer/04-dezember-2025.webp",
-            "alt": "Dezember 2025, Bild der Baustellenkamera: Reihenhäuser mit fertiger Fassade in Weiss und Beige, davor ein Bagger bei den Arbeiten für die Umgebung",
-            "hinweis": "Foto"
-          },
-          {
-            "bild": "assets/klingnau-zeitraffer/05-maerz-2026.webp",
-            "alt": "März 2026, Bild der Baustellenkamera: fertige Reihenhäuser mit dunklen Sichtschutzwänden und frisch angelegten Gärten",
-            "hinweis": "Foto"
-          }
-        ],
         "verwandt": [
           "wuerenlingen",
           "projektentwicklung",
           "verkauf"
         ],
         "knopf": {
-          "text": "Interesse an neuen Projekten melden",
-          "ziel": "#kontakt",
-          "art": "interessent"
+          "text": "Vormerken",
+          "ziel": "#formular",
+          "art": "interessent",
+          "thema": "Wohnung oder Haus kaufen"
         }
       }
     ]
