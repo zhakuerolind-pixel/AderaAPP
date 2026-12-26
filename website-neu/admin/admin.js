@@ -1271,7 +1271,11 @@
       txt(Wd, 'kicker', 'Kleine Zeile'), area(Wd, 'titel', 'Titel', { rows: 2 }), area(Wd, 'text', 'Text'),
       txt(Wd, 'knopf', 'Knopf', { ph: 'Wand öffnen' }), txt(Wd, 'knopfZu', 'Knopf, wenn die Wand offen ist', { ph: 'Wand schliessen' }),
       txt(Wd, 'alt', 'Bildbeschreibung', { hint: 'Was auf dem Foto zu sehen ist. Für Suchmaschinen und Screenreader.' }),
-      txt(Wd, 'hinweis', 'Hinweis unter dem Bild', { ph: 'Zeichnung: Beispiel, schematisch.' })])];
+      txt(Wd, 'hinweis', 'Hinweis unter dem Bild', { ph: 'Zeichnung: Beispiel, schematisch.', hint: 'Gilt für die Zeichnung. Mit dem Rohbau in der Lupe steht der Hinweis zum Rohbau.' })]),
+      grp('Rohbau in der Lupe', 'Statt der gezeichneten Leitungen zeigt die Lupe dasselbe Bad im Rohbau: Vorwand mit WC-Element, Kalt- und Warmwasser und Abwasser. Das Bild ist eine Visualisierung auf Basis des eigenen Fotos und liegt genau darüber, darum lässt es sich nicht austauschen.', [
+        sw(Wd, 'rohbau', 'Rohbau statt Zeichnung zeigen', { def: false }),
+        txt(Wd, 'rohbauTag', 'Hinweis im Bild', { ph: 'In der Lupe: Visualisierung', hint: 'Steht oben rechts im Bild. Bitte nicht leer lassen (KI-Bild).' }),
+        txt(Wd, 'rohbauHinweis', 'Hinweis unter dem Bild', { ph: 'In der Lupe: Visualisierung auf Basis eigener Fotos.' })])];
   }
   /* «Vom Plan zum Haus»: Das Modell ist gezeichnet (Beispiel) und hat genau sechs Schritte. Änderbar sind die Texte und das
      Foto am Schluss. Die Kamera im Modell endet dort, wo das Foto in Würenlingen aufgenommen wurde. */
@@ -1420,6 +1424,7 @@
         txt(V, 'hinweis', 'Hinweis im Bild', { ph: 'Visualisierung', hint: 'Bei Bildern oder Filmen, die mit KI gemacht oder bearbeitet sind, immer «Visualisierung» eintragen. Leer nur bei echten Fotos ohne Bearbeitung.' }),
         txt(V, 'unterschrift', 'Zeile unter dem Bild', { ph: 'z.B. Beispiel einer Sanierung, keine Referenz.', hint: 'Ist es ein Beispiel und kein eigenes Projekt, hier sagen, dass es keine Referenz ist.' }),
         pick(V, 'format', 'Format am PC', [['16:9', 'Breit (16:9)'], ['3:2', 'Mittel (3:2)'], ['4:3', 'Hoch (4:3)']], { hint: 'Am Handy steht das Bild hoch (4:5), wenn alle Stufen ein Bild hoch haben, sonst 4:3.' }),
+        sw(V, 'freigestellt', 'Bilder freigestellt auf Weiss', { def: false, hint: 'Für Modelle auf weissem Grund (z.B. ein aufgeschnittenes Bad): ohne Rahmen, am PC breiter als der Text, die Linien teilen das Modell, nicht das weisse Blatt. Für normale Fotos ausschalten.' }),
         txt(V, 'knopfVergleich', 'Knopf für den Vergleich', { ph: 'Vergleich' })]),
       listEd(V, 'stufen', 'Stufen', {
         item: 'Stufe', min: 2, max: 3, num: true,
@@ -1664,7 +1669,7 @@
               txt(kn, 'text', 'Text auf dem Knopf', { ph: 'Anfrage stellen', on: knAn }),
               pick(kn, 'art', 'Art der Anfrage im Formular', US_ARTEN, { on: knAn, hint: 'So kommt die Anfrage mit der richtigen Art an (z.B. Störung oder Interessent).' }),
               pick(kn, 'thema', 'Thema im Formular', themen(), { on: knAn, hint: 'Leer: das Thema der Karte im Angebot. Die Themen stehen unter «Kontakt».' })]),
-            grp('Vorher – nachher', 'Zeigt den Vergleich aus dem Bereich «Vorher – nachher» dieser Firma auch auf dieser Seite, z.B. bei Badumbau oder Umbau und Sanierung. Er erscheint nur, wenn er dort eingeschaltet ist und Bilder hat.', [
+            grp('Vorher – nachher', 'Zeigt den Vergleich aus dem Bereich «Vorher – nachher» dieser Firma auch auf dieser Seite, z.B. bei Badumbau oder Umbau und Sanierung. Er erscheint nur, wenn er dort eingeschaltet ist und Bilder hat. Hat ein Schritt im Ablauf eine Stufe, steht der Vergleich neben dem Ablauf und wechselt am PC beim Scrollen mit. Sonst steht er oben statt des grossen Fotos.', [
               sw(it, 'vergleich', 'Vorher – nachher auf dieser Seite zeigen')]),
             usListe(it, 'fakten', 'Eckdaten', {
               item: 'Angabe', open: true, hint: 'Kurze Angaben oben auf der Seite, z.B. «Gebiet: Limmattal und Kanton Aargau». Nur, was sicher stimmt.',
@@ -1681,7 +1686,13 @@
               item: 'Schritt', open: false, num: true, thumb: function (x) { return x.bild; },
               hint: 'Die Schritte in der richtigen Reihenfolge, die Nummern setzt die Website. Ein Foto pro Schritt ist freiwillig (dann alle mit Foto).',
               make: function () { return { titel: '', text: '' }; },
-              fields: function (x, j, re2) { return [txt(x, 'titel', 'Titel'), area(x, 'text', 'Text', { rows: 2 }), usBild(x, 'bild', 'Foto (freiwillig)', re2), txt(x, 'alt', 'Bildbeschrieb')]; }
+              fields: function (x, j, re2) {
+                var V = co.vergleich || {}, st = (V.stufen || []).filter(function (v) { return v && val(v.bild).trim(); }).slice(0, 3);
+                var stufen = [['', '(keine)']].concat(st.map(function (v, n) { return [String(n), (n + 1) + ' – ' + (val(v.name).trim() || 'Stufe ' + (n + 1))]; }));
+                return [txt(x, 'titel', 'Titel'), area(x, 'text', 'Text', { rows: 2 }), usBild(x, 'bild', 'Foto (freiwillig)', re2), txt(x, 'alt', 'Bildbeschrieb'),
+                  txt(x, 'hinweis', 'Hinweis im Bild', { list: ['Foto', 'Visualisierung', 'Visualisierung auf Basis eigener Fotos'], hint: 'Nur mit Foto. Bilder von der KI: «Visualisierung».' }),
+                  pick(x, 'stufe', 'Stufe im Vorher – nachher', stufen, { hint: 'Nur wenn oben «Vorher – nachher auf dieser Seite zeigen» an ist: Beim Scrollen zu diesem Schritt zeigt der Vergleich am PC diese Stufe.' })];
+              }
             }),
             usListe(it, 'galerie', 'Fotos', {
               item: 'Foto', open: false, thumb: function (x) { return x.bild; },
@@ -1691,6 +1702,7 @@
               fields: function (x, j, re2) {
                 return [usBild(x, 'bild', 'Foto', re2), txt(x, 'alt', 'Bildbeschrieb', { hint: 'Was auf dem Foto zu sehen ist.' }),
                   txt(x, 'titel', 'Zeile unter dem Foto (freiwillig)'),
+                  pick(x, 'format', 'Format', [['', 'Quer'], ['hoch', 'Hoch']], { hint: 'Sind alle Fotos hoch, stehen sie nebeneinander im Hochformat.' }),
                   txt(x, 'hinweis', 'Hinweis im Bild', { list: ['Foto', 'Visualisierung auf Basis eigener Fotos'], hint: 'Mit KI bearbeitete Fotos: «Visualisierung auf Basis eigener Fotos».' })];
               }
             }),

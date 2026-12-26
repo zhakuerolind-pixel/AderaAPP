@@ -259,14 +259,18 @@ window.ADERA_CONTENT = {
       "aktiv": true,
       "kicker": "Hinter der Wand",
       "titel": "Was in der Wand steckt.",
-      "text": "Ein fertiges Bad aus einem unserer Projekte. Unter der Lupe sehen Sie schematisch, was hinter den Platten liegt: Kalt- und Warmwasser, Abwasser, Spülkasten und Lüftung. Das planen und montieren wir.",
+      "text": "Ein fertiges Bad aus einem unserer Projekte. Unter der Lupe sehen Sie, was hinter den Platten liegt: die Vorwand mit dem WC-Element, Kalt- und Warmwasser und das Abwasser. Das planen und montieren wir.",
       "knopf": "Wand öffnen",
       "knopfZu": "Wand schliessen",
       "alt": "Fertiges Bad mit Lavabo, Wand-WC und bodenebener Dusche",
-      "hinweis": "Zeichnung: Beispiel, schematisch. Leitungsführung vereinfacht."
+      "hinweis": "Zeichnung: Beispiel, schematisch. Leitungsführung vereinfacht.",
+      "rohbau": true,
+      "rohbauTag": "In der Lupe: Visualisierung",
+      "rohbauHinweis": "In der Lupe: Visualisierung auf Basis eigener Fotos. Leitungen in den Farben unserer Pläne."
     },
     "vergleich": {
-      "aktiv": false,
+      "aktiv": true,
+      "freigestellt": true,
       "kicker": "Badumbau",
       "titel": "Vorher, Rohbau, nachher.",
       "text": "Dasselbe Bad in drei Schritten. Ziehen Sie die Linien: links das alte Bad, in der Mitte der Rohbau mit den neuen Leitungen in den Farben unserer Pläne, rechts das fertige Bad.",
@@ -282,24 +286,24 @@ window.ADERA_CONTENT = {
       "stufen": [
         {
           "name": "Vorher",
-          "text": "Altes Bad mit Wanne und Fliesen bis an die Decke.",
-          "bild": "",
-          "bildHoch": "",
-          "alt": "Altes Bad mit Badewanne und alten Fliesen"
+          "text": "Badewanne mit Vorhang, Stand-WC mit Spülkasten, Lavabo auf der Säule und alte Platten.",
+          "bild": "assets/vergleich/bad-vorher-1200.webp",
+          "bildHoch": "assets/vergleich/bad-vorher-hoch-800.webp",
+          "alt": "Aufgeschnittenes altes Bad: beige Wandplatten, Lavabo auf einer Säule, Stand-WC mit aufgesetztem Spülkasten, Badewanne mit Duschvorhang und ein Rippenheizkörper."
         },
         {
           "name": "Rohbau",
-          "text": "Neue Leitungen für Kalt- und Warmwasser, Abwasser und Lüftung.",
-          "bild": "",
-          "bildHoch": "",
-          "alt": "Bad im Rohbau mit neuen Leitungen in den Farben der Pläne"
+          "text": "Vorwand mit WC- und Lavabo-Element, neue Leitungen in den Farben unserer Pläne, Duschrinne und Abdichtung.",
+          "bild": "assets/vergleich/bad-rohbau-1200.webp",
+          "bildHoch": "assets/vergleich/bad-rohbau-hoch-800.webp",
+          "alt": "Dasselbe Bad im Rohbau: Vorwand aus Metallprofilen mit WC- und Lavabo-Element, Leitungen in Grün, Rot und Orange, braune Abwasserrohre, abgedichteter Boden mit Duschrinne und Anschlüsse für den Heizkörper."
         },
         {
           "name": "Nachher",
-          "text": "Bodenebene Dusche, Wand-WC und neue Platten.",
-          "bild": "",
-          "bildHoch": "",
-          "alt": "Fertiges Bad mit bodenebener Dusche und Wand-WC"
+          "text": "Bodenebene Dusche mit Glaswand, Wand-WC, Waschtisch mit Unterbau und Handtuchheizkörper.",
+          "bild": "assets/vergleich/bad-nachher-1200.webp",
+          "bildHoch": "assets/vergleich/bad-nachher-hoch-800.webp",
+          "alt": "Dasselbe Bad fertig: grosse helle Platten, Waschtisch mit Unterbau aus Holz und beleuchtetem Spiegel, Wand-WC, bodenebene Dusche mit Glaswand und Duschrinne, weisser Handtuchheizkörper."
         }
       ]
     },
@@ -959,28 +963,40 @@ window.ADERA_CONTENT = {
         "ablauf": [
           {
             "titel": "Besichtigung",
-            "text": "Wir schauen uns das Bad an, messen auf und klären Ihre Wünsche."
+            "text": "Wir schauen uns das Bad an, messen auf und klären Ihre Wünsche.",
+            "stufe": 0
           },
           {
             "titel": "Offerte",
-            "text": "Sie erhalten die Offerte für die Sanitärarbeiten, auf Wunsch für den ganzen Umbau."
+            "text": "Sie erhalten die Offerte für die Sanitärarbeiten, auf Wunsch für den ganzen Umbau.",
+            "stufe": 0
           },
           {
             "titel": "Auswahl",
-            "text": "Sie wählen Apparate, Armaturen und Platten. Wir prüfen, ob alles zusammenpasst."
+            "text": "Sie wählen Apparate, Armaturen und Platten. Wir prüfen, ob alles zusammenpasst.",
+            "stufe": 0
           },
           {
             "titel": "Rückbau und Rohinstallation",
-            "text": "Wir bauen das alte Bad zurück und verlegen die neuen Leitungen. Vor dem Schliessen der Wände machen wir die Druckprüfung."
+            "text": "Wir bauen das alte Bad zurück und verlegen die neuen Leitungen. Vor dem Schliessen der Wände machen wir die Druckprüfung.",
+            "stufe": 1
           },
           {
             "titel": "Fertigmontage",
-            "text": "Nach Plattenleger und Maler montieren wir Apparate und Armaturen."
+            "text": "Nach Plattenleger und Maler montieren wir Apparate und Armaturen.",
+            "stufe": 2
           },
           {
             "titel": "Übergabe",
-            "text": "Wir prüfen Dichtheit und Funktion und übergeben Ihnen das Bad."
+            "text": "Wir prüfen Dichtheit und Funktion und übergeben Ihnen das Bad.",
+            "stufe": 2
           }
+        ],
+        "galerie": [
+          { "bild": "assets/img/wanne-marmor-v2-900.jpg", "format": "hoch", "hinweis": "Foto", "titel": "Freistehende Wanne vor Platten in Marmoroptik", "alt": "Freistehende Badewanne mit Standarmatur vor grossen Wandplatten in heller Marmoroptik" },
+          { "bild": "assets/img/dusche-armatur-bronze-v2-900.jpg", "format": "hoch", "hinweis": "Foto", "titel": "Duscharmatur in Bronze", "alt": "Unterputz-Duscharmatur und Handbrause in Bronze vor gerillten hellen Wandplatten" },
+          { "bild": "assets/img/doppellavabo-rundspiegel-v2-900.jpg", "format": "hoch", "hinweis": "Foto", "titel": "Doppelwaschtisch mit Lichtspiegeln", "alt": "Doppelwaschtisch mit zwei Aufsatzbecken, Unterbau aus hellem Holz und zwei runden Spiegeln mit Licht" },
+          { "bild": "assets/img/bad-marmor-schwarz-v2-900.jpg", "format": "hoch", "hinweis": "Foto", "titel": "Bad in dunkler Marmoroptik", "alt": "Bad mit dunklen Wandplatten in Marmoroptik, Waschtisch mit langem Becken und Glasdusche" }
         ],
         "fakten": [
           {
@@ -1434,7 +1450,7 @@ window.ADERA_CONTENT = {
           "thema": "Wohnung oder Haus kaufen",
           "film": "assets/filme/wuerenlingen",
           "hinweis": "Visualisierung auf Basis eigener Fotos",
-          "fenster": ["bauablauf", "kontakt"],
+          "fenster": ["bauablauf"],
           "phasen": [
             { "bild": "assets/wuerenlingen/01-tag-ecke-buehne.webp", "titel": "Würenlingen", "text": "Mehrfamilienhaus von der Strassenecke aus.", "alt": "Mehrfamilienhaus in Würenlingen von der Strassenecke aus: weisser Verputz, dunkle Fensterrahmen, grauer Treppenhausturm mit Glasfront, davor eine Hecke. Visualisierung auf Basis eigener Fotos." },
             { "bild": "assets/wuerenlingen/02-tag-strasse.webp", "titel": "Fassade", "text": "Weisser Verputz, dunkle Fensterrahmen, zurückversetztes Attikageschoss.", "alt": "Strassenseite des Mehrfamilienhauses mit drei Geschossen und Attika, davor eine Hecke und die Strasse. Visualisierung auf Basis eigener Fotos." },
@@ -1634,33 +1650,34 @@ window.ADERA_CONTENT = {
       ]
     },
     "vergleich": {
-      "aktiv": false,
+      "aktiv": true,
+      "freigestellt": true,
       "kicker": "Vorher – nachher",
       "titel": "Gleiches Haus. Saniert.",
-      "text": "Ziehen Sie die Linie und sehen Sie, was eine Sanierung an einem Mehrfamilienhaus verändert: Fassade, Fenster, Balkone, Dach und Umgebung.",
+      "text": "Ziehen Sie die Linie und sehen Sie, was eine Sanierung an einem Mehrfamilienhaus verändert: Fassade, Fenster, Balkone und Dach.",
       "format": "16:9",
       "hinweis": "Visualisierung",
       "unterschrift": "Beispiel einer Sanierung, keine Referenz. Bilder mit KI erstellt.",
       "knopfVergleich": "Vergleich",
       "filmKnopf": "Sanierung als Film",
       "filmKnopfZu": "Zurück zum Vergleich",
-      "film": "",
-      "filmHoch": "",
-      "filmBild": "",
+      "film": "assets/vergleich/mfh-sanierung.mp4",
+      "filmHoch": "assets/vergleich/mfh-sanierung-hoch.mp4",
+      "filmBild": "assets/vergleich/mfh-sanierung.jpg",
       "stufen": [
         {
           "name": "Vorher",
-          "text": "Mehrfamilienhaus aus den 1970er-Jahren, Fassade und Fenster im Originalzustand.",
-          "bild": "",
-          "bildHoch": "",
-          "alt": "Mehrfamilienhaus vor der Sanierung"
+          "text": "Mehrfamilienhaus aus den 1970er-Jahren, Fassade, Fenster und Dach im Originalzustand.",
+          "bild": "assets/vergleich/mfh-vorher-1200.webp",
+          "bildHoch": "assets/vergleich/mfh-vorher-hoch-800.webp",
+          "alt": "Mehrfamilienhaus mit vier Geschossen vor der Sanierung: Verputz mit Flecken und Rissen, alte Fenster mit Rollläden, kleine Balkone mit alten Brüstungen und ein Ziegeldach."
         },
         {
           "name": "Nachher",
-          "text": "Gedämmte Fassade, neue Fenster und Balkone, Umgebung neu angelegt.",
-          "bild": "",
-          "bildHoch": "",
-          "alt": "Dasselbe Mehrfamilienhaus nach der Sanierung"
+          "text": "Gedämmte Fassade, neue Fenster, grössere Balkone und Solaranlage auf dem Dach.",
+          "bild": "assets/vergleich/mfh-nachher-1200.webp",
+          "bildHoch": "assets/vergleich/mfh-nachher-hoch-800.webp",
+          "alt": "Dasselbe Mehrfamilienhaus nach der Sanierung: heller Verputz, dunkle Fensterrahmen, grössere Balkone mit Stahlgeländer und eine Solaranlage auf dem Dach."
         }
       ]
     },
@@ -2530,7 +2547,7 @@ window.ADERA_CONTENT = {
         "fragen": [
           {
             "frage": "Sind in Würenlingen noch Wohnungen frei?",
-            "antwort": "Nein, das Haus ist verkauft. Freie Objekte finden Sie unter «Objekte». Ist nichts ausgeschrieben, tragen Sie sich in die Interessentenliste ein."
+            "antwort": "Nein, das Haus ist verkauft. Zurzeit ist nichts ausgeschrieben. Tragen Sie sich in die Interessentenliste ein."
           },
           {
             "frage": "Bauen Sie wieder ähnliche Häuser?",
