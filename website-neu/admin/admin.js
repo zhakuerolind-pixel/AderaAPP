@@ -236,7 +236,13 @@
       var l = ci.leistungen, dl = di.leistungen;
       if (l && dl && Array.isArray(l.liste) && Array.isArray(dl.liste)) l.liste.forEach(function (it) {
         var d = it && dl.liste.filter(function (x) { return x && x.titel === it.titel; })[0];
-        if (d) ['bild', 'alt', 'fokus', 'seite', 'gruppe'].forEach(function (x) { feld(it, d, x); });
+        if (d) ['bild', 'klein', 'alt', 'fokus', 'bildtext', 'hinweis', 'zeichnung', 'seite', 'gruppe'].forEach(function (x) { feld(it, d, x); });
+      });
+      /* Bauablauf: «aufStart» pro Schritt (gleiches Bild wie in content.js) */
+      var ba = ci.bauablauf, dba = di.bauablauf;
+      if (ba && dba && Array.isArray(ba.liste) && Array.isArray(dba.liste)) ba.liste.forEach(function (it) {
+        var d = it && dba.liste.filter(function (x) { return x && x.bild && x.bild === it.bild; })[0];
+        if (d) feld(it, d, 'aufStart');
       });
       var st = ci.story, ds = di.story;
       if (st && ds && Array.isArray(st.kapitel) && Array.isArray(ds.kapitel)) st.kapitel.forEach(function (kp) {
@@ -1219,21 +1225,29 @@
     var topics = function () { return [['', '(kein Thema)']].concat(lines(co.kontakt && co.kontakt.themen).map(function (t) { return [t, t]; })); };
     return [
       grp('Text', null, [txt(L, 'kicker', 'Kleine Zeile'), area(L, 'titel', 'Titel', { rows: 2 }), area(L, 'text', 'Text')].concat(k === 'immobilien' ? [
-        pick(L, 'darstellung', 'Darstellung', [['', 'Liste'], ['grundriss', 'Grundriss: jeder Raum ein Angebot']],
-          { hint: 'Der Grundriss braucht genau 6 Leistungen, sonst zeigt die Website die Liste. Die Reihenfolge gilt von links oben nach rechts unten.' })] : [])),
+        pick(L, 'darstellung', 'Darstellung', [['', 'Liste'], ['karten', 'Karten nach Gruppen, mit Foto oder Zeichnung'], ['grundriss', 'Grundriss: jeder Raum ein Angebot']],
+          { hint: 'Karten: Die Leistungen stehen nach «Gruppe», jede mit eigenem Foto oder, ohne Foto, mit einer Zeichnung, dem ersten Satz und «Mehr zu …» zur Unterseite. Am Handy wischt man durch die Karten. Der Grundriss braucht genau 6 Leistungen, sonst zeigt die Website die Liste. Die Reihenfolge gilt von links oben nach rechts unten.' })] : [])),
       listEd(L, 'liste', 'Leistungen', {
         item: 'Leistung', thumb: function (it) { return it.bild; },
         hint: k === 'haustechnik' ? 'Am Computer steht links ein grosses Foto (Hochformat 4:5), rechts pro Leistung Titel, Text (zwei Sätze) und «Mehr zu …», wenn es die Unterseite gibt. Am Handy wischt man durch die Leistungen, dort steht nur der erste Satz. «Anfrage stellen» steht einmal am Schluss. Ohne Foto (Planung) stehen die Planblätter da.'
-          : 'Jede Leistung ist eine Karte mit Symbol und, wenn gewünscht, mit Bild. Der Button öffnet das Formular mit dem passenden Thema.',
+          : 'Jede Leistung ist eine Karte. Mit der Darstellung «Karten» zählen Gruppe, Foto oder Zeichnung und Unterseite; ohne eingeschaltete Unterseite öffnet der Button das Formular mit dem passenden Thema. Nur eigene Fotos, keine KI-Bilder.',
         make: function () { return { icon: 'service', titel: '', text: '', thema: '', bild: '', alt: '', bildtext: '', hinweis: '', film: '', filmHinweis: '' }; },
         fields: function (it, i, re) {
           return [pick(it, 'icon', 'Symbol', ICONS), txt(it, 'titel', 'Titel'), area(it, 'text', 'Text'),
             pick(it, 'thema', 'Thema im Formular', topics(), { hint: 'Die Themen stehen unter «Kontakt».' }),
             media(it, 'bild', 'Bild (freiwillig)', 'image', { on: re }),
-            txt(it, 'alt', 'Bildbeschrieb', { hint: 'Was auf dem Bild zu sehen ist. Für Suchmaschinen und Screenreader.' })].concat(k === 'haustechnik' ? [
+            txt(it, 'alt', 'Bildbeschrieb', { hint: 'Was auf dem Bild zu sehen ist. Für Suchmaschinen und Screenreader.' })].concat(k === 'immobilien' ? [
+            /* Runde 35: Karten (site.js angebotKarten) */
+            txt(it, 'gruppe', 'Gruppe (Karten)', { ph: 'z.B. Für Eigentümer', hint: 'Nur mit der Darstellung «Karten». Leistungen mit derselben Gruppe stehen zusammen, die Gruppen in der Reihenfolge, in der sie zuerst vorkommen.' }),
+            pick(it, 'zeichnung', 'Zeichnung ohne Foto (Karten)', [['', 'Parzelle mit Bestand'], ['umbau', 'Grundriss mit Abbruch und Neu'], ['bewertung', 'Haus mit Kriterien der Einschätzung']],
+              { hint: 'Steht nur, wenn kein Bild gewählt ist, mit dem Hinweis «Zeichnung, Beispiel».' }),
+            pick(it, 'seite', 'Unterseite (Karten)', [['', '(nach dem Titel)']].concat((Array.isArray(co.seiten) ? co.seiten : []).filter(function (q) { return q && q.slug && (q.typ || 'leistung') === 'leistung'; }).map(function (q) { return [q.slug, q.titel || q.slug]; })),
+              { hint: '«Mehr zu …» führt auf diese Unterseite, wenn sie eingeschaltet ist. Sonst steht «Anfrage stellen».' }),
+            txt(it, 'bildtext', 'Zeile im Foto', { ph: 'z.B. Klingnau, Zimmer', hint: 'Kurz, steht klein unten links im Foto. Leer lassen, wenn keine Zeile gewünscht ist.' }),
+            txt(it, 'fokus', 'Bildausschnitt', { ph: 'z.B. 50% 50%', spell: false, hint: 'Die Karten zeigen das Foto im Format 4:3. Welcher Teil sichtbar bleibt: zuerst waagrecht (0% links, 100% rechts), dann senkrecht (0% oben, 100% unten). Leer = Mitte.' })] : []).concat(k === 'haustechnik' ? [
             txt(it, 'bildtext', 'Zeile im Foto', { ph: 'z.B. Lüftungsverteiler im Rohbau', hint: 'Kurz, steht klein unten links im Foto, nur am Computer. Leer lassen, wenn keine Zeile gewünscht ist.' }),
             txt(it, 'fokus', 'Bildausschnitt', { ph: 'z.B. 30% 50%', spell: false, hint: 'Querformate werden im Hochformat 4:5 gezeigt. Welcher Teil sichtbar bleibt: zuerst waagrecht (0% links, 100% rechts), dann senkrecht (0% oben, 100% unten). Leer = Mitte.' })] : []).concat([
-            txt(it, 'hinweis', 'Hinweis im Bild', { ph: 'z.B. Visualisierung', hint: 'Bei Bildern, die mit KI erstellt wurden, «Visualisierung» eintragen. Bei eigenen Fotos leer lassen.' }),
+            txt(it, 'hinweis', 'Hinweis im Bild', { ph: k === 'immobilien' ? 'Foto' : 'z.B. Visualisierung', hint: k === 'immobilien' ? 'Bei eigenen Fotos «Foto». Bilder, die mit KI erstellt wurden, gehören nicht in die Karten.' : 'Bei Bildern, die mit KI erstellt wurden, «Visualisierung» eintragen. Bei eigenen Fotos leer lassen.' }),
             media(it, 'film', 'Film (MP4)', 'video', { maxMb: 30, path: true, none: 'Kein Film', hint: 'Optional, nur mit Bild. Läuft ohne Ton in Schleife, sobald die Karte zu sehen ist. MP4 (H.264), höchstens 30 MB, gleicher Ausschnitt wie das Bild.' }),
             txt(it, 'filmHinweis', 'Hinweis zum Film', { ph: 'Visualisierung', hint: 'Steht im Bild, solange der Film läuft. Leer: «Visualisierung».' })]);
         }
@@ -1330,8 +1344,16 @@
         title: function (it) { return val(it.name).trim(); },
         make: function () { return { name: '', fakten: '' }; },
         fields: function (it) {
+          /* Runde 35: Eckdaten als Text (« · » getrennt) oder als Liste aus Name und Wert; die Website nimmt beides */
+          if (Array.isArray(it.fakten)) return [txt(it, 'name', 'Name', { ph: 'z.B. Würenlingen' }),
+            listEd(it, 'fakten', 'Eckdaten', {
+              item: 'Angabe', open: true, hint: 'Art, Fertig und Stand stehen im Stempel auf dem ersten Foto, alles andere (z.B. Bauzeit) als kleine Zeile darüber.',
+              title: function (x) { return (val(x.name).trim() ? val(x.name).trim() + ': ' : '') + val(x.wert).trim(); },
+              make: function () { return { name: '', wert: '' }; },
+              fields: function (x) { return [txt(x, 'name', 'Name', { list: ['Art', 'Bauzeit', 'Fertig', 'Stand'], ph: 'z.B. Fertig' }), txt(x, 'wert', 'Wert', { ph: 'z.B. 2024' })]; }
+            })];
           return [txt(it, 'name', 'Name', { ph: 'z.B. Würenlingen' }),
-            txt(it, 'fakten', 'Eckdaten', { ph: 'z.B. Mehrfamilienhaus · fertig 2024 · verkauft', hint: 'Mit « · » getrennt, jede Angabe steht auf einer eigenen Zeile.' })];
+            txt(it, 'fakten', 'Eckdaten', { ph: 'z.B. Mehrfamilienhaus · Bauzeit 12 Monate ab Bodenplatte · fertig 2024 · verkauft', hint: 'Mit « · » getrennt: zuerst die Art, «fertig 2024» kommt unter Fertig, «Bauzeit …» als kleine Zeile, die letzte Angabe unter Stand.' })];
         }
       }),
       listEd(P, 'liste', 'Bilder', {
@@ -1358,7 +1380,8 @@
             txt(it, 'datum', 'Datum', { ph: 'z.B. Februar 2024', hint: 'Nur wenn bekannt. Sonst leer lassen.' }),
             area(it, 'text', 'Text', { rows: 2, hint: 'Ein kurzer Satz.' }),
             txt(it, 'alt', 'Bildbeschrieb', { hint: 'Was auf dem Foto zu sehen ist. Für Suchmaschinen und Screenreader.' }),
-            txt(it, 'hinweis', 'Hinweis im Bild', { list: ['Visualisierung auf Basis eigener Fotos'], hint: 'Eigene Fotos: leer lassen. Mit KI bearbeitete Bilder: «Visualisierung auf Basis eigener Fotos».' })];
+            txt(it, 'hinweis', 'Hinweis im Bild', { list: ['Visualisierung auf Basis eigener Fotos'], hint: 'Eigene Fotos: leer lassen. Mit KI bearbeitete Bilder: «Visualisierung auf Basis eigener Fotos».' }),
+            sw(it, 'aufStart', 'Auf der Startseite', { def: true, hint: 'Runde 35: Auf der Startseite stehen nur einige Schritte (am besten 3 oder 6), die ganze Folge steht auf der Unterseite des Projekts.' })];
         }
       })];
   }
@@ -1531,7 +1554,8 @@
   }
   function buildZeitlinse(k) {
     var Z = obj(S.c[k], 'zeitlinse');
-    return [aktiv(Z), grp('Text', 'Die Monatsbilder stammen aus dem Zeitraffer der Baustelle und liegen genau übereinander. Sie lassen sich hier nicht austauschen.', [
+    return [aktiv(Z), sw(Z, 'aufStart', 'Auf der Startseite zeigen', { def: true, hint: 'Runde 35: Klingnau steht auf der Startseite schon im Zeitraffer. Ausgeschaltet bleibt die Zeitlinse für die Unterseite Klingnau gespeichert.' }),
+      grp('Text', 'Die Monatsbilder stammen aus dem Zeitraffer der Baustelle und liegen genau übereinander. Sie lassen sich hier nicht austauschen.', [
       txt(Z, 'kicker', 'Kleine Zeile'), area(Z, 'titel', 'Titel', { rows: 2 }), area(Z, 'text', 'Text'),
       txt(Z, 'monat', 'Monat des grossen Bildes', { ph: 'z.B. März 2026' }),
       txt(Z, 'alt', 'Bildbeschreibung', { hint: 'Was auf dem grossen Foto zu sehen ist. Für Suchmaschinen und Screenreader.' }),
@@ -1548,6 +1572,7 @@
   function buildVergleich(k) {
     var V = obj(S.c[k], 'vergleich'), ht = k === 'haustechnik';
     return [aktiv(V, 'Erscheint erst, wenn mindestens zwei Stufen ein Bild haben. Ausgeschaltet bleibt alles gespeichert.'),
+      ht ? null : sw(V, 'aufStart', 'Auf der Startseite zeigen', { def: true, hint: 'Ausgeschaltet steht der Vergleich nur auf Unterseiten, die ihn eingeschaltet haben (z.B. Umbau und Sanierung).' }),
       grp('Text', null, [
         txt(V, 'kicker', 'Kleine Zeile', { ph: ht ? 'z.B. Badumbau' : 'z.B. Vorher – nachher' }), area(V, 'titel', 'Titel', { rows: 2 }), area(V, 'text', 'Text'),
         txt(V, 'hinweis', 'Hinweis im Bild', { ph: 'Visualisierung', hint: 'Bei Bildern oder Filmen, die mit KI gemacht oder bearbeitet sind, immer «Visualisierung» eintragen. Leer nur bei echten Fotos ohne Bearbeitung.' }),
