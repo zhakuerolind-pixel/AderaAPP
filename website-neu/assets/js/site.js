@@ -222,6 +222,28 @@
     return DEMO ? img : '<picture><source type="image/avif" srcset="' + set('avif') + '" sizes="' + sizes + '">' + img + '</picture>';
   }
   function bigSrc(src) { var m = /^(assets\/img\/.+)-(600|900|1200)\.jpg$/.exec(src || ''); return m ? m[1] + '-1200.jpg' : src; }
+  /* Fotos in Abschnitten direkt unter dem Start: Sie laden erst, wenn der Abschnitt in die Nähe kommt (bildNah). Sonst
+     holt der Browser sie trotz «lazy» schon mit dem ersten Bild, und Lighthouse rechnet sie zum ersten Bild. */
+  function spaet(html) { return String(html || '').replace(/ (srcset|src)="/g, ' data-$1="'); }
+  function bildNah(root, marge) {
+    var els = [].slice.call(root.querySelectorAll('source[data-srcset], img[data-srcset], img[data-src]'));
+    if (!els.length) return;
+    function laden() {
+      els.forEach(function (el) {
+        var s = el.getAttribute('data-srcset'), u = el.getAttribute('data-src');
+        if (s != null) { el.setAttribute('srcset', s); el.removeAttribute('data-srcset'); }
+        if (u != null) { el.setAttribute('src', u); el.removeAttribute('data-src'); }
+      });
+      els = [];
+    }
+    on(W, 'beforeprint', laden);
+    if (!('IntersectionObserver' in W)) { laden(); return; }
+    var io = new IntersectionObserver(function (en) {
+      if (en.some(function (e) { return e.isIntersecting; })) { io.disconnect(); laden(); }
+    }, { rootMargin: marge || '200% 0px' });
+    io.observe(root);
+    offs.push(function () { io.disconnect(); });
+  }
   /* fehlt eine AVIF-Datei, auf JPG zurückfallen */
   D.addEventListener('error', function (e) {
     var img = e.target;
@@ -315,6 +337,16 @@
       if (co.band && co.band.aktiv && co.band.ziel !== 'telefon' && (immoTeil(co, 'verkaufen') || {}).aktiv) m.push({ href: '#band', t: 'Verkaufen' });   /* R33 Immobilien */
       m.push({ href: '#kontakt', t: 'Kontakt' });
       return m;
+    }
+    /* Haustechnik (Runde 34): in der Reihenfolge der Seite (companyPage), ohne Ablauf (story gibt es dort nicht mehr) */
+    if (key === 'haustechnik') {
+      var h = [{ href: '#angebot', t: 'Angebot' }];
+      if (co.projekte && co.projekte.aktiv && list(co.projekte.liste).length) h.push({ href: '#projekte', t: 'Projekte' });
+      if (htOf(co, 'check').aktiv) h.push({ href: '#heizungsersatz', t: String(htOf(co, 'check').menu || '').trim() || 'Heizungsersatz' });
+      if (co.team && co.team.aktiv) h.push({ href: '#unternehmen', t: 'Unternehmen' });
+      if (co.jobs && co.jobs.aktiv) h.push({ href: '#jobs', t: 'Stellen' });
+      h.push({ href: '#kontakt', t: 'Kontakt' });
+      return h;
     }
     var n = [{ href: '#angebot', t: 'Angebot' }];
     if (key === 'haustechnik' && htOf(co, 'check').aktiv) n.push({ href: '#heizungsersatz', t: String(htOf(co, 'check').menu || '').trim() || 'Heizungsersatz' });   /* R33 Haustechnik */
@@ -860,7 +892,8 @@
   }
   function story(key, co) {
     var s = co.story || {};
-    if (!s.aktiv) return '';
+    /* Haustechnik (Runde 34): kein Bauablauf mehr, die Seite zeigt eigene Fotos (Rohbau, Projekte) */
+    if (!s.aktiv || key === 'haustechnik') return '';
     var intro = '<div class="wrap story__intro">' + kicker(s.kicker) + '<h2>' + esc(s.titel) + '</h2>' + (s.text ? '<p class="lead">' + esc(s.text) + '</p>' : '') + '</div>';
     /* Immobilien: zuerst das Ergebnis (titelbild, Standbild 4:3 neben dem Titel), dann der Zeitraffer. titelzeile in Mono darunter. */
     var tb = String(s.titelbild || '').trim();
@@ -984,22 +1017,26 @@
      Eigene Fotos von der Baustelle, quer nebeneinander. Am PC klebt der Abschnitt und die Fotos fahren beim Scrollen
      seitwärts (initRohbau), am Handy wischt man. Pro Foto: Bild, Titel, kurzer Text, Hinweis (z.B. «Eigenes Foto»). */
   function rohbauListe(co) { var R = co.rohbau || {}; return R.aktiv ? list(R.liste).filter(function (x) { return String(x.bild || '').trim(); }) : []; }
+  /* Rohbau (Runde 34): eigene Fotos ohne Rahmen. Am PC klebt der Abschnitt, die Fotos stehen auf etwa 70 % der
+     Fensterhöhe und laufen beim Scrollen seitwärts, der Kopf läuft als erstes Feld mit (initRohbau verschiebt ihn in die
+     Bahn). Am Handy: Kopf oben, darunter randlos 4:5 zum Wischen. Unter jedem Foto, was zu sehen ist, und «Foto» (oder
+     der Hinweis, z.B. «Visualisierung»). Zähler und Linie unten zeigen, wo man ist. */
   function rohbau(co) {
     var R = co.rohbau || {}, L = rohbauListe(co);
     if (!L.length) return '';
     var n = L.length;
     return '<section class="sec rb" id="rohbau" aria-labelledby="rohbau-titel"><div class="rb__pin">' +
       '<div class="wrap rb__kopf"><div class="rb__titel">' + kicker(R.kicker) + '<h2 id="rohbau-titel">' + esc(R.titel) + '</h2></div>' +
-      '<div class="rb__seite">' + (R.text ? '<p class="lead">' + esc(R.text) + '</p>' : '') +
-      '<p class="rb__zaehler" aria-hidden="true"><b data-rb-nr>01</b><span>/ ' + pad(n) + '</span></p></div></div>' +
+      '<div class="rb__seite">' + (R.text ? '<p class="lead">' + esc(R.text) + '</p>' : '') + '</div></div>' +
       '<div class="rb__bahn" tabindex="0" role="region" aria-label="' + esc(R.titel ? 'Fotos: ' + R.titel : 'Fotos') + '">' + L.map(function (x, i) {
-        var quer = x.format === 'quer';
+        var quer = x.format === 'quer', hw = String(x.hinweis || '').trim() || 'Foto';
         return '<figure class="rb__bild' + (quer ? ' rb__bild--quer' : '') + '"><div class="rb__rahmen">' +
-          pic(x.bild, x.alt || x.titel || '', quer ? '(max-width: 760px) 86vw, 52vw' : '(max-width: 760px) 66vw, 30vw', false, true) +
-          (x.hinweis ? '<span class="rb__hinweis">' + esc(x.hinweis) + '</span>' : '') + '</div>' +
-          '<figcaption><span class="rb__nr">' + pad(i + 1) + '</span><b>' + esc(x.titel) + '</b>' + (x.text ? '<span>' + esc(x.text) + '</span>' : '') + '</figcaption></figure>';
+          spaet(pic(x.bild, x.alt || x.titel || '', quer ? '(max-width: 760px) 92vw, (max-width: 959px) 80vw, 66vw' : '(max-width: 760px) 84vw, (max-width: 959px) 60vw, 36vw', false, true)) + '</div>' +
+          '<figcaption><span class="rb__nr">' + pad(i + 1) + '</span><b>' + esc(x.titel) + '</b><small class="rb__hinweis">' + esc(hw) + '</small>' +
+            (x.text ? '<span class="rb__text">' + esc(x.text) + '</span>' : '') + '</figcaption></figure>';
       }).join('') + '</div>' +
-      '<div class="wrap rb__leitung" aria-hidden="true"><div class="rb__linie"><i></i>' + L.map(function (x, i) { return '<b style="left:' + (n > 1 ? (i / (n - 1) * 100).toFixed(2) : 0) + '%"></b>'; }).join('') + '</div></div>' +
+      '<div class="wrap rb__leitung" aria-hidden="true"><p class="rb__zaehler"><b data-rb-nr>01</b><span>/ ' + pad(n) + '</span></p>' +
+        '<div class="rb__linie"><i></i>' + L.map(function (x, i) { return '<b style="left:' + (n > 1 ? (i / (n - 1) * 100).toFixed(2) : 0) + '%"></b>'; }).join('') + '</div></div>' +
       '</div></section>';
   }
 
@@ -4290,8 +4327,11 @@
        Das Menü folgt derselben Reihenfolge (navItems). Haustechnik: Projektfotos nach dem Band. */
     if (key === 'immobilien') return header(key, co) + '<main id="inhalt">' + hero(key, co) + ticker(co) + projects(co) + zahlen(co) + planhaus(co) + story(key, co) + zeitlinse(co) +
       objekt3d(co) + bauschritte(co) + vergleich(co) + services(co) + objects(co) + values(co) + bandImmobilien(co) + team(co) + jobs(co) + kontaktImmobilien(key, co) + '</main>' + footerImmobilien(key, co);
-    return header(key, co) + '<main id="inhalt">' + hero(key, co) + ticker(co) + durchblick(co) + story(key, co) + rohbau(co) + zahlen(co) + services(co) + checkHaustechnik(co) + bandHaustechnik(co) +
-      vergleich(co) + wand(co) + projects(co) + values(co) + team(co) + jobsHaustechnik(co) + kontaktHaustechnik(key, co) + '</main>' + fussHaustechnik(key, co);
+    /* Haustechnik (Runde 34): nach dem Start die Zahlen, dann eigene Fotos (Rohbau, Vorher – nachher), das Angebot, das
+       Band, hinter der Wand, Bäder und Küchen, das Haus in 3D, der Heizungsersatz-Check, Werte, Unternehmen, Stellen und
+       Kontakt. Ist «Vorher – nachher» aus, stehen Rohbau (klebt am PC) und Angebot (klebendes Bild) direkt hintereinander. */
+    return header(key, co) + '<main id="inhalt">' + hero(key, co) + ticker(co) + zahlen(co) + rohbau(co) + vergleich(co) + services(co) + bandHaustechnik(co) +
+      wand(co) + projects(co) + durchblick(co) + checkHaustechnik(co) + values(co) + team(co) + jobsHaustechnik(co) + kontaktHaustechnik(key, co) + '</main>' + fussHaustechnik(key, co);
   }
 
   function startPage() {
@@ -5724,7 +5764,8 @@
   }
   function initZahlen() {
     var els = [].slice.call(D.querySelectorAll('.zahlen__liste [data-zahl]'));
-    if (!els.length || REDUCED || PREVIEW || !('IntersectionObserver' in W)) return;
+    /* Haustechnik (Runde 34): ruhige Werte, nicht hochzählen */
+    if (PAGE === 'haustechnik' || !els.length || REDUCED || PREVIEW || !('IntersectionObserver' in W)) return;
     function ende(el) { cancelAnimationFrame(el._raf); el.textContent = el.getAttribute('data-zahl'); el.style.minWidth = ''; el._zahl = null; }
     function alleEnde() { els.forEach(function (el) { if (el._zahl) ende(el); }); }
     var io = new IntersectionObserver(function (en) {
@@ -6945,16 +6986,25 @@
     if (!sec) return;
     var bahn = sec.querySelector('.rb__bahn'), pin = sec.querySelector('.rb__pin'), nr = sec.querySelector('[data-rb-nr]');
     var lauf = sec.querySelector('.rb__linie i'), bilder = [].slice.call(sec.querySelectorAll('.rb__bild')), dist = 0, raf = 0;
+    var kopf = sec.querySelector('.rb__kopf');
+    bildNah(sec);
     function kleben() { return W.innerWidth >= 960 && W.innerHeight >= 560 && !REDUCED && !PREVIEW && !(RUHIG && RUHIG.matches); }
+    /* klebend: der Kopf ist das erste Feld der Bahn und läuft mit den Fotos; sonst steht er darüber */
+    function kopfIn(p) {
+      if (!kopf) return;
+      if (p && kopf.parentNode !== bahn) bahn.insertBefore(kopf, bahn.firstChild);
+      else if (!p && kopf.parentNode !== pin) pin.insertBefore(kopf, bahn);
+    }
     function layout() {
       var p = kleben();
       sec.classList.toggle('is-pinned', p);
+      kopfIn(p);
       bahn.style.transform = '';
       if (p) {
         var last = bahn.lastElementChild, br = bahn.getBoundingClientRect();
         var pad = parseFloat(W.getComputedStyle(bahn).paddingRight) || 0;
         dist = last ? Math.max(0, Math.round(last.getBoundingClientRect().right + pad - br.right)) : 0;
-        if (dist < 48) { p = false; sec.classList.remove('is-pinned'); }
+        if (dist < 48) { p = false; sec.classList.remove('is-pinned'); kopfIn(false); }
       }
       sec.style.height = p ? Math.round(W.innerHeight + dist * 1.15) + 'px' : '';
       upd();
@@ -6976,7 +7026,7 @@
       bilder.forEach(function (b, i) {
         var r = b.getBoundingClientRect(), c = r.left + r.width / 2, d = c - mitte;
         var im = b.querySelector('img');
-        if (im && sec.classList.contains('is-pinned')) im.style.transform = 'translate3d(' + clamp(-d / W.innerWidth * 7, -7, 7).toFixed(2) + '%,0,0) scale(1.16)';
+        if (im && sec.classList.contains('is-pinned')) im.style.transform = 'translate3d(' + clamp(-d / W.innerWidth * 3.5, -3.5, 3.5).toFixed(2) + '%,0,0) scale(1.08)';
         else if (im) im.style.transform = '';
       });
       if (nr) nr.textContent = pad(best + 1);

@@ -1,20 +1,16 @@
 /* Adera Partner GmbH: Feinschliff nur für haustechnik.html. Lädt nach auftritt.css. */
 
-/* ---------- Rohbau: klebende Fotoleiste passt in jedes Laptop-Fenster ----------
-   Der Inhalt steht unter der Kopfzeile (auch wenn sie beim Zurückscrollen wieder erscheint). Die Höhe der Fotos richtet
-   sich nach der Fensterhöhe, damit Kicker, Bildtexte und Fortschrittslinie immer ganz zu sehen sind. */
+/* ---------- Rohbau klebend (PC, Runde 34) ----------
+   Fotos auf etwa 70 % der Fensterhöhe, ohne Rahmen. Der Kopf ist das erste Feld der Bahn (initRohbau) und steht unten
+   bündig mit den Fotos. Zähler und Linie unten bleiben stehen. Alles unter der Kopfzeile. */
 @media (min-width: 960px) {
-  .rb.is-pinned .rb__pin { box-sizing: border-box; padding: calc(var(--header-h) + 12px) 0 18px; gap: clamp(14px, 2.6vh, 34px); }
-  .rb.is-pinned .rb__kopf { grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr); }
-  .rb.is-pinned .rb__kopf h2 { font-size: clamp(44px, 4.4vw, 80px); max-width: 16ch; }
-  .rb.is-pinned .rb__rahmen { height: clamp(220px, calc(100svh - 440px), 600px); }
-  .rb__zaehler b { font-weight: 600; }
-}
-@media (min-width: 960px) and (max-height: 960px) {
-  .rb.is-pinned .rb__kopf .kicker { margin-bottom: 10px; }
-  .rb.is-pinned .rb__seite .lead { margin-bottom: 10px; font-size: 17px; }
-  .rb.is-pinned .rb__zaehler b { font-size: clamp(36px, 3.4vw, 56px); }
-  .rb.is-pinned .rb__bild figcaption { margin-top: 10px; }
+  .rb.is-pinned .rb__pin { box-sizing: border-box; padding: calc(var(--header-h) + 8px) 0 clamp(14px, 2.4vh, 26px); gap: clamp(12px, 2.2vh, 26px); justify-content: flex-end; }
+  .rb.is-pinned .rb__bahn { align-items: flex-end; }
+  .rb.is-pinned .rb__rahmen { height: clamp(300px, min(70svh, calc(100svh - var(--header-h) - 150px)), 860px); }
+  .rb.is-pinned .rb__kopf { flex: none; display: flex; flex-direction: column; justify-content: flex-end; align-items: flex-start; gap: 22px; width: clamp(340px, 31vw, 560px); max-width: none;
+    margin: 0 clamp(24px, 4vw, 72px) 0 0; padding: 0 0 calc(12px + 3.4em); align-self: stretch; }
+  .rb.is-pinned .rb__kopf h2 { font-size: clamp(44px, 4.6vw, 84px); max-width: 11ch; }
+  .rb.is-pinned .rb__seite .lead { font-size: clamp(16px, 1.15vw, 19px); max-width: 34ch; }
 }
 /* Grosse Bildschirme: breiterer Inhalt, damit Titel nicht auf vier Zeilen umbrechen */
 @media (min-width: 1600px) { :root { --container: 1480px; } }
@@ -166,6 +162,28 @@
    Die Zahlen stehen auf einer hellen Fläche über die ganze Breite: der erste Wechsel nach dem langen Weiss. */
 #zahlen { padding: var(--section) 0; background: var(--soft); }
 #zahlen + .sec { padding-top: var(--section); }
+#zahlen + .rb.is-pinned { padding-top: 0; }   /* klebender Rohbau direkt nach den Zahlen: der Abstand steckt in der Bühne */
+
+/* ---------- Zahlen (Runde 34): ruhig ----------
+   Keine grossen Zahlen und kein Hochzählen (initZahlen lässt die Haustechnik aus): vier Werte in einer Reihe, so gross wie
+   ein Untertitel (h3), darunter Titel und Satz. Die Masslinie wie auf dem Plan bleibt über jedem Wert. Handy: Zeilen. */
+#zahlen .zahlen__titel { max-width: 20ch; }
+#zahlen .zahlen__liste, #zahlen .zahlen__liste[data-n] { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 36px clamp(24px, 3vw, 56px); }
+#zahlen .zahlen__liste[data-n="3"] { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+#zahlen .zahlen__liste[data-n="2"] { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+#zahlen .zahl { padding-top: 34px; }
+#zahlen .zahl__wert, #zahlen .zahlen__liste[data-n] .zahl__wert { margin: 0 0 10px; font-size: clamp(22px, 1.95vw, 28px); font-weight: 600; line-height: 1.1; letter-spacing: -.02em; color: var(--ink); }
+#zahlen .zahl__titel { margin: 0 0 4px; font-size: 15px; font-weight: 600; line-height: 1.4; letter-spacing: 0; }
+#zahlen .zahl__text { max-width: 30ch; font-size: 15px; line-height: 1.5; }
+#zahlen .zahlen__hinweis { margin-top: clamp(28px, 3vw, 40px); font-size: 14px; }
+@media (min-width: 761px) and (max-width: 1000px) { #zahlen .zahlen__liste[data-n="4"] { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 760px) {
+  #zahlen .zahlen__liste, #zahlen .zahlen__liste[data-n] { grid-template-columns: minmax(0, 1fr); gap: 0; }
+  #zahlen .zahl { display: grid; grid-template-columns: 4.6em minmax(0, 1fr); gap: 0 14px; align-items: baseline; padding: 26px 0 16px; border: 0; }
+  #zahlen .zahl::before { top: 4px; }
+  #zahlen .zahl__wert, #zahlen .zahlen__liste[data-n] .zahl__wert { margin: 0; font-size: 22px; }
+  #zahlen .zahl:last-child { border-bottom: 0; }
+}
 .ftr { border-top-color: var(--line-2); padding-top: calc(clamp(48px, 6vw, 80px) + 24px); }
 
 /* ---------- Hover mit Handschrift (Punkt 19, nur mit Maus) ---------- */

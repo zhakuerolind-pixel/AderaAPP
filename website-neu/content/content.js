@@ -222,17 +222,9 @@ window.ADERA_CONTENT = {
       "text": "Leitungen in Decken und Wänden verschwinden im Beton. Darum legen wir sie nach Plan und kontrollieren sie, bevor betoniert wird. Alle Fotos stammen von unseren Baustellen.",
       "liste": [
         {
-          "bild": "assets/img/rohbau-decke-verteiler-1200.jpg",
-          "format": "quer",
-          "titel": "Decke vor dem Betonieren",
-          "text": "Armierung, Leitungen und Einlagen liegen, danach kommt der Beton.",
-          "alt": "Decke vor dem Betonieren mit Armierung, zwei Lüftungsverteilern aus Blech und vielen blauen Lüftungsleitungen",
-          "hinweis": ""
-        },
-        {
           "bild": "assets/img/rohbau-decke-rot-blau-1200.jpg",
           "format": "hoch",
-          "titel": "Leitungen nach Plan",
+          "titel": "Rote und blaue Leitungen auf der Armierung",
           "text": "Jede Leitung hat ihren Platz, bevor die Decke zu ist.",
           "alt": "Rote und blaue Leitungen auf der Armierung einer Betondecke",
           "hinweis": ""
@@ -240,7 +232,7 @@ window.ADERA_CONTENT = {
         {
           "bild": "assets/img/rohbau-decke-linien-1200.jpg",
           "format": "hoch",
-          "titel": "Leitungsführung",
+          "titel": "Blaue Leitungen in parallelen Bögen",
           "text": "Bögen und Abstände so, dass später alles dicht und leise läuft.",
           "alt": "Blaue Leitungen in parallelen Bögen zwischen den Armierungseisen",
           "hinweis": ""
@@ -248,7 +240,7 @@ window.ADERA_CONTENT = {
         {
           "bild": "assets/img/rohbau-steigzone-1200.jpg",
           "format": "hoch",
-          "titel": "Steigzone",
+          "titel": "Senkrechte Leitungen in der Steigzone",
           "text": "Hier gehen die Leitungen von Geschoss zu Geschoss.",
           "alt": "Senkrechte blaue Leitungen in der Armierung einer Steigzone im Rohbau",
           "hinweis": ""
@@ -256,7 +248,7 @@ window.ADERA_CONTENT = {
         {
           "bild": "assets/img/bad-marmor-schwarz-v2-1200.jpg",
           "format": "hoch",
-          "titel": "Fertig",
+          "titel": "Fertiges Bad",
           "text": "Am Schluss sieht man nur noch Armaturen, Apparate und Platten.",
           "alt": "Bad mit dunklen Wandplatten in Marmoroptik, Waschtisch mit langem Becken und Glasdusche",
           "hinweis": ""
