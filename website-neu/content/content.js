@@ -70,7 +70,8 @@ window.ADERA_CONTENT = {
     },
     "hero": {
       "kicker": "Neubauten, Umbauten, Reparaturen",
-      "titel": "Heizung, Lüftung und Sanitär aus Spreitenbach.",
+      "titel": "Heizung, Lüftung, Sanitär.",
+      "titelZusatz": "Aus Spreitenbach.",
       "text": "Wir planen, installieren und warten die Haustechnik für Private und Firmen im Limmattal. Zudem ersetzen wir alte Heizungen durch Wärmepumpen und bauen Bäder um.",
       "button": "Offerte anfragen",
       "checkLink": "Heizung ersetzen? Zum Check",
@@ -297,6 +298,82 @@ window.ADERA_CONTENT = {
         { "titel": "Im Schacht", "text": "Die Leitungen laufen senkrecht durch die Geschosse nach unten.", "bei": 50 },
         { "titel": "Im Technikraum", "text": "Speicher, Ausdehnungsgefäss und die gedämmte Verteilung.", "bei": 78 }
       ]
+    },
+    "flugPlan": {
+      "aktiv": false,
+      "aufStart": true,
+      "kicker": "Vom Plan in die Decke",
+      "titel": "Aus dem Plan wird die Leitung.",
+      "text": "Beim Scrollen geht es vom eigenen Planblatt in die Decke vor dem Betonieren und über die Decke bis zur Steigzone.",
+      "alt": "Kamerafahrt: ein Planblatt mit farbigen Leitungen, die gezeichneten Leitungen werden zu den Rohren auf der Armierung einer Decke vor dem Betonieren, dann über die Decke bis zur Steigzone.",
+      "hinweis": "Visualisierung auf Basis eigener Fotos",
+      "format": "quer",
+      "film": "assets/rundgang/plan.mp4",
+      "filmHandy": "assets/rundgang/plan-handy.mp4",
+      "bild": "assets/rundgang/plan-start.webp",
+      "bildHandy": "assets/rundgang/plan-handy-start.webp",
+      "bildEnde": "assets/rundgang/plan-ende.webp",
+      "bildEndeHandy": "assets/rundgang/plan-handy-ende.webp",
+      "laenge": 5,
+      "schritte": [
+        { "titel": "Das Planblatt", "text": "Die Leitungen sind gezeichnet, in den Farben unserer Pläne.", "bei": 0 },
+        { "titel": "In der Decke", "text": "Vor dem Betonieren liegen die Rohre auf der Armierung.", "bei": 35 },
+        { "titel": "Zur Steigzone", "text": "Über die Decke laufen die Leitungen bis zur Steigzone.", "bei": 70 }
+      ]
+    },
+    "flugHeizung": {
+      "aktiv": false,
+      "aufStart": true,
+      "kicker": "Heizung",
+      "titel": "Der Weg der Wärme.",
+      "text": "",
+      "alt": "Kamerafahrt zur Heizung.",
+      "hinweis": "Visualisierung auf Basis eigener Fotos",
+      "format": "quer",
+      "film": "assets/rundgang/heizung.mp4",
+      "filmHandy": "assets/rundgang/heizung-handy.mp4",
+      "bild": "assets/rundgang/heizung-start.webp",
+      "bildHandy": "assets/rundgang/heizung-handy-start.webp",
+      "bildEnde": "assets/rundgang/heizung-ende.webp",
+      "bildEndeHandy": "assets/rundgang/heizung-handy-ende.webp",
+      "laenge": 5,
+      "schritte": []
+    },
+    "flugLueftung": {
+      "aktiv": false,
+      "aufStart": false,
+      "kicker": "Lüftung",
+      "titel": "Der Weg der Luft.",
+      "text": "",
+      "alt": "Kamerafahrt zur Lüftung.",
+      "hinweis": "Visualisierung auf Basis eigener Fotos",
+      "format": "quer",
+      "film": "assets/rundgang/lueftung.mp4",
+      "filmHandy": "assets/rundgang/lueftung-handy.mp4",
+      "bild": "assets/rundgang/lueftung-start.webp",
+      "bildHandy": "assets/rundgang/lueftung-handy-start.webp",
+      "bildEnde": "assets/rundgang/lueftung-ende.webp",
+      "bildEndeHandy": "assets/rundgang/lueftung-handy-ende.webp",
+      "laenge": 5,
+      "schritte": []
+    },
+    "flugBad": {
+      "aktiv": false,
+      "aufStart": true,
+      "kicker": "Bad",
+      "titel": "Ein Bad entsteht.",
+      "text": "",
+      "alt": "Kamerafahrt durch ein Bad.",
+      "hinweis": "Visualisierung auf Basis eigener Fotos",
+      "format": "quer",
+      "film": "assets/rundgang/bad.mp4",
+      "filmHandy": "assets/rundgang/bad-handy.mp4",
+      "bild": "assets/rundgang/bad-start.webp",
+      "bildHandy": "assets/rundgang/bad-handy-start.webp",
+      "bildEnde": "assets/rundgang/bad-ende.webp",
+      "bildEndeHandy": "assets/rundgang/bad-handy-ende.webp",
+      "laenge": 5,
+      "schritte": []
     },
     "vergleich": {
       "aktiv": false,
@@ -529,10 +606,11 @@ window.ADERA_CONTENT = {
       "aktiv": true,
       "kicker": "Arbeitsweise",
       "titel": "So arbeiten wir.",
+      "darstellung": "protokoll",
       "liste": [
-        { "titel": "Klare Offerten", "text": "In der Offerte steht, was wir machen und was es kostet. Was Sie nicht brauchen, bieten wir nicht an.", "bild": "assets/img/rohbau-decke-fruehling-1200.jpg", "alt": "Decke vor dem Betonieren mit Armierung und vielen blauen Leitungen, dahinter eine Wiese mit blühenden Bäumen", "bildtext": "Leitungen in der Decke", "fokus": "38% 60%" },
-        { "titel": "Vor der Übergabe kontrolliert", "text": "Bevor wir eine Anlage übergeben, prüfen wir Dichtheit, Funktion und Einstellungen.", "bild": "assets/img/wanne-ecke-hell-v2-1200.jpg", "alt": "Freistehende Wanne mit Standarmatur in der Ecke eines Bads unter der Dachschräge, vorne ein Waschtisch aus Holz", "bildtext": "Bad vor der Übergabe", "fokus": "50% 66%" },
-        { "titel": "Service nach dem Einbau", "text": "Was wir einbauen, warten wir auch. Bei einer Störung kennen wir die Anlage bereits.", "bild": "assets/img/heizraum-v3-1200.jpg", "alt": "Heizungsraum mit zwei Speichern, blauem Ausdehnungsgefäss und gedämmten Leitungen", "bildtext": "Heizungsraum", "fokus": "50% 42%" }
+        { "titel": "Klare Offerten", "phase": "Offerte", "text": "In der Offerte steht, was wir machen und was es kostet. Was Sie nicht brauchen, bieten wir nicht an.", "bild": "assets/img/rohbau-decke-fruehling-1200.jpg", "alt": "Decke vor dem Betonieren mit Armierung und vielen blauen Leitungen, dahinter eine Wiese mit blühenden Bäumen", "bildtext": "Leitungen in der Decke", "fokus": "38% 60%" },
+        { "titel": "Vor der Übergabe kontrolliert", "phase": "Übergabe", "text": "Bevor wir eine Anlage übergeben, prüfen wir Dichtheit, Funktion und Einstellungen.", "bild": "assets/img/wanne-ecke-hell-v2-1200.jpg", "alt": "Freistehende Wanne mit Standarmatur in der Ecke eines Bads unter der Dachschräge, vorne ein Waschtisch aus Holz", "bildtext": "Bad vor der Übergabe", "fokus": "50% 66%" },
+        { "titel": "Service nach dem Einbau", "phase": "Betrieb", "text": "Was wir einbauen, warten wir auch. Bei einer Störung kennen wir die Anlage bereits.", "bild": "assets/img/heizraum-v3-1200.jpg", "alt": "Heizungsraum mit zwei Speichern, blauem Ausdehnungsgefäss und gedämmten Leitungen", "bildtext": "Heizungsraum", "fokus": "50% 42%" }
       ]
     },
     "team": {
@@ -624,6 +702,7 @@ window.ADERA_CONTENT = {
     "seiten": [
       {
         "slug": "heizung-waermepumpen",
+        "flug": "flugHeizung",
         "typ": "leistung",
         "aktiv": true,
         "titel": "Heizung und Wärmepumpen",
@@ -751,6 +830,7 @@ window.ADERA_CONTENT = {
       },
       {
         "slug": "lueftung",
+        "flug": "flugLueftung",
         "typ": "leistung",
         "aktiv": true,
         "titel": "Lüftung",
@@ -997,6 +1077,7 @@ window.ADERA_CONTENT = {
       },
       {
         "slug": "badumbau",
+        "flug": "flugBad",
         "vergleich": true,
         "typ": "leistung",
         "aktiv": true,
@@ -1125,6 +1206,7 @@ window.ADERA_CONTENT = {
       },
       {
         "slug": "planung",
+        "flug": "flugPlan",
         "typ": "leistung",
         "aktiv": true,
         "titel": "Planung",
@@ -1239,6 +1321,7 @@ window.ADERA_CONTENT = {
       },
       {
         "slug": "service",
+        "flug": "flug",
         "typ": "leistung",
         "aktiv": true,
         "titel": "Service und Wartung",

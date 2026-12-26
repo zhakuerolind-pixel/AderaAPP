@@ -187,22 +187,25 @@
     background: #fff; color: var(--brand-ink); font: 700 9px/1 var(--mono); letter-spacing: .02em; white-space: nowrap; pointer-events: none; }
 }
 
-/* ---------- Planpositionen und Abstände (Runde 35) ----------
-   Wie vor Runde 34: Kicker als Planposition, die Nummer (data-nr, setzt initStrang) in der Firmenfarbe, dann eine kurze
-   Linie und der Begriff in Mono-Grossbuchstaben («01 —— ANGEBOT»). Pfeile an Knöpfen und Links sind wieder da
-   («Offerte anfragen →», «Anfrage stellen →», «Mehr zu … →»). Die Vertrauenszeile und «Scrollen» im Start in Mono.
-   Weniger Luft zwischen den Abschnitten als bei Immobilien. Gilt nur hier (diese Datei lädt nur bei Haustechnik). */
-[data-page="haustechnik"] { --section: clamp(64px, 8vw, 128px); }
-.kicker { gap: 12px; margin-bottom: 22px; font: 500 12.5px/1.35 var(--mono); letter-spacing: .14em; text-transform: uppercase; color: var(--muted); }
-.kicker::before { content: ""; width: 22px; height: 1px; }
-.kicker[data-nr]::before { content: attr(data-nr); width: auto; height: auto; padding-right: 34px; color: var(--brand-ink); font-weight: 600; letter-spacing: .06em;
-  background: linear-gradient(var(--brand), var(--brand)) right center / 22px 1px no-repeat; }
-.is-angeschlossen .kicker[data-nr]::before { transition: color .4s .5s; }
-.i-arrow { display: inline-block; }
-.arrow-link { text-decoration: none; }
-.arrow-link:hover { text-decoration: underline; text-decoration-thickness: 1px; }
-.sch__punkte { font: 500 11.5px/1.3 var(--mono); letter-spacing: .1em; text-transform: uppercase; }
-.sch__scroll { font: 500 12.5px/1.3 var(--mono); letter-spacing: .14em; text-transform: uppercase; }
+/* ---------- Planpositionen und Abstände (Runde 36) ----------
+   Der Kicker ist eine Positionsnummer wie auf unseren Plänen: die Nummer (data-nr, setzt initStrang) im Kreis, daneben der
+   Begriff in normaler Schrift (keine Grossbuchstaben). Ist der Abschnitt an den Strang angeschlossen (is-angeschlossen),
+   füllt sich der Kreis. Links ohne Pfeile, nur die Knöpfe behalten ihn. Weniger Luft zwischen den Abschnitten als bei
+   Immobilien. Gilt nur hier (diese Datei lädt nur bei Haustechnik). */
+[data-page="haustechnik"] { --section: clamp(72px, 9vw, 144px); }
+.kicker { display: flex; align-items: center; gap: 12px; margin-bottom: 22px; font: 640 15px/1.3 var(--font); font-stretch: 112%; letter-spacing: 0;
+  text-transform: none; color: var(--muted); }
+.kicker::before { content: none; }
+.kicker[data-nr]::before { content: attr(data-nr); flex: none; display: grid; place-items: center; width: 32px; height: 32px; box-sizing: border-box;
+  border: 1.5px solid var(--brand-ink); border-radius: 50%; color: var(--brand-ink); background: transparent; font: 600 11.5px/1 var(--mono); font-stretch: 100%;
+  letter-spacing: .02em; transition: background-color .45s .45s, color .45s .45s, border-color .45s .45s; }
+.is-angeschlossen .kicker[data-nr]::before { background: var(--brand-ink); border-color: var(--brand-ink); color: #fff; }
+.i-arrow { display: none; }
+.btn .i-arrow { display: inline-block; }
+.arrow-link { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: .22em; }
+.arrow-link:hover { text-decoration-thickness: 2px; }
+.sch__punkte { font: 600 14px/1.3 var(--font); letter-spacing: 0; text-transform: none; }
+.sch__scroll { font: 600 13px/1.3 var(--font); letter-spacing: .01em; text-transform: none; }
 /* Link zum Heizungsersatz-Check unter den Knöpfen (hero.checkLink) */
 .sch__check { margin: 14px 0 0; }
 .sch__check .arrow-link { min-height: 40px; font-size: 15px; }
@@ -830,3 +833,221 @@
 .team--pk.team--bild { align-items: start; }
 .team--pk.team--bild > .team__bild { grid-column: 1 / -1; aspect-ratio: 21 / 9; margin-bottom: clamp(8px, 2vw, 24px); }
 @media (max-width: 860px) { .team--pk.team--bild > .team__bild { aspect-ratio: 3 / 2; margin-bottom: 0; } }
+
+/* ==========================================================================
+   Runde 36: «Der Plan wird lebendig»
+   Töne pro Abschnitt, grosse breite Titel wie eine Planbeschriftung, Angebot als Kreise am Verteiler, So arbeiten wir als
+   Protokoll, dunkles Planblau für die Kino-Momente (Kameraflüge, hinter der Wand).
+   ========================================================================== */
+
+/* ---------- Töne (data-ton aus site.js htToene) ----------
+   Mit der Ton-Technik der Seite (Variablen --ton-…) sind die Abschnitte durchsichtig und die Seitenfarbe geht von Ton zu
+   Ton. Ohne sie (body.ht-ton-ersatz, initTonErsatz) färbt jede Fläche sich selbst. Die Ersatzfarben gelten nur dann. */
+[data-page="haustechnik"] {
+  --ht-papier: var(--ton-papier-bg, #f1f3f2);
+  --ht-beton: var(--ton-beton-bg, #dfe2df);
+  --ht-blau: var(--ton-blaupause-bg, #0f2b44);
+  --ht-wasser: var(--ton-wasser-bg, #e0eef6);
+  --ht-waerme: var(--ton-waerme-bg, #f5e5df);
+}
+[data-page="haustechnik"] #inhalt > section[data-ton], [data-page="haustechnik"] #inhalt > section[data-ton].sec--soft,
+[data-page="haustechnik"] .sch[data-ton] .sch__buehne { background-color: transparent; }
+[data-page="haustechnik"].ht-ton-ersatz { background-color: var(--ht-papier); }
+[data-page="haustechnik"].ht-ton-ersatz #inhalt > section:is([data-ton="papier"], .sec--soft[data-ton="papier"]) { background-color: var(--ht-papier); }
+[data-page="haustechnik"].ht-ton-ersatz #inhalt > section:is([data-ton="beton"], .sec--soft[data-ton="beton"]) { background-color: var(--ht-beton); }
+[data-page="haustechnik"].ht-ton-ersatz #inhalt > section:is([data-ton="blaupause"], .sec--soft[data-ton="blaupause"]) { background-color: var(--ht-blau); }
+[data-page="haustechnik"].ht-ton-ersatz #inhalt > section:is([data-ton="wasser"], .sec--soft[data-ton="wasser"]) { background-color: var(--ht-wasser); }
+[data-page="haustechnik"].ht-ton-ersatz #inhalt > section:is([data-ton="waerme"], .sec--soft[data-ton="waerme"]) { background-color: var(--ht-waerme); }
+/* Text in den Tönen: hell auf dem Planblau, sonst dunkel (Kontrast über 4.5:1) */
+[data-page="haustechnik"] [data-ton="beton"] { --muted: var(--ton-beton-muted, #4c555b); --line: var(--ton-beton-line, rgba(28, 34, 38, .14)); --line-2: rgba(28, 34, 38, .22); }
+[data-page="haustechnik"] [data-ton="wasser"] { --muted: var(--ton-wasser-muted, #3f5b6b); --line: var(--ton-wasser-line, rgba(16, 48, 68, .14)); --line-2: rgba(16, 48, 68, .22); }
+[data-page="haustechnik"] [data-ton="waerme"] { --muted: var(--ton-waerme-muted, #66504a); --line: var(--ton-waerme-line, rgba(60, 30, 22, .14)); --line-2: rgba(60, 30, 22, .22); }
+[data-page="haustechnik"] [data-ton="blaupause"] {
+  --ink: var(--ton-blaupause-fg, #f1f6fa); --text: var(--ton-blaupause-fg, #e4eef5); --muted: var(--ton-blaupause-muted, #a3bfd3);
+  --line: var(--ton-blaupause-line, rgba(150, 200, 236, .2)); --line-2: rgba(150, 200, 236, .34); --soft: rgba(150, 200, 236, .08);
+  --brand-ink: #8fd4f5; color: var(--text);
+}
+[data-page="haustechnik"] [data-ton="blaupause"] :is(h2, h3, .kicker) { color: var(--ink); }
+[data-page="haustechnik"] [data-ton="blaupause"] .kicker { color: var(--muted); }
+[data-page="haustechnik"] [data-ton="blaupause"] .is-angeschlossen .kicker[data-nr]::before,
+[data-page="haustechnik"] .is-angeschlossen[data-ton="blaupause"] .kicker[data-nr]::before { background: #8fd4f5; border-color: #8fd4f5; color: #0f2b44; }
+/* Bilder und weisse Flächen im Planblau behalten die dunkle Schrift (Lupe, Hinweise, Ring) */
+[data-page="haustechnik"] [data-ton="blaupause"] :is(.hw__rahmen, .hero__tag, .hw__tag) { --ink: #1a1d1f; --text: #23272a; --muted: #4d5559; --line: rgba(26, 29, 31, .14); }
+[data-page="haustechnik"] [data-ton="blaupause"] .hw__knopf { color: var(--ink); border-color: rgba(190, 225, 248, .5); }
+[data-page="haustechnik"] [data-ton="blaupause"] .hw__knopf:hover { border-color: #f1f6fa; }
+[data-page="haustechnik"] [data-ton="blaupause"] .hw__knopf[aria-pressed="true"] { background: #f1f6fa; color: #0f2b44; border-color: #f1f6fa; }
+[data-page="haustechnik"] [data-ton="blaupause"] .hw__teil.is-an::before { background: #8fd4f5; border-color: #8fd4f5; }
+[data-page="haustechnik"] [data-ton="blaupause"] .hw__bild figcaption { color: var(--muted); }
+[data-page="haustechnik"] [data-ton="blaupause"] :focus-visible { outline-color: #8fd4f5; }
+/* Planraster auf dem Planblau: feine Linien wie auf Millimeterpapier, nur in der Fläche ohne Bild */
+[data-page="haustechnik"] #inhalt > section[data-ton="blaupause"] { background-image: linear-gradient(rgba(150, 200, 236, .06) 1px, transparent 1px),
+  linear-gradient(90deg, rgba(150, 200, 236, .06) 1px, transparent 1px); background-size: 48px 48px; background-position: -1px -1px; }
+
+/* ---------- Titel wie eine grosse Planbeschriftung ----------
+   Breit (font-stretch) und kräftig. Kopf eines Abschnitts: der Titel über die ganze Breite, der Lead darunter nach rechts
+   versetzt (statt «Titel links, Text rechts»). */
+[data-page="haustechnik"] h2:where(:not(.bau h2)) { font-stretch: 118%; font-weight: 760; letter-spacing: -.04em; line-height: .94; }
+[data-page="haustechnik"] .sec-head { display: grid; grid-template-columns: minmax(0, 1fr); gap: clamp(18px, 2.4vw, 32px); align-items: end; }
+[data-page="haustechnik"] .sec-head > div { max-width: none; }
+[data-page="haustechnik"] .sec-head h2 { max-width: 15em; text-wrap: balance; }
+[data-page="haustechnik"] .sec-head .lead { max-width: 46ch; margin: 0; }
+@media (min-width: 1100px) {
+  [data-page="haustechnik"] .sec-head .lead { justify-self: end; width: min(46ch, 44%); }
+}
+
+/* ---------- Start: Titel in drei breiten Zeilen ----------
+   «Heizung, Lüftung, Sanitär.» so gross, dass jedes Wort eine Zeile ist, darunter klein der Ort (hero.titelZusatz). Der
+   Planrahmen zeichnet sich beim Laden von oben links (nur mit Bewegung). */
+.sch { --sch-h1: clamp(52px, min(6.6vw, 11.6svh), 124px); }
+.sch__text { width: min(max(calc(var(--sch-h1) * 5.15), 30rem), 40vw); }
+.sch__box h1 { font-size: var(--sch-h1); font-stretch: 125%; font-weight: 800; line-height: .9; letter-spacing: -.045em; text-wrap: initial; }
+.sch__h1 { display: block; }
+.sch__zusatz { display: block; margin-top: .42em; font-size: max(.3em, 17px); font-stretch: 100%; font-weight: 640; line-height: 1.15; letter-spacing: -.01em; color: var(--text); }
+.sch--stapel .sch__box h1 { font-size: clamp(40px, 13vw, 88px); }
+.sch--stapel .sch__zusatz { font-size: max(.32em, 16px); }
+/* Handy hoch: die Zeilen «Störungsdienst rund um die Uhr …» fallen im ersten Bildschirm weg (sie stehen weiter unten
+   im Störungsdienst und im Plankopf), so bekommt der Boden über dem grossen Titel mehr Platz */
+@media (max-width: 760px) and (orientation: portrait) {
+  .sch--stapel:not(.sch--ruhig) .sch__punkte { display: none; }
+}
+/* PC mit wenig Höhe: ohne «Scrollen», sonst stösst es an die Zeilen darüber */
+@media (min-width: 761px) and (max-height: 860px) {
+  .sch:not(.sch--stapel):not(.sch--quer) .sch__scroll { display: none; }
+}
+.sch--quer .sch__box h1 { font-size: clamp(28px, 9svh, 40px); }
+.sch__box .lead { max-width: 40ch; }
+.sch__punkte li { color: var(--muted); }
+@media (prefers-reduced-motion: no-preference) {
+  .sch:not(.sch--ruhig) .sch__raster { animation: htRahmen 1.3s var(--ease-aus) .15s both; }
+  .sch:not(.sch--ruhig) .sch__kopf { animation: htKopf .7s var(--ease-aus) 1.1s both; }
+}
+@keyframes htRahmen { from { clip-path: inset(0 100% 100% 0); } to { clip-path: inset(0 0 0 0); } }
+@keyframes htKopf { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+
+/* ---------- Zahlen auf Sichtbeton: breiter und kräftiger ---------- */
+[data-page="haustechnik"] #zahlen { padding: var(--section) 0; }
+[data-page="haustechnik"] .zahl__wert { font-stretch: 125%; font-weight: 800; letter-spacing: -.06em; }
+[data-page="haustechnik"] .zahlen__liste[data-n="4"] .zahl__wert { font-size: clamp(64px, 11.5vw, 196px); }
+@media (max-width: 760px) {
+  [data-page="haustechnik"] .zahlen__liste[data-n="4"] .zahl__wert { font-size: clamp(46px, 14vw, 84px); }
+}
+
+/* ---------- Angebot: sechs Kreise am Verteiler (site.js leistZeilen, initZeilen) ----------
+   Jede Leistung eine Zeile über die ganze Breite. Der Kreis und die Leitung oben in der Zeile haben die Farbe des Mediums
+   aus unseren Plänen (--lz). Die Leitung zieht sich, wenn die Zeile ins Bild kommt; am PC läuft sie beim Darüberfahren
+   ganz durch und das Foto folgt der Maus. Am Handy und Tablet steht das Foto in der Zeile. */
+.lz .sec-head { margin-bottom: clamp(40px, 5.6vw, 84px); }
+.lz__liste { position: relative; margin: 0; padding: 0; list-style: none; border-bottom: 1px solid var(--line-2); }
+.lz__zeile { --lz-x: 0px; --lz-y: 0px; position: relative; display: grid; grid-template-columns: 34px minmax(0, 1fr); column-gap: 16px; padding: 26px 0 30px; border-top: 1px solid var(--line-2); }
+.lz__zeile::before { content: ""; position: absolute; left: 0; top: -2px; width: 100%; height: 3px; background: var(--lz); transform: scaleX(.12); transform-origin: 0 50%;
+  transition: transform .9s var(--ease-aus); }
+.lz--bewegt .lz__zeile:not(.is-gezeichnet)::before { transform: scaleX(0); }
+.lz__kreis { grid-column: 1; grid-row: 1; position: relative; display: block; width: 30px; height: 30px; margin-top: .22em; border: 2.5px solid var(--lz); border-radius: 50%; box-sizing: border-box; }
+.lz__kreis i { position: absolute; inset: 6px; border-radius: 50%; background: var(--lz); transform: scale(0); transition: transform .5s var(--ease-aus) .5s; }
+.lz__zeile.is-gezeichnet .lz__kreis i, .lz:not(.lz--bewegt) .lz__kreis i { transform: scale(1); }
+.lz__titel { grid-column: 2; grid-row: 1; margin: 0; font-size: clamp(30px, 8.2vw, 56px); font-stretch: 120%; font-weight: 740; line-height: .98; letter-spacing: -.035em; color: var(--ink);
+  text-wrap: balance; }
+.lz__foto { grid-column: 1 / -1; grid-row: 2; position: relative; margin: 20px 0 18px; overflow: hidden; aspect-ratio: 3 / 2; border-radius: var(--radius); background: var(--soft); }
+.lz__foto picture, .lz__foto img { display: block; width: 100%; height: 100%; }
+.lz__foto img { object-fit: cover; object-position: var(--fokus, 50% 50%); }
+.lz__foto .hero__tag { position: absolute; top: 10px; right: 10px; }
+.lz .leist__plan-auf { display: none; }
+/* Planung: Ausschnitt aus A-01 auf Weiss, zeichnet sich, sobald die Zeile zu sehen ist (initLeist) */
+.lz__plan { background: #fff; box-shadow: inset 0 0 0 1px var(--line); }
+.lz__plan .pz { display: block; width: 100%; height: 100%; }
+.lz__plan.is-zu-sehen .pz.is-sicht .z { stroke-dashoffset: 0; }
+.lz__plan.is-zu-sehen .pz.is-sicht .s, .lz__plan.is-zu-sehen .pz.is-sicht .f { opacity: 1; }
+/* zeichnen wie ein Plan: zuerst die Linie oben, dann füllt sich das Bild von oben nach unten */
+.lz--bewegt .lz__foto { clip-path: inset(0 0 100% 0); transition: clip-path 1s var(--ease-aus) .35s; }
+.lz--bewegt .lz__zeile.is-gezeichnet .lz__foto { clip-path: inset(0 0 0 0); }
+.lz__text { grid-column: 1 / -1; grid-row: 3; }
+.lz__text p { margin: 0; max-width: 54ch; color: var(--text); font-size: clamp(16px, 1.15vw, 18px); line-height: 1.5; }
+.lz__links { display: flex; flex-wrap: wrap; gap: 6px 26px; margin-top: 16px !important; }
+.lz__links a, .lz__links button { display: inline-flex; align-items: center; min-height: 44px; padding: 0; border: 0; background: none; color: var(--ink); cursor: pointer;
+  font: 650 16px/1.2 var(--font); text-decoration: underline; text-decoration-thickness: 1.5px; text-decoration-color: var(--lz); text-underline-offset: .3em; }
+.lz__links a:hover, .lz__links button:hover { text-decoration-thickness: 3px; }
+@media (min-width: 761px) and (max-width: 1099px) {
+  .lz__zeile { grid-template-columns: 40px minmax(0, 1fr) minmax(0, 1fr); column-gap: 24px; }
+  .lz__titel { grid-column: 2 / -1; font-size: clamp(40px, 6.4vw, 60px); }
+  .lz__foto { grid-column: 2; grid-row: 2; margin: 22px 0 0; }
+  .lz__text { grid-column: 3; grid-row: 2; align-self: end; }
+}
+@media (min-width: 1100px) {
+  .lz__zeile { grid-template-columns: 52px minmax(0, 1.35fr) minmax(0, 1fr); column-gap: clamp(20px, 2.6vw, 44px); align-items: start; padding: clamp(30px, 3.2vw, 48px) 0; }
+  .lz__kreis { width: 34px; height: 34px; margin-top: .3em; }
+  .lz__titel { font-size: clamp(40px, 4.6vw, 82px); transition: transform .6s var(--ease-aus); }
+  .lz__text { grid-column: 3; grid-row: 1; padding-top: .5em; }
+  /* Foto: absolut in seiner Zeile, initZeilen schiebt es mit der Maus (--lz-x, --lz-y an der Zeile) */
+  .lz__foto { position: absolute; z-index: 40; grid-area: auto; left: 0; top: 0; width: min(29vw, 430px); margin: 0; aspect-ratio: 4 / 3; pointer-events: none; opacity: 0;
+    transform: translate3d(var(--lz-x), var(--lz-y), 0); clip-path: inset(0 0 100% 0); box-shadow: 0 24px 60px rgba(14, 28, 38, .22);
+    transition: opacity .2s, clip-path .55s var(--ease-aus); }
+  .lz--bewegt .lz__foto { transition: opacity .2s, clip-path .55s var(--ease-aus); }
+  .lz--bewegt .lz__zeile.is-gezeichnet .lz__foto { clip-path: inset(0 0 100% 0); }
+  .lz__zeile.is-zeigt .lz__foto, .lz--bewegt .lz__zeile.is-zeigt.is-gezeichnet .lz__foto { opacity: 1; clip-path: inset(0 0 0 0); }
+  .lz__foto::after { content: ""; position: absolute; inset: 0; border: 4px solid var(--lz); border-radius: inherit; pointer-events: none; }
+  .lz__zeile:hover::before, .lz__zeile:focus-within::before { transform: scaleX(1); }
+  .lz__zeile:hover .lz__titel { transform: translateX(14px); }
+}
+/* ohne Maus (Tablet quer, Touch-Bildschirme ab 1100 px) und ohne Bewegung: Foto in der Zeile, rechts */
+@media (min-width: 1100px) and (hover: none), (min-width: 1100px) and (pointer: coarse) {
+  .lz__zeile { grid-template-columns: 52px minmax(0, 1.2fr) minmax(0, .8fr) minmax(0, .7fr); }
+  .lz__foto { position: relative; z-index: auto; grid-column: 4; grid-row: 1; width: auto; opacity: 1; transform: none; clip-path: none; box-shadow: none; pointer-events: auto; }
+}
+@media (min-width: 1100px) and (prefers-reduced-motion: reduce) {
+  .lz__zeile { grid-template-columns: 52px minmax(0, 1.2fr) minmax(0, .8fr) minmax(0, .7fr); }
+  .lz__foto { position: relative; z-index: auto; grid-column: 4; grid-row: 1; width: auto; opacity: 1; transform: none; clip-path: none; box-shadow: none; pointer-events: auto; }
+}
+/* ohne Folgen (Admin-Vorschau, Bewegung später ausgeschaltet): initZeilen setzt lz--fest */
+@media (min-width: 1100px) {
+  .lz--fest .lz__zeile { grid-template-columns: 52px minmax(0, 1.2fr) minmax(0, .8fr) minmax(0, .7fr); }
+  .lz--fest .lz__foto, .lz--fest.lz--bewegt .lz__zeile .lz__foto { position: relative; z-index: auto; grid-column: 4; grid-row: 1; width: auto; opacity: 1; transform: none;
+    clip-path: none; box-shadow: none; pointer-events: auto; }
+  .lz--fest .lz__foto::after { display: none; }
+  .lz--fest .lz__titel { font-size: clamp(34px, 3.6vw, 60px); hyphens: manual; }
+}
+@media (min-width: 1100px) and (prefers-reduced-motion: reduce) {
+  .lz__titel { font-size: clamp(34px, 3.6vw, 60px); hyphens: manual; }
+}
+
+/* ---------- So arbeiten wir als Protokoll (site.js protokoll, initProtokoll) ----------
+   Ein Blatt mit Rahmen wie ein Abnahmeprotokoll: Prüffeld, Titel, Text, Phase. Kommt die Zeile ins Bild, setzt sich das
+   Häkchen und die Phase bekommt ihren Stempel. */
+.prot__kopf { margin-bottom: clamp(30px, 4.4vw, 64px); }
+.prot__kopf .values-title { margin: 0; font-size: var(--t-display); }
+.prot__blatt { position: relative; border: 1.5px solid var(--ink); border-radius: 2px; background: #fff; color: #1a1f22; --ink: #1a1f22; --text: #2c3338; --muted: #59636a; }
+.prot__spalten { display: grid; grid-template-columns: 76px minmax(0, 1fr) 190px; margin: 0; border-bottom: 1.5px solid var(--ink); font: 600 13px/1 var(--mono); letter-spacing: .02em; color: var(--muted); }
+.prot__spalten span { padding: 13px 18px; }
+.prot__spalten span:first-child { grid-column: 2; }
+.prot--ohne-phase .prot__spalten { grid-template-columns: 76px minmax(0, 1fr); }
+.prot__liste { margin: 0; padding: 0; list-style: none; }
+.prot__zeile { display: grid; grid-template-columns: 76px minmax(0, 1.1fr) minmax(0, 1fr) 190px; align-items: start; border-top: 1px solid rgba(26, 31, 34, .16); }
+.prot__zeile:first-child { border-top: 0; }
+.prot--ohne-phase .prot__zeile { grid-template-columns: 76px minmax(0, 1.1fr) minmax(0, 1fr); }
+.prot__zeile > * { padding: clamp(22px, 2.6vw, 36px) 18px; }
+.prot__feld { align-self: stretch; display: grid; justify-items: center; align-content: start; border-right: 1px solid rgba(26, 31, 34, .16); }
+.prot__feld svg { width: 34px; height: 34px; overflow: visible; }
+.prot__kasten { fill: none; stroke: var(--ink); stroke-width: 2.5; }
+.prot__haken { fill: none; stroke: var(--brand-ink); stroke-width: 4.5; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 1; stroke-dashoffset: 0; }
+.prot__titel { margin: 0; font-size: clamp(26px, 2.9vw, 50px); font-stretch: 118%; font-weight: 740; line-height: 1; letter-spacing: -.035em; color: var(--ink); }
+.prot__text { margin: 0; color: var(--text); font-size: clamp(16px, 1.15vw, 18.5px); line-height: 1.5; }
+.prot__phase { margin: 0; align-self: start; justify-self: start; }
+.prot__phase:not(:empty) { display: inline-block; margin: clamp(22px, 2.6vw, 36px) 18px 0; padding: 8px 14px 7px; border: 2px solid var(--brand-ink); border-radius: 4px; color: var(--brand-ink);
+  font: 720 15px/1 var(--font); font-stretch: 112%; transform: rotate(-4deg); }
+.prot--bewegt .prot__haken { stroke-dashoffset: 1; transition: stroke-dashoffset .55s var(--ease-aus) .15s; }
+.prot--bewegt .prot__zeile.is-ok .prot__haken { stroke-dashoffset: 0; }
+.prot--bewegt .prot__phase:not(:empty) { opacity: 0; transform: rotate(-4deg) scale(1.5); transition: opacity .2s .6s, transform .45s cubic-bezier(.3, 1.6, .5, 1) .6s; }
+.prot--bewegt .prot__zeile.is-ok .prot__phase:not(:empty) { opacity: 1; transform: rotate(-4deg) scale(1); }
+@media (max-width: 860px) {
+  .prot__spalten { display: none; }
+  .prot__zeile, .prot--ohne-phase .prot__zeile { grid-template-columns: 58px minmax(0, 1fr); grid-template-areas: "f ph" "f t" "f x"; }
+  .prot__zeile > * { padding: 0 16px 0 0; }
+  .prot__feld { grid-area: f; padding: 22px 0 0; }
+  .prot__phase { grid-area: ph; }
+  .prot__phase:not(:empty) { margin: 22px 0 12px; font-size: 13.5px; }
+  .prot__titel { grid-area: t; padding-top: 22px; font-size: clamp(25px, 7vw, 34px); }
+  .prot__zeile:has(.prot__phase:not(:empty)) .prot__titel { padding-top: 0; }
+  .prot__text { grid-area: x; padding: 10px 16px 24px 0; }
+}
+
+/* Kurzantworten: auf der Firmenseite klebt der Titel nicht (der Strang schliesst am Kicker an, der sonst wandert) */
+[data-page="haustechnik"] #fragen .us-fragen-grid .sec-head { position: static; }

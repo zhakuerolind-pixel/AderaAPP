@@ -11,6 +11,11 @@
   var PREVIEW = /[?&]vorschau=1/.test(location.search);  /* im Admin (iframe) */
   var DEMO = !!W.ADERA_DEMO;                               /* Vorschau ohne Server */
   var REDUCED = !!(W.matchMedia && W.matchMedia('(prefers-reduced-motion: reduce)').matches);
+  /* Runde 36 (vor upgrade(), das gleich unten schon läuft): alle Flug-Plätze beider Firmen (Komponente rundgang(), Admin buildRundgang(), Unterseiten seiten[i].flug).
+     Haustechnik: flug (Technikraum), flugPlan, flugHeizung, flugLueftung, flugBad. Immobilien: flug, rundgang, flugWohnung, flugModell. */
+  var FLUEGE = ['flug', 'rundgang', 'flugPlan', 'flugHeizung', 'flugLueftung', 'flugBad', 'flugWohnung', 'flugModell'];
+  /* Titel des Starts bis Runde 35: wer ihn nie geändert hat, bekommt den neuen in zwei Teilen (titel, titelZusatz) */
+  var HT_TITEL_ALT = 'Heizung, Lüftung und Sanitär aus Spreitenbach.';
   var C = W.ADERA_CONTENT || {};
   if (DEMO && !PREVIEW) {
     try {
@@ -83,12 +88,33 @@
     if (c.immobilien && c.immobilien.projekte === undefined && def && def.immobilien && def.immobilien.projekte) c.immobilien.projekte = JSON.parse(JSON.stringify(def.immobilien.projekte));
     /* Bauablauf in Fotos Immobilien (neu): ebenso */
     if (c.immobilien && c.immobilien.bauablauf === undefined && def && def.immobilien && def.immobilien.bauablauf) c.immobilien.bauablauf = JSON.parse(JSON.stringify(def.immobilien.bauablauf));
-    /* Runde 35: Kameraflüge beim Scrollen (flug bei beiden Firmen, rundgang bei Immobilien), solange sie noch nie gespeichert wurden */
+    /* Runde 35: Kameraflüge beim Scrollen (flug bei beiden Firmen, rundgang bei Immobilien), solange sie noch nie gespeichert wurden.
+       Runde 36: die neuen Flug-Plätze (FLUEGE) ebenso; fehlt bei einem gespeicherten Flug «aufStart», gilt true (rundgang()). */
     ['haustechnik', 'immobilien'].forEach(function (key) {
-      ['flug', 'rundgang'].forEach(function (f) {
+      FLUEGE.forEach(function (f) {
         if (c[key] && c[key][f] === undefined && def && def[key] && def[key][f]) c[key][f] = JSON.parse(JSON.stringify(def[key][f]));
       });
     });
+    /* Runde 36 Haustechnik: Unterseiten mit Kameraflug (seiten[i].flug), So arbeiten wir als Protokoll, zweite Zeile im Titel */
+    (function () {
+      var h = c.haustechnik, dh = def && def.haustechnik;
+      if (!h || !dh) return;
+      if (Array.isArray(h.seiten) && Array.isArray(dh.seiten)) h.seiten.forEach(function (s) {
+        if (!s || s.flug !== undefined) return;
+        var d = dh.seiten.filter(function (x) { return x && x.slug === s.slug; })[0];
+        if (d && d.flug !== undefined) s.flug = d.flug;
+      });
+      if (h.werte && dh.werte && h.werte.darstellung === undefined && dh.werte.darstellung) {
+        h.werte.darstellung = dh.werte.darstellung;
+        if (Array.isArray(h.werte.liste) && Array.isArray(dh.werte.liste)) h.werte.liste.forEach(function (x, i) {
+          var d = dh.werte.liste[i];
+          if (x && d && x.phase === undefined && d.phase && x.titel === d.titel) x.phase = d.phase;
+        });
+      }
+      if (h.hero && dh.hero && h.hero.titelZusatz === undefined && dh.hero.titelZusatz !== undefined && h.hero.titel === HT_TITEL_ALT) {
+        h.hero.titel = dh.hero.titel; h.hero.titelZusatz = dh.hero.titelZusatz;
+      }
+    })();
     immoRunde34(c, def);
     immoRunde35(c, def);
     return c;
@@ -921,7 +947,9 @@
           '<div class="sch__zonen sch__zonen--l">' + zonen('1234') + '</div></div>' +
         '<svg class="sch__quelle" aria-hidden="true" focusable="false"></svg>' +
         '<div class="sch__text">' + (hw ? '<p class="sch__hinweis">' + esc(hw) + '</p>' : '') + '<div class="sch__box">' + (V ? '' : kicker(h.kicker)) +
-          '<h1 id="sch-titel">' + esc(h.titel) + '</h1>' + (h.text ? '<p class="lead">' + esc(h.text) + '</p>' : '') + heroBtns(h, f) + heroCheckLink(co, h) +
+          /* Runde 36: Titel gross und breit wie eine Planbeschriftung, darunter kleiner der Ort (hero.titelZusatz, gehört zum h1) */
+          '<h1 id="sch-titel"><span class="sch__h1">' + esc(h.titel) + '</span>' + (String(h.titelZusatz || '').trim() ? ' <span class="sch__zusatz">' + esc(h.titelZusatz) + '</span>' : '') + '</h1>' +
+          (h.text ? '<p class="lead">' + esc(h.text) + '</p>' : '') + heroBtns(h, f) + heroCheckLink(co, h) +
           (pts.length ? '<ul class="sch__punkte">' + pts.map(function (p) { return '<li>' + esc(p) + '</li>'; }).join('') + '</ul>' : '') +
         '</div></div>' +
         '<div class="sch__szene" aria-hidden="true"><div class="sch__kamera"><div class="sch__schatten"></div>' + lagen + '</div></div>' +
@@ -1175,36 +1203,52 @@
      Felder: aktiv, kicker, titel, text, alt, hinweis, format, film, filmHandy, handyRahmen, bild, bildHandy, bildEnde, bildEndeHandy,
      laenge (Bildschirme), fokusHandy, schritte[] (titel, text, bei in Prozent). Filme rechnet werkzeuge/rundgang/filme.py. */
   var RG_HANDY = '(max-width: 760px) and (orientation: portrait)';
-  function rundgang(co, R, id) {
+  /* Runde 36: o.unterseite (Flug auf einer Unterseite, seiten[i].flug) zeigt den Flug auch mit «aufStart: false».
+     Ohne «aufStart» (alte Inhalte) steht der Flug auf der Firmenseite wie bisher. Ton (data-ton): R.ton, sonst o.ton,
+     bei Haustechnik «blaupause» (dunkles Planblau, Kino). Haustechnik (rg--plan): Planrahmen mit Zonen, am PC beim
+     Hochformat ein Schein aus dem laufenden Bild hinter dem Rahmen (rg__schein, initRundgang). Auf der Linie stehen bei
+     beiden Firmen Marken für die Schritte (rg__marke, aus «bei»). */
+  function rundgang(co, R, id, o) {
+    o = o || {};
     if (!R || !R.aktiv || !(R.film || R.filmHandy)) return '';
+    if (!o.unterseite && !aufStart(R)) return '';
     var S = list(R.schritte).filter(function (s) { return s && (String(s.titel || '').trim() || String(s.text || '').trim()); });
-    var hoch = R.format === 'hoch', n = S.length;
+    var hoch = R.format === 'hoch', n = S.length, ht = keyVon(co) === 'haustechnik';
     var bild = String(R.bild || '').trim(), bildHandy = String(R.bildHandy || '').trim();
     var ende = String(R.bildEnde || '').trim(), endeHandy = String(R.bildEndeHandy || '').trim();
     var hin = String(R.hinweis || '').trim() || 'Visualisierung auf Basis eigener Fotos';
     var fokus = String(R.fokusHandy || '').trim().replace(/[^0-9.% a-z]/gi, '');
+    var ton = String(R.ton || o.ton || (ht ? 'blaupause' : '')).trim().replace(/[^a-z]/g, '');
     function bildTag(src, srcHandy, cls) {
       if (!src && !srcHandy) return '';
       return '<picture class="' + cls + '">' + (srcHandy ? '<source media="' + RG_HANDY + '" data-srcset="' + esc(srcHandy) + '">' : '') +
         '<img data-src="' + esc(src || srcHandy) + '" alt="" width="' + (hoch ? 1080 : 1920) + '" height="' + (hoch ? 1920 : 1080) + '" decoding="async"></picture>';
     }
-    var stufen = S.map(function (s, i) {
+    var vonListe = S.map(function (s, i) {
       var b = parseFloat(String(s.bei == null ? '' : s.bei).replace(',', '.'));
-      var von = isFinite(b) ? clamp(b / 100, 0, 1) : i / n;
-      return '<li class="rg__schritt' + (i ? '' : ' is-an') + '" data-rg-von="' + von.toFixed(3) + '"><span class="rg__nr" aria-hidden="true">' + pad(i + 1) + '</span>' +
+      return isFinite(b) ? clamp(b / 100, 0, 1) : i / n;
+    });
+    var stufen = S.map(function (s, i) {
+      return '<li class="rg__schritt' + (i ? '' : ' is-an') + '" data-rg-von="' + vonListe[i].toFixed(3) + '"><span class="rg__nr" aria-hidden="true">' + pad(i + 1) + '</span>' +
         '<div class="rg__text"><h3>' + esc(s.titel || '') + '</h3>' + (s.text ? '<p>' + esc(s.text) + '</p>' : '') + '</div></li>';
     }).join('');
+    /* Marken auf der Linie (ein Punkt pro Schritt) nur bei Haustechnik, die Flüge von Immobilien bleiben, wie sie sind */
+    var marken = ht ? vonListe.map(function (v) { return '<b class="rg__marke" style="--rg-m:' + v.toFixed(3) + '"></b>'; }).join('') : '';
+    var zonen = function (z) { return z.split('').map(function (c) { return '<span>' + c + '</span>'; }).join(''); };
     var laenge = clamp(zahl(R.laenge) || 4, 2, 12);
-    return '<section class="sec rg rg--' + (hoch ? 'hoch' : 'quer') + (R.filmHandy && !(R.handyRahmen && !hoch) ? '' : ' rg--ohne-handy') + '" id="' + esc(id) + '" data-rundgang' +
+    return '<section class="sec rg rg--' + (hoch ? 'hoch' : 'quer') + (R.filmHandy && !(R.handyRahmen && !hoch) ? '' : ' rg--ohne-handy') + (ht ? ' rg--plan' : '') + '" id="' + esc(id) + '" data-rundgang' +
+      (ton ? ' data-ton="' + ton + '"' : '') +
       ' data-film="' + esc(R.film || '') + '" data-film-handy="' + esc(R.filmHandy || '') + '"' +
       ' style="--rg-l:' + laenge + (fokus ? ';--rg-fokus:' + fokus : '') + '">' +
       '<div class="wrap rg__kopf">' + head(R) + '</div>' +
       '<div class="rg__bahn"><div class="rg__buehne">' +
+      (ht ? '<div class="rg__raster" aria-hidden="true"><div class="rg__zonen rg__zonen--o">' + zonen('ABCDEFGH') + '</div><div class="rg__zonen rg__zonen--l">' + zonen('1234') + '</div></div>' : '') +
+      (ht && hoch ? '<canvas class="rg__schein" width="27" height="48" aria-hidden="true"></canvas>' : '') +
       '<figure class="rg__rahmen" role="img" aria-label="' + esc(R.alt || R.titel || '') + '">' +
       bildTag(bild, bildHandy, 'rg__bild rg__bild--start') + bildTag(ende, endeHandy, 'rg__bild rg__bild--ende') +
       '<span class="rg__hinweis">' + esc(hin) + '</span></figure>' +
       '<div class="rg__spalte">' + (n ? '<ol class="rg__schritte">' + stufen + '</ol>' : '') +
-      '<div class="rg__linie" aria-hidden="true"><i></i></div></div>' +
+      '<div class="rg__linie" aria-hidden="true"><i></i>' + marken + '</div></div>' +
       '</div></div></section>';
   }
 
@@ -3759,7 +3803,7 @@
     if (L.darstellung === 'karten' && keyVon(co) === 'immobilien' && items.length) return angebotKarten(co, L, items);
     var mitBild = items.filter(function (x) { return x.bild; }).length;
     var film = items.some(function (x) { return String(x.film || '').trim(); });
-    if (keyVon(co) === 'haustechnik' && items.length > 1 && mitBild * 2 >= items.length && !film) return leistHaustechnik(co, L, items);
+    if (keyVon(co) === 'haustechnik' && items.length > 1 && mitBild * 2 >= items.length && !film) return L.darstellung === 'karten' ? leistHaustechnik(co, L, items) : leistZeilen(co, L, items);
     if (items.length > 1 && mitBild * 2 >= items.length && !film) {
       return '<section class="sec leist" id="angebot"><div class="wrap">' + head(L) + '<div class="leist__grid">' +
         '<div class="leist__media">' + items.map(function (x, i) { return leistMedia(x, i, LEIST_SIZES, 'leist__bild' + (i ? '' : ' is-an')); }).join('') +
@@ -3909,6 +3953,33 @@
     return '<section class="sec leist leist--ht" id="angebot"><div class="wrap">' + head(L) + '<ol class="lk" role="list">' + karten + '</ol>' +
       (plan ? '<div class="lk__plaene" hidden>' + planBlaetter() + '</div>' : '') +
       '<p class="lk__ende"><a class="btn" href="#formular">Anfrage stellen' + icon('arrow') + '</a></p></div></section>';
+  }
+
+  /* Runde 36: Angebot Haustechnik als Zeilen über die ganze Breite (leistungen.darstellung leer; «karten» = Runde 35).
+     Jede Leistung ist ein Kreis am Verteiler, mit der Farbe ihres Mediums aus den eigenen Plänen (LZ_FARBE). Am PC
+     (feiner Zeiger, ab 1100 px) folgt das Foto der Maus (initZeilen); am Handy und Tablet steht es in der Zeile und
+     zeichnet sich wie ein Plan: zuerst die Linie, dann füllt sich das Bild. Planung zeigt den Ausschnitt aus A-01. */
+  var LZ_FARBE = { heizung: '#e2001a', lueftung: '#f0b400', sanitaer: '#00933a', bad: '#8f4420', planung: '#12b3ec', service: '#f08a00' };
+  var LZ_REIHE = ['#e2001a', '#1d3fdc', '#00933a', '#f0b400', '#12b3ec', '#f08a00'];
+  var LZ_SIZES = '(max-width: 1099px) 92vw, 440px';
+  function leistZeilen(co, L, items) {
+    var plan = false;
+    var zeilen = items.map(function (x, i) {
+      var st = satzTeile(x.text), note = String(x.hinweis || '').trim();
+      var f = String(x.fokus || '').trim(), fs = x.bild && /^-?\d{1,3}(\.\d+)?% -?\d{1,3}(\.\d+)?%$/.test(f) ? ' style="--fokus:' + f + '"' : '';
+      var media;
+      if (x.bild) media = '<figure class="lz__foto"' + fs + '>' + spaet(pic(x.bild, x.alt || '', LZ_SIZES)) + (note ? '<span class="hero__tag">' + esc(note) + '</span>' : '') + '</figure>';
+      else { plan = true; media = planAuszug(x, i, 'lz__foto lz__plan', PLAN_AUSZUG_QUER); }
+      var anfrage = x.thema ? '<a class="lz__link" href="#formular" data-thema="' + esc(x.thema) + '">Anfrage stellen</a>' : '';
+      return '<li class="lz__zeile" data-i="' + i + '" style="--lz:' + (LZ_FARBE[x.icon] || LZ_REIHE[i % LZ_REIHE.length]) + '">' +
+        '<span class="lz__kreis" aria-hidden="true"><i></i></span>' + media +
+        '<h3 class="lz__titel">' + esc(x.titel) + '</h3>' +
+        '<div class="lz__text">' + (st[0] ? '<p>' + esc(st[0]) + (st[1] ? ' ' + esc(st[1]) : '') + '</p>' : '') +
+          '<p class="lz__links">' + anfrage + mehrKarte(co, x) + (x.bild ? '' : '<button type="button" class="lz__link" data-plan-gross>Planblatt öffnen</button>') + '</p></div></li>';
+    }).join('');
+    return '<section class="sec leist leist--ht lz" id="angebot" data-lz><div class="wrap">' + head(L) +
+      '<ol class="lz__liste" role="list">' + zeilen + '</ol>' +
+      (plan ? '<div class="lk__plaene" hidden>' + planBlaetter() + '</div>' : '') + '</div></section>';
   }
 
   /* ---------- Band ---------- */
@@ -4464,10 +4535,29 @@
     return '<figure class="value__bild"' + (/^-?\d{1,3}(\.\d+)?% -?\d{1,3}(\.\d+)?%$/.test(f) ? ' style="--fokus:' + f + '"' : '') + '>' + img +
       (t ? '<figcaption>' + esc(t) + '</figcaption>' : '') + '</figure>';
   }
+  /* Runde 36 (Haustechnik, werte.darstellung «protokoll»): «So arbeiten wir» als Protokoll. Jeder Punkt ist eine Zeile mit
+     Prüffeld, Titel, Text und Phase (werte.liste[i].phase). Das Häkchen setzt sich, wenn die Zeile ins Bild kommt (initProtokoll);
+     ohne Bewegung und im Admin sind alle gesetzt. Ohne Fotos: die Fotos von früher stehen schon in Rohbau und Projekten. */
+  function protokoll(co, V, L) {
+    var mitPhase = L.some(function (x) { return String(x.phase || '').trim(); });
+    return '<section class="sec prot" id="werte" data-prot><div class="wrap">' +
+      '<div class="prot__kopf">' + kicker(V.kicker) + '<h2 class="values-title">' + esc(V.titel) + '</h2></div>' +
+      '<div class="prot__blatt' + (mitPhase ? '' : ' prot--ohne-phase') + '">' +
+      '<p class="prot__spalten" aria-hidden="true"><span>Prüfpunkt</span>' + (mitPhase ? '<span>Phase</span>' : '') + '</p>' +
+      '<ol class="prot__liste" role="list">' + L.map(function (x, i) {
+        var ph = String(x.phase || '').trim();
+        return '<li class="prot__zeile" style="--i:' + i + '">' +
+          '<span class="prot__feld" aria-hidden="true"><svg viewBox="0 0 40 40" focusable="false"><path class="prot__kasten" d="M4 4h32v32H4z"/>' +
+          '<path class="prot__haken" pathLength="1" d="M10.5 21.5l6.5 6.5 13-15"/></svg></span>' +
+          '<h3 class="prot__titel">' + esc(x.titel) + '</h3>' + (x.text ? '<p class="prot__text">' + esc(x.text) + '</p>' : '') +
+          (mitPhase ? '<p class="prot__phase">' + (ph ? '<span class="sr">Phase: </span>' + esc(ph) : '') + '</p>' : '') + '</li>';
+      }).join('') + '</ol></div></div></section>';
+  }
   function values(co) {
     var V = co.werte || {};
     if (!V.aktiv) return '';
     var L = list(V.liste);
+    if (V.darstellung === 'protokoll' && keyVon(co) === 'haustechnik' && L.length) return protokoll(co, V, L);
     var mitBild = L.some(function (x) { return String(x.bild || '').trim(); });
     return '<section class="sec" id="werte"><div class="wrap">' + kicker(V.kicker) + '<h2 class="values-title">' + esc(V.titel) + '</h2><div class="values' + (L.length === 2 ? ' values--2' : '') + (mitBild ? ' values--bild' : '') + '">' +
       L.map(function (x) {
@@ -4960,9 +5050,33 @@
        Unternehmen, Stellen, Kurzantworten und Kontakt. Zwischen zwei klebenden Bühnen steht immer ein Abschnitt, der nicht
        klebt. Vorher – nachher ist auf der Firmenseite aus (steht auf der Unterseite Badumbau); wird es eingeschaltet,
        kommt es nach dem Rohbau. Das Menü folgt derselben Reihenfolge (navItems). */
-    return header(key, co) + '<main id="inhalt">' + hero(key, co) + ticker(co) + zahlen(co) + durchblick(co) + services(co) + bandHaustechnik(co) +
-      rohbau(co) + vergleich(co) + projects(co) + wand(co) + rundgang(co, co.flug, 'technikraum') + checkHaustechnik(co) + values(co) + team(co) + jobsHaustechnik(co) + fragenHaustechnik(co) +
-      kontaktHaustechnik(key, co) + '</main>' + fussHaustechnik(key, co);
+    /* Runde 36: dazu die Kameraflüge (rundgang(), zuerst aktiv: false, bis die Filme da sind): «Vom Plan in die Decke» nach dem
+       Angebot, Bad nach «Bäder und Küchen», Technikraum nach «Hinter der Wand», Heizung nach dem Heizungsersatz-Check, Lüftung
+       nach «So arbeiten wir» (Standard nur auf der Unterseite, aufStart: false). Auf der Firmenseite höchstens vier Flüge.
+       Jeder Flug steht zwischen zwei Abschnitten, die nicht kleben. Die Töne der Abschnitte setzt htToene(); läuft der Flug
+       Bad vor «Hinter der Wand», steht die Wand auf Sichtbeton, sonst kämen drei dunkle Abschnitte hintereinander. */
+    var flugBad = rundgang(co, co.flugBad, 'kameraflug-bad');
+    return htToene(header(key, co) + '<main id="inhalt">' + hero(key, co) + ticker(co) + zahlen(co) + durchblick(co) + services(co) +
+      rundgang(co, co.flugPlan, 'vom-plan-in-die-decke') + bandHaustechnik(co) +
+      rohbau(co) + vergleich(co) + projects(co) + flugBad + wand(co) + rundgang(co, co.flug, 'technikraum') +
+      checkHaustechnik(co) + rundgang(co, co.flugHeizung, 'kameraflug-heizung') + values(co) + rundgang(co, co.flugLueftung, 'kameraflug-lueftung') +
+      team(co) + jobsHaustechnik(co) + fragenHaustechnik(co) +
+      kontaktHaustechnik(key, co) + '</main>' + fussHaustechnik(key, co), flugBad ? { wand: 'beton' } : null);
+  }
+  /* Runde 36: Ton jedes Abschnitts der Haustechnik (data-ton, die Seitenfarbe geht beim Scrollen von Ton zu Ton, gestaltung.css).
+     papier: Planpapier (Standard), beton: Sichtbeton, blaupause: dunkles Planblau (Kino: Flüge, hinter der Wand), wasser: helles
+     Wasserblau, waerme: helles warmes Rot-Beige. Was schon einen Ton hat (die Flüge aus rundgang()), behält ihn. */
+  var HT_TON = { start: 'papier', zahlen: 'beton', haus3d: 'papier', angebot: 'papier', band: 'wasser', rohbau: 'beton', 'vorher-nachher': 'papier',
+    projekte: 'papier', wand: 'blaupause', heizungsersatz: 'waerme', werte: 'papier', unternehmen: 'beton', jobs: 'papier', fragen: 'papier', kontakt: 'wasser',
+    /* Unterseiten (unterseiten.js) */
+    ueberblick: 'papier', schritte: 'beton', fotos: 'papier', mehr: 'papier' };
+  var TON_DUNKEL = { blaupause: 1, abend: 1, anthrazit: 1 };
+  function htToene(html, extra) {
+    return html.replace(/<section\b([^>]*)>/g, function (m, a) {
+      var id = (/\bid="([^"]+)"/.exec(a) || [])[1], vorh = (/\bdata-ton="([^"]+)"/.exec(a) || [])[1], ton = vorh || (extra && extra[id]) || HT_TON[id];
+      if (!ton) return m;
+      return '<section' + (vorh ? '' : ' data-ton="' + ton + '"') + (TON_DUNKEL[ton] && !/data-ton-dunkel/.test(a) ? ' data-ton-dunkel' : '') + a + '>';
+    });
   }
 
   function startPage() {
@@ -7872,6 +7986,16 @@
       var quer = sec.getAttribute('data-film') || '', hochSrc = sec.getAttribute('data-film-handy') || '';
       var mqHoch = W.matchMedia ? W.matchMedia(RG_HANDY) : null;
       var v = null, src = '', dauer = 0, ist = 0, raf = 0, bereit = false, blob = '', aktiv = 0, nah = false, kaputt = false;
+      /* Runde 36: Marken auf der Linie (eine pro Schritt) und der Schein hinter dem Hochformat am PC (Haustechnik) */
+      var marken = [].slice.call(sec.querySelectorAll('.rg__marke')), schein = sec.querySelector('.rg__schein'), sctx = null;
+      function scheinMalen(q) {
+        if (!schein || !q || schein.offsetParent === null) return;
+        try { sctx = sctx || schein.getContext('2d'); if (sctx) sctx.drawImage(q, 0, 0, schein.width, schein.height); } catch (e) { /* Bild noch nicht bereit */ }
+      }
+      if (schein) {
+        var sImg = sec.querySelector('.rg__bild--start img');
+        if (sImg) on(sImg, 'load', function () { if (!sec.classList.contains('rg--film')) scheinMalen(sImg); });
+      }
       bildNah(sec, '150% 0px');
       function quelle() { return mqHoch && mqHoch.matches && hochSrc ? hochSrc : (quer || hochSrc); }
       function ruhig() { return kaputt || !filmeErlaubt() || PREVIEW || W.innerHeight < 420; }
@@ -7882,6 +8006,7 @@
       function zeigeStufe(p) {
         var i = 0;
         for (var j = 0; j < von.length; j++) if (p >= von[j] - 0.001) i = j;
+        marken.forEach(function (m, j) { m.classList.toggle('is-an', j <= i); });
         if (i === aktiv) return;
         aktiv = i;
         stufen.forEach(function (s, j) { s.classList.toggle('is-an', j === i); s.classList.toggle('is-vorbei', j < i); });
@@ -7931,7 +8056,7 @@
           requestAnimationFrame(function () { if (el === v) sec.classList.add('rg--film'); });
           weiter();
         });
-        on(el, 'seeked', function () { if (el === v) weiter(); });
+        on(el, 'seeked', function () { if (el === v) { scheinMalen(el); weiter(); } });
         on(el, 'error', function () { if (el !== v) return; weg(); kaputt = true; layout(); });
         function direkt() { if (el === v) { el.src = s; el.load(); } }
         if (W.fetch && W.URL && URL.createObjectURL) {
@@ -7944,7 +8069,7 @@
       function layout() {
         var r = ruhig();
         sec.classList.toggle('rg--ruhig', r);
-        if (r) { weg(); stufen.forEach(function (s) { s.classList.remove('is-vorbei'); s.classList.add('is-an'); }); aktiv = -1; return; }
+        if (r) { weg(); stufen.forEach(function (s) { s.classList.remove('is-vorbei'); s.classList.add('is-an'); }); marken.forEach(function (m) { m.classList.add('is-an'); }); aktiv = -1; return; }
         if (aktiv < 0) { aktiv = -1; stufen.forEach(function (s) { s.classList.remove('is-an', 'is-vorbei'); }); }
         if (nah) laden();
         weiter();
@@ -7963,6 +8088,96 @@
       on(W, 'beforeprint', function () { sec.classList.add('rg--ruhig'); });
       layout();
     });
+  }
+
+  /* Runde 36: Töne der Abschnitte (data-ton, htToene). Fehlt die Ton-Technik der Seite (Variablen --ton-…), färbt
+     seite-haustechnik.css jede Fläche selbst (body.ht-ton-ersatz). Nur Haustechnik (Firmenseite und Unterseiten). */
+  function initTonErsatz() {
+    if (PAGE !== 'haustechnik') return;
+    var cs = W.getComputedStyle(BODY), da = !!String(cs.getPropertyValue('--ton-papier-bg') || '').trim();
+    BODY.classList.toggle('ht-ton-ersatz', !da);
+  }
+  /* Runde 36: Angebot als Zeilen. PC (feiner Zeiger, ab 1100 px, mit Bewegung): das Foto der Zeile unter der Maus folgt dem
+     Zeiger weich (--lz-x, --lz-y an der Zeile, .is-zeigt an der Zeile). Es folgt waagrecht der Maus und hängt senkrecht
+     unter der Zeile (in der oberen Fensterhälfte) oder über ihr, so deckt es nie Titel und Text der Zeile, auf der man
+     ist. Mit der Tastatur steht es gleich. Sonst: jede Zeile zeichnet sich, wenn sie ins Bild kommt (.is-gezeichnet). */
+  function initZeilen() {
+    var sec = D.querySelector('[data-lz]');
+    if (!sec) return;
+    var liste = sec.querySelector('.lz__liste'), Z = [].slice.call(sec.querySelectorAll('.lz__zeile'));
+    var mq = W.matchMedia ? W.matchMedia('(hover: hover) and (pointer: fine) and (min-width: 1100px)') : null;
+    var x = 0, y = 0, zx = 0, zy = 0, raf = 0, an = null, erst = true;
+    function folgen() { return !!(mq && mq.matches) && !REDUCED && !PREVIEW && !(RUHIG && RUHIG.matches); }
+    /* Fotos fest in der Zeile, wo sie nicht der Maus folgen dürfen (Admin-Vorschau, Bewegung reduzieren) */
+    function fest() { sec.classList.toggle('lz--fest', REDUCED || PREVIEW || !!(RUHIG && RUHIG.matches)); }
+    fest();
+    ruhigAn(fest);
+    function ziehen() {
+      raf = 0;
+      if (!an) return;
+      zx += (x - zx) * 0.16; zy += (y - zy) * 0.16;
+      if (Math.abs(x - zx) < 0.3 && Math.abs(y - zy) < 0.3) { zx = x; zy = y; }
+      an.style.setProperty('--lz-x', zx.toFixed(1) + 'px'); an.style.setProperty('--lz-y', zy.toFixed(1) + 'px');
+      if (zx !== x || zy !== y) raf = requestAnimationFrame(ziehen);
+    }
+    function zeige(z, px, py, sofort) {
+      if (an !== z) { if (an) an.classList.remove('is-zeigt'); an = z; erst = true; if (z) z.classList.add('is-zeigt'); }
+      if (!z) return;
+      x = px; y = py;
+      if (sofort || erst) { zx = x; zy = y; erst = false; }
+      if (!raf) raf = requestAnimationFrame(ziehen);
+    }
+    function lage(z, px) {
+      var r = z.getBoundingClientRect(), lr = liste.getBoundingClientRect(), f = z.querySelector('.lz__foto');
+      var w = f ? f.offsetWidth : 400, h = f ? f.offsetHeight : 300, vh = W.innerHeight;
+      var x = clamp(px - w * 0.3, lr.left, lr.right - w);
+      var unten = vh - r.bottom, oben = r.top - (parseFloat(getComputedStyle(D.documentElement).getPropertyValue('--header-h')) || 80);
+      var y = (r.top + r.height / 2 < vh * 0.5 || unten >= h + 16) && unten > oben ? r.bottom + 10 : r.top - h - 10;
+      return [x - r.left, y - r.top];   /* das Foto steht absolut in seiner Zeile (robust gegen Transformationen darüber) */
+    }
+    on(liste, 'pointermove', function (e) {
+      if (!folgen() || e.pointerType === 'touch') return;
+      var z = e.target.closest && e.target.closest('.lz__zeile');
+      if (!z) return;
+      var q = lage(z, e.clientX);
+      zeige(z, q[0], q[1]);
+    });
+    on(liste, 'pointerleave', function () { if (an) an.classList.remove('is-zeigt'); an = null; erst = true; });
+    on(liste, 'focusin', function (e) {
+      if (!folgen()) return;
+      var z = e.target.closest('.lz__zeile');
+      if (!z) return;
+      var r = z.getBoundingClientRect(), q = lage(z, r.left + r.width * 0.45);
+      zeige(z, q[0], q[1], true);
+    });
+    on(liste, 'focusout', function (e) { if (!liste.contains(e.relatedTarget) && an) { an.classList.remove('is-zeigt'); an = null; erst = true; } });
+    on(W, 'scroll', function () { if (an && !liste.matches(':hover')) { an.classList.remove('is-zeigt'); an = null; erst = true; } }, { passive: true });
+    if (REDUCED || PREVIEW || !('IntersectionObserver' in W)) { Z.forEach(function (z) { z.classList.add('is-gezeichnet'); }); return; }
+    sec.classList.add('lz--bewegt');
+    var io = new IntersectionObserver(function (en) {
+      en.forEach(function (e) { if (e.isIntersecting) { e.target.classList.add('is-gezeichnet'); io.unobserve(e.target); } });
+    }, { rootMargin: '0px 0px -18% 0px' });
+    Z.forEach(function (z) { io.observe(z); });
+    offs.push(function () { io.disconnect(); if (raf) cancelAnimationFrame(raf); });
+    ruhigAn(function () { Z.forEach(function (z) { z.classList.add('is-gezeichnet'); }); });
+  }
+
+  /* Runde 36: Protokoll (Haustechnik, «So arbeiten wir»): jede Zeile setzt ihr Häkchen, wenn sie im unteren Drittel des
+     Fensters ankommt. Ohne Bewegung, ohne IntersectionObserver und im Admin: alle gesetzt. */
+  function initProtokoll() {
+    var sec = D.querySelector('[data-prot]');
+    if (!sec) return;
+    var Z = [].slice.call(sec.querySelectorAll('.prot__zeile'));
+    function alle() { Z.forEach(function (z) { z.classList.add('is-ok'); }); }
+    if (REDUCED || PREVIEW || !('IntersectionObserver' in W)) { alle(); return; }
+    sec.classList.add('prot--bewegt');
+    var io = new IntersectionObserver(function (en) {
+      en.forEach(function (e) { if (e.isIntersecting) { e.target.classList.add('is-ok'); io.unobserve(e.target); } });
+    }, { rootMargin: '0px 0px -28% 0px' });
+    Z.forEach(function (z) { io.observe(z); });
+    offs.push(function () { io.disconnect(); });
+    ruhigAn(function () { if (RUHIG && RUHIG.matches) alle(); });
+    on(W, 'beforeprint', alle);
   }
 
   function initRohbau() {
@@ -8343,7 +8558,10 @@
       probe.style.cssText = 'position:absolute;left:0;top:0;visibility:hidden;white-space:nowrap;pointer-events:none';
       var neu = hs.map(function (h, i) {
         if (!platz[i]) return 0;
-        var woerter = (h.textContent || '').replace(/\u00ad/g, '').split(/\s+/);
+        /* Runde 36: die kleine zweite Zeile im Starttitel (hero.titelZusatz) zählt nicht, sie hat ihre eigene Grösse */
+        var zs = h.querySelector('.sch__zusatz'), tx = h.textContent || '';
+        if (zs) tx = tx.replace(zs.textContent, ' ');
+        var woerter = tx.replace(/\u00ad/g, '').split(/\s+/);
         h.appendChild(probe);
         var breit = 0;
         woerter.forEach(function (w) {
@@ -8358,6 +8576,8 @@
       hs.forEach(function (h, i) { if (neu[i]) h.style.fontSize = neu[i] + 'px'; });
     }
     on(W, 'resize', function () { if (!tick) { tick = true; requestAnimationFrame(passen); } });
+    /* Runde 36: nach dem Laden der Schrift noch einmal (breitere Schrift als die Ersatzschrift) */
+    if (D.fonts && D.fonts.ready) D.fonts.ready.then(function () { if (!tick && hs[0] && hs[0].isConnected) { tick = true; requestAnimationFrame(passen); } });
     passen();
   }
 
@@ -9425,6 +9645,8 @@
       seiteHref: seiteHref, seitenVon: seitenVon, seiteFinden: seiteFinden, seiteAn: seiteAn, seiteZuKarte: seiteZuKarte,
       seiteZuProjekt: seiteZuProjekt, slugVon: slugVon, keyVon: keyVon,
       vergleich: vergleich,   /* Runde 34: Vorher – nachher der Firma, auf Wunsch auch auf der Unterseite (Feld «vergleich») */
+      rundgang: rundgang, FLUEGE: FLUEGE,   /* Runde 36: Kameraflug der Firma auf der Unterseite (Feld «flug») */
+      toene: function (h) { return key === 'haustechnik' ? htToene(h) : h; },   /* Runde 36: Töne der Abschnitte (Haustechnik) */
       grundriss: grundriss    /* R35 Immobilien: Beispielwohnung auf der Unterseite «verkauf» (Feld «grundriss») */
     });
   }
@@ -9487,6 +9709,7 @@
     else if (PAGE === 'impressum' || PAGE === 'datenschutz') html = legalPage(PAGE);
     else html = startPage();
     app.innerHTML = html;
+    initTonErsatz();
     if (co) meta(co.seo && co.seo.titel, co.seo && co.seo.beschreibung);
     else if (lf && PAGE === 'impressum') meta('Impressum – ' + lf.name, 'Impressum der ' + lf.name + ', ' + lf.strasse + ', ' + lf.plz + ' ' + lf.ort + ': Handelsregister, UID und Kontakt.');
     else if (lf) meta('Datenschutzerklärung – ' + lf.name, 'Datenschutzerklärung der ' + lf.name + ': welche Daten wir bearbeiten, wozu, wie lange und welche Rechte Sie haben.');
@@ -9512,6 +9735,8 @@
     initVergleich();
     initRohbau();
     initRundgang();
+    initProtokoll();
+    initZeilen();
     initZahlen();
     initGallery();
     initBauschritte();

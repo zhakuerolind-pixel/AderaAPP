@@ -29,8 +29,13 @@
 .rg__text p { margin: 14px 0 0; max-width: 34em; font-size: clamp(16px, 1.25vw, 19px); line-height: 1.45; }
 /* Farbe aus .rg__spalte (im Bild weiss, daneben Tinte), nicht die allgemeine Farbe der Titel */
 .rg__spalte .rg__text h3, .rg__spalte .rg__text p { color: inherit; text-shadow: 0 1px 2px rgba(0, 0, 0, .26), 0 2px 22px rgba(0, 0, 0, .42); }
-.rg__linie { position: relative; margin-top: clamp(20px, 3svh, 32px); height: 2px; border-radius: 2px; overflow: hidden; background: rgba(255, 255, 255, .34); }
-.rg__linie i { display: block; height: 100%; background: #fff; transform: scaleX(var(--rg-p, 0)); transform-origin: 0 50%; }
+.rg__linie { position: relative; margin-top: clamp(20px, 3svh, 32px); height: 2px; border-radius: 2px; background: rgba(255, 255, 255, .34); }
+.rg__linie i { display: block; height: 100%; border-radius: 2px; background: #fff; transform: scaleX(var(--rg-p, 0)); transform-origin: 0 50%; }
+/* Runde 36: eine Marke pro Schritt auf der Linie (bei «bei»), gefüllt, sobald der Schritt erreicht ist */
+.rg__marke { position: absolute; top: 50%; left: calc(var(--rg-m, 0) * 100%); width: 10px; height: 10px; margin: -5px 0 0 -5px; box-sizing: border-box;
+  border: 1.5px solid rgba(255, 255, 255, .8); border-radius: 50%; background: rgba(10, 18, 24, .55); transition: background-color .3s, transform .3s var(--ease-aus, ease); }
+.rg__marke.is-an { background: #fff; border-color: #fff; transform: scale(1.2); }
+.rg--hoch .rg__marke { display: none; }
 
 /* Hochformat am PC: Rahmen rechts, Schritte links, Linie senkrecht */
 .rg--hoch .rg__buehne { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; column-gap: clamp(40px, 7vw, 140px);
@@ -69,6 +74,7 @@
   .rg--hoch .rg__schritt.is-an { opacity: 1; transform: none; }
   .rg--hoch .rg__linie { position: relative; inset: auto; width: auto; height: 2px; margin-top: 20px; background: rgba(255, 255, 255, .34); }
   .rg--hoch .rg__linie i { background: #fff; transform: scaleX(var(--rg-p, 0)); transform-origin: 0 50%; }
+  .rg--hoch .rg__marke { display: block; }
 
   /* Nur ein Film für den Computer (16:9): am Handy im Rahmen 4:5, Schrift darunter */
   .rg--quer.rg--ohne-handy .rg__buehne { display: flex; flex-direction: column; justify-content: center; gap: 22px; padding: calc(var(--header-h) + 8px) 0 18px; background: var(--bg); }
@@ -81,6 +87,8 @@
   .rg--quer.rg--ohne-handy .rg__text p { color: var(--text); }
   .rg--quer.rg--ohne-handy .rg__linie { background: var(--line); }
   .rg--quer.rg--ohne-handy .rg__linie i { background: var(--ink); }
+  .rg--quer.rg--ohne-handy .rg__marke { border-color: var(--ink); background: var(--bg); }
+  .rg--quer.rg--ohne-handy .rg__marke.is-an { background: var(--ink); }
 }
 
 /* Ohne Bewegung: Schlussbild, alle Schritte nebeneinander (Handy untereinander) */
@@ -114,4 +122,51 @@
 @media print {
   .rg__bahn { height: auto; }
   .rg__buehne { position: relative; height: auto; }
+}
+
+/* ---------- Runde 36: Haustechnik (rg--plan) auf dem Planblau ----------
+   Die Bühne deckt den Strang (z-index über .strang). Am PC beim Hochformat: Planrahmen mit Zonen um die Bühne, der Film
+   gross im Rahmen und dahinter ein Schein aus dem laufenden Bild (rg__schein, initRundgang malt es klein, CSS verwischt es).
+   Quer (16:9) über den ganzen Bildschirm wie bei Immobilien, am Handy der Film 9:16 über den ganzen Bildschirm. */
+.rg--plan .rg__buehne { z-index: 4; background: var(--ht-blau, #0f2b44); }
+.rg--plan .rg__rahmen { background: #13324c; }
+.rg__raster, .rg__schein { display: none; }
+.rg--plan .rg__text h3 { font-stretch: 118%; font-weight: 740; letter-spacing: -.04em; }
+.rg--plan .rg__nr { font-weight: 600; }
+.rg--plan .rg__hinweis { background: rgba(241, 246, 250, .94); color: #0f2b44; }
+@media (min-width: 761px), (orientation: landscape) {
+  .rg--plan.rg--hoch .rg__buehne { grid-template-columns: minmax(0, 1fr) auto; column-gap: clamp(48px, 6vw, 120px); padding: calc(var(--header-h) + 34px) calc(var(--rand) + 28px) 40px;
+    background: var(--ht-blau, #0f2b44); overflow: hidden; }
+  .rg--plan.rg--hoch .rg__schein { display: block; position: absolute; z-index: 0; left: 30%; right: -10%; top: -20%; bottom: -20%; width: 80%; height: 140%;
+    filter: blur(70px) saturate(1.6); opacity: .34; pointer-events: none; transform: translateZ(0); }
+  .rg--plan.rg--hoch .rg__raster { display: block; position: absolute; z-index: 1; left: calc(var(--gutter) / 2); right: calc(var(--gutter) / 2); top: calc(var(--header-h) + 10px); bottom: 12px;
+    border: 1px solid rgba(150, 200, 236, .28); pointer-events: none; }
+  .rg--plan.rg--hoch .rg__zonen { position: absolute; display: flex; font: 500 10px/1 var(--mono); letter-spacing: .1em; color: rgba(190, 220, 242, .62); }
+  .rg--plan.rg--hoch .rg__zonen span { flex: 1; display: flex; align-items: center; justify-content: center; }
+  .rg--plan.rg--hoch .rg__zonen--o { left: 0; right: 0; top: 0; height: 18px; border-bottom: 1px solid rgba(150, 200, 236, .22); }
+  .rg--plan.rg--hoch .rg__zonen--o span + span { border-left: 1px solid rgba(150, 200, 236, .22); }
+  .rg--plan.rg--hoch .rg__zonen--l { top: 18px; bottom: 0; left: 0; width: 18px; flex-direction: column; border-right: 1px solid rgba(150, 200, 236, .22); }
+  .rg--plan.rg--hoch .rg__zonen--l span + span { border-top: 1px solid rgba(150, 200, 236, .22); }
+  .rg--plan.rg--hoch .rg__rahmen { z-index: 2; height: min(calc(100svh - var(--header-h) - 86px), 1000px, calc((100vw - 2 * var(--rand) - 56px - clamp(48px, 6vw, 120px) - 360px) * 16 / 9));
+    border-radius: 4px; box-shadow: 0 40px 90px rgba(2, 10, 18, .55), 0 0 0 1px rgba(190, 225, 248, .2); }
+  .rg--plan.rg--hoch .rg__spalte { z-index: 2; color: var(--ink); }
+  .rg--plan.rg--hoch .rg__schritt { opacity: .3; }
+  .rg--plan.rg--hoch .rg__schritt.is-an { opacity: 1; }
+  .rg--plan.rg--hoch .rg__text h3 { font-size: clamp(32px, 3.6vw, 64px); line-height: .96; }
+  .rg--plan.rg--hoch .rg__text p { color: var(--muted); }
+  .rg--plan.rg--hoch .rg__schritt.is-an .rg__text p { color: var(--text); }
+  .rg--plan.rg--hoch .rg__linie { background: rgba(150, 200, 236, .22); }
+  .rg--plan.rg--hoch .rg__linie i { background: #8fd4f5; }
+}
+/* ohne Bewegung: das Schlussbild im Fluss, ohne Planrahmen und Schein */
+.rg--plan.rg--ruhig .rg__buehne, .rg--plan.rg--ruhig.rg--hoch .rg__buehne { z-index: auto; padding: 0 var(--rand); background: none; }
+.rg--plan.rg--ruhig .rg__raster, .rg--plan.rg--ruhig .rg__schein { display: none; }
+.rg--plan.rg--ruhig .rg__spalte { color: var(--ink); }
+.rg--plan.rg--ruhig.rg--hoch .rg__rahmen { height: auto; }
+/* Tablet hoch (761 bis 1099 px): schmalere Textspalte, dafür ein grosser Rahmen */
+@media (min-width: 761px) and (max-width: 1099px) and (orientation: portrait) {
+  .rg--plan.rg--hoch:not(.rg--ruhig) .rg__buehne { column-gap: 32px; padding-left: calc(var(--rand) + 22px); padding-right: calc(var(--rand) + 22px); }
+  .rg--plan.rg--hoch:not(.rg--ruhig) .rg__rahmen { height: min(calc(100svh - var(--header-h) - 86px), calc((100vw - 2 * var(--rand) - 76px - 32px - 250px) * 16 / 9)); }
+  .rg--plan.rg--hoch:not(.rg--ruhig) .rg__text h3 { font-size: clamp(24px, 3.6vw, 34px); }
+  .rg--plan.rg--hoch:not(.rg--ruhig) .rg__text p { font-size: 15px; }
 }
