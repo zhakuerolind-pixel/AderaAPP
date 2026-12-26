@@ -209,7 +209,7 @@
 .sch__box h1 { margin: 0 0 18px; font-size: clamp(36px, 3.6vw, 62px); line-height: 1; letter-spacing: -.045em; }
 .sch__box .lead { margin: 0 0 26px; font-size: clamp(16px, 1.1vw, 18.5px); }
 .sch__punkte { display: flex; flex-wrap: wrap; gap: 8px 22px; margin: 24px 0 0; padding: 16px 0 0; border-top: 1px solid var(--line); list-style: none;
-  font: 500 11.5px/1.3 var(--mono); letter-spacing: .1em; text-transform: uppercase; color: var(--muted); }
+  font: 500 14px/1.35 var(--font); letter-spacing: 0; color: var(--muted); }
 /* 3D: Szene ist ein Punkt, die Kamera dreht den Boden darum */
 .sch__szene { position: absolute; z-index: 1; left: 0; top: 0; width: 0; height: 0; perspective: 2600px; perspective-origin: 0 0; }
 .sch__kamera { position: absolute; left: calc(var(--w) / -2); top: calc(var(--w) / -2); width: var(--w); height: var(--w); transform-style: preserve-3d;
@@ -266,7 +266,7 @@
 .sch__kopf-hw { grid-column: 1 / -1; text-transform: none; letter-spacing: .02em; }
 .sch__hinweis { display: none; }
 .sch__scroll { position: absolute; z-index: 3; left: var(--rand); bottom: 30px; display: inline-flex; align-items: center; gap: 12px;
-  font: 500 12.5px/1.3 var(--mono); letter-spacing: .14em; text-transform: uppercase; color: var(--ink); pointer-events: none; }
+  font: 500 14px/1.3 var(--font); letter-spacing: 0; color: var(--ink); pointer-events: none; }
 .sch__scroll i { width: 1px; height: 34px; background: currentColor; animation: eb-lauf 2.4s var(--ease-aus) infinite; }
 /* Handy und Hochformat: Boden oben, Text unten */
 .sch--stapel { height: 230vh; height: 230svh; }
@@ -277,8 +277,8 @@
 .sch--stapel .sch__box .kicker { margin-bottom: 12px; }
 .sch--stapel .sch__punkte { margin-top: 16px; padding-top: 12px; gap: 6px 16px; }
 /* Hinweis als Bildlegende gleich unter dem Boden (steht über dem Text und geht mit ihm), geöffnet unter der Tabelle */
-.sch--stapel .sch__hinweis { display: block; max-width: 36ch; margin: 0 auto 18px; font: 500 10.5px/1.45 var(--mono); letter-spacing: .04em; color: var(--muted); text-align: center; }
-.sch--stapel .sch__legende[data-hinweis]::after { content: attr(data-hinweis); display: block; padding-top: 9px; font: 500 10px/1.45 var(--mono); letter-spacing: .04em; color: var(--muted);
+.sch--stapel .sch__hinweis { display: block; max-width: 36ch; margin: 0 auto 18px; font: 400 13px/1.4 var(--font); letter-spacing: 0; color: var(--muted); text-align: center; }
+.sch--stapel .sch__legende[data-hinweis]::after { content: attr(data-hinweis); display: block; padding-top: 9px; font: 400 13px/1.4 var(--font); letter-spacing: 0; color: var(--muted);
   opacity: var(--hw-o, 0); }
 /* kleine Handys: Telefon steht schon oben im Kopf, darum hier nur «Offerte anfragen»; so bleibt mehr Platz für den Boden */
 @media (max-height: 740px) and (max-width: 760px) {

@@ -1407,7 +1407,7 @@
   }
   function buildHtLehre(k) {
     var J = obj(S.c[k], 'jobs'), Sl = obj(obj(S.c[k], 'formulare'), 'schnupperlehre');
-    return [grp('Lehre und Schnupperlehre', 'Die Berufe stehen als Liste beim Text. Jeder Beruf öffnet die Anfrage für eine Schnupperlehre. Das Formular spricht die Jugendlichen mit «du» an.', [
+    return [grp('Lehre und Schnupperlehre', 'Die Berufe stehen als Liste beim Text. Jeder Beruf öffnet die Anfrage für eine Schnupperlehre. Das Formular spricht die Jugendlichen mit «du» an. Am Handy ist der Abschnitt kürzer: Mit Berufen fallen dort der Text zur Lehrstelle und der Button weg.', [
       linesF(J, 'berufe', 'Berufe', 'Ein Beruf pro Zeile, nur Berufe, die wir ausbilden, z.B. Sanitärinstallateur/in EFZ. Leer: keine Liste.', 3),
       txt(J, 'schnupper', 'Button', { ph: 'Schnupperlehre anfragen' }),
       txt(Sl, 'titel', 'Titel des Formulars', { ph: 'Schnupperlehre anfragen' }), area(Sl, 'text', 'Text des Formulars', { rows: 2 })])];

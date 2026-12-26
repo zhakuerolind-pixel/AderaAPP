@@ -4268,12 +4268,14 @@
     var melden = b.aktiv && b.ziel === 'telefon' ? String(b.melden || '').trim() : '';
     return '<footer class="ftr ftr--ht" id="fuss"><div class="wrap"><div class="ftr__grid fh' + (pdf ? ' fh--pdf' : '') + '">' +
       '<div class="fh__firma">' + brandLink(co, pageOf(key), f.name) + addr(f) + '</div>' +
-      '<div><h2 class="ftr__titel">Kontakt</h2><ul class="ftr__links"><li><a href="' + telHref(f.telefon) + '">' + esc(f.telefon) + '</a>' + (f.hinweis ? '<small>' + esc(f.hinweis) + '</small>' : '') + '</li>' +
+      /* Runde 34, Handy: Telefon und E-Mail stehen zuoberst, darunter die Adresse; Inhalt und Angebot in zwei Spalten,
+         die Unterseiten zum Aufklappen (initFussAuf, seite-haustechnik.css «Fuss am Handy») */
+      '<div class="fh__kontakt"><h2 class="ftr__titel">Kontakt</h2><ul class="ftr__links"><li><a class="fh__tel" href="' + telHref(f.telefon) + '">' + esc(f.telefon) + '</a>' + (f.hinweis ? '<small>' + esc(f.hinweis) + '</small>' : '') + '</li>' +
         '<li><a href="' + esc(mailHref(f.email)) + '">' + esc(f.email) + '</a></li>' +
         (melden ? '<li><button class="fh__melden" type="button" data-ht-formular="stoerung">' + htIcon('kamera') + esc(melden) + '</button></li>' : '') + '</ul></div>' +
-      '<div><h2 class="ftr__titel">Inhalt</h2><ul class="ftr__links">' + navItems(key, co).map(function (x) { return '<li><a href="' + x.href + '">' + esc(x.t) + '</a></li>'; }).join('') + '</ul></div>' +
-      fussSeiten(key, co) +   /* R33 Unterseiten */
-      (pdf ? '<div><h2 class="ftr__titel">Unterlagen</h2><ul class="ftr__links"><li>' + htProfil(pdf, 'fh__profil') + '</li></ul></div>' : '') +
+      '<div class="fh__inhalt"><h2 class="ftr__titel">Inhalt</h2><ul class="ftr__links">' + navItems(key, co).map(function (x) { return '<li><a href="' + x.href + '">' + esc(x.t) + '</a></li>'; }).join('') + '</ul></div>' +
+      fussSeiten(key, co, '', true) +   /* R33 Unterseiten */
+      (pdf ? '<div class="fh__unterlagen"><h2 class="ftr__titel">Unterlagen</h2><ul class="ftr__links"><li>' + htProfil(pdf, 'fh__profil') + '</li></ul></div>' : '') +
       '</div><div class="ftr__bottom"><span>© ' + year + ' ' + esc(f.name) + '</span>' + legalLinks() + '</div></div>' + ftrMarke() + '</footer>';
   }
 
@@ -8357,14 +8359,35 @@
   function mehrProjekt(co, name) { return mehrLink(co, seiteZuProjekt(co, name), name); }
   /* Fuss: eingeschaltete Unterseiten als eigene Spalten (Angebot, Referenzen, Gebiete); zelle = Klasse der Spalte im
      Fuss der Firma (z.B. «fim__zelle» im Fuss der Immobilien) */
-  function fussSeiten(key, co, zelle) {
+  /* auf (Haustechnik, Runde 34): jede Gruppe als <details>, am Handy zugeklappt, am PC offen (initFussAuf) */
+  function fussSeiten(key, co, zelle, auf) {
     var an = seitenVon(co).filter(seiteAn);
     return [['leistung', 'Angebot'], ['referenz', 'Referenzen'], ['gebiet', 'Gebiete']].map(function (g) {
       var l = an.filter(function (s) { return (s.typ || 'leistung') === g[0]; });
-      return l.length ? '<div class="ftr__seiten' + (zelle ? ' ' + zelle : '') + '"><h2 class="ftr__titel">' + g[1] + '</h2><ul class="ftr__links">' + l.map(function (s) {
+      var links = '<ul class="ftr__links">' + l.map(function (s) {
         return '<li><a href="' + esc(seiteHref(key, s.slug)) + '" data-us-seite="' + esc(s.slug) + '">' + esc(s.titel || s.slug) + '</a></li>';
-      }).join('') + '</ul></div>' : '';
+      }).join('') + '</ul>';
+      if (!l.length) return '';
+      return auf ? '<details class="ftr__seiten fh__auf' + (zelle ? ' ' + zelle : '') + '" open><summary class="ftr__titel">' + g[1] + '</summary>' + links + '</details>'
+        : '<div class="ftr__seiten' + (zelle ? ' ' + zelle : '') + '"><h2 class="ftr__titel">' + g[1] + '</h2>' + links + '</div>';
     }).join('');
+  }
+  /* Fuss Haustechnik (Runde 34): die Unterseiten sind am Handy zugeklappt, am PC immer offen (dort ist der Titel kein Knopf) */
+  function initFussAuf() {
+    var ds = [].slice.call(D.querySelectorAll('details.fh__auf'));
+    if (!ds.length || !W.matchMedia) return;
+    var mq = W.matchMedia('(max-width: 600px)');
+    function setzen() {
+      ds.forEach(function (d) {
+        var su = d.querySelector('summary');
+        d.open = !mq.matches;
+        if (!su) return;
+        if (mq.matches) su.removeAttribute('tabindex'); else su.tabIndex = -1;
+      });
+    }
+    ds.forEach(function (d) { var su = d.querySelector('summary'); if (su) on(su, 'click', function (e) { if (!mq.matches) e.preventDefault(); }); });
+    if (mq.addEventListener) on(mq, 'change', setzen);
+    setzen();
   }
   /* Handy-Menü: die eingeschalteten Unterseiten unter den Punkten (auftritt.css «Menü», unterseiten.css) */
   function mnavSeiten(co, i) {
@@ -8506,6 +8529,7 @@
     initLeist();
     initPlanBlaetter();
     initPlan();
+    initFussAuf();
     initStrang();
     /* zuletzt: misst die fertige Seite (Fenster im Bauablauf, Höhe der Projekte, Schriftgrössen) */
     initRein();
