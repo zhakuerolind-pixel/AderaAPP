@@ -7,6 +7,7 @@
      Standorte der Fotos, darunter ein Plankopf mit den Angaben. Fotos: höchstens 3, der Browser verkleinert sie
      auf 2000 px und speichert sie neu als JPG, damit fallen Standort- und Kameradaten (EXIF, GPS) weg.
    - «Interessentenliste für neue Projekte» (art=interessent): Suchprofil auf dem eigenen Foto, Einwilligung Pflicht.
+   - «Was ist meine Liegenschaft wert?» (art=bewertung, Runde 35): kurze Anfrage ohne Fotos, daneben ein Blatt mit den Angaben.
    Gesendet wird wie das Kontaktformular an api/kontakt.php (multipart, Accept: application/json, Antwort {ok}).
    Gespeichert wird auf der Website nichts. In der Vorschau (Admin, Programm) wird nichts gesendet.
    Keine Bibliotheken. Alles Gezeichnete ist ein Beispiel und für Screenreader ausgeblendet (die Angaben stehen im Formular).
@@ -59,11 +60,11 @@
     return '<fieldset class="ikf__schritt"><legend class="ikf__titel"><span class="ikf__nr" aria-hidden="true">' + X.pad(nr) + '</span>' + X.esc(titel) +
       (klein ? ' <small>' + X.esc(klein) + '</small>' : '') + '</legend><div class="form__grid' + (cls ? ' ' + cls : '') + '">' + inhalt + '</div></fieldset>';
   }
-  function kontaktFelder(X, p) {
+  function kontaktFelder(X, p, telPflicht) {
     return feld(X, p + '-vorname', 'vorname', 'Vorname', { pflicht: true, auto: 'given-name' }) +
       feld(X, p + '-nachname', 'nachname', 'Nachname', { pflicht: true, auto: 'family-name' }) +
       feld(X, p + '-email', 'email', 'E-Mail', { pflicht: true, typ: 'email', auto: 'email' }) +
-      feld(X, p + '-telefon', 'telefon', 'Telefon', { typ: 'tel', auto: 'tel' });
+      feld(X, p + '-telefon', 'telefon', 'Telefon', { typ: 'tel', auto: 'tel', pflicht: !!telPflicht });
   }
   function fuss(X, p, knopf, einwilligung) {
     var f = X.firma;
@@ -549,7 +550,99 @@
     };
   }
 
+  /* ---------- Bewertung: Was ist meine Liegenschaft wert? (Runde 35) ----------
+     Kurze Anfrage ohne Fotos: Objektart, Lage, Baujahr und Fläche (freiwillig), Zustand, Kontakt. Daneben ein Blatt mit
+     den Angaben, wie der Plankopf beim Verkaufen. Kein Preis und keine Schätzung auf der Website (es gibt keine
+     Datengrundlage), die Einschätzung macht Adera nach der Anfrage. */
+  function bewertung(blatt, X) {
+    var B = X.cfg, p = 'ikw' + (++uid), L = X.lines;
+    var arten = L(B.objektarten), zustand = L(B.zustand), jahr = new Date().getFullYear();
+    if (!arten.length) arten = ['Wohnung', 'Einfamilienhaus', 'Mehrfamilienhaus', 'Bauland', 'Gewerbe oder gemischt'];
+    if (!zustand.length) zustand = ['Neu oder neuwertig', 'Gepflegt', 'Renovationsbedürftig', 'Unbebaut'];
+    var thema = L(B.themen)[0] || 'Bewertung';
+    var kopf = [['objekt', 'Objekt'], ['ort', 'Lage'], ['baujahr', 'Baujahr'], ['flaeche', 'Fläche'], ['zustand', 'Zustand']];
+    blatt.innerHTML = '<div class="ikw">' +
+      '<header class="ikb__kopf"><h3 id="' + p + '-titel">' + X.esc(B.titel || 'Was ist meine Liegenschaft wert?') + '</h3>' + (B.text ? '<p>' + X.esc(B.text) + '</p>' : '') + '</header>' +
+      '<form class="ikf ikf--w" novalidate data-immo-form="bewertung" aria-labelledby="' + p + '-titel">' +
+        schritt(X, 1, 'Liegenschaft', '',
+          chips(X, p + '-art', 'objektart', B.frage || 'Was möchten Sie bewerten lassen?', arten, { pflicht: 'Bitte wählen Sie die Objektart.' }) +
+          feld(X, p + '-plz', 'plz', 'PLZ', { pflicht: true, modus: 'numeric', auto: 'off', max: 4 }) +
+          feld(X, p + '-ort', 'ort', 'Gemeinde', { pflicht: true, auto: 'off', max: 60 }) +
+          feld(X, p + '-baujahr', 'baujahr', 'Baujahr', { modus: 'numeric', auto: 'off', max: 4, klein: 'freiwillig', ph: 'z. B. 1985' }) +
+          feld(X, p + '-flaeche', 'flaeche', 'Fläche', { modus: 'decimal', auto: 'off', max: 12, einheit: 'm²', klein: 'freiwillig', ph: 'z. B. 140' }) +
+          feld(X, p + '-zustand', 'zustand', 'Zustand', { pflicht: true, liste: zustand, voll: true }), 'ikf__zwei') +
+        '<aside class="ikw__blatt" aria-hidden="true"><p class="ikw__kopf"><span>' + X.esc(B.blattTitel || 'Ihre Liegenschaft') + '</span><span class="ikw__datum">' + heute() + '</span></p>' +
+          '<dl class="ikw__angaben">' + kopf.map(function (k) { return '<div data-k="' + k[0] + '"><dt>' + k[1] + '</dt><dd>–</dd></div>'; }).join('') +
+          '<div class="ikw__status"><dt>Status</dt><dd>' + X.schloss + 'Vertraulich</dd></div></dl>' +
+          '<span class="ikp__stempel">Eingegangen<small>' + heute() + '</small></span></aside>' +
+        schritt(X, 2, 'Kontakt', '', kontaktFelder(X, p, true) + feld(X, p + '-nachricht', 'nachricht', 'Bemerkungen', { zeilen: 3, voll: true, klein: 'freiwillig' })) +
+        (B.vertraulich ? '<p class="ikf__vertraulich">' + X.schloss + X.esc(B.vertraulich) + '</p>' : '') +
+        fuss(X, p, B.knopf || 'Anfrage senden') + dankeKasten(X, p, 'Weitere Liegenschaft senden') +
+      '</form></div>';
+
+    var form = blatt.querySelector('form'), karte = blatt.querySelector('.ikw__blatt'), kasten = blatt.querySelector('.ikf__danke');
+    function setzen(k, v) { var dd = karte.querySelector('[data-k="' + k + '"] dd'); if (dd) { dd.textContent = v || '–'; dd.parentNode.classList.toggle('is-voll', !!v); } }
+    function flaecheText() { var fl = zahl(wert(form, 'flaeche')); return fl > 0 ? tausender(fl) + ' m²' : ''; }
+    function aktualisieren() {
+      setzen('objekt', gewaehlt(form, 'objektart')[0] || '');
+      setzen('ort', [wert(form, 'plz'), wert(form, 'ort')].filter(Boolean).join(' '));
+      setzen('baujahr', /^\d{4}$/.test(wert(form, 'baujahr')) ? wert(form, 'baujahr') : '');
+      setzen('flaeche', flaecheText());
+      setzen('zustand', wert(form, 'zustand'));
+    }
+    form.addEventListener('input', function (e) { if (e.target.closest('.field, .check, .ikf__chips')) fehler(e.target, ''); aktualisieren(); });
+    form.addEventListener('change', function (e) {
+      if (e.target.closest('.field, .check, .ikf__chips')) fehler(e.target, '');
+      /* Bauland: Zustand «Unbebaut», wenn noch nichts gewählt ist */
+      if (e.target.name === 'objektart' && /bauland/i.test(e.target.value)) {
+        var zs = form.elements.zustand;
+        if (zs && !zs.value) [].some.call(zs.options, function (o) { if (/unbebaut/i.test(o.value)) { zs.value = o.value; return true; } });
+      }
+      aktualisieren();
+    });
+    form.addEventListener('submit', function (e) {
+      e.preventDefault();
+      var erstes = pruefen(form, function (bisher) {
+        var r = null, fl = wert(form, 'flaeche'), plz = wert(form, 'plz'), bj = wert(form, 'baujahr');
+        var fe = form.elements.flaeche, pe = form.elements.plz, be = form.elements.baujahr;
+        if (plz && !/^\d{4}$/.test(plz)) { fehler(pe, 'Bitte eine Postleitzahl mit 4 Ziffern.'); r = r || pe; }
+        if (bj && (!/^\d{4}$/.test(bj) || +bj < 1000 || +bj > jahr + 5)) { fehler(be, 'Bitte das Baujahr mit 4 Ziffern, zum Beispiel 1985.'); r = r || be; } else fehler(be, '');
+        if (fl && (isNaN(zahl(fl)) || zahl(fl) <= 0)) { fehler(fe, 'Bitte nur die Zahl in m², zum Beispiel 140.'); r = r || fe; } else fehler(fe, '');
+        if (r && bisher && (bisher.compareDocumentPosition(r) & Node.DOCUMENT_POSITION_FOLLOWING)) return bisher;
+        return r;
+      });
+      if (erstes) { zeigeFehler(form, erstes, X.ruhig); meldung(form, X, 'err', 'Bitte prüfen Sie die markierten Felder.'); return; }
+      var fd = grundDaten(form, X, 'bewertung', thema), zeilen = [];
+      /* PLZ und Gemeinde gehen als plz und ort mit (Zeile «PLZ / Ort» und Betreff) */
+      var ex = [['Objektart', gewaehlt(form, 'objektart')[0] || ''], ['Baujahr', wert(form, 'baujahr')],
+        ['Fläche', flaecheText() || wert(form, 'flaeche')], ['Zustand', wert(form, 'zustand')]];
+      ex.forEach(function (x) { if (x[1]) { fd.append('extra[' + x[0] + ']', x[1]); zeilen.push(x[0] + ': ' + x[1]); } });
+      ['vorname', 'nachname', 'email', 'telefon', 'nachricht'].forEach(function (n) { var v = wert(form, n); if (v) zeilen.push(n.charAt(0).toUpperCase() + n.slice(1) + ': ' + v); });
+      senden(form, X, fd, zeilen, false, function (vorschau) {
+        karte.classList.add('is-eingegangen');
+        danke(form, kasten, X, B.danke || 'Danke. Ihre Angaben sind bei uns angekommen. Wir melden uns bei Ihnen.', vorschau);
+      });
+    });
+    kasten.querySelector('.ikf__nochmals').addEventListener('click', function () {
+      form.reset();
+      var m = form.querySelector('.form__msg'); m.hidden = true;
+      form.classList.remove('is-gesendet'); karte.classList.remove('is-eingegangen'); kasten.hidden = true;
+      aktualisieren();
+      var erstes = form.querySelector('input[name="objektart"]');
+      if (erstes) erstes.focus();
+    });
+    aktualisieren();
+    return {
+      setze: function (v) {
+        if (!v || !v.objektart) return;
+        [].some.call(form.querySelectorAll('input[name="objektart"]'), function (r) {
+          if (r.value === v.objektart) { if (!r.checked) { r.checked = true; r.dispatchEvent(new Event('change', { bubbles: true })); } return true; }
+        });
+      }
+    };
+  }
+
   W.AderaImmoKontakt = {
-    mount: function (blatt, X) { return X.art === 'grundstueck' ? verkaufen(blatt, X) : interessent(blatt, X); }
+    mount: function (blatt, X) { return X.art === 'grundstueck' ? verkaufen(blatt, X) : X.art === 'bewertung' ? bewertung(blatt, X) : interessent(blatt, X); }
   };
 })(window, document);

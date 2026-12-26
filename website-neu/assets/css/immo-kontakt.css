@@ -84,7 +84,7 @@
 [data-page="immobilien"] .ikf__danke-k { display: flex; align-items: center; gap: 10px; margin: 0 0 14px; font: 600 15px/1.4 var(--font); letter-spacing: 0; text-transform: none; color: var(--ok, #23874e); }
 [data-page="immobilien"] .ikf__danke-k .i { width: 20px; height: 20px; }
 [data-page="immobilien"] .ikf__danke-t { margin: 0 0 22px; font-size: clamp(19px, 1.6vw, 23px); line-height: 1.35; color: var(--ink); }
-[data-page="immobilien"] .ikf.is-gesendet > :not(.ikp):not(.ikf__danke) { display: none; }
+[data-page="immobilien"] .ikf.is-gesendet > :not(.ikp):not(.ikw__blatt):not(.ikf__danke) { display: none; }
 @media (max-width: 1000px) {
   [data-page="immobilien"] .ikf.is-gesendet { display: flex; flex-direction: column; }
   [data-page="immobilien"] .ikf.is-gesendet .ikf__danke { order: -1; margin-bottom: 28px; }
@@ -135,6 +135,36 @@
 [data-page="immobilien"] .ikp__stempel { right: 7%; bottom: 9%; rotate: -8deg; background: rgba(255, 255, 255, .92); }
 [data-page="immobilien"] .ikp__stempel small { margin-top: 6px; font-size: 10.5px; letter-spacing: .1em; }
 [data-page="immobilien"] .is-eingegangen .ikp__stempel, [data-page="immobilien"] .is-eingegangen .iki__stempel { opacity: 1; }
+
+/* ---------- Bewertung (Runde 35): Formular links, Blatt mit den Angaben rechts (klebt) ---------- */
+@media (min-width: 1001px) {
+  [data-page="immobilien"] .ikf--w { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, .78fr); column-gap: clamp(40px, 5vw, 88px); align-items: start; }
+  [data-page="immobilien"] .ikf--w > * { grid-column: 1; }
+  [data-page="immobilien"] .ikf--w > .ikw__blatt { grid-column: 2; grid-row: 1 / span 40; position: sticky; top: calc(var(--header-h) + 20px); }
+}
+[data-page="immobilien"] .ikw__blatt { position: relative; margin: 0 0 clamp(30px, 3.4vw, 44px); padding: 18px 18px 16px; border: 1px solid var(--ink); background: #fff; }
+[data-page="immobilien"] .ikw__kopf { display: flex; justify-content: space-between; gap: 12px; margin: 0 0 14px; padding-bottom: 10px; border-bottom: 1px solid var(--ink);
+  font: 600 15px/1.3 var(--font); letter-spacing: 0; text-transform: none; color: var(--ink); }
+[data-page="immobilien"] .ikw__datum { color: var(--muted); font-weight: 500; }
+[data-page="immobilien"] .ikw__angaben { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); margin: 0; border: 1px solid var(--line-2); }
+[data-page="immobilien"] .ikw__angaben > div { min-width: 0; padding: 9px 11px 10px; border-left: 1px solid var(--line-2); border-top: 1px solid var(--line-2); }
+[data-page="immobilien"] .ikw__angaben > div:nth-child(2n + 1) { border-left: 0; }
+[data-page="immobilien"] .ikw__angaben > div:nth-child(-n + 2) { border-top: 0; }
+[data-page="immobilien"] .ikw__angaben > :is([data-k="zustand"], .ikw__status) { grid-column: 1 / -1; border-left: 0; }
+[data-page="immobilien"] .ikw__angaben dt { font: 500 10px/1.3 var(--mono); letter-spacing: .09em; text-transform: uppercase; color: var(--muted); }
+[data-page="immobilien"] .ikw__angaben dd { margin: 3px 0 0; overflow: hidden; color: var(--line-3); font-size: 15px; font-weight: 500; line-height: 1.3; text-overflow: ellipsis; white-space: nowrap; }
+[data-page="immobilien"] .ikw__angaben .is-voll dd { color: var(--ink); }
+[data-page="immobilien"] .ikw__status { display: flex; align-items: center; justify-content: space-between; gap: 12px; background: var(--soft); }
+[data-page="immobilien"] .ikw__status dd { display: inline-flex; align-items: center; gap: 6px; margin: 0; color: var(--ink); font: 600 11px/1.3 var(--mono); letter-spacing: .1em; text-transform: uppercase; }
+[data-page="immobilien"] .ikw__status .i { width: 15px; height: 15px; color: var(--brand-ink); }
+[data-page="immobilien"] .ikw__blatt .ikp__stempel { right: 18px; bottom: 58px; }
+@media (max-width: 1000px) {
+  [data-page="immobilien"] .ikw__blatt { max-width: 520px; }
+}
+@media (max-width: 560px) {
+  /* Handy: das Blatt erst nach dem Senden (mit dem Stempel), vorher stehen die Angaben ja im Formular */
+  [data-page="immobilien"] .ikf--w:not(.is-gesendet) .ikw__blatt { display: none; }
+}
 
 /* ---------- Interessentenliste: Foto mit Suchprofil links, Formular rechts ---------- */
 [data-page="immobilien"] .iki { display: grid; grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr); gap: 32px clamp(40px, 5vw, 88px); align-items: start; }
@@ -204,5 +234,5 @@
   @keyframes ikp-bau { from { opacity: 0; } to { opacity: 1; } }
   [data-page="immobilien"] .is-eingegangen :is(.ikp__stempel, .iki__stempel) { animation: ikp-stempel .5s cubic-bezier(.2, 1.4, .4, 1) both; }
   @keyframes ikp-stempel { from { opacity: 0; scale: 1.5; } to { opacity: 1; scale: 1; } }
-  [data-page="immobilien"] .ikf__chip span i, [data-page="immobilien"] .ikp__kopf dd, [data-page="immobilien"] .iki__profil dd { transition: color .3s ease, background-color .2s ease; }
+  [data-page="immobilien"] .ikf__chip span i, [data-page="immobilien"] .ikp__kopf dd, [data-page="immobilien"] .iki__profil dd, [data-page="immobilien"] .ikw__angaben dd { transition: color .3s ease, background-color .2s ease; }
 }

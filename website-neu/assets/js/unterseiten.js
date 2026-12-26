@@ -20,7 +20,7 @@
   var TYP_KICKER = { leistung: 'Angebot', referenz: 'Referenz', gebiet: 'Gebiet', projekt: 'Projekt' };
   var HINWEIS_VIS = 'Bilder mit dem Hinweis «Visualisierung» sind auf Basis eigener Fotos bearbeitet.';
   /* Formularart hinter dem Knopf (Feld «art» von api/kontakt.php) */
-  var ARTEN = ['anfrage', 'stoerung', 'wartung', 'schnupperlehre', 'check', 'grundstueck', 'interessent'];
+  var ARTEN = ['anfrage', 'stoerung', 'wartung', 'schnupperlehre', 'check', 'grundstueck', 'interessent', 'bewertung'];
   /* Grössen der Bilder (gleich in seite.php für den Preload des grossen Fotos) */
   var GR_KOPF = '(max-width: 900px) 92vw, 46vw';
   var GR_REF = '(max-width: 900px) 100vw, 1200px';
@@ -552,7 +552,7 @@
   function artWaehlen(art, klick) {
     /* Immobilien: Kontakt mit Reitern (data-ik-weg), wenn es ihn gibt: beim Klick den passenden Reiter wählen
        (nicht schon beim Laden, sonst lädt das Formular, bevor man es braucht) */
-    var weg = klick && { grundstueck: 'verkaufen', interessent: 'interessent', anfrage: 'anfrage' }[art];
+    var weg = klick && { grundstueck: 'verkaufen', bewertung: 'bewertung', interessent: 'interessent', anfrage: 'anfrage' }[art];
     var reiter = weg && D.querySelector('#kontakt [data-ik-weg="' + weg + '"]');
     if (reiter && reiter.getAttribute('aria-selected') !== 'true') reiter.click();
     var form = D.getElementById('formular');
