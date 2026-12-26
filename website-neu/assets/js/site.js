@@ -751,9 +751,12 @@
     return L.length > 1 ? { s: s, liste: L.slice(0, 7) } : null;
   }
   function schichtArt(x) { var a = String(x.art || '').trim(); return SCHNITT[a] ? a : 'andere'; }
-  /* Breite wie in initSchichten: Handy etwa 55vw, Tablet (Stapel) bis 46vw, PC 22vw. Die Fassung in 400 px gibt es für die
-     eigenen Flächen in assets/schichten (Handy: kleinere Dateien, schnellerer Start). Gleiche Angaben im Preload in haustechnik.html. */
-  var SCH_SIZES = '(max-width: 760px) 55vw, (max-width: 1099px) 46vw, 22vw';
+  /* Breite wie in initSchichten: Tablet (Stapel) bis 46vw, PC 22vw. Am Handy ist die Schicht 55vw breit, erscheint in der
+     Perspektive aber kleiner (geschlossen etwa drei Viertel, offen fast ganz): 41vw. So nimmt ein Handy mit doppelter Dichte
+     die 400er- und eines mit dreifacher Dichte die 600er-Fassung statt der 1000er (Runde 35, rund 500 KB weniger), offen
+     noch mit 96 % der vollen Auflösung. Die Fassung in 400 px gibt es für die eigenen Flächen in assets/schichten.
+     Gleiche Angaben im Preload in haustechnik.html. */
+  var SCH_SIZES = '(max-width: 760px) 41vw, (max-width: 1099px) 46vw, 22vw';
   function schichtBild(src) {
     var m = /^(.+)-(600|1000)\.jpg$/.exec(src || ''), a = ' alt="" decoding="async" draggable="false"' + r33Prio(src);
     if (!m) return '<img src="' + esc(src) + '"' + a + '>';
@@ -761,17 +764,24 @@
     return '<img src="' + b + '-1000.jpg" srcset="' + klein + b + '-600.jpg 600w, ' + b + '-1000.jpg 1000w" sizes="' + SCH_SIZES + '"' + a + '>';
   }
   /* Echte Schnittflächen (hero.schichten.echt): je Art die Fläche vorn und links, entzerrt aus einem gerechneten Bild
-     (werkzeuge/schichten), Visualisierung auf Basis eigener Fotos. Feste Pfade, damit die Bauskripte sie finden. */
+     (werkzeuge/schichten), Visualisierung auf Basis eigener Fotos. Feste Pfade, damit die Bauskripte sie finden.
+     Dahinter die Fassung fürs Handy (400 px breit, WebP; Runde 35): Die Seiten erscheinen dort kaum 130 px lang. */
   var SCH_ECHT = {
-    belag: ['assets/schichten/schnitt-belag-vorn.jpg', 'assets/schichten/schnitt-belag-links.jpg'],
-    unterlagsboden: ['assets/schichten/schnitt-unterlagsboden-vorn.jpg', 'assets/schichten/schnitt-unterlagsboden-links.jpg'],
-    bodenheizung: ['assets/schichten/schnitt-bodenheizung-vorn.jpg', 'assets/schichten/schnitt-bodenheizung-links.jpg'],
-    daemmung: ['assets/schichten/schnitt-daemmung-vorn.jpg', 'assets/schichten/schnitt-daemmung-links.jpg'],
-    rohdecke: ['assets/schichten/schnitt-rohdecke-vorn.jpg', 'assets/schichten/schnitt-rohdecke-links.jpg']
+    belag: ['assets/schichten/schnitt-belag-vorn.jpg', 'assets/schichten/schnitt-belag-links.jpg',
+      'assets/schichten/schnitt-belag-vorn-400.webp', 'assets/schichten/schnitt-belag-links-400.webp'],
+    unterlagsboden: ['assets/schichten/schnitt-unterlagsboden-vorn.jpg', 'assets/schichten/schnitt-unterlagsboden-links.jpg',
+      'assets/schichten/schnitt-unterlagsboden-vorn-400.webp', 'assets/schichten/schnitt-unterlagsboden-links-400.webp'],
+    bodenheizung: ['assets/schichten/schnitt-bodenheizung-vorn.jpg', 'assets/schichten/schnitt-bodenheizung-links.jpg',
+      'assets/schichten/schnitt-bodenheizung-vorn-400.webp', 'assets/schichten/schnitt-bodenheizung-links-400.webp'],
+    daemmung: ['assets/schichten/schnitt-daemmung-vorn.jpg', 'assets/schichten/schnitt-daemmung-links.jpg',
+      'assets/schichten/schnitt-daemmung-vorn-400.webp', 'assets/schichten/schnitt-daemmung-links-400.webp'],
+    rohdecke: ['assets/schichten/schnitt-rohdecke-vorn.jpg', 'assets/schichten/schnitt-rohdecke-links.jpg',
+      'assets/schichten/schnitt-rohdecke-vorn-400.webp', 'assets/schichten/schnitt-rohdecke-links-400.webp']
   };
+  var SCH_HANDY = '(max-width: 760px)';
   function schnittFlaeche(a, echt, vorn, inhalt) {
     var E = echt && SCH_ECHT[a], cls = 'sch__f ' + (vorn ? 'sch__vorn' : 'sch__links');
-    if (E) return '<div class="' + cls + ' sch__s--echt" data-schnitt="' + E[vorn ? 0 : 1] + '">' + inhalt + '</div>';
+    if (E) return '<div class="' + cls + ' sch__s--echt" data-schnitt="' + E[vorn ? 0 : 1] + '" data-schnitt-klein="' + E[vorn ? 2 : 3] + '">' + inhalt + '</div>';
     return '<div class="' + cls + ' sch__s--' + a + '">' + inhalt + schnittRohre(a, vorn) + '</div>';
   }
   /* Rohre im Schnitt der Rohdecke (eingelegte Lüftungsrohre) */
@@ -6318,13 +6328,21 @@
     var vorK = 0, vorDy = 0, vorZu = false, vorAn = false, kvJetzt = 0;
     if (vor && ecken.length !== 4) { vor.parentNode.removeChild(vor); sec.classList.remove('sch--vor'); vor = vorR = null; }
     /* Echte Schnittflächen (data-schnitt): mit erstem Bild erst nach dem Laden der Seite, dann sind sie noch verdeckt und
-       bremsen das Foto nicht. Ohne erstes Bild sofort. */
-    var schnitte = [].slice.call(sec.querySelectorAll('[data-schnitt]'));
-    function schnitteSetzen() {
-      schnitte.forEach(function (el) { el.style.backgroundImage = 'url("' + el.getAttribute('data-schnitt') + '")'; });
-      schnitte = [];
+       bremsen das Foto nicht. Ohne erstes Bild sofort. Am Handy die kleine Fassung (data-schnitt-klein); wird das Fenster
+       breiter (Handy quer, Tablet), kommen die grossen nach. */
+    var schnitte = [].slice.call(sec.querySelectorAll('[data-schnitt]')), schnittMq = W.matchMedia ? W.matchMedia(SCH_HANDY) : null;
+    function schnitteSetzen(gross) {
+      var klein = !gross && !!(schnittMq && schnittMq.matches);
+      schnitte.forEach(function (el) {
+        el.style.backgroundImage = 'url("' + ((klein && el.getAttribute('data-schnitt-klein')) || el.getAttribute('data-schnitt')) + '")';
+      });
+      if (!klein) { schnitte = []; return; }
+      if (schnittMq.addEventListener) on(schnittMq, 'change', function () { if (!schnittMq.matches && schnitte.length) schnitteSetzen(true); });
     }
-    if (schnitte.length) { if (vor && D.readyState !== 'complete') W.addEventListener('load', schnitteSetzen, { once: true }); else schnitteSetzen(); }
+    if (schnitte.length) {
+      if (vor && D.readyState !== 'complete') W.addEventListener('load', function () { schnitteSetzen(false); }, { once: true });
+      else schnitteSetzen(false);
+    }
     /* Signature «Die Leitung beginnt im Boden» (nur PC): Vor- und Rücklauf kommen unter dem Boden hervor, laufen unter dem
        Text nach links und gehen am Rand in den Strang über (initStrang beginnt dann an der Unterkante des Starts). */
     var qsvg = sec.querySelector('.sch__quelle'), qWeg = [], qText = [], qOk = false, buehneH = 0, textUnten = 0, kopfQ = null, blockUnten = 0;
