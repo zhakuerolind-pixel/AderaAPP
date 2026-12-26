@@ -312,6 +312,16 @@
 .hw-l--r { --c: #e2001a; } .hw-l--o { --c: #f08a00; }
 .hw-l--y { height: 8px; border-top: 2px solid #f0b400; border-bottom: 2px solid #f0b400; background: linear-gradient(#f0b400, #f0b400) center / 100% 1px no-repeat; }
 .hw__knopf[aria-pressed="true"] { background: var(--ink); color: #fff; border-color: var(--ink); }
+/* Rohbau in der Lupe: Teile in der Wand statt Farblegende; ein Klick führt die Lupe hin */
+.hw__teile { list-style: none; max-width: 440px; margin: 28px 0 30px; padding: 0; border-top: 1px solid var(--line); }
+.hw__teile li { border-bottom: 1px solid var(--line); }
+.hw__teil { display: flex; align-items: center; gap: 14px; width: 100%; min-height: 48px; padding: 12px 0; border: 0; background: none;
+  font: 500 16px/1.35 var(--font); color: var(--muted); text-align: left; cursor: pointer; transition: color .2s; }
+.hw__teil::before { content: ""; flex: none; width: 14px; height: 14px; border-radius: 50%; border: 1.5px solid currentColor;
+  transition: background-color .2s, border-color .2s, transform .2s; }
+.hw__teil:hover, .hw__teil.is-an { color: var(--ink); }
+.hw__teil.is-an::before { background: var(--brand); border-color: var(--brand); transform: scale(1.15); }
+.hw__teil:focus-visible { outline: 2px solid var(--brand); outline-offset: 3px; }
 
 /* Ausschnitt aus dem Foto (1200 × 2134): links, oben, Breite, Höhe in Pixeln des Fotos */
 .hw__bild { margin: 0; --hw-x0: 0; --hw-y0: 470; --hw-cw: 1200; --hw-ch: 1100; }
@@ -372,6 +382,7 @@
   .hw__text { display: contents; }
   .hw__bild { order: 2; margin-top: 28px; --hw-x0: 150; --hw-cw: 850; }
   .hw__legende { order: 3; margin: 26px 0 24px; gap: 10px 20px; }
+  .hw__teile { order: 3; max-width: none; margin: 24px 0 22px; }
   .hw__knopf { order: 4; justify-self: start; }
 }
 @media (max-width: 420px) { .hw__legende { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } }

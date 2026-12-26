@@ -1275,7 +1275,9 @@
       grp('Rohbau in der Lupe', 'Statt der gezeichneten Leitungen zeigt die Lupe dasselbe Bad im Rohbau: Vorwand mit WC-Element, Kalt- und Warmwasser und Abwasser. Das Bild ist eine Visualisierung auf Basis des eigenen Fotos und liegt genau darüber, darum lässt es sich nicht austauschen.', [
         sw(Wd, 'rohbau', 'Rohbau statt Zeichnung zeigen', { def: false }),
         txt(Wd, 'rohbauTag', 'Hinweis im Bild', { ph: 'In der Lupe: Visualisierung', hint: 'Steht oben rechts im Bild. Bitte nicht leer lassen (KI-Bild).' }),
-        txt(Wd, 'rohbauHinweis', 'Hinweis unter dem Bild', { ph: 'In der Lupe: Visualisierung auf Basis eigener Fotos.' })])];
+        txt(Wd, 'rohbauHinweis', 'Hinweis unter dem Bild', { ph: 'In der Lupe: Visualisierung auf Basis eigener Fotos.' }),
+        area(Wd, 'rohbauTeile', 'Teile in der Wand', { rows: 5, ph: 'WC-Element mit Spülkasten\nAnschlüsse für den Waschtisch\nKalt- und Warmwasser, Abwasser\nUnterputz-Armatur der Dusche\nDuschrinne und Abdichtung',
+          hint: 'Eine Zeile pro Stelle, in dieser Reihenfolge. Die Stellen im Bild sind fest; ein Klick auf einen Namen führt die Lupe hin. Leer: die Namen aus dem Beispiel.' })])];
   }
   /* «Vom Plan zum Haus»: Das Modell ist gezeichnet (Beispiel) und hat genau sechs Schritte. Änderbar sind die Texte und das
      Foto am Schluss. Die Kamera im Modell endet dort, wo das Foto in Würenlingen aufgenommen wurde. */

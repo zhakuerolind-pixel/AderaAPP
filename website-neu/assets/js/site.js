@@ -978,6 +978,15 @@
   var WAND_BILD = 'assets/img/bad-rundspiegel-dusche-v3';
   /* Dasselbe Bad im Rohbau (Visualisierung auf Basis des Fotos, liegt genau darüber). Mit wand.rohbau zeigt es die Lupe statt der Zeichnung. */
   var WAND_ROHBAU = 'assets/img/wand-rohbau';
+  /* Stellen im Rohbau (Koordinaten des Fotos, 1200 × 2134) und ihre Namen. Die Namen sind im Admin änderbar
+     (wand.rohbauTeile, eine Zeile pro Stelle, gleiche Reihenfolge), die Stellen gehören fest zum Bild. */
+  var WAND_PUNKTE = [[600, 1170], [250, 1200], [420, 1460], [800, 1040], [860, 1400]];
+  var WAND_TEILE = ['WC-Element mit Spülkasten', 'Anschlüsse für den Waschtisch', 'Kalt- und Warmwasser, Abwasser',
+    'Unterputz-Armatur der Dusche', 'Duschrinne und Abdichtung'];
+  function wandTeile(Wd) {
+    var t = String(Wd.rohbauTeile || '').split('\n').map(function (z) { return z.trim(); });
+    return WAND_PUNKTE.map(function (p, i) { return t[i] || WAND_TEILE[i] || ''; });
+  }
   function wandZeichnung() {
     var r1 = function (v) { return Math.round(v * 10) / 10; };
     var X = function (u) { return 1970 - 5.93e6 / (u + 3010); };
@@ -1046,13 +1055,16 @@
     var roh = Wd.rohbau === true;
     var leg = [['g', 'PWC', 'Trinkwasser kalt'], ['r', 'PWH', 'Trinkwasser warm'], ['o', 'PWH-C', 'Zirkulation'], ['v', 'MW', 'Mischwasser'],
       ['b', 'WAS', 'Schmutzabwasser'], ['y', 'ABL', 'Abluft']];
-    /* im Rohbau sind nur Kalt-, Warm- und Abwasser zu sehen */
-    if (roh) leg = leg.filter(function (l) { return l[0] === 'g' || l[0] === 'r' || l[0] === 'b'; });
     var hinweis = roh ? (Wd.rohbauHinweis || 'In der Lupe: Visualisierung auf Basis eigener Fotos.') : Wd.hinweis;
+    /* im Rohbau statt der Farblegende die Teile in der Wand: ein Klick führt die Lupe hin */
+    var teile = roh ? '<ul class="hw__teile" aria-label="' + esc(Wd.teileTitel || 'Was in der Wand steckt') + '">' +
+      wandTeile(Wd).map(function (t, i) {
+        return t ? '<li><button type="button" class="hw__teil" data-i="' + i + '" aria-pressed="false">' + esc(t) + '</button></li>' : '';
+      }).join('') + '</ul>' : '';
     return '<section class="sec hw' + (roh ? ' hw--rohbau' : '') + '" id="wand" aria-labelledby="wand-titel"><div class="wrap hw__grid">' +
       '<div class="hw__text">' + kicker(Wd.kicker) + '<h2 id="wand-titel">' + esc(Wd.titel) + '</h2>' +
         (Wd.text ? '<p class="lead">' + esc(Wd.text) + '</p>' : '') +
-        '<ul class="hw__legende" aria-label="Legende">' + leg.map(function (l) { return '<li><i class="hw-l hw-l--' + l[0] + '"></i><b>' + l[1] + '</b><span>' + l[2] + '</span></li>'; }).join('') + '</ul>' +
+        (roh ? teile : '<ul class="hw__legende" aria-label="Legende">' + leg.map(function (l) { return '<li><i class="hw-l hw-l--' + l[0] + '"></i><b>' + l[1] + '</b><span>' + l[2] + '</span></li>'; }).join('') + '</ul>') +
         '<button type="button" class="btn btn--ghost hw__knopf" aria-pressed="false" data-zu="' + esc(Wd.knopfZu || 'Wand schliessen') + '" data-auf="' + esc(Wd.knopf || 'Wand öffnen') + '">' + esc(Wd.knopf || 'Wand öffnen') + '</button>' +
       '</div>' +
       '<figure class="hw__bild"><div class="hw__rahmen" data-hw="' + (roh ? 'rohbau' : 'zeichnung') + '">' +
@@ -6206,10 +6218,24 @@
     var tipp = sec.querySelector('.hw__tipp');
     var maus = !!(W.matchMedia && W.matchMedia('(pointer: fine)').matches);
     if (tipp) tipp.textContent = tipp.getAttribute(maus ? 'data-maus' : 'data-finger');
-    /* Stellen für die Fahrt, in Koordinaten des Fotos (1200 × 2134); im Rohbau: Lavabo, WC-Element, Leitungen am Boden, Dusche, Rinne */
-    var STELLEN = rahmen.getAttribute('data-hw') === 'rohbau'
-      ? [[250, 1200], [600, 1170], [420, 1460], [800, 1040], [860, 1400]]
-      : [[606, 1180], [726, 760], [800, 1060], [300, 1130], [610, 640], [560, 1430]];
+    /* Stellen für die Fahrt, in Koordinaten des Fotos (1200 × 2134); im Rohbau die Teile aus WAND_PUNKTE mit ihren Namen */
+    var roh = rahmen.getAttribute('data-hw') === 'rohbau';
+    var STELLEN = roh ? WAND_PUNKTE : [[606, 1180], [726, 760], [800, 1060], [300, 1130], [610, 640], [560, 1430]];
+    var teile = [].slice.call(sec.querySelectorAll('.hw__teil')), name = ring.querySelector('span');
+    var NAMEN = STELLEN.map(function (p, i) { var b = sec.querySelector('.hw__teil[data-i="' + i + '"]'); return b ? b.textContent : ''; });
+    var nameStd = name ? name.textContent : '', aktiv = -1;
+    /* zeigt, welches Teil unter der Lupe liegt: Name am Ring und markierter Knopf */
+    function markieren(i) {
+      if (i === aktiv) return;
+      aktiv = i;
+      if (name) name.textContent = i >= 0 && NAMEN[i] ? NAMEN[i] : nameStd;
+      teile.forEach(function (b) { var an = +b.getAttribute('data-i') === i; b.classList.toggle('is-an', an); b.setAttribute('aria-pressed', an ? 'true' : 'false'); });
+    }
+    function naechstes(px, py) {
+      var best = -1, d = Infinity;
+      STELLEN.forEach(function (p, i) { if (!NAMEN[i]) return; var q = bild(p), e = Math.hypot(q[0] - px, q[1] - py); if (e < d) { d = e; best = i; } });
+      return d < Math.max(zr * 0.8, 40) ? best : -1;
+    }
     var x = 0, y = 0, zx = 0, zy = 0, r = 0, zr = 0, m = 1, zm = 1, offen = false, selbst = !REDUCED && !PREVIEW, sichtbar = false;
     var raf = 0, stelle = 0, naechste = 0, fb = { w: 1, h: 1, ox: 0, oy: 0, s: 1 };
     function masse() {
@@ -6220,12 +6246,18 @@
       if (!r) { r = zr; m = zm; }
     }
     function bild(p) { return [fb.ox + p[0] * fb.s, fb.oy + p[1] * fb.s]; }
-    function ziel(px, py) { zx = clamp(px, 0, fb.w); zy = clamp(py, 0, fb.h); los(); }
+    /* Stelle im Rahmen, die Lupe ganz sichtbar (für die Fahrt und die Knöpfe; die Maus darf bis an den Rand) */
+    function stelleIm(p) {
+      var q = bild(p), rr = Math.min(zr, fb.w / 2, fb.h / 2);
+      return [clamp(q[0], rr, fb.w - rr), clamp(q[1], rr, fb.h - rr)];
+    }
+    function ziel(px, py) { zx = clamp(px, 0, fb.w); zy = clamp(py, 0, fb.h); if (roh && !offen) markieren(naechstes(zx, zy)); los(); }
     function zeichnen(t) {
       raf = 0;
       if (selbst && sichtbar && !offen && t >= naechste) {
-        var p = bild(STELLEN[stelle % STELLEN.length]); stelle++; naechste = t + 2600;
+        var i0 = stelle % STELLEN.length, p = stelleIm(STELLEN[i0]); stelle++; naechste = t + 2600;
         zx = p[0]; zy = p[1];
+        if (roh) markieren(i0);
       }
       var k = REDUCED ? 1 : 0.12;
       x += (zx - x) * k; y += (zy - y) * k; r += (zr - r) * (REDUCED ? 1 : 0.14); m += (zm - m) * (REDUCED ? 1 : 0.14);
@@ -6254,8 +6286,19 @@
     on(rahmen, 'pointerup', function () { ziehen = false; });
     on(rahmen, 'pointercancel', function () { ziehen = false; });
     on(rahmen, 'touchmove', function (ev) { if (ziehen) ev.preventDefault(); }, { passive: false });
+    /* Knopf eines Teils: Lupe fährt hin (eine offene Wand geht dafür zu) */
+    teile.forEach(function (b) {
+      on(b, 'click', function () {
+        var i = +b.getAttribute('data-i');
+        stopSelbst();
+        if (offen) knopf.click();
+        var p = stelleIm(STELLEN[i]); zx = p[0]; zy = p[1];
+        markieren(i); los();
+      });
+    });
     on(knopf, 'click', function () {
       offen = !offen; stopSelbst();
+      if (roh) markieren(-1);
       knopf.setAttribute('aria-pressed', offen ? 'true' : 'false');
       knopf.textContent = knopf.getAttribute(offen ? 'data-zu' : 'data-auf');
       rahmen.classList.toggle('is-offen', offen);
@@ -6268,7 +6311,8 @@
     }
     on(W, 'resize', function () { masse(); x = zx = clamp(zx, 0, fb.w); y = zy = clamp(zy, 0, fb.h); los(); });
     masse();
-    var st = bild(STELLEN[0]); x = zx = st[0]; y = zy = st[1];
+    var st = stelleIm(STELLEN[0]); x = zx = st[0]; y = zy = st[1];
+    if (roh) markieren(0);
     zeichnen(0);
   }
 
