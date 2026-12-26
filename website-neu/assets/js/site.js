@@ -83,6 +83,12 @@
     if (c.immobilien && c.immobilien.projekte === undefined && def && def.immobilien && def.immobilien.projekte) c.immobilien.projekte = JSON.parse(JSON.stringify(def.immobilien.projekte));
     /* Bauablauf in Fotos Immobilien (neu): ebenso */
     if (c.immobilien && c.immobilien.bauablauf === undefined && def && def.immobilien && def.immobilien.bauablauf) c.immobilien.bauablauf = JSON.parse(JSON.stringify(def.immobilien.bauablauf));
+    /* Runde 35: Kameraflüge beim Scrollen (flug bei beiden Firmen, rundgang bei Immobilien), solange sie noch nie gespeichert wurden */
+    ['haustechnik', 'immobilien'].forEach(function (key) {
+      ['flug', 'rundgang'].forEach(function (f) {
+        if (c[key] && c[key][f] === undefined && def && def[key] && def[key][f]) c[key][f] = JSON.parse(JSON.stringify(def[key][f]));
+      });
+    });
     immoRunde34(c, def);
     immoRunde35(c, def);
     return c;
@@ -1158,6 +1164,48 @@
       '<table class="wtab"><caption class="sr">Wohnungen im Überblick</caption><thead><tr><th scope="col">Wohnung</th><th scope="col">Geschoss</th><th scope="col">Zimmer</th><th scope="col">Wohnfläche</th><th scope="col">Aussen</th>' +
       (preis ? '<th scope="col">' + (d.art === 'kauf' ? 'Preis' : 'Miete') + '</th>' : '') + '<th scope="col">Status</th><th scope="col"><span class="sr">Im Modell</span></th></tr></thead><tbody>' + rows + '</tbody></table>' +
       '<p class="h3d-liste__note">' + esc(O.vorbehalt || 'Das Modell ist vereinfacht und nicht massstäblich. Verbindlich sind die Pläne und der Vertrag.') + '</p></div></section>';
+  }
+
+  /* ---------- Rundgang (Runde 35): Kameraflug, gesteuert durch das Scrollen ----------
+     Ein Film (MP4, kurze GOP, ohne B-Frames) läuft beim Scrollen vor und zurück (initRundgang). format «quer»: Bühne über den
+     ganzen Bildschirm, die Schritte unten im Bild. «hoch» (Film 9:16): am PC ein hoher Rahmen, die Schritte daneben; am Handy
+     über den ganzen Bildschirm. Ohne filmHandy zeigt das Handy den Film für den Computer in einem Rahmen 4:5 (fokusHandy).
+     handyRahmen: true lässt den Rahmen 4:5 auch mit filmHandy; filmHandy ist dann ein Ausschnitt 4:5 (kleinere Datei).
+     Ohne Bewegung (Systemeinstellung), bei Datensparen und im Admin steht das Schlussbild mit allen Schritten.
+     Felder: aktiv, kicker, titel, text, alt, hinweis, format, film, filmHandy, handyRahmen, bild, bildHandy, bildEnde, bildEndeHandy,
+     laenge (Bildschirme), fokusHandy, schritte[] (titel, text, bei in Prozent). Filme rechnet werkzeuge/rundgang/filme.py. */
+  var RG_HANDY = '(max-width: 760px) and (orientation: portrait)';
+  function rundgang(co, R, id) {
+    if (!R || !R.aktiv || !(R.film || R.filmHandy)) return '';
+    var S = list(R.schritte).filter(function (s) { return s && (String(s.titel || '').trim() || String(s.text || '').trim()); });
+    var hoch = R.format === 'hoch', n = S.length;
+    var bild = String(R.bild || '').trim(), bildHandy = String(R.bildHandy || '').trim();
+    var ende = String(R.bildEnde || '').trim(), endeHandy = String(R.bildEndeHandy || '').trim();
+    var hin = String(R.hinweis || '').trim() || 'Visualisierung auf Basis eigener Fotos';
+    var fokus = String(R.fokusHandy || '').trim().replace(/[^0-9.% a-z]/gi, '');
+    function bildTag(src, srcHandy, cls) {
+      if (!src && !srcHandy) return '';
+      return '<picture class="' + cls + '">' + (srcHandy ? '<source media="' + RG_HANDY + '" data-srcset="' + esc(srcHandy) + '">' : '') +
+        '<img data-src="' + esc(src || srcHandy) + '" alt="" width="' + (hoch ? 1080 : 1920) + '" height="' + (hoch ? 1920 : 1080) + '" decoding="async"></picture>';
+    }
+    var stufen = S.map(function (s, i) {
+      var b = parseFloat(String(s.bei == null ? '' : s.bei).replace(',', '.'));
+      var von = isFinite(b) ? clamp(b / 100, 0, 1) : i / n;
+      return '<li class="rg__schritt' + (i ? '' : ' is-an') + '" data-rg-von="' + von.toFixed(3) + '"><span class="rg__nr" aria-hidden="true">' + pad(i + 1) + '</span>' +
+        '<div class="rg__text"><h3>' + esc(s.titel || '') + '</h3>' + (s.text ? '<p>' + esc(s.text) + '</p>' : '') + '</div></li>';
+    }).join('');
+    var laenge = clamp(zahl(R.laenge) || 4, 2, 12);
+    return '<section class="sec rg rg--' + (hoch ? 'hoch' : 'quer') + (R.filmHandy && !(R.handyRahmen && !hoch) ? '' : ' rg--ohne-handy') + '" id="' + esc(id) + '" data-rundgang' +
+      ' data-film="' + esc(R.film || '') + '" data-film-handy="' + esc(R.filmHandy || '') + '"' +
+      ' style="--rg-l:' + laenge + (fokus ? ';--rg-fokus:' + fokus : '') + '">' +
+      '<div class="wrap rg__kopf">' + head(R) + '</div>' +
+      '<div class="rg__bahn"><div class="rg__buehne">' +
+      '<figure class="rg__rahmen" role="img" aria-label="' + esc(R.alt || R.titel || '') + '">' +
+      bildTag(bild, bildHandy, 'rg__bild rg__bild--start') + bildTag(ende, endeHandy, 'rg__bild rg__bild--ende') +
+      '<span class="rg__hinweis">' + esc(hin) + '</span></figure>' +
+      '<div class="rg__spalte">' + (n ? '<ol class="rg__schritte">' + stufen + '</ol>' : '') +
+      '<div class="rg__linie" aria-hidden="true"><i></i></div></div>' +
+      '</div></div></section>';
   }
 
   /* ---------- Zahlen (beide Firmen) ---------- */
@@ -4904,8 +4952,8 @@
        der Zeitlinse, Vorher – nachher, Angebot, Werte, Band und Kontakt. Klebende Abschnitte (Start, Referenzen, Planhaus,
        Zeitraffer) stehen nie direkt hintereinander. Das Menü folgt derselben Reihenfolge (navItems). */
     /* Runde 35: Zeitlinse und Vorher – nachher nur mit aufStart (fehlt das Feld, wie bisher); auf Unterseiten bleiben sie */
-    if (key === 'immobilien') return header(key, co) + '<main id="inhalt">' + hero(key, co) + ticker(co) + projects(co) + vermarktung(co) + zahlen(co) + planhaus(co) + bauschritte(co) + story(key, co) +
-      (aufStart(co.zeitlinse) ? zeitlinse(co) : '') + objekt3d(co) + (aufStart(co.vergleich) ? vergleich(co) : '') + services(co) + objects(co) + values(co) + bandImmobilien(co) + team(co) + jobs(co) +
+    if (key === 'immobilien') return header(key, co) + '<main id="inhalt">' + hero(key, co) + ticker(co) + projects(co) + rundgang(co, co.flug, 'kameraflug') + vermarktung(co) + zahlen(co) + planhaus(co) + bauschritte(co) + story(key, co) +
+      (aufStart(co.zeitlinse) ? zeitlinse(co) : '') + objekt3d(co) + (aufStart(co.vergleich) ? vergleich(co) : '') + services(co) + rundgang(co, co.rundgang, 'rundgang') + objects(co) + values(co) + bandImmobilien(co) + team(co) + jobs(co) +
       kontaktImmobilien(key, co) + '</main>' + footerImmobilien(key, co) + immoLeiste(co);
     /* Haustechnik (Runde 35): Start (Planblatt mit Bodenaufbau, klebt), Zahlen, Haus in 3D (klebt), Angebot (klebt nicht),
        Störungsdienst-Band, Rohbau (klebt am PC), Bäder und Küchen, Hinter der Wand, Heizungsersatz-Check, So arbeiten wir,
@@ -4913,7 +4961,7 @@
        klebt. Vorher – nachher ist auf der Firmenseite aus (steht auf der Unterseite Badumbau); wird es eingeschaltet,
        kommt es nach dem Rohbau. Das Menü folgt derselben Reihenfolge (navItems). */
     return header(key, co) + '<main id="inhalt">' + hero(key, co) + ticker(co) + zahlen(co) + durchblick(co) + services(co) + bandHaustechnik(co) +
-      rohbau(co) + vergleich(co) + projects(co) + wand(co) + checkHaustechnik(co) + values(co) + team(co) + jobsHaustechnik(co) + fragenHaustechnik(co) +
+      rohbau(co) + vergleich(co) + projects(co) + wand(co) + rundgang(co, co.flug, 'technikraum') + checkHaustechnik(co) + values(co) + team(co) + jobsHaustechnik(co) + fragenHaustechnik(co) +
       kontaktHaustechnik(key, co) + '</main>' + fussHaustechnik(key, co);
   }
 
@@ -7608,7 +7656,8 @@
     bar._iml = true;
     var mq = W.matchMedia('(max-width: 760px)'), sperre = {}, tast = false;
     /* auch nicht über den klebenden Bühnen, dort steht unten Text */
-    var ziele = ['start', 'vom-plan-zum-haus', 'band', 'kontakt', 'fuss'].map(function (id) { return D.getElementById(id); }).filter(Boolean);
+    var ziele = ['start', 'vom-plan-zum-haus', 'band', 'kontakt', 'fuss'].map(function (id) { return D.getElementById(id); }).filter(Boolean)
+      .concat([].slice.call(D.querySelectorAll('[data-rundgang]:not(.rg--ohne-handy)')).filter(function (el) { return !!el.id; }));   /* Kameraflug über den ganzen Bildschirm */
     function setze() {
       var zu = !mq.matches || tast || BODY.classList.contains('nav-open') || Object.keys(sperre).some(function (k) { return sperre[k]; });
       bar.classList.toggle('is-da', !zu);
@@ -7812,6 +7861,110 @@
 
   /* Rohbau-Strecke: am PC klebt der Abschnitt, die Fotos fahren seitwärts; Zähler und Leitung laufen mit.
      Die Fotos verschieben sich im Rahmen leicht gegen die Fahrt (Tiefe). Am Handy und ohne Bewegung: wischen. */
+  /* Rundgang (Runde 35): Fortschritt aus der Bahn (0 oben, 1 unten), der Film folgt weich nach (kein Springen bei grossen
+     Schritten am Mausrad). Der Film kommt erst in der Nähe des Abschnitts und ganz in den Speicher (fetch → blob), damit
+     das Vor- und Zurückspulen ohne Nachladen geht. Fehlt etwas (kein Film, Fehler, Bewegung aus), bleibt das Standbild. */
+  function initRundgang() {
+    [].forEach.call(D.querySelectorAll('[data-rundgang]'), function (sec) {
+      var bahn = sec.querySelector('.rg__bahn'), rahmen = sec.querySelector('.rg__rahmen');
+      var stufen = [].slice.call(sec.querySelectorAll('.rg__schritt'));
+      var von = stufen.map(function (s) { return parseFloat(s.getAttribute('data-rg-von')) || 0; });
+      var quer = sec.getAttribute('data-film') || '', hochSrc = sec.getAttribute('data-film-handy') || '';
+      var mqHoch = W.matchMedia ? W.matchMedia(RG_HANDY) : null;
+      var v = null, src = '', dauer = 0, ist = 0, raf = 0, bereit = false, blob = '', aktiv = 0, nah = false, kaputt = false;
+      bildNah(sec, '150% 0px');
+      function quelle() { return mqHoch && mqHoch.matches && hochSrc ? hochSrc : (quer || hochSrc); }
+      function ruhig() { return kaputt || !filmeErlaubt() || PREVIEW || W.innerHeight < 420; }
+      function fortschritt() {
+        var r = bahn.getBoundingClientRect(), total = r.height - W.innerHeight;
+        return total > 0 ? clamp(-r.top / total, 0, 1) : 0;
+      }
+      function zeigeStufe(p) {
+        var i = 0;
+        for (var j = 0; j < von.length; j++) if (p >= von[j] - 0.001) i = j;
+        if (i === aktiv) return;
+        aktiv = i;
+        stufen.forEach(function (s, j) { s.classList.toggle('is-an', j === i); s.classList.toggle('is-vorbei', j < i); });
+      }
+      function tick() {
+        raf = 0;
+        if (sec.classList.contains('rg--ruhig')) return;
+        var p = fortschritt();
+        sec.style.setProperty('--rg-p', p.toFixed(4));   /* Linie: quer scaleX, am PC neben dem Hochformat scaleY */
+        zeigeStufe(p);
+        if (!v || !bereit || !dauer) return;
+        var ziel = p * Math.max(0, dauer - 0.06);
+        ist += (ziel - ist) * 0.2;
+        if (Math.abs(ziel - ist) < 0.004) ist = ziel;
+        if (!v.seeking && Math.abs(v.currentTime - ist) > 0.01) { try { v.currentTime = ist; } catch (e) { /* noch nicht bereit */ } }
+        if (ist !== ziel || v.seeking) raf = requestAnimationFrame(tick);
+      }
+      function weiter() { if (!raf) raf = requestAnimationFrame(tick); }
+      function weg() {
+        if (v) filmWeg(v);
+        v = null;
+        if (blob) { try { URL.revokeObjectURL(blob); } catch (e) { /* egal */ } }
+        blob = ''; bereit = false; dauer = 0; src = '';
+        sec.classList.remove('rg--film');
+      }
+      function laden() {
+        var s = quelle();
+        if (!s || s === src || ruhig()) return;
+        weg();
+        src = s;
+        var el = v = filmEl('rg__film', '', '', false, 'auto');
+        el.removeAttribute('src');
+        rahmen.insertBefore(el, rahmen.querySelector('.rg__hinweis'));
+        on(el, 'loadedmetadata', function () {
+          if (el !== v) return;
+          /* iOS zeigt Bilder eines pausierten Films erst nach einem kurzen play() */
+          var pr; try { pr = el.play(); } catch (e) { pr = null; }
+          if (pr && pr.then) pr.then(function () { el.pause(); weiter(); }, function () { /* bleibt pausiert */ });
+        });
+        on(el, 'loadeddata', function () {
+          if (el !== v) return;
+          dauer = el.duration || 0; bereit = dauer > 0 && isFinite(dauer);
+          if (!bereit) return;
+          el.pause();
+          ist = fortschritt() * dauer;
+          try { el.currentTime = ist; } catch (e) { /* egal */ }
+          requestAnimationFrame(function () { if (el === v) sec.classList.add('rg--film'); });
+          weiter();
+        });
+        on(el, 'seeked', function () { if (el === v) weiter(); });
+        on(el, 'error', function () { if (el !== v) return; weg(); kaputt = true; layout(); });
+        function direkt() { if (el === v) { el.src = s; el.load(); } }
+        if (W.fetch && W.URL && URL.createObjectURL) {
+          fetch(s).then(function (r) { if (!r.ok) throw new Error(String(r.status)); return r.blob(); }).then(function (b) {
+            if (el !== v) return;
+            blob = URL.createObjectURL(b); el.src = blob; el.load();
+          }).catch(direkt);
+        } else direkt();
+      }
+      function layout() {
+        var r = ruhig();
+        sec.classList.toggle('rg--ruhig', r);
+        if (r) { weg(); stufen.forEach(function (s) { s.classList.remove('is-vorbei'); s.classList.add('is-an'); }); aktiv = -1; return; }
+        if (aktiv < 0) { aktiv = -1; stufen.forEach(function (s) { s.classList.remove('is-an', 'is-vorbei'); }); }
+        if (nah) laden();
+        weiter();
+      }
+      if ('IntersectionObserver' in W) {
+        var io = new IntersectionObserver(function (en) {
+          nah = en.some(function (e) { return e.isIntersecting; });
+          if (nah) { laden(); weiter(); }
+        }, { rootMargin: '120% 0px' });
+        io.observe(sec);
+        offs.push(function () { io.disconnect(); });
+      } else nah = true;
+      on(W, 'scroll', function () { if (nah) weiter(); }, { passive: true });
+      on(W, 'resize', function () { if (v && quelle() !== src) weg(); layout(); });
+      ruhigAn(layout);
+      on(W, 'beforeprint', function () { sec.classList.add('rg--ruhig'); });
+      layout();
+    });
+  }
+
   function initRohbau() {
     var sec = D.querySelector('.rb');
     if (!sec) return;
@@ -9358,6 +9511,7 @@
     initZeitlinse();
     initVergleich();
     initRohbau();
+    initRundgang();
     initZahlen();
     initGallery();
     initBauschritte();

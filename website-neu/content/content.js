@@ -278,6 +278,26 @@ window.ADERA_CONTENT = {
       "rohbauTag": "In der Lupe: Visualisierung",
       "rohbauHinweis": "In der Lupe: Visualisierung auf Basis eigener Fotos."
     },
+    "flug": {
+      "aktiv": true,
+      "kicker": "Vom Bad in den Technikraum",
+      "titel": "Wohin die Leitungen führen.",
+      "text": "Hinter jedem Bad steckt eine Anlage. Beim Scrollen geht es vom fertigen Bad hinter die Wand, durch den Schacht bis in den Technikraum.",
+      "alt": "Kamerafahrt: fertiges Bad mit rundem Spiegel, dasselbe Bad im Rohbau mit offener Vorwand, dann durch den Installationsschacht nach unten bis in den Technikraum mit Speichern und gedämmten Leitungen.",
+      "hinweis": "Visualisierung auf Basis eigener Fotos",
+      "format": "hoch",
+      "film": "assets/rundgang/technikraum.mp4",
+      "filmHandy": "assets/rundgang/technikraum.mp4",
+      "bild": "assets/rundgang/technikraum-start.webp",
+      "bildEnde": "assets/rundgang/technikraum-ende.webp",
+      "laenge": 5,
+      "schritte": [
+        { "titel": "Das fertige Bad", "text": "Waschtisch, Wand-WC und bodenebene Dusche.", "bei": 0 },
+        { "titel": "Hinter der Wand", "text": "Vorwand mit WC-Element, Kalt- und Warmwasser und Abwasser.", "bei": 15 },
+        { "titel": "Im Schacht", "text": "Die Leitungen laufen senkrecht durch die Geschosse nach unten.", "bei": 50 },
+        { "titel": "Im Technikraum", "text": "Speicher, Ausdehnungsgefäss und die gedämmte Verteilung.", "bei": 78 }
+      ]
+    },
     "vergleich": {
       "aktiv": false,
       "freigestellt": true,
@@ -1767,6 +1787,27 @@ window.ADERA_CONTENT = {
         { "bild": "assets/img/klingnau-bad-900.jpg", "titel": "Klingnau · Bad", "alt": "Helles Bad mit grossen beigen Platten, Dusche mit Glaswand, Wand-WC, Badewanne und Waschtisch, rechts ein Fenster.", "hinweis": "Foto" }
       ]
     },
+    "flug": {
+      "aktiv": true,
+      "kicker": "Würenlingen, fertig 2024",
+      "titel": "Von der Strasse ins Wohnzimmer.",
+      "text": "Ein Mehrfamilienhaus, das wir gebaut und verkauft haben. Beim Scrollen fährt die Kamera am Abend von der Strasse durchs Fenster in die Wohnung.",
+      "alt": "Kamerafahrt am Abend: von der Strasse zum beleuchteten Mehrfamilienhaus in Würenlingen und durch ein Fenster in den Wohn- und Essbereich mit grossen Platten am Boden und Kochinsel.",
+      "hinweis": "Visualisierung auf Basis eigener Fotos",
+      "format": "quer",
+      "film": "assets/rundgang/wuerenlingen-pc.mp4",
+      "filmHandy": "assets/rundgang/wuerenlingen-handy.mp4",
+      "bild": "assets/rundgang/wuerenlingen-pc-start.webp",
+      "bildHandy": "assets/rundgang/wuerenlingen-handy-start.webp",
+      "bildEnde": "assets/rundgang/wuerenlingen-pc-ende.webp",
+      "bildEndeHandy": "assets/rundgang/wuerenlingen-handy-ende.webp",
+      "laenge": 4,
+      "schritte": [
+        { "titel": "Am Abend", "text": "Das Haus von der Strasse aus. In den Wohnungen brennt Licht.", "bei": 0 },
+        { "titel": "Durchs Fenster", "text": "Die Kamera fährt durch eines der grossen Fenster.", "bei": 45 },
+        { "titel": "Wohnen und Essen", "text": "Offener Raum mit grossen Platten am Boden, Kochinsel und Fenstern zum Garten.", "bei": 70 }
+      ]
+    },
     "vermarktung": {
       "aktiv": false,
       "kicker": "Im Verkauf",
@@ -1883,6 +1924,30 @@ window.ADERA_CONTENT = {
         { "icon": "verkauf", "titel": "Verkauf", "text": "Wir verkaufen Wohnungen und Häuser. Sie erhalten zu jedem Objekt vollständige Unterlagen.", "thema": "Wohnung oder Haus kaufen", "gruppe": "Für Käufer und Mieter", "bild": "assets/img/klingnau-zimmer-900.jpg", "alt": "Leeres Zimmer in einem der Reihenhäuser in Klingnau mit Eichenparkett und weissen Wänden, im Fenster der Kirchturm.", "bildtext": "Klingnau, Zimmer", "hinweis": "Foto", "fokus": "50% 50%", "seite": "verkauf" },
         { "icon": "vermietung", "titel": "Vermietung", "text": "Wir übernehmen die Erstvermietung von Neubauten und vermieten bestehende Wohnungen.", "thema": "Wohnung mieten", "gruppe": "Für Käufer und Mieter", "bild": "assets/wuerenlingen-bau/06-innenausbau.webp", "klein": "assets/wuerenlingen-bau/06-innenausbau-600.webp", "alt": "Neubau in Würenlingen kurz vor dem Bezug: heller Wohnraum mit grosser Schiebetür zum Balkon, in der Decke Aussparungen für Leuchten.", "bildtext": "Würenlingen, Innenausbau", "hinweis": "Foto", "fokus": "55% 50%", "seite": "vermietung" },
         { "icon": "bewertung", "titel": "Bewertung", "text": "Wir schätzen ein, was Ihre Liegenschaft wert ist, und zeigen Ihnen, wie wir darauf kommen.", "thema": "Bewertung", "gruppe": "Für Eigentümer", "zeichnung": "bewertung", "seite": "bewertung" }
+      ]
+    },
+    "rundgang": {
+      "aktiv": true,
+      "kicker": "Klingnau, fertig 2026",
+      "titel": "Einmal durchs Haus.",
+      "text": "Ein Reihenhaus, das wir gebaut und verkauft haben. Beim Scrollen geht es von der Gartenseite durch Küche, Treppe und Zimmer bis auf die Dachterrasse.",
+      "alt": "Kamerafahrt durch ein Reihenhaus in Klingnau: Gartenseite mit Sitzplätzen, Küche mit Kochinsel, Treppe aus Eiche, Zimmer mit Blick auf den Kirchturm und Dachterrasse mit Blick über das Dorf.",
+      "hinweis": "Visualisierung auf Basis eigener Fotos",
+      "format": "quer",
+      "film": "assets/rundgang/klingnau.mp4",
+      "filmHandy": "assets/rundgang/klingnau-handy.mp4",
+      "handyRahmen": true,
+      "bild": "assets/rundgang/klingnau-start.webp",
+      "bildHandy": "assets/rundgang/klingnau-handy-start.webp",
+      "bildEnde": "assets/rundgang/klingnau-ende.webp",
+      "bildEndeHandy": "assets/rundgang/klingnau-handy-ende.webp",
+      "laenge": 8,
+      "schritte": [
+        { "titel": "Gartenseite", "text": "Sitzplätze aus Platten, grosse Fenster und Sichtschutz zwischen den Häusern.", "bei": 0 },
+        { "titel": "Küche", "text": "Weisse Küche mit Kochinsel und schwarzer Abdeckung, Eichenparkett.", "bei": 20 },
+        { "titel": "Treppe", "text": "Stufen aus Eiche, Geländer aus dunklen Stäben.", "bei": 41 },
+        { "titel": "Zimmer", "text": "Eichenparkett, im Fenster der Kirchturm.", "bei": 65 },
+        { "titel": "Dachterrasse", "text": "Grosse Platten, Blick über das Dorf auf die Hügel.", "bei": 82 }
       ]
     },
     "objekte": {

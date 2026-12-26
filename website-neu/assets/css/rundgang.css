@@ -1,0 +1,117 @@
+/* ---------- Rundgang (Runde 35): Kameraflug beim Scrollen ----------
+   site.js rundgang() und initRundgang(). Die Bahn ist (laenge + 1) Bildschirme hoch, die Bühne klebt oben.
+   quer: Film über den ganzen Bildschirm, Schritte unten im Bild. hoch: am PC hoher Rahmen rechts, Schritte links mit Linie;
+   am Handy über den ganzen Bildschirm. rg--ohne-handy: am Handy der Film für den Computer im Rahmen 4:5.
+   rg--ruhig (Bewegung aus, Datensparen, Admin, Druck): Schlussbild und alle Schritte untereinander. */
+.rg { padding-bottom: 0; }
+.rg__kopf { position: relative; z-index: 2; margin-bottom: clamp(28px, 4vw, 56px); }
+.rg__bahn { position: relative; height: calc((var(--rg-l, 4) + 1) * 100vh); height: calc((var(--rg-l, 4) + 1) * 100svh); }
+.rg__buehne { position: sticky; top: 0; height: 100vh; height: 100svh; overflow: hidden; isolation: isolate; }
+.rg__rahmen { position: absolute; inset: 0; margin: 0; overflow: hidden; background: #e6e9eb; }
+.rg__bild, .rg__bild img, .rg__film { position: absolute; inset: 0; display: block; width: 100%; height: 100%; object-fit: cover; }
+.rg__bild--ende { display: none; }
+.rg__film { z-index: 1; opacity: 0; transition: opacity .35s var(--ease); }
+.rg--film .rg__film { opacity: 1; }
+/* Weisse Schrift im Bild: Verlauf unten, auch über hellen Stellen lesbar */
+.rg__rahmen::after { content: ""; position: absolute; z-index: 2; left: 0; right: 0; bottom: 0; height: 58%; pointer-events: none;
+  background: linear-gradient(to top, rgba(8, 14, 18, .7), rgba(8, 14, 18, .34) 48%, rgba(8, 14, 18, 0)); }
+.rg__hinweis { position: absolute; z-index: 3; top: calc(var(--header-h) + 14px); right: var(--rand); padding: 5px 10px; border-radius: 999px;
+  background: rgba(255, 255, 255, .92); color: var(--ink); font: 600 13px/1.2 var(--font); letter-spacing: .02em; box-shadow: 0 1px 6px rgba(10, 20, 28, .14); pointer-events: none; }
+
+.rg__spalte { position: absolute; z-index: 3; left: var(--rand); right: var(--rand); bottom: clamp(24px, 4.5svh, 48px); color: #fff; }
+.rg__schritte { display: grid; margin: 0; padding: 0; list-style: none; }
+.rg__schritt { grid-area: 1 / 1; display: flex; gap: clamp(14px, 1.6vw, 24px); align-items: baseline; max-width: 900px;
+  opacity: 0; transform: translateY(16px); transition: opacity .5s var(--ease), transform .7s var(--ease-aus, var(--ease)); }
+.rg__schritt.is-an { opacity: 1; transform: none; }
+.rg__schritt.is-vorbei { transform: translateY(-16px); }
+.rg__nr { flex: none; font: 500 13px/1 var(--mono); letter-spacing: .08em; opacity: .78; transform: translateY(-.35em); }
+.rg__text h3 { margin: 0; font-size: clamp(32px, 5vw, 80px); line-height: .98; letter-spacing: -.04em; font-weight: 600; }
+.rg__text p { margin: 14px 0 0; max-width: 34em; font-size: clamp(16px, 1.25vw, 19px); line-height: 1.45; }
+/* Farbe aus .rg__spalte (im Bild weiss, daneben Tinte), nicht die allgemeine Farbe der Titel */
+.rg__spalte .rg__text h3, .rg__spalte .rg__text p { color: inherit; text-shadow: 0 1px 2px rgba(0, 0, 0, .26), 0 2px 22px rgba(0, 0, 0, .42); }
+.rg__linie { position: relative; margin-top: clamp(20px, 3svh, 32px); height: 2px; border-radius: 2px; overflow: hidden; background: rgba(255, 255, 255, .34); }
+.rg__linie i { display: block; height: 100%; background: #fff; transform: scaleX(var(--rg-p, 0)); transform-origin: 0 50%; }
+
+/* Hochformat am PC: Rahmen rechts, Schritte links, Linie senkrecht */
+.rg--hoch .rg__buehne { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; column-gap: clamp(40px, 7vw, 140px);
+  padding: calc(var(--header-h) + 20px) var(--rand) 28px; background: var(--bg); }
+/* Höhe: so hoch wie möglich, aber neben dem Rahmen bleiben mindestens 340 px für die Schritte (Tablet hoch) */
+.rg--hoch .rg__rahmen { position: relative; inset: auto; grid-column: 2; grid-row: 1; aspect-ratio: 9 / 16;
+  height: min(calc(100svh - var(--header-h) - 56px), 960px, calc((100vw - 2 * var(--rand) - clamp(40px, 7vw, 140px) - 340px) * 16 / 9));
+  border-radius: var(--radius-l); box-shadow: var(--shadow); }
+.rg--hoch .rg__rahmen::after { display: none; }
+.rg--hoch .rg__hinweis { top: 12px; right: 12px; }
+.rg--hoch .rg__spalte { position: relative; inset: auto; grid-column: 1; grid-row: 1; padding-left: clamp(26px, 2.6vw, 40px); color: var(--ink); }
+.rg--hoch .rg__spalte .rg__text h3, .rg--hoch .rg__spalte .rg__text p { text-shadow: none; }
+.rg--hoch .rg__schritte { gap: clamp(22px, 4.2svh, 52px); }
+.rg--hoch .rg__schritt { grid-area: auto; opacity: .26; transform: none; transition: opacity .45s var(--ease); }
+.rg--hoch .rg__schritt.is-an { opacity: 1; }
+.rg--hoch .rg__text h3 { font-size: clamp(28px, 3.2vw, 54px); }
+.rg--hoch .rg__text p { max-width: 30em; color: var(--text); }
+.rg--hoch .rg__linie { position: absolute; left: 0; top: 0; bottom: 0; width: 2px; height: auto; margin: 0; background: var(--line); }
+.rg--hoch .rg__linie i { width: 100%; height: 100%; background: var(--brand, #009ee3); transform: scaleY(var(--rg-p, 0)); transform-origin: 50% 0; }
+
+@media (max-width: 760px) and (orientation: portrait) {
+  .rg__text h3 { font-size: clamp(30px, 9vw, 42px); }
+  .rg__text p { margin-top: 10px; font-size: 16px; }
+  .rg__hinweis { top: calc(var(--header-h) + 10px); right: var(--gutter); font-size: 12px; }
+  .rg__spalte { left: var(--gutter); right: var(--gutter); bottom: 22px; }
+
+  /* Hochformat am Handy: Film über den ganzen Bildschirm wie quer */
+  .rg--hoch .rg__buehne { display: block; padding: 0; background: #e6e9eb; }
+  .rg--hoch .rg__rahmen { position: absolute; inset: 0; height: auto; aspect-ratio: auto; border-radius: 0; box-shadow: none; }
+  .rg--hoch .rg__rahmen::after { display: block; }
+  .rg--hoch .rg__hinweis { top: calc(var(--header-h) + 10px); right: var(--gutter); }
+  .rg--hoch .rg__spalte { position: absolute; left: var(--gutter); right: var(--gutter); bottom: 22px; padding-left: 0; color: #fff; }
+  .rg--hoch .rg__spalte .rg__text h3, .rg--hoch .rg__spalte .rg__text p { text-shadow: 0 1px 18px rgba(0, 0, 0, .32); color: #fff; }
+  .rg--hoch .rg__schritte { gap: 0; }
+  .rg--hoch .rg__schritt { grid-area: 1 / 1; opacity: 0; transform: translateY(16px); transition: opacity .5s var(--ease), transform .7s var(--ease-aus, var(--ease)); }
+  .rg--hoch .rg__schritt.is-an { opacity: 1; transform: none; }
+  .rg--hoch .rg__linie { position: relative; inset: auto; width: auto; height: 2px; margin-top: 20px; background: rgba(255, 255, 255, .34); }
+  .rg--hoch .rg__linie i { background: #fff; transform: scaleX(var(--rg-p, 0)); transform-origin: 0 50%; }
+
+  /* Nur ein Film für den Computer (16:9): am Handy im Rahmen 4:5, Schrift darunter */
+  .rg--quer.rg--ohne-handy .rg__buehne { display: flex; flex-direction: column; justify-content: center; gap: 22px; padding: calc(var(--header-h) + 8px) 0 18px; background: var(--bg); }
+  .rg--quer.rg--ohne-handy .rg__rahmen { position: relative; inset: auto; flex: none; width: calc(100% - 2 * var(--gutter)); max-height: 60svh; margin: 0 auto; aspect-ratio: 4 / 5; border-radius: var(--radius-l); }
+  .rg--quer.rg--ohne-handy .rg__rahmen::after { display: none; }
+  .rg--quer.rg--ohne-handy .rg__bild img, .rg--quer.rg--ohne-handy .rg__film { object-position: var(--rg-fokus, 50% 50%); }
+  .rg--quer.rg--ohne-handy .rg__hinweis { top: 10px; right: 10px; }
+  .rg--quer.rg--ohne-handy .rg__spalte { position: relative; left: auto; right: auto; bottom: auto; margin: 0 var(--gutter); color: var(--ink); }
+  .rg--quer.rg--ohne-handy .rg__spalte .rg__text h3, .rg--quer.rg--ohne-handy .rg__spalte .rg__text p { text-shadow: none; }
+  .rg--quer.rg--ohne-handy .rg__text p { color: var(--text); }
+  .rg--quer.rg--ohne-handy .rg__linie { background: var(--line); }
+  .rg--quer.rg--ohne-handy .rg__linie i { background: var(--ink); }
+}
+
+/* Ohne Bewegung: Schlussbild, alle Schritte nebeneinander (Handy untereinander) */
+.rg--ruhig { padding-bottom: var(--section); }
+.rg--ruhig .rg__bahn { height: auto; }
+.rg--ruhig .rg__buehne { position: relative; display: grid; gap: clamp(24px, 3vw, 40px); height: auto; padding: 0 var(--rand); overflow: visible; background: none; }
+.rg--ruhig .rg__rahmen { position: relative; inset: auto; width: 100%; height: auto; max-height: none; aspect-ratio: 16 / 9; border-radius: var(--radius-l); box-shadow: none; }
+.rg--ruhig .rg__rahmen::after { display: none; }
+.rg--ruhig .rg__bild--ende { display: block; z-index: 1; }
+.rg--ruhig .rg__hinweis { top: 12px; right: 12px; }
+.rg--ruhig .rg__spalte { position: relative; inset: auto; margin: 0; padding: 0; color: var(--ink); }
+.rg--ruhig .rg__spalte .rg__text h3, .rg--ruhig .rg__spalte .rg__text p { text-shadow: none; color: inherit; }
+.rg--ruhig .rg__schritte { grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: clamp(20px, 2.4vw, 36px); }
+.rg--ruhig .rg__schritt { grid-area: auto; opacity: 1; transform: none; transition: none; }
+.rg--ruhig .rg__text h3 { font-size: clamp(22px, 2.2vw, 30px); }
+.rg--ruhig .rg__text p { color: var(--text); }
+.rg--ruhig .rg__linie { display: none; }
+.rg--ruhig.rg--hoch .rg__buehne { grid-template-columns: minmax(0, 1fr) minmax(0, 380px); align-items: center; }
+.rg--ruhig.rg--hoch .rg__rahmen { grid-column: 2; aspect-ratio: 9 / 16; }
+.rg--ruhig.rg--hoch .rg__spalte { grid-column: 1; grid-row: 1; }
+.rg--ruhig.rg--hoch .rg__schritte { grid-template-columns: 1fr; }
+@media (max-width: 760px) {
+  .rg--ruhig .rg__buehne, .rg--ruhig.rg--hoch .rg__buehne { grid-template-columns: 1fr; padding: 0 var(--gutter); }
+  .rg--ruhig.rg--hoch .rg__rahmen { grid-column: auto; width: min(100%, 360px); justify-self: center; }
+  .rg--ruhig.rg--hoch .rg__spalte { grid-row: auto; }
+}
+/* Handy hoch: das Schlussbild fürs Handy ist 9:16, also kein Streifen 16:9 */
+@media (max-width: 760px) and (orientation: portrait) {
+  .rg--ruhig.rg--quer:not(.rg--ohne-handy) .rg__rahmen { aspect-ratio: 4 / 5; max-height: 72svh; }
+}
+@media print {
+  .rg__bahn { height: auto; }
+  .rg__buehne { position: relative; height: auto; }
+}

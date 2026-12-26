@@ -214,6 +214,10 @@
     })();
     /* R35 Immobilien: neuer Bereich «Im Verkauf» (vermarktung), solange er noch nie gespeichert wurde */
     if (c.immobilien && c.immobilien.vermarktung === undefined && def && def.immobilien && def.immobilien.vermarktung) c.immobilien.vermarktung = clone(def.immobilien.vermarktung);
+    /* Runde 35: Kameraflüge beim Scrollen (flug bei beiden Firmen, rundgang bei Immobilien), solange sie noch nie gespeichert wurden */
+    ['haustechnik', 'immobilien'].forEach(function (key) {
+      ['flug', 'rundgang'].forEach(function (f) { if (c[key] && c[key][f] === undefined && def && def[key] && def[key][f]) c[key][f] = clone(def[key][f]); });
+    });
     /* Runde 35 Immobilien: neue Felder (gleich wie immoRunde35 in site.js). Fehlende Felder kommen aus content.js,
        gespeicherte Werte bleiben. Die Fenster im Bau über die ganze Seite sind im Admin nicht änderbar und kommen darum
        immer aus content.js (Kapitel mit demselben Namen). */
@@ -580,18 +584,21 @@
       if (k === 'haustechnik') def(k + '-rohbau', g, 'Rohbau-Fotos', k, 'rohbau', function () { return buildRohbau(k); }, { flag: 'rohbau' });
       def(k + '-zahlen', g, 'Zahlen', k, 'zahlen', function () { return buildZahlen(k); }, { flag: 'zahlen' });
       if (k === 'immobilien') def(k + '-referenzen', g, 'Referenzen', k, 'projekte', function () { return buildReferenzen(k); }, { flag: 'projekte' });
+      if (k === 'immobilien') def(k + '-kameraflug', g, 'Kameraflug Würenlingen', k, 'kameraflug', function () { return buildRundgang(k, 'flug', 'Steht nach den Referenzen. Beim Scrollen läuft der Film vor und zurück, die Schritte erscheinen nacheinander.'); }, { flag: 'flug' });   /* Runde 35 */
       if (k === 'immobilien') def(k + '-vermarktung', g, 'Im Verkauf', k, 'im-verkauf', function () { return buildVermarktung(k); }, { flag: 'vermarktung' });   /* R35 Immobilien */
       if (k === 'immobilien') def(k + '-planhaus', g, 'Vom Plan zum Haus', k, 'vom-plan-zum-haus', function () { return buildPlanhaus(k); }, { flag: 'planhaus' });
       if (k === 'immobilien') def(k + '-zeitlinse', g, 'Zeitlinse', k, 'zeitlinse', function () { return buildZeitlinse(k); }, { flag: 'zeitlinse' });
       if (k === 'immobilien') def(k + '-bauschritte', g, 'Bauschritte', k, 'bauablauf', function () { return buildBauschritte(k); }, { flag: 'bauablauf' });
       if (k === 'immobilien') def(k + '-vergleich', g, 'Vorher – nachher', k, 'vorher-nachher', function () { return buildVergleich(k); }, { flag: 'vergleich' });
       def(k + '-angebot', g, 'Angebot', k, 'angebot', function () { return buildAngebot(k); });
+      if (k === 'immobilien') def(k + '-rundgang', g, 'Rundgang Klingnau', k, 'rundgang', function () { return buildRundgang(k, 'rundgang', 'Steht nach dem Angebot. Beim Scrollen läuft der Film vor und zurück, die Schritte erscheinen nacheinander.'); }, { flag: 'rundgang' });   /* Runde 35 */
       def(k + '-band', g, k === 'haustechnik' ? 'Störungsdienst' : 'Hinweis-Band', k, 'band', function () { return buildBand(k); }, { flag: 'band' });
       if (k === 'haustechnik') def(k + '-haus3d', g, 'Haus in 3D', k, 'haus3d', function () { return buildDurchblick(k); }, { flag: 'durchblick' });
       if (k === 'haustechnik') def(k + '-check', g, 'Heizungsersatz', k, 'heizungsersatz', function () { return buildHtCheck(k); }, { flag: 'check' });
       if (k === 'haustechnik') def(k + '-melden', g, 'Störung melden und Wartung', k, 'band', function () { return buildHtMelden(k); });
       if (k === 'haustechnik') def(k + '-vergleich', g, 'Vorher – nachher', k, 'vorher-nachher', function () { return buildVergleich(k); }, { flag: 'vergleich' });
       if (k === 'haustechnik') def(k + '-wand', g, 'Hinter der Wand', k, 'wand', function () { return buildWand(k); }, { flag: 'wand' });
+      if (k === 'haustechnik') def(k + '-kameraflug', g, 'Vom Bad in den Technikraum', k, 'technikraum', function () { return buildRundgang(k, 'flug', 'Steht nach «Hinter der Wand». Beim Scrollen läuft der Film vor und zurück, die Schritte erscheinen nacheinander.'); }, { flag: 'flug' });   /* Runde 35 */
       if (k === 'haustechnik') def(k + '-projekte', g, 'Projektfotos', k, 'projekte', function () { return buildProjekte(k); }, { flag: 'projekte' });
       else def(k + '-objekte', g, 'Objekte', k, 'objekte', function () { return buildObjekte(k); }, { flag: 'objekte' });
       def(k + '-werte', g, 'Werte', k, 'werte', function () { return buildWerte(k); }, { flag: 'werte' });
@@ -1430,6 +1437,36 @@
         txt(Wd, 'rohbauHinweis', 'Hinweis unter dem Bild', { ph: 'In der Lupe: Visualisierung auf Basis eigener Fotos.' }),
         area(Wd, 'rohbauTeile', 'Teile in der Wand', { rows: 5, ph: 'WC-Element mit Spülkasten\nAnschlüsse für den Waschtisch\nKalt- und Warmwasser, Abwasser\nUnterputz-Armatur der Dusche\nDuschrinne und Abdichtung',
           hint: 'Eine Zeile pro Stelle, in dieser Reihenfolge. Die Stellen im Bild sind fest; ein Klick auf einen Namen führt die Lupe hin. Leer: die Namen aus dem Beispiel.' })])];
+  }
+  /* Runde 35: Kameraflug beim Scrollen (site.js rundgang() und initRundgang()). Neue Filme rechnet Claude mit
+     werkzeuge/rundgang/filme.py: kurze Abstände der Schlüsselbilder und ohne B-Frames, sonst ruckelt das Spulen. */
+  function buildRundgang(k, feld, info) {
+    var R = obj(S.c[k], feld);
+    arr(R, 'schritte');
+    return [aktiv(R, 'Ohne Film erscheint der Abschnitt nicht. Ausgeschaltet bleibt alles gespeichert.'),
+      grp('Text', info, [
+        txt(R, 'kicker', 'Kleine Zeile'), area(R, 'titel', 'Titel', { rows: 2 }), area(R, 'text', 'Text'),
+        txt(R, 'alt', 'Beschreibung des Films', { hint: 'Was im Film zu sehen ist. Für Suchmaschinen und Screenreader.' }),
+        txt(R, 'hinweis', 'Hinweis im Bild', { list: ['Visualisierung auf Basis eigener Fotos', 'Visualisierung'], ph: 'Visualisierung auf Basis eigener Fotos', hint: 'Steht oben rechts im Bild. Für Filme, die mit KI gerechnet sind, Pflicht. Leer: «Visualisierung auf Basis eigener Fotos».' })]),
+      listEd(R, 'schritte', 'Schritte', {
+        item: 'Schritt', num: true, max: 8, hint: 'Erscheinen beim Scrollen nacheinander. «Bei» sagt, wo im Film der Schritt beginnt: 0 ist der Anfang, 100 der Schluss.',
+        title: function (it) { return val(it.titel).trim(); },
+        make: function () { return { titel: '', text: '', bei: '' }; },
+        fields: function (it) { return [txt(it, 'titel', 'Titel'), area(it, 'text', 'Text', { rows: 2, hint: 'Ein kurzer Satz.' }),
+          txt(it, 'bei', 'Bei (Prozent des Films)', { ph: 'z.B. 40', hint: 'Leer: gleichmässig verteilt.' })]; }
+      }),
+      grp('Film und Bilder', 'MP4 (H.264) ohne Ton. Das erste Bild steht, bis der Film geladen ist, das letzte bei «Bewegung reduzieren» und «Datensparen». Damit das Spulen ruckelfrei geht, braucht der Film kurze Abstände der Schlüsselbilder: neue Filme am besten über «An Claude» einbauen lassen.', [
+        pick(R, 'format', 'Format', [['quer', 'Quer (16:9), über den ganzen Bildschirm'], ['hoch', 'Hoch (9:16), am PC im Rahmen neben den Schritten']], { redo: true }),
+        media(R, 'film', 'Film (Computer)', 'video', { maxMb: 30, path: true, none: 'Kein Film, der Abschnitt erscheint nicht' }),
+        media(R, 'filmHandy', 'Film (Handy)', 'video', { maxMb: 30, path: true, none: 'Kein eigener Film fürs Handy, dort läuft der Film für den Computer',
+          hint: R.format === 'hoch' ? 'Hochformat 9:16, über den ganzen Bildschirm.' : 'Hochformat 9:16 über den ganzen Bildschirm, oder mit «Am Handy im Rahmen 4:5» ein Ausschnitt 4:5.' }),
+        R.format === 'hoch' ? null : sw(R, 'handyRahmen', 'Am Handy im Rahmen 4:5', { def: false, hint: 'Der Film fürs Handy ist dann ein Ausschnitt 4:5 (kleinere Datei). Ohne Film fürs Handy steht der Film für den Computer im Rahmen 4:5.' }),
+        media(R, 'bild', 'Erstes Bild (Computer)', 'image', { path: true }),
+        media(R, 'bildHandy', 'Erstes Bild (Handy)', 'image', { path: true }),
+        media(R, 'bildEnde', 'Letztes Bild (Computer)', 'image', { path: true }),
+        media(R, 'bildEndeHandy', 'Letztes Bild (Handy)', 'image', { path: true }),
+        txt(R, 'laenge', 'Länge beim Scrollen (Bildschirme)', { ph: '4', hint: 'Wie viele Bildschirmhöhen man scrollt, bis der Film fertig ist (2 bis 12). Etwa eine pro 2 bis 3 Sekunden Film.' }),
+        R.format === 'hoch' ? null : txt(R, 'fokusHandy', 'Ausschnitt am Handy', { ph: '50% 50%', hint: 'Nur wenn der Film für den Computer am Handy im Rahmen 4:5 steht: welcher Teil sichtbar ist (waagrecht, senkrecht).' })])];
   }
   /* «Vom Plan zum Haus»: Das Modell ist gezeichnet (Beispiel) und hat genau sechs Schritte. Änderbar sind die Texte und das
      Foto am Schluss. Die Kamera im Modell endet dort, wo das Foto in Würenlingen aufgenommen wurde. */
