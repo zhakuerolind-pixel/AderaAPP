@@ -879,10 +879,11 @@
     var s = co.story || {};
     if (!s.aktiv) return '';
     var intro = '<div class="wrap story__intro">' + kicker(s.kicker) + '<h2>' + esc(s.titel) + '</h2>' + (s.text ? '<p class="lead">' + esc(s.text) + '</p>' : '') + '</div>';
-    /* Immobilien: zuerst das Ergebnis (titelbild, Standbild 4:3 neben dem Titel), dann der Zeitraffer. titelzeile in Mono darunter. */
+    /* Immobilien: zuerst das Ergebnis (titelbild, Standbild 4:3 neben dem Titel), dann der Zeitraffer. titelzeile darunter,
+       Teile mit Komma statt Mittelpunkt (Runde 34). */
     var tb = String(s.titelbild || '').trim();
     if (tb) intro = '<div class="wrap story__intro story__intro--bild"><div>' + kicker(s.kicker) + '<h2>' + esc(s.titel) + '</h2>' + (s.text ? '<p class="lead">' + esc(s.text) + '</p>' : '') +
-      (s.titelzeile ? '<p class="story__zeile">' + fakten(s.titelzeile) + '</p>' : '') + '</div>' +
+      (s.titelzeile ? '<p class="story__zeile">' + komma(s.titelzeile) + '</p>' : '') + '</div>' +
       '<figure class="story__titelbild"><img src="' + esc(tb) + '" alt="' + esc(s.titelbildAlt || '') + '" width="1600" height="1200" loading="lazy" decoding="async"></figure></div>';
     var hk = heroKapitel(co);
     var K = s.medium === 'phasen' ? kapitelOf(s).filter(function (k) { return k !== hk; }) : [];
@@ -3522,7 +3523,7 @@
           }).join('') + '</div>' +
           (foto ? '<figure class="ph__foto" data-ph-foto><div class="ph__fotobox"><img src="' + esc(foto) + '" alt="' + esc(P.fotoAlt || '') + '" loading="lazy" decoding="async"></div>' +
             (P.fotoHinweis ? '<span class="ph__tag">' + esc(P.fotoHinweis) + '</span>' : '') +
-            (P.fotoText ? '<figcaption>' + fakten(P.fotoText) + '</figcaption>' : '') + '</figure>' : '') +
+            (P.fotoText ? '<figcaption>' + komma(P.fotoText) + '</figcaption>' : '') + '</figure>' : '') +
           (P.hinweis ? '<p class="ph__hinweis">' + esc(P.hinweis) + '</p>' : '') +
         '</div>' +
         '<div class="ph__unten">' +
@@ -3575,7 +3576,7 @@
     var texte = [].slice.call(sec.querySelectorAll('[data-ph-text]')), schritte = [].slice.call(sec.querySelectorAll('[data-ph-i]'));
     var laeufe = schritte.map(function (b) { return b.querySelector('.ph__lauf i'); }), ebs = [].slice.call(sec.querySelectorAll('[data-ph-bild]'));
     var n = texte.length, api = null, tot = false, io = null, raf = 0, tLetzt = 0;
-    var modus = '3d', akt = -1, gewaehlt = 0, ziel = 0, t = 0, fr = null, alt = { w: -1, l: [] };
+    var modus = '3d', akt = -1, gewaehlt = 0, ziel = 0, t = 0, fr = null, alt = { w: -1, g: -1, l: [] };
     function ruhig() { return REDUCED || PREVIEW || !!(RUHIG && RUHIG.matches) || W.innerHeight < 300; }
     function hdr() { return parseFloat(W.getComputedStyle(D.documentElement).getPropertyValue('--header-h')) || 70; }
     /* Text, Knöpfe und (ohne Modell) Bild des Schritts */
@@ -3612,7 +3613,7 @@
       foto.style.cssText = 'left:' + fr.x.toFixed(1) + 'px;top:' + fr.y.toFixed(1) + 'px;width:' + fr.w.toFixed(1) + 'px;height:' + fr.h.toFixed(1) + 'px;';
       var im = foto.querySelector('img');
       if (im) im.style.objectPosition = (fr.px * 100) + '% ' + (fr.py * 100) + '%';
-      alt.w = -1;
+      alt.w = -1; alt.g = -1;
     }
     /* Scrollen -> Stand im Modell: beim Hereinkommen zeichnet sich das Grundstück, dann klebt die Bühne */
     function ausScroll() {
@@ -3628,14 +3629,29 @@
         if (el && alt.l[i] !== k) { el.style.transform = 'scaleX(' + k + ')'; alt.l[i] = k; }
       });
       if (foto) {
-        var w = clamp((t - 5.4) / 0.36, 0, 1);
+        /* Am Schluss das echte Foto: zuerst im Rahmen über dem Modell (von links nach rechts), dann wächst es vor dem
+           letzten Halt auf die ganze Bühne (Runde 34, wie ein kleines Foto, das auf Bildschirmgrösse wächst) */
+        var w = clamp((t - 5.32) / 0.3, 0, 1), g = clamp((t - 5.64) / 0.28, 0, 1);
         w = Math.round(w * w * (3 - 2 * w) * 1000) / 1000;
+        g = Math.round(g * g * (3 - 2 * g) * 1000) / 1000;
         if (w !== alt.w) {
           alt.w = w;
           foto.style.clipPath = w >= 1 ? 'none' : 'inset(0 ' + ((1 - w) * 100).toFixed(2) + '% 0 0)';
           bild.style.setProperty('--ph-w', w);
           sec.classList.toggle('is-foto', w > 0.001);
           sec.classList.toggle('is-foto-da', w > 0.92);
+        }
+        if (g !== alt.g && fr) {
+          alt.g = g;
+          var BW = bild.clientWidth, BH = bild.clientHeight, im2 = foto.querySelector('img');
+          foto.style.left = (fr.x * (1 - g)).toFixed(1) + 'px';
+          foto.style.top = (fr.y * (1 - g)).toFixed(1) + 'px';
+          foto.style.width = (fr.w + (BW - fr.w) * g).toFixed(1) + 'px';
+          foto.style.height = (fr.h + (BH - fr.h) * g).toFixed(1) + 'px';
+          if (im2) im2.style.objectPosition = ((fr.px + (0.5 - fr.px) * g) * 100).toFixed(2) + '% ' + ((fr.py + (0.3 - fr.py) * g) * 100).toFixed(2) + '%';
+          bild.style.setProperty('--ph-g', g);
+          sec.classList.toggle('is-foto-gross', g > 0.001);
+          sec.classList.toggle('is-foto-ganz', g > 0.96);
         }
       }
     }
@@ -3715,6 +3731,8 @@
     var b = String(x.bild || ''), g = String(x.gross || '');
     return g && g.indexOf(b.replace(/\.[a-z0-9]+$/i, '') + '-') === 0 ? g : b;
   }
+  /* Teile mit Komma statt Mittelpunkt («Würenlingen, Treppenhaus»): Immobilien ab Runde 34 */
+  function komma(t) { return esc(String(t || '').split(/\s+·\s+/).map(function (x) { return x.trim(); }).filter(Boolean).join(', ')); }
   /* Bildtitel als Faktenzeile («Würenlingen · Mehrfamilienhaus · fertig 2024»): Umbruch nur zwischen den Teilen */
   function fakten(t) {
     var teile = String(t || '').split(/\s+·\s+/);
@@ -3724,9 +3742,24 @@
   /* Projektkarte vor dem ersten Foto eines Projekts (Immobilien, im Admin «Projekte»): Nummer, Ort und Eckdaten
      wie in einem Plankopf. Ein Foto gehört zum Projekt, wenn sein Titel mit dem Namen beginnt («Würenlingen · …»).
      Die Karte ist kein Knopf und hat kein data-lb, die Nummern der Grossansicht bleiben gleich. */
+  /* Immobilien (Runde 34): statt der Karte ein schmaler Raumstempel unten links auf dem ersten Foto des Projekts,
+     wie auf einem Plan: Name (Art), Ort, Jahr und Stand. Aus den Fakten («Mehrfamilienhaus · Bauzeit … · fertig 2024 ·
+     verkauft») gilt der erste Teil als Name, «fertig 2024» als Jahr und der letzte übrige Teil als Stand. Weitere Teile
+     stehen in der Liste über den Fotos. Projekte ohne Foto stehen nur in dieser Liste (kein leeres Planblatt). */
+  function projektStempel(co, g) {
+    var ort = String(g.name || '').trim(), teile = String(g.fakten || '').split(/\s+·\s+/).map(function (x) { return x.trim(); }).filter(Boolean);
+    var name = teile[0] || ort, jahr = '', rest = [];
+    teile.slice(1).forEach(function (x) { var m = /^fertig\s+(.+)$/i.exec(x); if (m && !jahr) jahr = m[1]; else rest.push(x); });
+    var stand = rest.length ? rest[rest.length - 1] : '';
+    return '<div class="hs__kapitel hs__kapitel--stempel" role="group" aria-label="' + esc(ort) + '">' +
+      '<h3>' + esc(name) + '</h3><p class="hs__ort">' + esc(ort) + '</p>' +
+      (jahr || stand ? '<dl class="hs__stand">' + (jahr ? '<div><dt>Fertig</dt><dd>' + esc(jahr) + '</dd></div>' : '') + (stand ? '<div><dt>Stand</dt><dd>' + esc(stand) + '</dd></div>' : '') + '</dl>' : '') +
+      mehrProjekt(co, ort) + '</div>';
+  }
   function projektKarten(P, co) {
-    var offen = list(P.gruppen).filter(function (g) { return String(g.name || '').trim(); }), nr = 0;
+    var offen = list(P.gruppen).filter(function (g) { return String(g.name || '').trim(); }), nr = 0, stempel = PAGE === 'immobilien';
     var karte = function (g, ohne) {
+      if (stempel) return ohne ? '' : projektStempel(co, g);
       var n = String(g.name).trim(), teile = String(g.fakten || '').split(/\s+·\s+/).filter(function (s) { return s.trim(); });
       nr++;
       return '<div class="hs__kapitel' + (ohne ? ' hs__kapitel--ohne' : '') + '" role="group" aria-label="' + esc(n) + '"><span class="hs__nr" aria-hidden="true">' + (nr < 10 ? '0' : '') + nr + '</span>' +
@@ -3746,9 +3779,25 @@
     return f;
   }
   /* Text über den Referenzen: eine Zeile pro Projekt ergibt eine Faktenliste («Ort · Art · fertig 2024 · verkauft»),
-     ein Absatz bleibt ein Absatz. Dazu freiwillig ein Hinweis zu den Bildern (hinweis). */
+     ein Absatz bleibt ein Absatz. Dazu freiwillig ein Hinweis zu den Bildern (hinweis).
+     Immobilien (Runde 34): statt der Kette eine kurze Liste mit Ort, Art, Fertig und Stand. Der erste Teil ist der Ort,
+     der zweite die Art, «fertig 2024» kommt unter Fertig, der Rest unter Stand. */
+  function projektZeile(t) {
+    var teile = String(t || '').split(/\s+·\s+/).map(function (x) { return x.trim(); }).filter(Boolean), z = { ort: teile[0] || '', art: teile[1] || '', fertig: '', stand: [] };
+    if (teile.length < 2) return null;
+    teile.slice(2).forEach(function (x) { var m = /^fertig\s+(.+)$/i.exec(x); if (m && !z.fertig) z.fertig = m[1]; else z.stand.push(x); });
+    z.stand = z.stand.join(', ');
+    return z;
+  }
   function projektText(P) {
     var z = String(P.text || '').split('\n').map(function (s) { return s.trim(); }).filter(Boolean), h = String(P.hinweis || '').trim();
+    var Z = PAGE === 'immobilien' && z.length > 1 ? z.map(projektZeile) : [];
+    if (Z.length && Z.every(Boolean)) {
+      var zelle = function (l, w) { return '<td data-l="' + l + '">' + (w ? esc(w) : '<span aria-label="keine Angabe">–</span>') + '</td>'; };
+      return '<table class="hs__tabelle"><caption class="sr">Unsere Projekte</caption><thead><tr><th scope="col">Ort</th><th scope="col">Art</th><th scope="col">Fertig</th><th scope="col">Stand</th></tr></thead><tbody>' +
+        Z.map(function (x) { return '<tr><th scope="row">' + esc(x.ort) + '</th>' + zelle('Art', x.art) + zelle('Fertig', x.fertig) + zelle('Stand', x.stand) + '</tr>'; }).join('') +
+        '</tbody></table>' + (h ? '<p class="hs__hinweis">' + esc(h) + '</p>' : '');
+    }
     return (z.length > 1 ? '<ul class="hs__liste">' + z.map(function (s) { return '<li>' + fakten(s) + '</li>'; }).join('') + '</ul>' :
       z.length ? '<p class="lead">' + esc(z[0]) + '</p>' : '') + (h ? '<p class="hs__hinweis">' + esc(h) + '</p>' : '');
   }
@@ -3765,9 +3814,11 @@
         var note = String(x.hinweis || '').trim();
         /* Alt-Text nur, wenn er mehr sagt als der Titel darunter (sonst wird alles doppelt vorgelesen) */
         var alt = x.alt && x.alt !== x.titel ? x.alt : '';
-        return karte(x) + '<button type="button" class="hs__item" data-lb="' + i + '">' + pic(x.bild, alt, sizes) +
+        var k = karte(x), foto = '<button type="button" class="hs__item" data-lb="' + i + '">' + pic(x.bild, alt, sizes) +
           (note ? '<span class="hero__tag">' + esc(note) + '</span>' : '') +
-          '<span class="hs__cap">' + fakten(x.titel) + '</span></button>';
+          '<span class="hs__cap">' + (PAGE === 'immobilien' ? komma(x.titel) : fakten(x.titel)) + '</span></button>';
+        /* Raumstempel (Immobilien): Foto und Stempel in einem Rahmen, der Stempel liegt unten links im Foto */
+        return k && k.indexOf('hs__kapitel--stempel') > 0 ? '<div class="hs__projekt">' + foto + k + '</div>' : k + foto;
       }).join('') + karte.rest() + '</div>' +
       '<div class="hs__bar" aria-hidden="true"><span></span></div>' +
       '</div></section>';
@@ -3794,16 +3845,20 @@
   function bauschritte(co) {
     var B = co.bauablauf || {}, items = bauschrittListe(co), t = String(B.titel || '').trim();
     if (!items.length) return '';
-    /* 6 oder 9 Schritte: am PC 3 pro Reihe, damit keine Reihe halb leer bleibt */
-    var drei = items.length % 4 !== 0 && items.length % 3 === 0;
+    /* 6 oder 9 Schritte: am PC 3 pro Reihe, damit keine Reihe halb leer bleibt. Immobilien (Runde 34): jede Reihe hat
+       ein grosses und zwei kleine Fotos, abwechselnd links und rechts gross (seite-immobilien.css «Bauablauf»). */
+    var drei = items.length % 4 !== 0 && items.length % 3 === 0, rhythmus = drei && PAGE === 'immobilien';
+    var gross = function (i) { return rhythmus && i % 3 === (Math.floor(i / 3) % 2 ? 2 : 0); };
     return '<section class="sec bauschritte" id="bauablauf" ' + (t ? 'aria-labelledby="bauablauf-titel"' : 'aria-label="' + esc(String(B.kicker || '').trim() || 'Bauablauf') + '"') + '><div class="wrap">' +
       '<div class="sec-head"><div>' + kicker(B.kicker) + (t ? '<h2 id="bauablauf-titel">' + esc(t) + '</h2>' : '') + '</div>' + (B.text ? '<p class="lead">' + esc(B.text) + '</p>' : '') + '</div>' +
-      '<ol class="bauschritte__liste' + (drei ? ' bauschritte__liste--drei' : '') + '" role="list">' + items.map(function (x, i) {
-        var note = String(x.hinweis || '').trim(), d = String(x.datum || '').trim(), dm = datumMaschine(d), k = kleinFassung(x);
-        var img = '<img src="' + esc(x.bild) + '"' + (k ? ' srcset="' + esc(k) + ' 600w, ' + esc(x.bild) + ' 1200w" sizes="(max-width: 699px) 80vw, (max-width: 1099px) 31vw, ' + (drei ? '400px' : '300px') + '"' : '') +
+      '<ol class="bauschritte__liste' + (drei ? ' bauschritte__liste--drei' : '') + (rhythmus ? ' bauschritte__liste--rhythmus' : '') + '" role="list">' + items.map(function (x, i) {
+        var note = String(x.hinweis || '').trim(), d = String(x.datum || '').trim(), dm = datumMaschine(d), k = kleinFassung(x), gr = gross(i);
+        var sz = rhythmus ? (gr ? '(max-width: 699px) 88vw, (max-width: 1279px) 50vw, 620px' : '(max-width: 699px) 88vw, (max-width: 1279px) 25vw, 300px')
+          : '(max-width: 699px) 80vw, (max-width: 1099px) 31vw, ' + (drei ? '400px' : '300px');
+        var img = '<img src="' + esc(x.bild) + '"' + (k ? ' srcset="' + esc(k) + ' 600w, ' + esc(x.bild) + ' 1200w" sizes="' + sz + '"' : '') +
           ' alt="' + esc(x.alt || '') + '" loading="lazy" decoding="async">';
         /* Reihenfolge für Screenreader: Titel, Datum, Text, Foto. Zu sehen ist das Foto oben (site.css). */
-        return '<li class="bauschritt"><span class="bauschritt__nr" aria-hidden="true">' + pad(i + 1) + '</span>' +
+        return '<li class="bauschritt' + (gr ? ' bauschritt--gross' : '') + '"><span class="bauschritt__nr" aria-hidden="true">' + pad(i + 1) + '</span>' +
           '<h3 class="bauschritt__titel"><span class="sr">Schritt ' + (i + 1) + ': </span>' + esc(x.titel) + '</h3>' +
           (d ? (dm ? '<time class="bauschritt__datum" datetime="' + dm + '">' + esc(d) + '</time>' : '<span class="bauschritt__datum">' + esc(d) + '</span>') : '') +
           (x.text ? '<p class="bauschritt__text">' + esc(x.text) + '</p>' : '') +
@@ -6979,7 +7034,7 @@
     /* Tastatur in der klebenden Galerie: Der Browser würde die Bühne zur Seite schieben (Titel weg, Fotos halb).
        Stattdessen die Seite so weit scrollen, dass das Foto mit dem Fokus in der Mitte steht. */
     on(row, 'focusin', function (e) {
-      var item = e.target.closest && e.target.closest('.hs__item');
+      var item = e.target.closest && e.target.closest('.hs__projekt, .hs__item');
       if (!item || !sec.classList.contains('is-pinned')) return;
       sticky.scrollLeft = 0;
       var x = item.getBoundingClientRect().left - row.getBoundingClientRect().left + item.offsetWidth / 2 - W.innerWidth / 2;
@@ -8200,6 +8255,7 @@
     var sichtbar = function (x) { var r = x && x.getBoundingClientRect(); return r && r.width > 0 && r.bottom > 0 && r.top < W.innerHeight ? x : null; };
     if (i && i.classList.contains('leist__item')) el = sichtbar(i.querySelector('.leist__bild-m img')) || sichtbar(D.querySelector('.leist__bild[data-i="' + i.getAttribute('data-i') + '"] img'));
     else if (a.closest('.card')) el = sichtbar(a.closest('.card').querySelector('.card__bild img'));
+    else if (kap && kap.parentNode.classList.contains('hs__projekt')) el = sichtbar(kap.parentNode.querySelector('.hs__item img'));
     else if (kap && kap.nextElementSibling) el = sichtbar(kap.nextElementSibling.querySelector('img'));
     if (!el) return;
     el.style.viewTransitionName = 'us-bild';

@@ -397,19 +397,19 @@
 .zl__ring::before, .zl__ring::after { content: ""; position: absolute; }
 .zl__ring::before { left: 50%; top: -11px; bottom: -11px; width: 2px; margin-left: -1px; background: linear-gradient(#fff 0 11px, transparent 11px calc(100% - 11px), #fff calc(100% - 11px)); }
 .zl__ring::after { top: 50%; left: -11px; right: -11px; height: 2px; margin-top: -1px; background: linear-gradient(90deg, #fff 0 11px, transparent 11px calc(100% - 11px), #fff calc(100% - 11px)); }
-.zl__marke, .zl__jetzt { padding: 6px 10px; border-radius: 999px; white-space: nowrap; background: rgba(255, 255, 255, .94); font: 500 11px/1 var(--mono); letter-spacing: .08em; text-transform: uppercase; color: var(--ink); }
+.zl__marke, .zl__jetzt { padding: 6px 11px; border-radius: 999px; white-space: nowrap; background: rgba(255, 255, 255, .94); font: 500 13px/1 var(--font); letter-spacing: 0; color: var(--ink); font-variant-numeric: tabular-nums; }
 .zl__marke { position: absolute; left: 50%; top: 100%; transform: translate(-50%, 14px); }
 .zl__jetzt { position: absolute; left: 14px; top: 14px; z-index: 1; }
 .zl__rahmen.is-offen { cursor: default; }
-.zl__bild figcaption { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 6px 18px; margin-top: 12px; font: 500 12px/1.45 var(--mono); letter-spacing: .03em; color: var(--muted); }
+.zl__bild figcaption { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 6px 18px; margin-top: 12px; font: 400 14px/1.45 var(--font); letter-spacing: 0; color: var(--muted); }
 /* Zeitleiste wie eine Masslinie: ein Strich pro Monat, rechts «heute» */
 .zl__zeit { margin-top: clamp(22px, 3vw, 36px); }
 .zl__leiste { position: relative; display: grid; grid-template-columns: repeat(var(--n), minmax(0, 1fr)); touch-action: pan-y; }
 .zl__linie { position: absolute; top: 9px; height: 2px; left: calc(50% / var(--n)); right: calc(50% / var(--n)); background: var(--line-2); pointer-events: none; }
 .zl__fuell { position: absolute; inset: 0; background: var(--brand); transform-origin: 100% 50%; transition: transform .45s cubic-bezier(.2, .7, .2, 1); }
 .zl__m { position: relative; display: flex; flex-direction: column; align-items: center; gap: 2px; min-width: 0; padding: 28px 0 6px; border: 0; background: none;
-  font: 500 12.5px/1.2 var(--mono); letter-spacing: .04em; color: var(--muted); cursor: pointer; -webkit-tap-highlight-color: transparent; }
-.zl__m small { font: inherit; font-size: 11px; color: var(--line-3, #9aa3a8); }
+  font: 500 14px/1.2 var(--font); letter-spacing: 0; font-variant-numeric: tabular-nums; color: var(--muted); cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.zl__m small { font: inherit; font-size: 12.5px; color: var(--line-3, #9aa3a8); }
 .zl__m::before { content: ""; position: absolute; top: 4px; left: 50%; width: 2px; height: 12px; margin-left: -1px; background: var(--line-2); transition: all .25s ease; }
 button.zl__m:hover { color: var(--ink); }
 button.zl__m:focus-visible { outline: 2px solid var(--brand); outline-offset: 2px; border-radius: 6px; }
@@ -425,8 +425,8 @@ button.zl__m:focus-visible { outline: 2px solid var(--brand); outline-offset: 2p
   .zl__kopf { grid-template-columns: minmax(0, 1fr); }
   .zl__rahmen { aspect-ratio: 1 / 1; }
   .zl__basis, .zl__frueher { object-position: 34% 58%; }
-  .zl__m { font-size: 11.5px; }
-  .zl__m small { font-size: 10px; }
+  .zl__m { font-size: 13px; }
+  .zl__m small { font-size: 11.5px; }
 }
 
 /* Bauablauf mit 6 oder 9 Schritten: am PC 3 pro Reihe */
