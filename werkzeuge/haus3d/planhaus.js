@@ -12,16 +12,23 @@
    Umgebung sind ein Beispiel. Texte, Knöpfe und das Foto macht site.js, hier
    entsteht nur das Bild mit den Beschriftungen im Plan.
 
+   Licht und Stoffe: bis zum Rohbau bleibt es ein Plan und ein weisses Modell. Ab
+   Schritt 5 wird daraus ein Bild wie ein Architektur-Rendering (echt.js): Himmel als
+   Umgebung für Spiegelungen und weiches Licht, Sonne am späten Nachmittag mit weichem
+   Schatten, ACES, Putz mit feinem Korn, Glas mit Himmel, Rasen, Belag, Kies, Asphalt,
+   Ambient Occlusion (nur Stufe hoch). Bäume sind flache Silhouetten, im Modell weiss,
+   am Schluss grün. Die Nachbarhäuser bleiben weisse Volumen wie im Modellbau.
+
    Koordinaten in Metern: x nach Osten, y nach oben, z nach Süden (Norden = -z). */
 
 import {
   WebGLRenderer, Scene, PerspectiveCamera, Color, HemisphereLight, DirectionalLight, Group, Mesh,
-  BoxGeometry, PlaneGeometry, CylinderGeometry, IcosahedronGeometry, MeshStandardMaterial,
-  ShadowMaterial, Vector3, Vector2, PCFShadowMap, NeutralToneMapping, SRGBColorSpace, NoColorSpace,
-  PMREMGenerator, CanvasTexture, LinearFilter, ExtrudeGeometry, Shape, Path, BufferGeometry,
+  BoxGeometry, PlaneGeometry, MeshStandardMaterial,
+  ShadowMaterial, Vector3, Vector2, PCFShadowMap, ACESFilmicToneMapping, SRGBColorSpace, NoColorSpace,
+  CanvasTexture, LinearFilter, ExtrudeGeometry, Shape, Path, BufferGeometry,
   Float32BufferAttribute, Matrix4, InstancedBufferAttribute
 } from 'three';
-import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+import { qualitaet, rauschTextur, putzTextur, himmel as himmelUmgebung, silhouetten, himmelSpiegel, Nachbild, GLSL_PUTZ } from './echt.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { LineSegments2 } from 'three/addons/lines/LineSegments2.js';
 import { LineSegmentsGeometry } from 'three/addons/lines/LineSegmentsGeometry.js';
@@ -52,15 +59,14 @@ const F = {
   schatten: '#cdc8c0',
   rohbau: '#dddbd6',
   rohbauUg: '#d1cec8',
-  fertig: '#faf9f6',
+  fertig: '#e3e1db',            // Verputz, weiss gestrichen (im Licht des fertigen Hauses)
   turmRoh: '#d6d3ce',
-  turm: '#c9c7c2',
+  turm: '#727678',              // Treppenhaus grau verputzt, wie am Haus in Würenlingen
   umgebung: '#f3f2ef',
-  krone: '#ebede6',
-  stamm: '#c4beb4',
   grube: '#e8e2d8',
-  glas: '#56646c',
-  rahmen: '#393a38'
+  glas: '#2a333a',              // Fensterglas, spiegelt den Himmel
+  glasTurm: '#26303a',
+  rahmen: '#393a38'             // Fensterrahmen anthrazit
 };
 
 /* ---------- Das Beispiel ---------- */
@@ -97,6 +103,7 @@ function linienStoff(gem, o) {
     color: 0xffffff, linewidth: o.breite || 1, vertexColors: true, transparent: true, depthWrite: false,
     opacity: o.deckkraft == null ? 1 : o.deckkraft, dashed: !!o.strich, worldUnits: false
   });
+  m.toneMapped = false;   // Planfarben genau wie auf der Seite
   if (o.strich) { m.dashSize = o.strich[0]; m.gapSize = o.strich[1]; m.dashScale = 1; }
   m.onBeforeCompile = (sh) => {
     sh.uniforms.uZeit = gem.uZeit;
@@ -437,6 +444,7 @@ const FOTO = { pos: [-17.26, 1.5, 20.94], ziel: [-8.71, 6.29, 10.5], fov: 44.5, 
 /* ---------- Start ---------- */
 function start(box, opt = {}) {
   const klein = !!opt.klein;
+  const Q = qualitaet();
   let renderer;
   try {
     renderer = new WebGLRenderer({ antialias: true, alpha: false, powerPreference: 'high-performance', preserveDrawingBuffer: !!opt.aufnahme });
@@ -448,7 +456,7 @@ function start(box, opt = {}) {
   const dpr = Math.min(window.devicePixelRatio || 1, opt.dpr || (klein ? 1.5 : 2));
   renderer.setPixelRatio(dpr);
   renderer.outputColorSpace = SRGBColorSpace;
-  renderer.toneMapping = NeutralToneMapping;
+  renderer.toneMapping = ACESFilmicToneMapping;
   renderer.toneMappingExposure = 1.0;
   renderer.shadowMap.enabled = true;
   renderer.shadowMap.type = PCFShadowMap;
@@ -463,19 +471,21 @@ function start(box, opt = {}) {
   scene.background = new Color(F.rand);
   const cam = new PerspectiveCamera(26, 1, 0.8, 900);
 
-  /* Spiegelungen nur fürs Glas */
-  const pmrem = new PMREMGenerator(renderer);
-  const raum = new RoomEnvironment();
-  const env = pmrem.fromScene(raum, 0.04);
-  pmrem.dispose();
-  raum.traverse((o) => { if (o.geometry) o.geometry.dispose(); if (o.material) o.material.dispose(); });
+  /* Himmel mit Wolken als Umgebung: Spiegelungen im Glas, ab Schritt 5 auch das weiche Licht.
+     Die Sonne steht darin dort, wo sie am Schluss steht (später Nachmittag, Westsüdwest). */
+  const sonneEnde = V(Math.sin(248 * GRAD) * Math.cos(23 * GRAD), Math.sin(23 * GRAD), -Math.cos(248 * GRAD) * Math.cos(23 * GRAD));
+  const env = himmelUmgebung(renderer, { sonne: sonneEnde, groesse: klein ? 128 : 256 });
+  scene.environment = env.texture;
+  scene.environmentIntensity = 0;
+  const rausch = rauschTextur(), putz = putzTextur();
+  const echtU = { value: 0 };   // 0 Plan und Modell, 1 fertiges Haus wie ein Rendering
 
   /* Licht */
   const himmel = new HemisphereLight('#ffffff', '#e2ded7', 2.2);
   scene.add(himmel);
   const sonne = new DirectionalLight('#fffaf3', 2.4);
   sonne.castShadow = true;
-  const sm = klein ? 1024 : 2048;
+  const sm = klein || Q.mobil ? 1024 : 2048;
   sonne.shadow.mapSize.set(sm, sm);
   Object.assign(sonne.shadow.camera, { left: -38, right: 38, top: 38, bottom: -38, near: 1, far: 200 });
   sonne.shadow.bias = -0.0004;
@@ -497,16 +507,34 @@ function start(box, opt = {}) {
   /* Umgebung verblasst nach aussen ins Weiss der Seite */
   const fern = { uFernA: { value: 17 }, uFernB: { value: 50 }, uFernMax: { value: 0.8 } };
   function verblassen(m) {
-    m.onBeforeCompile = (sh) => {
+    const vor = Object.prototype.hasOwnProperty.call(m, 'onBeforeCompile') ? m.onBeforeCompile : null;
+    const schluessel = Object.prototype.hasOwnProperty.call(m, 'customProgramCacheKey') ? m.customProgramCacheKey() : '';
+    m.onBeforeCompile = (sh, r) => {
+      if (vor) vor.call(m, sh, r);
       Object.assign(sh.uniforms, fern);
       sh.vertexShader = sh.vertexShader
         .replace('#include <common>', '#include <common>\nvarying vec2 vFern;')
         .replace('#include <project_vertex>', '#include <project_vertex>\nvFern = ( modelMatrix * vec4( transformed, 1.0 ) ).xz;');
       sh.fragmentShader = sh.fragmentShader
         .replace('#include <common>', '#include <common>\nvarying vec2 vFern;\nuniform float uFernA; uniform float uFernB; uniform float uFernMax;')
-        .replace('#include <colorspace_fragment>', '#include <colorspace_fragment>\ngl_FragColor.rgb = mix( gl_FragColor.rgb, vec3( 1.0 ), uFernMax * smoothstep( uFernA, uFernB, length( vFern ) ) );');
+        .replace('#include <colorspace_fragment>', '#include <colorspace_fragment>\nfloat fernK = uFernMax * smoothstep( uFernA, uFernB, length( vFern ) );\n#ifdef TONE_MAPPING\ngl_FragColor.rgb = mix( gl_FragColor.rgb, vec3( 1.0 ), fernK );\n#else\ngl_FragColor.a *= 1.0 - fernK;\n#endif');
     };
-    m.customProgramCacheKey = () => 'ph-fern';
+    m.customProgramCacheKey = () => 'ph-fern' + schluessel;
+    return m;
+  }
+  /* Putz und Beton mit feinem Korn (Relief aus der Rauschtextur, ohne fremde Dateien) */
+  function korn(m, skala, staerke) {
+    m.onBeforeCompile = (sh) => {
+      sh.uniforms.uPutz = { value: putz };
+      sh.uniforms.uKorn = echtU;
+      sh.vertexShader = sh.vertexShader
+        .replace('#include <common>', '#include <common>\nvarying vec3 vKP;\nvarying vec3 vKN;')
+        .replace('#include <project_vertex>', '#include <project_vertex>\nvKP = ( modelMatrix * vec4( transformed, 1.0 ) ).xyz;\nvKN = normalize( mat3( modelMatrix ) * objectNormal );');
+      sh.fragmentShader = sh.fragmentShader
+        .replace('#include <common>', '#include <common>\nvarying vec3 vKP;\nvarying vec3 vKN;\nuniform sampler2D uPutz;\nuniform float uKorn;\n' + GLSL_PUTZ)
+        .replace('#include <normal_fragment_begin>', '#include <normal_fragment_begin>\nnormal = normalize( mat3( viewMatrix ) * putzNormale( normalize( vKN ), vKP, uPutz, ' + skala.toFixed(2) + ', ' + staerke.toFixed(2) + ' * ( 0.45 + 0.55 * uKorn ) ) );');
+    };
+    m.customProgramCacheKey = () => 'ph-korn-' + skala + '-' + staerke;
     return m;
   }
   const stoff = (farbe, o = {}) => {
@@ -536,8 +564,20 @@ function start(box, opt = {}) {
     uBaufeld: { value: 0 }, uBaufeldFarbe: { value: new Color(F.baufeld) }, uLoch: { value: 0 },
     uGrube: { value: new Vector3() }, uGrube2: { value: new Vector2() }, uAO: { value: 0 },
     uSchatten: { value: 0.5 }, uSchattenFarbe: { value: new Color(F.schatten) },
-    uRadA: gem.uRadA, uRadB: gem.uRadB
+    uRadA: gem.uRadA, uRadB: gem.uRadB,
+    uEcht: echtU, uRausch: { value: rausch }, uHimmelB: { value: 0 }, uSonneB: { value: 0 }, uSonneFarbe: { value: new Color(1, 1, 1) }
   };
+  /* Grundstück als Feld (für den Belag): Abstand zu den Kanten, innen positiv */
+  const feldGlsl = (() => {
+    const c = PARZELLE.reduce((a, q) => [a[0] + q[0] / 4, a[1] + q[1] / 4], [0, 0]);
+    const d = PARZELLE.map((a, i) => {
+      const b = PARZELLE[(i + 1) % 4], l = Math.hypot(b[0] - a[0], b[1] - a[1]);
+      let nx = -(b[1] - a[1]) / l, nz = (b[0] - a[0]) / l;
+      if (nx * (c[0] - a[0]) + nz * (c[1] - a[1]) < 0) { nx = -nx; nz = -nz; }
+      return 'dot( vec2( ' + nx.toFixed(5) + ', ' + nz.toFixed(5) + ' ), p - vec2( ' + a[0].toFixed(2) + ', ' + a[1].toFixed(2) + ' ) )';
+    });
+    return 'float imFeld( vec2 p ) { return smoothstep( 0.35, 0.6, min( min( ' + d[0] + ', ' + d[1] + ' ), min( ' + d[2] + ', ' + d[3] + ' ) ) ); }';
+  })();
   const ao = (r) => 'kastenAbstand( w, vec4( ' + [r[0], r[1], r[2], r[3]].map((v) => v.toFixed(2)).join(', ') + ' ) )';
   const bodenStoff = new ShadowMaterial();
   bodenStoff.transparent = false;
@@ -558,7 +598,10 @@ function start(box, opt = {}) {
         'uniform float uStrasse; uniform vec3 uStrassenFarbe; uniform float uRasen; uniform vec3 uRasenFarbe;',
         'uniform float uBaufeld; uniform vec3 uBaufeldFarbe; uniform float uLoch; uniform vec3 uGrube; uniform vec2 uGrube2;',
         'uniform float uAO; uniform float uSchatten; uniform vec3 uSchattenFarbe; uniform float uRadA; uniform float uRadB;',
-        'float kastenAbstand( vec2 p, vec4 r ) { vec2 d = max( max( r.xy - p, p - r.zw ), 0.0 ); return length( d ); }'
+        'float kastenAbstand( vec2 p, vec4 r ) { vec2 d = max( max( r.xy - p, p - r.zw ), 0.0 ); return length( d ); }',
+        'uniform float uEcht; uniform sampler2D uRausch; uniform float uHimmelB; uniform float uSonneB; uniform vec3 uSonneFarbe;',
+        'float fugeL( float v ) { float d = abs( fract( v - 0.5 ) - 0.5 ) / max( fwidth( v ), 1e-4 ); return 1.0 - smoothstep( 0.3, 1.3, d ); }',
+        feldGlsl
       ].join('\n'))
       .replace('gl_FragColor = vec4( color, opacity * ( 1.0 - getShadowMask() ) );', [
         'vec2 w = vWelt;',
@@ -578,8 +621,37 @@ function start(box, opt = {}) {
         'c *= 1.0 - uAO * 0.16 * exp( -ab * 1.5 );',
         'float sh = 1.0 - getShadowMask();',
         'c = mix( c, c * uSchattenFarbe, sh * uSchatten );',
+        /* fertiges Haus: Rasen, Belag und Kies auf dem Grundstück, Trottoir und Asphalt, Licht von Sonne und Himmel */
+        'if ( uEcht > 0.001 ) {',
+        '  vec4 n1 = texture2D( uRausch, w * 0.045 );',
+        '  vec4 n2 = texture2D( uRausch, w * 0.21 + 0.37 );',
+        '  vec4 n3 = texture2D( uRausch, w * 1.3 + 0.11 );',
+        '  vec3 e = mix( vec3( 0.08, 0.115, 0.045 ), vec3( 0.15, 0.2, 0.085 ), clamp( n1.r * 0.7 + n2.g * 0.45 - 0.1, 0.0, 1.0 ) );',
+        '  e = mix( e, vec3( 0.2, 0.22, 0.09 ), smoothstep( 0.6, 0.9, n1.a ) * 0.35 );',
+        '  e *= 0.9 + 0.2 * n3.b;',
+        '  float inP = imFeld( w );',
+        '  float fu = max( fugeL( w.x / 0.5 ), fugeL( w.y / 0.5 ) );',
+        '  vec3 belag = vec3( 0.36, 0.35, 0.33 ) * ( 0.9 + 0.16 * n2.r ) * ( 1.0 - 0.3 * fu );',
+        '  vec3 kies = vec3( 0.3, 0.29, 0.27 ) * ( 0.72 + 0.5 * n3.b );',
+        '  belag = mix( kies, belag, smoothstep( 0.85, 1.05, ab ) );',
+        '  e = mix( e, belag, inP * ( 1.0 - m.g ) );',
+        '  float str = smoothstep( 0.72, 0.9, m.r ), tro = smoothstep( 0.25, 0.4, m.r ) * ( 1.0 - str );',
+        '  vec3 asph = vec3( 0.07, 0.072, 0.075 ) * ( 0.84 + 0.26 * n3.b + 0.2 * ( n1.r - 0.5 ) );',
+        '  e = mix( e, vec3( 0.25, 0.245, 0.235 ) * ( 0.9 + 0.15 * n2.r ), tro );',
+        '  e = mix( e, asph, str );',
+        '  vec3 L = vec3( 0.9, 0.95, 1.08 ) * uHimmelB + uSonneFarbe * uSonneB * ( 1.0 - sh * 0.94 );',
+        '  vec3 eL = e * L * ( 1.0 - uAO * 0.42 * exp( -ab * 1.25 ) );',
+        '  #ifdef TONE_MAPPING',
+        '  eL = toneMapping( eL );',
+        '  #endif',
+        '  c = mix( c, eL, uEcht );',
+        '}',
+        '#ifdef TONE_MAPPING',
         'c = mix( uRand, c, fade );',
-        'gl_FragColor = vec4( c, 1.0 );'
+        'gl_FragColor = vec4( c, 1.0 );',
+        '#else',
+        'gl_FragColor = vec4( c, fade );',
+        '#endif'
       ].join('\n'))
       .replace('#include <tonemapping_fragment>', '');
   };
@@ -659,16 +731,16 @@ function start(box, opt = {}) {
   const lPlan = satz(plan, { breite: klein ? 1.5 : 1.7 });
   const lPunkte = satz(punkte, { breite: 1.2 });
   const lMass = satz(mass, { breite: 1 });
-  satz(strasse, { breite: 1, deckkraft: 0.75 });
-  satz(mitte, { breite: 1, deckkraft: 0.6, strich: [2.0, 1.6] });
-  satz(nach, { breite: 1, deckkraft: 0.7 });
+  const lStrasse = satz(strasse, { breite: 1, deckkraft: 0.75 });
+  const lMitte = satz(mitte, { breite: 1, deckkraft: 0.6, strich: [2.0, 1.6] });
+  const lNach = satz(nach, { breite: 1, deckkraft: 0.7 });
   const lHausPlan = satz(hausPlan, { breite: 1, deckkraft: 0.75 });
   const lGrenz = satz(grenz, { breite: klein ? 1.3 : 1.5, strich: [0.9, 0.6] });
   const lFuss = satz(fuss, { breite: klein ? 2.2 : 2.6 });
 
   /* ---------- Umgebung als Volumen ---------- */
   const umgStoff = verblassen(stoff(F.umgebung, { roughness: 1 }));
-  const umgebung = [];
+  const umgebung = [], umgKanten = [], hausKanten = [];
   NACHBARN.forEach((n, i) => {
     const g = new Group();
     g.position.set(n.x, 0, n.z);
@@ -691,36 +763,28 @@ function start(box, opt = {}) {
       k.zug(e.map((p) => [p[0], h, p[1]]), -9, -9, true);
     }
     g.add(netz(geos, umgStoff));
-    satz(k, { breite: 1, deckkraft: 0.24 }, g);
+    umgKanten.push(satz(k, { breite: 1, deckkraft: 0.24 }, g));
     g.userData.t0 = T.umgebung[0] + i * 0.05;
     scene.add(g);
     umgebung.push(g);
   });
 
-  /* Bäume: Kugeln auf Stäben wie im Modellbau */
-  const kroneStoff = verblassen(stoff(F.krone, { roughness: 0.92 }));
-  const stammStoff = verblassen(stoff(F.stamm, { roughness: 1 }));
-  const kugel = new IcosahedronGeometry(1, 4);
-  const stammGeo = new CylinderGeometry(0.09, 0.12, 1, 6).translate(0, 0.5, 0);
-  weg.geo.push(kugel, stammGeo);
-  function baum(x, z, r) {
-    const g = new Group();
-    g.position.set(x, 0, z);
-    const s = new Mesh(stammGeo, stammStoff);
-    s.scale.set(1, r * 1.05, 1);
-    s.castShadow = true;
-    const k = new Mesh(kugel, kroneStoff);
-    k.scale.set(r, r * 1.08, r);
-    k.position.y = r * 1.05 + r * 0.82;
-    k.rotation.set(r * 3, r * 7, 0);
-    k.castShadow = true;
-    k.receiveShadow = true;
-    g.add(s, k);
-    scene.add(g);
-    return g;
-  }
-  const baeumeAlt = BAEUME_ALT.map((b) => baum(b[0], b[1], b[2] * 0.82));
-  const baeumeNeu = BAEUME_NEU.map((b) => baum(b[0], b[1], b[2]));
+  /* Bäume als flache Silhouetten: im Modell weiss, am fertigen Haus grün; sie wachsen über t */
+  const baumListe = BAEUME_ALT.map((b, i) => {
+    const r = b[2] * 0.82, t0 = T.umgebung[0] + 0.1 + i * 0.04;
+    return { x: b[0], z: b[1], hoehe: r * 3.0, breite: r * 2.3, samen: 5 + i * 7, form: i % 3 === 1 ? 'schlank' : 'rund', t0, t1: t0 + 0.3 };
+  }).concat(BAEUME_NEU.map((b, i) => {
+    const t0 = T.neueBaeume[0] + i * 0.04;
+    return { x: b[0], z: b[1], hoehe: b[2] * 3.0, breite: b[2] * 2.3, samen: 61 + i * 5, form: i % 2 ? 'schlank' : 'rund', t0, t1: t0 + 0.14 };
+  }));
+  const baeume = silhouetten(baumListe, rausch, {
+    zeit: gem.uZeit, echt: echtU, modell: new Color(1.3, 1.33, 1.27),
+    dunkel: new Color(0.07, 0.1, 0.05), hell: new Color(0.2, 0.26, 0.12), stamm: new Color(0.08, 0.07, 0.06)
+  });
+  baeume.u.uFern.value.set(gem.uRadA.value - 4, gem.uRadB.value, 1);
+  weg.geo.push(baeume.geo);
+  weg.stoff.push(baeume.stoff, baeume.tiefe);
+  scene.add(baeume.mesh);
 
   /* ---------- Baugespann ---------- */
   const gespann = new Striche(F.marke);
@@ -776,11 +840,16 @@ function start(box, opt = {}) {
   grubeGruppe.visible = false;
 
   /* ---------- Das Haus ---------- */
-  const wandStoff = stoff(F.rohbau);
-  const ugStoff = stoff(F.rohbauUg);
-  const turmStoff = stoff(F.turmRoh);
-  const glasStoff = stoff(F.glas, { roughness: 0.08, metalness: 0.1, envMap: env.texture, envMapIntensity: 0.9, transparent: true, opacity: 0, polygonOffset: false, depthWrite: true });
-  const glowStoff = stoff('#5b625f', { roughness: 0.12, metalness: 0.08, envMap: env.texture, envMapIntensity: 0.7, transparent: true, opacity: 0, polygonOffset: false, emissive: new Color('#ffd49e'), emissiveIntensity: 0 });
+  const wandStoff = korn(stoff(F.rohbau), 2.1, 0.42);
+  const ugStoff = korn(stoff(F.rohbauUg), 3.0, 0.3);
+  const turmStoff = korn(stoff(F.turmRoh), 2.1, 0.42);
+  const glasStoff = stoff(F.glas, { roughness: 0.05, metalness: 0.1, envMapIntensity: 0.75, transparent: true, opacity: 0, polygonOffset: false, depthWrite: true });
+  const glowStoff = stoff('#3a3f3e', { roughness: 0.08, metalness: 0.08, envMapIntensity: 0.7, transparent: true, opacity: 0, polygonOffset: false, emissive: new Color('#ffd49e'), emissiveIntensity: 0 });
+  const glasTurmStoff = stoff(F.glasTurm, { roughness: 0.03, metalness: 0.15, envMapIntensity: 1.5, transparent: true, opacity: 0, polygonOffset: false, depthWrite: true });
+  [glasStoff, glowStoff, glasTurmStoff].forEach((m, i) => {
+    m.onBeforeCompile = (sh) => { sh.fragmentShader = himmelSpiegel(sh.fragmentShader); };
+    m.customProgramCacheKey = () => 'ph-glas-' + i;
+  });
 
   let zaehler = 0;
   const lz = () => ((zaehler++ * 7919) % 13) < 4;   // gut jedes vierte Fenster leuchtet am Schluss leicht
@@ -818,7 +887,7 @@ function start(box, opt = {}) {
     if (z.turm.length) g.add(netz(z.turm, turmStoff));
     if (z.glas.length) { const m = netz(z.glas, glasStoff, false); m.receiveShadow = false; g.add(m); }
     if (z.glow.length) { const m = netz(z.glow, glowStoff, false); m.receiveShadow = false; g.add(m); }
-    satz(z.kanten, { breite: 1, deckkraft: 0.42 }, g);
+    hausKanten.push(satz(z.kanten, { breite: 1, deckkraft: 0.42 }, g));
     const f = satz(z.fugen, { breite: 1, deckkraft: 0.3 }, g);
     if (f) f.userData.fuge = true;
     satz(z.rahmen, { breite: klein ? 0.9 : 1.1, deckkraft: 0.85 }, g);
@@ -880,7 +949,7 @@ function start(box, opt = {}) {
     const y0 = 0.25, y1 = TURM.gh, x0 = TURM.g0, x1 = TURM.g1, zg = TURM.z1 - TURM.tief + 0.06;
     const pg = new PlaneGeometry(x1 - x0, y1 - y0).translate((x0 + x1) / 2, (y0 + y1) / 2, zg);
     weg.geo.push(pg);
-    glasTurm.add(new Mesh(pg, glasStoff));
+    glasTurm.add(new Mesh(pg, glasTurmStoff));
     const r = new Striche(F.rahmen);
     const tr = T.rahmen;
     for (let i = 0; i <= 4; i++) { const x = lerp(x0 + 0.05, x1 - 0.05, i / 4); r.seg([x, y0, zg + 0.01], [x, y1, zg + 0.01], tr[0], tr[1]); }
@@ -905,7 +974,7 @@ function start(box, opt = {}) {
       k.zug([[0, 0, z0], [tx, 0, z0], [tx, 0, z1], [0, 0, z1]], -9, -9, false);
       k.zug([[0, -0.22, z0], [tx, -0.22, z0], [tx, -0.22, z1], [0, -0.22, z1]], -9, -9, false);
       [[tx, z0], [tx, z1]].forEach((p) => k.seg([p[0], -0.22, p[1]], [p[0], 0, p[1]]));
-      satz(k, { breite: 1, deckkraft: 0.42 }, g);
+      hausKanten.push(satz(k, { breite: 1, deckkraft: 0.42 }, g));
       const gel = new Striche(F.rahmen);
       const t0 = T.gelaender[0] + (i * 2 + j) * 0.02, t1 = T.gelaender[1];
       const hg = 1.0;
@@ -1124,17 +1193,26 @@ function start(box, opt = {}) {
 
   /* ---------- Zustand aus t ---------- */
   const cRoh = new Color(F.rohbau), cFertig = new Color(F.fertig), cTurmRoh = new Color(F.turmRoh), cTurm = new Color(F.turm);
+  /* Licht: Plan und Modell (P), fertiges Haus wie ein Rendering (E) */
+  const P_SONNE = [3.1, 3.4], P_HIMMEL = [2.05, 1.85], E_SONNE = 5.2, E_HIMMEL = 0.2, E_UMGEBUNG = 0.55;
   const sonneHell = new Color('#fffaf3'), sonneWarm = new Color('#fff4e8');
   const himmelHell = new Color('#ffffff'), himmelWarm = new Color('#fffaf6');
   const deck = (l, a) => { if (l) { l.material.opacity = a; l.visible = a > 0.003; } };
   const voll0 = [GRUND[7][0] + 0.06, GRUND[1][0] - 0.06, GRUND[0][1] + 0.06, GRUND[7][1] - 0.06];
   function stellen(t) {
     gem.uZeit.value = t;
+    const echt = glatt(zw(t, 4.0, 4.5));
+    echtU.value = echt;
     /* Plan */
     deck(lMass, (1 - 0.55 * zw(t, 1.0, 1.4)) * (1 - zw(t, 2.7, 3.0)));
-    deck(lPunkte, 1 - 0.5 * zw(t, 1.0, 1.4));
-    deck(lPlan, 1 - 0.35 * zw(t, 3.0, 3.3));
-    deck(lHausPlan, 0.75);
+    deck(lPunkte, (1 - 0.5 * zw(t, 1.0, 1.4)) * (1 - echt));
+    deck(lPlan, (1 - 0.35 * zw(t, 3.0, 3.3)) * (1 - echt));
+    deck(lHausPlan, 0.75 * (1 - echt));
+    deck(lStrasse, 0.75 * (1 - echt));
+    deck(lMitte, 0.6 * (1 - echt));
+    deck(lNach, 0.7 * (1 - echt));
+    umgKanten.forEach((l) => deck(l, 0.24 * (1 - 0.45 * echt)));
+    hausKanten.forEach((l) => deck(l, 0.42 * (1 - 0.8 * echt)));
     deck(lGrenz, 0.95 * (1 - zw(t, 3.0, 3.15)));
     deck(lFuss, 1 - zw(t, 3.05, 3.2));
     bu.uRaster.value = 0.55 * zw(t, 0, 0.3) * (1 - 0.6 * zw(t, 4.0, 4.5));
@@ -1143,8 +1221,7 @@ function start(box, opt = {}) {
     bu.uRasen.value = zw(t, T.rasen[0], T.rasen[1]);
     /* Umgebung und Bäume */
     umgebung.forEach((g) => { const k = raus(zw(t, g.userData.t0, g.userData.t0 + 0.3)); g.scale.y = Math.max(0.001, k); g.visible = k > 0.002; });
-    baeumeAlt.forEach((g, i) => { const k = raus(zw(t, T.umgebung[0] + 0.1 + i * 0.04, T.umgebung[0] + 0.4 + i * 0.04)); g.scale.setScalar(Math.max(0.001, k)); g.visible = k > 0.002; });
-    baeumeNeu.forEach((g, i) => { const a = T.neueBaeume[0] + i * 0.04; const k = raus(zw(t, a, a + 0.14)); g.scale.setScalar(Math.max(0.001, k)); g.visible = k > 0.002; });
+    baeume.mesh.visible = t > T.umgebung[0] + 0.1;
     /* Baugespann */
     deck(lGespann, 1 - zw(t, T.gespannWeg[0], T.gespannWeg[1]));
     /* Baugrube */
@@ -1166,14 +1243,15 @@ function start(box, opt = {}) {
     /* Glas und Rahmen */
     const glas = zw(t, T.glas[0], T.glas[1]);
     glasStoff.opacity = glas * 0.94;
+    glasTurmStoff.opacity = glas * 0.96;
     glowStoff.opacity = glas * 0.94;
     glasTurm.visible = t > T.rahmen[0] || glas > 0;
-    glowStoff.emissiveIntensity = 0.24 * zw(t, T.leuchten[0], T.leuchten[1]);
+    glowStoff.emissiveIntensity = 0.2 * zw(t, T.leuchten[0], T.leuchten[1]) * (1 - echt);
     /* Farben: Rohbau, dann Verputz */
     const fk = glatt(zw(t, T.farbe[0], T.farbe[1]));
     wandStoff.color.copy(cRoh).lerp(cFertig, fk);
     turmStoff.color.copy(cTurmRoh).lerp(cTurm, fk);
-    linien.forEach((l) => { if (l.userData.fuge) deck(l, 0.3 * (1 - 0.7 * fk)); });
+    linien.forEach((l) => { if (l.userData.fuge) deck(l, 0.3 * (1 - fk)); });
     /* Balkone */
     balkone.forEach((g) => { const k = raus(zw(t, g.userData.t0, g.userData.t0 + 0.12)); g.scale.x = Math.max(0.001, k); g.visible = k > 0.002; });
     deck(lTerrasse, t > T.gelaender[0] ? 0.5 : 0);
@@ -1190,9 +1268,13 @@ function start(box, opt = {}) {
     sonne.target.position.set(0, 0, 0);
     sonne.position.copy(dir).multiplyScalar(90);
     sonne.color.copy(sonneHell).lerp(sonneWarm, lk);
-    sonne.intensity = lerp(2.5, 2.7, lk);
+    sonne.intensity = lerp(lerp(P_SONNE[0], P_SONNE[1], lk), E_SONNE, echt);
     himmel.color.copy(himmelHell).lerp(himmelWarm, lk);
-    himmel.intensity = lerp(2.15, 1.95, lk);
+    himmel.intensity = lerp(lerp(P_HIMMEL[0], P_HIMMEL[1], lk), E_HIMMEL, echt);
+    scene.environmentIntensity = E_UMGEBUNG * echt;
+    bu.uSonneB.value = sonne.intensity * Math.max(dir.y, 0) / Math.PI;
+    bu.uHimmelB.value = himmel.intensity / Math.PI + scene.environmentIntensity * 0.8;
+    bu.uSonneFarbe.value.copy(sonne.color);
     const weit = lerp(34, 46, lk);
     Object.assign(sonne.shadow.camera, { left: -weit, right: weit, top: weit, bottom: -weit });
     sonne.shadow.camera.updateProjectionMatrix();
@@ -1250,13 +1332,25 @@ function start(box, opt = {}) {
   }
 
   /* ---------- Zeichnen ---------- */
+  /* Ambient Occlusion (GTAO) auf starken Geräten, nur am fertigen Haus. Der Hintergrund bleibt dabei
+     durchsichtig und geht im letzten Schritt ins Weiss der Seite über. */
+  let nachbild = null;
+  if (Q.hoch) {
+    try { nachbild = new Nachbild(renderer, scene, cam, { samples: dpr >= 1.5 ? 2 : 4, radius: 1.4, dicke: 1.6, ao: 1.2, proben: 12 }); } catch (e) { nachbild = null; }
+  }
+  const hintergrund = scene.background;
   let t = 0, tGemalt = -1, raf = 0, sichtbar = true, aus = false, bilder = 0;
   function bild() {
     raf = 0;
     if (aus || !gw) return;
     stellen(t);
     const kz = kameraSetzen(t);
-    renderer.render(scene, cam);
+    const aoS = nachbild ? zw(t, 4.5, 4.75) : 0;
+    if (aoS > 0) {
+      scene.background = null;
+      nachbild.render(aoS);
+      scene.background = hintergrund;
+    } else renderer.render(scene, cam);
     markenSetzen(t, kz);
     tGemalt = t;
     bilder++;
@@ -1270,6 +1364,7 @@ function start(box, opt = {}) {
     if (w !== gw || h !== gh) {
       gw = w; gh = h;
       renderer.setSize(w, h, false);
+      if (nachbild) nachbild.setSize(w * dpr, h * dpr);
       linien.forEach((l) => l.material.resolution.set(w, h));
     }
     haltepunkte();
@@ -1309,6 +1404,7 @@ function start(box, opt = {}) {
       weg.lin.forEach((m) => m.dispose());
       weg.tex.forEach((x) => x.dispose());
       env.dispose();
+      if (nachbild) nachbild.dispose();
       sonne.shadow.dispose();
       renderer.dispose();
       try { renderer.forceContextLoss(); } catch (e) { /* egal */ }
