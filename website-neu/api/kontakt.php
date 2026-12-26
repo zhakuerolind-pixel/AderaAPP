@@ -11,7 +11,8 @@
  * Felder (POST, normales Formular oder FormData, auch multipart/form-data):
  *   firma                      Pflicht: «haustechnik» oder «immobilien»
  *   art                        freiwillig: anfrage (Standard), stoerung, wartung, schnupperlehre,
- *                              check, grundstueck, interessent
+ *                              check, grundstueck, interessent, bewertung (nur firma=immobilien;
+ *                              dort sind PLZ mit 4 Ziffern, Ort und Telefon Pflicht)
  *   thema                      freiwillig, max. 100 Zeichen
  *   nachricht                  Pflicht nur bei art=anfrage, max. 10 000 Zeichen, mehrzeilig
  *   vorname, nachname, email   Pflicht
@@ -67,6 +68,7 @@ const KONTAKT_ARTEN = [
     'check'          => 'Heizungsersatz-Check',
     'grundstueck'    => 'Grundstück',
     'interessent'    => 'Interessentenliste',
+    'bewertung'      => 'Bewertung',
 ];
 // Zusatzfelder extra[<Bezeichnung>]
 const EXTRA_MAX_FELDER = 30;
@@ -130,6 +132,10 @@ if ($art === '') {
 if (!is_string($art) || !array_key_exists($art, KONTAKT_ARTEN)) {
     respond(400, 'Die Anfrage enthält ungültige Daten.', $firma['firma']);
 }
+// Runde 35: Die Bewertung gibt es nur bei der Adera Immobilien AG
+if ($art === 'bewertung' && $firmaKey !== 'immobilien') {
+    respond(400, 'Die Anfrage enthält ungültige Daten.', $firma['firma']);
+}
 
 // Felder einlesen, bereinigen und prüfen
 $data = [];
@@ -138,6 +144,9 @@ foreach (KONTAKT_FELDER as $name => $field) {
     list($label, $required, $maxLength, $multiline) = $field;
     if ($name === 'nachricht') {
         $required = $art === 'anfrage';   // R33 Technik: bei den anderen Arten darf die Nachricht leer sein
+    }
+    if ($art === 'bewertung' && in_array($name, ['telefon', 'plz', 'ort'], true)) {
+        $required = true;   // Runde 35: Bewertung braucht die Lage und eine Telefonnummer
     }
     $value = read_field($name, $multiline);
     if ($value === null) {
@@ -152,6 +161,9 @@ foreach (KONTAKT_FELDER as $name => $field) {
 $extra = read_extra($invalid);
 if ($extra === null) {
     respond(400, 'Die Anfrage enthält ungültige Daten.', $firma['firma']);
+}
+if ($art === 'bewertung' && $data['plz'] !== '' && preg_match('/^\d{4}$/D', $data['plz']) !== 1 && !in_array('PLZ', $invalid, true)) {
+    $invalid[] = 'PLZ';
 }
 // FILTER_VALIDATE_EMAIL nimmt auch "x>,y@z,<w"@example.com an (zitierter Teil): im Reply-To irreführend
 if ($data['email'] !== '' && (filter_var($data['email'], FILTER_VALIDATE_EMAIL) === false

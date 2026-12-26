@@ -84,6 +84,7 @@
     /* Bauablauf in Fotos Immobilien (neu): ebenso */
     if (c.immobilien && c.immobilien.bauablauf === undefined && def && def.immobilien && def.immobilien.bauablauf) c.immobilien.bauablauf = JSON.parse(JSON.stringify(def.immobilien.bauablauf));
     immoRunde34(c, def);
+    immoRunde35(c, def);
     return c;
   }
   /* Runde 34 (Immobilien): neue Felder aus content.js übernehmen, solange sie fehlen. Gleich im Admin (admin.js).
@@ -103,6 +104,31 @@
     var l = c.immobilien && c.immobilien.leistungen, dl = def && def.immobilien && def.immobilien.leistungen;
     if (l && dl && l.ansichten === undefined && dl.ansichten) l.ansichten = cp(dl.ansichten);
     if (l && dl && l.modell === undefined && dl.modell) l.modell = cp(dl.modell);
+  }
+  /* Runde 35 (Immobilien): neue Felder aus content.js, solange sie fehlen; gespeicherte Werte bleiben. Gleich im Admin.
+     Die Fenster im Bau über die ganze Seite (story.kapitel[i].fenster) sind im Admin nicht änderbar und kommen darum
+     immer aus content.js (Kapitel mit demselben Namen). */
+  function immoRunde35(c, def) {
+    var cp = function (x) { return JSON.parse(JSON.stringify(x)); };
+    var ci = c.immobilien, di = def && def.immobilien;
+    if (!ci || !di) return;
+    var feld = function (o, d, k) { if (o && d && o[k] === undefined && d[k] !== undefined) o[k] = cp(d[k]); };
+    feld(ci.hero && ci.hero.einblick, di.hero && di.hero.einblick, 'pcOhneWorte');
+    feld(ci, di, 'bewertung');
+    feld(ci.vergleich, di.vergleich, 'aufStart');
+    feld(ci.zeitlinse, di.zeitlinse, 'aufStart');
+    ['kriterien', 'modelle', 'antwortzeit', 'leiste'].forEach(function (k) { feld(ci.verkaufen, di.verkaufen, k); });
+    feld(ci.kontakt, di.kontakt, 'leiste');
+    var l = ci.leistungen, dl = di.leistungen;
+    if (l && dl && Array.isArray(l.liste) && Array.isArray(dl.liste)) l.liste.forEach(function (it) {
+      var d = it && dl.liste.filter(function (x) { return x && x.titel === it.titel; })[0];
+      if (d) ['bild', 'alt', 'fokus', 'seite', 'gruppe'].forEach(function (k) { feld(it, d, k); });
+    });
+    var st = ci.story, ds = di.story;
+    if (st && ds && Array.isArray(st.kapitel) && Array.isArray(ds.kapitel)) st.kapitel.forEach(function (kp) {
+      var d = kp && ds.kapitel.filter(function (x) { return x && x.name === kp.name; })[0];
+      if (d && d.fenster !== undefined) kp.fenster = cp(d.fenster);
+    });
   }
   /* Mehrere Abläufe pro Seite (story.kapitel). Ältere Inhalte haben nur die Liste «phasen»:
      Sind darin eigene, hochgeladene Bilder, wird sie zum ersten Ablauf. Sonst gelten die Abläufe aus content.js.
@@ -465,7 +491,7 @@
     var vor = fl ? flug(co, fl) : '', sb = seite && !fl ? startBild(h) : '';
     /* Einblick (hero.effekt): grosse Wörter statt Startbild und Titel. Der Bau steht wie mit Startbild fest dahinter
        und beginnt im ersten Fenster. */
-    if (seite && !fl && einblickOf(h)) return '<section class="hero hero--buehne hero--seite hero--startbild hero--eb" id="start" aria-labelledby="eb-titel">' +
+    if (seite && !fl && einblickOf(h)) return '<section class="hero hero--buehne hero--seite hero--startbild hero--eb' + (PAGE === 'immobilien' && einblickOf(h).pcOhneWorte === true ? ' hero--eb-pc' : '') + '" id="start" aria-labelledby="eb-titel">' +
       heroEinblick(co, true) + phasen(co, k, co.story || {}, null, null, true, true, true) + '</section>';
     /* ganze Seite: Titel im Startbereich, der Bau steht fest dahinter (site.css «Ganze Seite») */
     if (seite) return vor + '<section class="hero hero--buehne hero--seite' + (sb ? ' hero--startbild' : '') + '" id="start">' + sb + auftakt +
@@ -635,15 +661,18 @@
     return best;
   }
   /* Knöpfe unter dem Einblick: die drei Wege (hero.einblick.wege: text, ziel verkaufen | interessent | anfrage | telefon).
-     Die Formulare öffnet initImmoKontakt über den Anker (#verkaufen, #interessent, #anfrage). Ohne Wege die üblichen Knöpfe. */
+     Die Formulare öffnet initImmoKontakt über den Anker (#verkaufen, #interessent, #anfrage). Ohne Wege die üblichen Knöpfe.
+     Runde 35: ziel «bewertung» steht als Textlink unter den Knöpfen (höchstens einer, #bewertung). */
   function einblickWege(co, E) {
     var f = co.firma || {}, ids = co.kontakt && PAGE === 'immobilien' ? ikWege(co).map(function (x) { return x.id; }) : [];
-    return list(E.wege).map(function (x) {
+    var alle = list(E.wege).map(function (x) {
       var z = String(x && x.ziel || '').trim(), t = String(x && x.text || '').trim();
       if (z === 'telefon') return f.telefon ? { t: t || f.telefon, href: telHref(f.telefon), tel: true } : null;
       if (!t) return null;
+      if (z === 'bewertung') return ids.indexOf(z) >= 0 ? { t: t, href: '#bewertung', link: true } : null;
       return { t: t, href: ids.indexOf(z) >= 0 ? '#' + z : '#formular' };
-    }).filter(Boolean).slice(0, 3);
+    }).filter(Boolean);
+    return alle.filter(function (x) { return !x.link; }).slice(0, 3).concat(alle.filter(function (x) { return x.link; }).slice(0, 1));
   }
   /* Ausschnitt in den Buchstaben (hero.einblick.fokus «x% y%» im Foto, nah = Vergrösserung): z.B. die hellen Fenster */
   function einblickFokus(E) {
@@ -712,15 +741,21 @@
     var hw = String(E.hinweis || (mitFilm ? h.startfilmHinweis : '') || '').trim();
     /* handyOhneWorte (Standard): unter 760 px keine Wörter und keine Fahrt, das Foto steht randlos in 4:5 */
     var ohne = E.handyOhneWorte !== false;
+    /* pcOhneWorte (Runde 35, nur Immobilien): ab 761 px keine Wörter und keine Fahrt. Links auf Weiss die Wörter klein als
+       Kicker, Titel, Text und Wege, rechts der Film (seite-immobilien.css, .hero--eb-pc). */
+    var pcOhne = PAGE === 'immobilien' && E.pcOhneWorte === true;
     /* Titel, Text und Knöpfe stehen unter dem Foto auf Weiss, nicht darauf */
-    var knoepfe = wege.length ? '<div class="eb__wege">' + wege.map(function (x, i) {
+    var wk = wege.filter(function (x) { return !x.link; }), wl = wege.filter(function (x) { return x.link; });
+    var knoepfe = wk.length ? '<div class="eb__wege">' + wk.map(function (x, i) {
       return '<a class="btn' + (i ? ' btn--ghost' : '') + '" href="' + esc(x.href) + '">' + (x.tel ? icon('phone') : '') + esc(x.t) + '</a>';
-    }).join('') + '</div>' : '<div class="eb__wege eb__wege--alt">' + heroBtns(h, f) + '</div>';
-    var titel = '<div class="eb__unten"><div class="wrap eb__unten-in"><h1 id="eb-titel">' + esc(h.titel) + '</h1><div class="eb__text">' +
+    }).join('') + wl.map(function (x) { return '<a class="eb__textlink" href="' + esc(x.href) + '">' + esc(x.t) + icon('arrow') + '</a>'; }).join('') +
+      '</div>' : '<div class="eb__wege eb__wege--alt">' + heroBtns(h, f) + '</div>';
+    var titel = '<div class="eb__unten"><div class="wrap eb__unten-in">' + (pcOhne ? '<p class="kicker eb__kicker">' + esc(worte.join(' · ')) + '</p>' : '') +
+      '<h1 id="eb-titel">' + esc(h.titel) + '</h1><div class="eb__text">' +
       (h.text ? '<p class="lead">' + esc(h.text) + '</p>' : '') +
       (pts.length ? '<ul class="eb__punkte">' + pts.map(function (p) { return '<li>' + esc(p) + '</li>'; }).join('') + '</ul>' : '') + '</div>' + knoepfe + '</div></div>';
-    return (innen ? '' : '<section class="hero hero--eb hero--eb-solo" id="start" aria-labelledby="eb-titel">') +
-      '<div class="eb' + (ohne ? ' eb--handy-ohne' : '') + '" data-eb>' +
+    return (innen ? '' : '<section class="hero hero--eb hero--eb-solo' + (pcOhne ? ' hero--eb-pc' : '') + '" id="start" aria-labelledby="eb-titel">') +
+      '<div class="eb' + (ohne ? ' eb--handy-ohne' : '') + (pcOhne ? ' eb--pc-ohne' : '') + '" data-eb>' +
       '<div class="eb__buehne">' +
         '<div class="eb__foto"' + film + (fk ? ' data-fokus="' + fk.x + ' ' + fk.y + '" data-nah="' + fk.s + '"' : '') + '><div class="eb__zoom"><picture>' + quellen + img + '</picture></div></div>' +
         '<div class="eb__maske" aria-hidden="true"><p class="eb__worte">' + wort + '</p></div>' +
@@ -6108,7 +6143,9 @@
     var maske = sec.querySelector('.eb__maske'), fig = sec.querySelector('.eb__foto'), zoom = sec.querySelector('.eb__zoom'), foto = sec.querySelector('.eb__foto img');
     var unter = sec.querySelector('.eb__unterschrift');
     var mqHandy = sec.classList.contains('eb--handy-ohne') && W.matchMedia ? W.matchMedia('(max-width: 760px)') : null;
-    function ruhig() { return REDUCED || PREVIEW || !!(RUHIG && RUHIG.matches) || !!(mqHandy && mqHandy.matches); }
+    /* Runde 35 (Immobilien, hero.einblick.pcOhneWorte): am PC Titel und Film nebeneinander, ohne Wörter und ohne Fahrt */
+    var mqPc = sec.classList.contains('eb--pc-ohne') && W.matchMedia ? W.matchMedia('(min-width: 761px)') : null;
+    function ruhig() { return REDUCED || PREVIEW || !!(RUHIG && RUHIG.matches) || !!(mqHandy && mqHandy.matches) || !!(mqPc && mqPc.matches); }
     var ax = 0, ay = 0, smax = 40, raf = 0, aktiv = false;
     /* enger Ausschnitt: Punkt im Foto (data-fokus, Anteile) und Vergrösserung (data-nah) */
     var fk = (fig.getAttribute('data-fokus') || '').split(' ').map(parseFloat), nah = parseFloat(fig.getAttribute('data-nah')) || 1;
@@ -6207,6 +6244,7 @@
     on(W, 'scroll', function () { if (!raf && aktiv) raf = requestAnimationFrame(zeichnen); }, { passive: true });
     on(W, 'resize', function () { if (aktiv && !ruhig()) { messen(); zeichnen(); } else an(); });
     if (mqHandy && mqHandy.addEventListener) on(mqHandy, 'change', an);
+    if (mqPc && mqPc.addEventListener) on(mqPc, 'change', an);
     ruhigAn(an);
     if (D.fonts && D.fonts.ready) D.fonts.ready.then(function () { if (aktiv) { messen(); zeichnen(); } });
     an();
@@ -7151,13 +7189,14 @@
     if (v === undefined) { var d = W.ADERA_CONTENT && W.ADERA_CONTENT.immobilien; v = d && d[k]; }
     return v && typeof v === 'object' ? v : null;
   }
-  var IK_STD = { verkaufen: ['Verkaufen', 'Grundstück oder Liegenschaft anbieten'], interessent: ['Kaufen oder mieten', 'Für neue Projekte vormerken lassen'],
-    anfrage: ['Allgemeine Anfrage', 'Bewertung, Umbau oder eine andere Frage'] };
+  /* Runde 35: vierter Weg «Bewertung» (immobilien.bewertung, art=bewertung), nach Verkaufen */
+  var IK_STD = { verkaufen: ['Verkaufen', 'Grundstück oder Liegenschaft anbieten'], bewertung: ['Bewertung', 'Was ist meine Liegenschaft wert?'],
+    interessent: ['Kaufen und mieten', 'Interessentenliste für neue Projekte'], anfrage: ['Allgemeine Anfrage', 'Umbau, Vermietung oder eine andere Frage'] };
   function ikWege(co) {
-    var K = co.kontakt || {}, w = list(K.wege), V = immoTeil(co, 'verkaufen'), I = immoTeil(co, 'interessenten');
+    var K = co.kontakt || {}, w = list(K.wege), V = immoTeil(co, 'verkaufen'), I = immoTeil(co, 'interessenten'), B = immoTeil(co, 'bewertung');
     if (!w.length) { var d = immoTeil(W.ADERA_CONTENT && W.ADERA_CONTENT.immobilien, 'kontakt'); w = list(d && d.wege); }
-    return ['verkaufen', 'interessent', 'anfrage'].filter(function (id) {
-      return id === 'anfrage' || (id === 'verkaufen' ? V && V.aktiv : I && I.aktiv);
+    return ['verkaufen', 'bewertung', 'interessent', 'anfrage'].filter(function (id) {
+      return id === 'anfrage' || (id === 'verkaufen' ? V && V.aktiv : id === 'bewertung' ? B && B.aktiv : I && I.aktiv);
     }).map(function (id) {
       var x = w.filter(function (y) { return y && y.id === id; })[0] || {};
       return { id: id, titel: String(x.titel || '').trim() || IK_STD[id][0], text: String(x.text || '').trim() || IK_STD[id][1] };
@@ -7165,9 +7204,10 @@
   }
   /* Thema eines Links (data-thema) -> Weg */
   function ikThemaWeg(co, th) {
-    var V = immoTeil(co, 'verkaufen'), I = immoTeil(co, 'interessenten');
+    var V = immoTeil(co, 'verkaufen'), I = immoTeil(co, 'interessenten'), B = immoTeil(co, 'bewertung');
     if (!th) return null;
     if (V && V.aktiv && lines(V.themen).indexOf(th) > -1) return 'verkaufen';
+    if (B && B.aktiv && lines(B.themen).indexOf(th) > -1) return 'bewertung';
     if (I && I.aktiv && lines(I.themen).indexOf(th) > -1) return 'interessent';
     return null;
   }
@@ -7195,7 +7235,7 @@
     ikPlanen();
     return '<section class="sec sec--soft ik" id="kontakt" data-ik aria-labelledby="ik-titel"><div class="wrap">' +
       '<div class="sec-head"><div>' + kicker(K.kicker) + '<h2 id="ik-titel">' + esc(K.titel) + '</h2></div>' + (K.text ? '<p class="lead">' + esc(K.text) + '</p>' : '') + '</div>' +
-      '<div class="ik__wege" role="tablist" aria-label="' + esc(K.titel || 'Kontakt') + '" style="--n:' + wege.length + '">' + wege.map(function (x, i) {
+      '<div class="ik__wege' + (wege.length > 3 ? ' ik__wege--vier' : '') + '" role="tablist" aria-label="' + esc(K.titel || 'Kontakt') + '" style="--n:' + wege.length + '">' + wege.map(function (x, i) {
         var an = x.id === wahl;
         return '<button type="button" class="ik__weg" role="tab" id="ik-tab-' + x.id + '" aria-controls="' + x.id + '" aria-selected="' + an + '"' + (an ? '' : ' tabindex="-1"') + ' data-ik-weg="' + x.id + '">' +
           '<span class="ik__nr" aria-hidden="true">' + pad(i + 1) + '</span><b>' + esc(x.titel) + '</b><span class="ik__sub">' + esc(x.text) + '</span>' + icon('arrow') + '</button>';
@@ -7276,7 +7316,7 @@
     var wege = ikWege(co).filter(function (x) { return x.id !== 'anfrage'; }), profil = profilLink(co, 'fim__profil');
     if (wege.length) ikPlanen();
     return '<footer class="ftr fim" id="fuss"><div class="wrap">' +
-      (wege.length ? '<nav class="fim__wege" aria-label="Direkt zum Formular">' + wege.map(function (x, i) {
+      (wege.length ? '<nav class="fim__wege" aria-label="Direkt zum Formular" style="--n:' + Math.min(3, wege.length) + '">' + wege.map(function (x, i) {
         return '<a class="fim__weg" href="#' + x.id + '"><span class="fim__nr" aria-hidden="true">' + pad(i + 1) + '</span><b>' + esc(x.text) + '</b>' + icon('arrow') + '</a>';
       }).join('') + '</nav>' : '') +
       '<div class="fim__kopf">' +
@@ -7316,8 +7356,8 @@
     Promise.resolve().then(function () { ikPlan = false; initImmoKontakt(); });
   }
   function ikCtx(co, id) {
-    var cfg = immoTeil(co, id === 'verkaufen' ? 'verkaufen' : 'interessenten') || {};
-    return { id: id, art: id === 'verkaufen' ? 'grundstueck' : 'interessent', cfg: cfg, firma: co.firma, key: 'immobilien',
+    var cfg = immoTeil(co, id === 'verkaufen' ? 'verkaufen' : id === 'bewertung' ? 'bewertung' : 'interessenten') || {};
+    return { id: id, art: id === 'verkaufen' ? 'grundstueck' : id === 'bewertung' ? 'bewertung' : 'interessent', cfg: cfg, firma: co.firma, key: 'immobilien',
       api: 'api/kontakt.php', vorschau: PREVIEW || DEMO, ruhig: REDUCED, datenschutz: 'datenschutz.html#kontaktformular',
       esc: esc, icon: icon, lines: lines, pad: pad, pic: pic, telHref: telHref, mailHref: mailHref, schloss: IK_SCHLOSS };
   }
@@ -7412,7 +7452,7 @@
       var a = e.target.closest && e.target.closest('a[href*="#"]');
       if (!a || a.pathname !== location.pathname || a.search !== location.search) return;   /* auch «/<adresse>/#…» (Unterseiten mit <base>) */
       var roh = a.getAttribute('href'), href = a.hash, th = a.getAttribute('data-thema') || '', ziel = null, vor = null;
-      if (href === '#verkaufen' || href === '#interessent' || href === '#anfrage') ziel = href.slice(1);
+      if (href === '#verkaufen' || href === '#bewertung' || href === '#interessent' || href === '#anfrage') ziel = href.slice(1);
       else if (href === '#formular') ziel = a.hasAttribute('data-nachricht') ? 'anfrage' : ikThemaWeg(co, th) || 'anfrage';
       if (!ziel) return;
       if (wege.indexOf(ziel) < 0) ziel = 'anfrage';
@@ -8878,7 +8918,7 @@
       contact: function (k, c) {
         if (k !== 'immobilien') return kontaktHaustechnik(k, c);
         var s = seiteFinden(c, SEITE), art = s && s.knopf && typeof s.knopf === 'object' ? s.knopf.art : '';
-        return kontaktImmobilien(k, c, { grundstueck: 'verkaufen', interessent: 'interessent', anfrage: 'anfrage' }[art] || '');
+        return kontaktImmobilien(k, c, { grundstueck: 'verkaufen', bewertung: 'bewertung', interessent: 'interessent', anfrage: 'anfrage' }[art] || '');
       },
       footer: function (k, c) { return k === 'immobilien' ? footerImmobilien(k, c) : fussHaustechnik(k, c); }, pageOf: pageOf, lightbox: lightbox, on: on, offs: offs, LOGO_MASS: LOGO_MASS,
       seiteHref: seiteHref, seitenVon: seitenVon, seiteFinden: seiteFinden, seiteAn: seiteAn, seiteZuKarte: seiteZuKarte,

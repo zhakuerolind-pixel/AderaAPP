@@ -58,6 +58,35 @@
 @keyframes im-setzen { from { scale: 1.06; } }
 /* Titel unter dem Foto: Geist 500, eng, wie die übrigen Titel der Seite */
 [data-page="immobilien"] .eb__unten h1 { font-weight: 500; letter-spacing: -.035em; line-height: 1; }
+/* Runde 35: Bewertung als Textlink unter den Knöpfen (hero.einblick.wege, ziel «bewertung») */
+[data-page="immobilien"] .eb__textlink { display: inline-flex; align-items: center; gap: 8px; align-self: flex-start; flex-basis: 100%; min-height: 44px; margin-top: 2px;
+  font: 600 16px/1.25 var(--font); letter-spacing: 0; color: var(--brand-ink); text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 5px; }
+[data-page="immobilien"] .eb__textlink .i { flex: none; width: 18px; height: 18px; transition: transform .25s var(--ease-aus); }
+[data-page="immobilien"] .eb__textlink:hover .i { transform: translateX(3px); }
+[data-page="immobilien"] .eb__kicker { display: none; }
+/* Runde 35 (hero.einblick.pcOhneWorte): am PC links auf Weiss Kicker, Titel, Text und Wege, rechts der Abendfilm bis an den
+   Rand. Ein Bildschirm hoch, ohne Wörter und ohne Fahrt (initEinblick setzt eb--ruhig). Die Textspalte beginnt an der
+   Kante des Inhalts (--rand rechnet hier mit der Breite des Abschnitts, weil die Spalten Flex-Elemente sind). */
+@media (min-width: 761px) {
+  [data-page="immobilien"] .hero--eb-pc { display: flex; flex-wrap: wrap; align-items: stretch; margin-top: 0; background: #fff; }
+  [data-page="immobilien"] .hero--eb-pc > .eb__unten { order: 1; flex: 0 0 calc(var(--rand) + clamp(420px, 34vw, 580px) + clamp(32px, 4vw, 72px)); display: flex; align-items: center;
+    min-height: calc(100vh - var(--header-h)); min-height: calc(100svh - var(--header-h)); padding: clamp(32px, 6vh, 72px) clamp(32px, 4vw, 72px) clamp(32px, 7vh, 88px) var(--rand); }
+  [data-page="immobilien"] .hero--eb-pc > .eb { order: 2; flex: 1 1 0; min-width: 0; height: auto; }
+  [data-page="immobilien"] .hero--eb-pc > .bau { order: 3; flex: 0 0 100%; }
+  [data-page="immobilien"] .hero--eb-pc .eb__buehne { position: relative; height: calc(100vh - var(--header-h)); height: calc(100svh - var(--header-h)); min-height: 540px; max-height: 1040px; }
+  [data-page="immobilien"] .hero--eb-pc .eb__maske, [data-page="immobilien"] .hero--eb-pc .eb__unterschrift { display: none; }
+  [data-page="immobilien"] .hero--eb-pc .eb__zoom { transform: none; }
+  [data-page="immobilien"] .hero--eb-pc :is(.eb__foto img, .eb__film) { object-position: 40% 42%; }
+  [data-page="immobilien"] .hero--eb-pc .eb__unten-in { display: block; max-width: none; margin: 0; padding: 0; }
+  [data-page="immobilien"] .hero--eb-pc .eb__kicker { display: block; margin: 0 0 clamp(18px, 2.4vh, 28px); font-size: 15px; letter-spacing: .01em; color: var(--muted); }
+  [data-page="immobilien"] .hero--eb-pc .eb__unten h1 { max-width: none; margin: 0 0 clamp(20px, 3vh, 32px); font-size: clamp(40px, 3.35vw, 64px); }
+  [data-page="immobilien"] .hero--eb-pc .eb__text .lead { max-width: 40ch; font-size: clamp(17px, 1.25vw, 20px); line-height: 1.5; }
+  [data-page="immobilien"] .hero--eb-pc .eb__punkte { display: none; }
+  [data-page="immobilien"] .hero--eb-pc .eb__wege { flex-direction: row; flex-wrap: wrap; gap: 12px 18px; min-width: 0; margin-top: clamp(26px, 4vh, 40px); }
+  [data-page="immobilien"] .hero--eb-pc .eb__wege .btn { width: auto; }
+  /* Telefon und Textlink teilen sich die zweite Reihe, wenn Platz ist */
+  [data-page="immobilien"] .hero--eb-pc .eb__textlink { flex-basis: auto; align-self: center; margin: 0; }
+}
 
 /* ==========================================================================
    So arbeiten wir: drei eigene Fotos, Masslinie statt Leitung (keine Farben der Haustechnik)
@@ -730,6 +759,13 @@
   [data-page="immobilien"] .ik__blatt { padding: 24px 18px 32px; }
   [data-page="immobilien"] .ik__laden { min-height: 480px; }
 }
+/* Runde 35: vier Wege (mit Bewertung) am Handy in zwei Reihen, sonst trennt der Browser «Verkau-fen» */
+@media (max-width: 640px) {
+  [data-page="immobilien"] .ik__wege--vier { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  [data-page="immobilien"] .ik__wege--vier .ik__weg:nth-child(n + 3) { border-top: 1px solid var(--line-2); }
+  [data-page="immobilien"] .ik__wege--vier .ik__weg:nth-child(2n + 1) { border-left: 0; }
+  [data-page="immobilien"] .ik__wege--vier .ik__weg b { hyphens: manual; }
+}
 /* Runde 34, Handy kürzer: Telefon, E-Mail und Adresse unter dem Formular enger */
 @media (max-width: 560px) {
   [data-page="immobilien"] .ik .sec-head { margin-bottom: 28px; }
@@ -745,7 +781,7 @@
 /* === R33 Immobilien: Fuss als Plankopf ===
    site.js footerImmobilien(): oben die zwei Wege, dann Firma, Kontakt (mit Firmenprofil, wenn gesetzt) und Inhalt
    in Feldern wie ein Plankopf. Unten «Nach oben». Das grosse Zeichen bleibt. */
-[data-page="immobilien"] .fim__wege { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 clamp(24px, 4vw, 64px); margin-bottom: clamp(40px, 5vw, 72px); }
+[data-page="immobilien"] .fim__wege { display: grid; grid-template-columns: repeat(var(--n, 2), minmax(0, 1fr)); gap: 0 clamp(24px, 4vw, 64px); margin-bottom: clamp(40px, 5vw, 72px); }
 [data-page="immobilien"] .fim__weg { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 0 18px; min-height: 88px; padding: 18px 0; border-top: 1px solid var(--ink); border-bottom: 1px solid var(--line-2);
   color: var(--ink); font-size: clamp(19px, 1.9vw, 28px); font-weight: 500; letter-spacing: -.02em; line-height: 1.15; }
 [data-page="immobilien"] .fim__weg b { font-weight: inherit; }

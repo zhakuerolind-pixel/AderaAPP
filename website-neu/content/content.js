@@ -1421,6 +1421,7 @@ window.ADERA_CONTENT = {
         "fokus": "45% 40%",
         "nah": 1.8,
         "handyOhneWorte": true,
+        "pcOhneWorte": true,
         "alt": "Mehrfamilienhaus in Würenlingen am Abend, in einigen Wohnungen brennt Licht. Visualisierung auf Basis eigener Fotos.",
         "unterschrift": "",
         "hinweis": "Visualisierung auf Basis eigener Fotos",
@@ -1430,12 +1431,16 @@ window.ADERA_CONTENT = {
             "ziel": "verkaufen"
           },
           {
-            "text": "Interessentenliste",
+            "text": "Vormerken",
             "ziel": "interessent"
           },
           {
             "text": "",
             "ziel": "telefon"
+          },
+          {
+            "text": "Was ist meine Liegenschaft wert?",
+            "ziel": "bewertung"
           }
         ]
       },
@@ -1643,7 +1648,7 @@ window.ADERA_CONTENT = {
       "fotoAlt": "Das fertige Mehrfamilienhaus in Würenlingen mit weissem Verputz und einem verglasten Treppenhaus über alle Geschosse, unter blauem Himmel mit Wolken.",
       "fotoText": "Würenlingen, Mehrfamilienhaus, fertig 2024 und verkauft",
       "fotoHinweis": "Foto",
-      "knopf": "Für neue Projekte vormerken"
+      "knopf": "Vormerken"
     },
     "zeitlinse": {
       "aktiv": true,
@@ -1780,8 +1785,9 @@ window.ADERA_CONTENT = {
       "themen": "Wohnung oder Haus kaufen\nWohnung mieten\nGrundstück oder Liegenschaft verkaufen\nUmbau oder Sanierung\nBewertung\nAnderes",
       "wege": [
         { "id": "verkaufen", "titel": "Verkaufen", "text": "Grundstück oder Liegenschaft anbieten" },
-        { "id": "interessent", "titel": "Kaufen oder mieten", "text": "Für neue Projekte vormerken lassen" },
-        { "id": "anfrage", "titel": "Allgemeine Anfrage", "text": "Bewertung, Umbau oder eine andere Frage" }
+        { "id": "bewertung", "titel": "Bewertung", "text": "Was ist meine Liegenschaft wert?" },
+        { "id": "interessent", "titel": "Kaufen und mieten", "text": "Interessentenliste für neue Projekte" },
+        { "id": "anfrage", "titel": "Allgemeine Anfrage", "text": "Umbau, Vermietung oder eine andere Frage" }
       ]
     },
     "verkaufen": {
@@ -1811,8 +1817,20 @@ window.ADERA_CONTENT = {
       "bildAlt": "Heller Wohn- und Essraum mit grossen Platten am Boden und raumhohen Fenstern zum Garten. Vorne rechts die Abdeckung der Küche.",
       "bildtext": "Würenlingen, Wohnen und Essen",
       "themen": "Wohnung oder Haus kaufen\nWohnung mieten",
-      "knopf": "Eintragen",
+      "knopf": "Vormerken",
       "danke": "Danke. Ihre Angaben sind bei uns angekommen. Passt ein neues Projekt dazu, informieren wir Sie per E-Mail."
+    },
+    "bewertung": {
+      "aktiv": true,
+      "titel": "Was ist meine Liegenschaft wert?",
+      "text": "Ein paar Angaben genügen für den Anfang. Wir melden uns und besprechen mit Ihnen, wie wir vorgehen.",
+      "frage": "Was möchten Sie bewerten lassen?",
+      "objektarten": "Wohnung\nEinfamilienhaus\nMehrfamilienhaus\nBauland\nGewerbe oder gemischt",
+      "zustand": "Neu oder neuwertig\nGepflegt\nRenovationsbedürftig\nAbbruchobjekt\nUnbebaut",
+      "vertraulich": "Ihre Angaben behandeln wir vertraulich. Sie gehen nur per E-Mail an uns und werden auf der Website nicht gespeichert.",
+      "themen": "Bewertung",
+      "knopf": "Anfrage senden",
+      "danke": "Danke. Ihre Angaben sind bei uns angekommen. Wir sehen sie uns an und melden uns bei Ihnen."
     },
     "impressum": {
       "sitz": "Spreitenbach (AG)",
@@ -2490,8 +2508,8 @@ window.ADERA_CONTENT = {
         ],
         "knopf": {
           "text": "Bewertung anfragen",
-          "ziel": "#kontakt",
-          "art": "anfrage"
+          "ziel": "#bewertung",
+          "art": "bewertung"
         }
       },
       {

@@ -211,6 +211,39 @@
       if (l && dl && l.ansichten === undefined && dl.ansichten) l.ansichten = clone(dl.ansichten);
       if (l && dl && l.modell === undefined && dl.modell) l.modell = clone(dl.modell);
     })();
+    /* Runde 35 Immobilien: neue Felder (gleich wie immoRunde35 in site.js). Fehlende Felder kommen aus content.js,
+       gespeicherte Werte bleiben. Die Fenster im Bau über die ganze Seite sind im Admin nicht änderbar und kommen darum
+       immer aus content.js (Kapitel mit demselben Namen). */
+    (function () {
+      var ci = c.immobilien, di = def && def.immobilien;
+      if (!ci || !di) return;
+      function feld(o, d, x) { if (o && d && o[x] === undefined && d[x] !== undefined) o[x] = clone(d[x]); }
+      var e = ci.hero && ci.hero.einblick, de = di.hero && di.hero.einblick;
+      feld(e, de, 'pcOhneWorte');
+      ['bewertung'].forEach(function (x) { feld(ci, di, x); });
+      feld(ci.vergleich, di.vergleich, 'aufStart');
+      feld(ci.zeitlinse, di.zeitlinse, 'aufStart');
+      ['kriterien', 'modelle', 'antwortzeit', 'leiste'].forEach(function (x) { feld(ci.verkaufen, di.verkaufen, x); });
+      feld(ci.kontakt, di.kontakt, 'leiste');
+      /* vierter Reiter «Bewertung» in der festen Liste der Wege */
+      var w = ci.kontakt && ci.kontakt.wege, dw = di.kontakt && di.kontakt.wege;
+      if (Array.isArray(w) && Array.isArray(dw) && !w.some(function (x) { return x && x.id === 'bewertung'; })) {
+        var i = -1;
+        dw.forEach(function (x, j) { if (x && x.id === 'bewertung') i = j; });
+        if (i > -1) w.splice(Math.min(i, w.length), 0, clone(dw[i]));
+      }
+      /* Angebot als Karten: Foto, Ausschnitt und Unterseite pro Leistung (nach dem Titel) */
+      var l = ci.leistungen, dl = di.leistungen;
+      if (l && dl && Array.isArray(l.liste) && Array.isArray(dl.liste)) l.liste.forEach(function (it) {
+        var d = it && dl.liste.filter(function (x) { return x && x.titel === it.titel; })[0];
+        if (d) ['bild', 'alt', 'fokus', 'seite', 'gruppe'].forEach(function (x) { feld(it, d, x); });
+      });
+      var st = ci.story, ds = di.story;
+      if (st && ds && Array.isArray(st.kapitel) && Array.isArray(ds.kapitel)) st.kapitel.forEach(function (kp) {
+        var d = kp && ds.kapitel.filter(function (x) { return x && x.name === kp.name; })[0];
+        if (d && d.fenster !== undefined) kp.fenster = clone(d.fenster);
+      });
+    })();
     /* R33 Unterseiten: neue Liste «Unterseiten» (content.<firma>.seiten), solange sie noch nie gespeichert wurde */
     ['haustechnik', 'immobilien'].forEach(function (key) {
       if (c[key] && c[key].seiten === undefined && def && def[key] && def[key].seiten) c[key].seiten = clone(def[key].seiten);
@@ -558,6 +591,7 @@
       if (k === 'immobilien') def(k + '-wege', g, 'Kontakt: drei Wege', k, 'kontakt', function () { return buildImmoWege(k); });   /* R33 Immobilien */
       if (k === 'immobilien') def(k + '-verkaufen', g, 'Verkaufen', k, 'kontakt', function () { return buildImmoVerkaufen(k); }, { flag: 'verkaufen' });
       if (k === 'immobilien') def(k + '-interessenten', g, 'Interessentenliste', k, 'kontakt', function () { return buildImmoInteressenten(k); }, { flag: 'interessenten' });
+      if (k === 'immobilien') def(k + '-bewertung', g, 'Bewertung', k, 'kontakt', function () { return buildImmoBewertung(k); }, { flag: 'bewertung' });   /* Runde 35 */
       def(k + '-seiten', g, 'Unterseiten', k, 'top', function () { return buildSeiten(k); });   /* R33 Unterseiten */
       def(k + '-impressum', g, 'Impressum-Angaben', 'impressum', 'top', function () { return buildImpressum(k); });
       def(k + '-google', g, 'Google & Titel', k, 'top', function () { return seo(obj(S.c[k], 'seo'), k === 'haustechnik' ? 'www.aderapartner.ch › haustechnik' : 'www.aderaimmobilien.ch › immobilien'); });
@@ -846,21 +880,22 @@
       txt(eb, 'fokus', 'Ausschnitt in den Wörtern', { ph: 'z.B. 45% 40%', spell: false, hint: 'Wo im Foto der Ausschnitt in den Buchstaben liegt: zuerst von links, dann von oben, in Prozent (z.B. die hellen Fenster). Leer: die Mitte, kaum vergrössert.' }),
       pick(eb, 'nah', 'Vergrösserung in den Wörtern', [['', 'Standard (1.8)'], ['1.2', 'Leicht (1.2)'], ['1.4', 'Etwas (1.4)'], ['1.8', 'Deutlich (1.8)'], ['2.2', 'Stark (2.2)'], ['2.6', 'Sehr stark (2.6)']], { hint: 'Nur mit Ausschnitt. Beim Scrollen geht das Foto davon aufs ganze Bild zurück.' }),
       sw(eb, 'handyOhneWorte', 'Handy: nur das Foto, ohne Wörter', { def: true, hint: 'Unter 760 px Breite beginnt die Seite mit dem Foto im Format 4:5, Titel und Knöpfe stehen darunter. Aus: die Wörter wie am Computer.' }),
+    ].concat(k === 'immobilien' ? [sw(eb, 'pcOhneWorte', 'Computer: Foto und Titel nebeneinander, ohne Wörter', { def: false, hint: 'Ab 761 px Breite stehen links auf Weiss die Wörter klein über dem Titel, darunter Text und Knöpfe, rechts das Foto oder der Film bis an den Rand. Ein Bildschirm hoch, ohne Fahrt durch die Buchstaben. Aus: die grossen Wörter wie bisher.' })] : []).concat([
       media(eb, 'filmbild', 'Erstes Bild des Startfilms', 'image', { none: 'Kein Film in den Wörtern', hint: 'Mit Startfilm (unten): Der Film läuft in den Buchstaben. Bis er läuft, steht dieses Bild, am Schluss das Foto oben. Erstes Bild des Films genau gleich, letztes Bild gleich wie das Foto.' }),
       media(eb, 'filmbildHandy', 'Erstes Bild des Startfilms (Handy)', 'image', { none: 'Kein eigenes Bild für Handys', hint: 'Zum Startfilm Handy: erstes Bild im Hochformat.' }),
       txt(eb, 'alt', 'Bildbeschreibung', { ph: k === 'haustechnik' ? 'z.B. Decke vor dem Betonieren mit Leitungen' : 'z.B. Mehrfamilienhaus am Abend' }),
       txt(eb, 'hinweis', 'Hinweis im Bild', { ph: 'z.B. Visualisierung auf Basis eigener Fotos', hint: 'Steht immer im Bild, unten rechts. Bei Bildern, die mit KI bearbeitet wurden, immer ausfüllen. Bei eigenen Fotos leer lassen.' }),
       txt(eb, 'unterschrift', 'Bildunterschrift am Schluss', { ph: 'z.B. Decke vor dem Betonieren, eigenes Foto' }),
       listEd(eb, 'wege', 'Knöpfe unter dem Titel', {
-        item: 'Knopf', max: 3, open: true,
-        hint: 'Höchstens drei, der erste ist blau. Leer: der Button aus «Text». Telefon: ohne Text steht die Nummer.',
+        item: 'Knopf', max: k === 'immobilien' ? 4 : 3, open: true,
+        hint: k === 'immobilien' ? 'Höchstens drei Knöpfe, der erste ist blau, dazu ein Textlink zur Bewertung. Leer: der Button aus «Text». Telefon: ohne Text steht die Nummer.' : 'Höchstens drei, der erste ist blau. Leer: der Button aus «Text». Telefon: ohne Text steht die Nummer.',
         title: function (it) { return val(it.text).trim() || (it.ziel === 'telefon' ? 'Telefon' : ''); },
         make: function () { return { text: '', ziel: 'anfrage' }; },
         fields: function (it) {
           return [txt(it, 'text', 'Text', { ph: 'z.B. Grundstück anbieten' }),
-            pick(it, 'ziel', 'Führt zu', (k === 'immobilien' ? [['verkaufen', 'Kontakt: Verkaufen (Grundstück anbieten)'], ['interessent', 'Kontakt: Interessentenliste']] : []).concat([['anfrage', 'Kontakt: Allgemeine Anfrage'], ['telefon', 'Telefon']]))];
+            pick(it, 'ziel', 'Führt zu', (k === 'immobilien' ? [['verkaufen', 'Kontakt: Verkaufen (Grundstück anbieten)'], ['interessent', 'Kontakt: Interessentenliste (Vormerken)'], ['bewertung', 'Kontakt: Bewertung (als Textlink unter den Knöpfen)']] : []).concat([['anfrage', 'Kontakt: Allgemeine Anfrage'], ['telefon', 'Telefon']]))];
         }
-      })]);
+      })]));
     var schichten = null, vorspannG = null;
     if (k === 'haustechnik') {
       var sc = obj(x, 'schichten'), vs = obj(sc, 'vorspann');
@@ -1380,7 +1415,7 @@
   /* === R33 Immobilien: Verkaufen, Interessentenliste, drei Wege im Kontakt (site.js kontaktImmobilien, assets/js/immo-kontakt.js) === */
   function buildImmoWege(k) {
     var x = obj(S.c[k], 'kontakt'), f = obj(S.c[k], 'firma');
-    return [grp('Drei Wege', 'Der Kontakt zeigt drei Reiter: Verkaufen, Kaufen oder mieten (Interessentenliste) und die allgemeine Anfrage. Die Reihenfolge ist fest. Ist «Verkaufen» oder «Interessentenliste» ausgeschaltet, fällt der Reiter weg. Titel und Text des Kontakts stehen unter «Kontakt».', [
+    return [grp('Wege', 'Der Kontakt zeigt bis zu vier Reiter: Verkaufen, Bewertung, Kaufen und mieten (Interessentenliste) und die allgemeine Anfrage. Die Reihenfolge ist fest. Ist «Verkaufen», «Bewertung» oder «Interessentenliste» ausgeschaltet, fällt der Reiter weg. Titel und Text des Kontakts stehen unter «Kontakt».', [
         listEd(x, 'wege', 'Reiter', { item: 'Reiter', fixed: true, num: true, title: function (it) { return val(it.titel).trim(); },
           fields: function (it) { return [txt(it, 'titel', 'Titel', { ph: 'z.B. Verkaufen' }), txt(it, 'text', 'Zeile darunter', { hint: 'Am Handy steht nur der Titel.' })]; } })]),
       grp('Firmenprofil', 'Mit einer PDF-Datei steht «Firmenprofil (PDF)» im Kontakt und im Fuss der Seite. Ohne Datei erscheint kein Link.', [
@@ -1401,6 +1436,19 @@
       grp('Band und Links', null, [
         linesF(V, 'schritte', 'Drei Schritte im Band', 'Ein Schritt pro Zeile. Titel, Text und Knopf des Bands stehen unter «Hinweis-Band».', 3),
         linesF(V, 'themen', 'Themen, die hierher führen', 'Links mit diesem Thema (z.B. «Anfrage stellen» im Angebot) öffnen dieses Formular statt der allgemeinen Anfrage.', 2)])];
+  }
+  /* Runde 35: Bewertung «Was ist meine Liegenschaft wert?» (assets/js/immo-kontakt.js bewertung(), art=bewertung) */
+  function buildImmoBewertung(k) {
+    var B = obj(S.c[k], 'bewertung');
+    return [aktiv(B, 'Ausgeschaltet: kein Reiter «Bewertung» im Kontakt und kein Link «Was ist meine Liegenschaft wert?» im Startbereich. Links dorthin öffnen die allgemeine Anfrage.'),
+      grp('Text', 'Kurzes Formular ohne Fotos: Objektart, PLZ und Gemeinde, Baujahr und Fläche (freiwillig), Zustand und Kontakt mit Telefon. Die Angaben gehen per E-Mail an ' + MAIL[k] + '. Auf der Website wird nichts gespeichert. Bitte keine Preise, Kosten oder Fristen versprechen.', [
+        area(B, 'titel', 'Titel', { rows: 2 }), area(B, 'text', 'Text'),
+        txt(B, 'frage', 'Frage zur Objektart', { ph: 'Was möchten Sie bewerten lassen?' }),
+        area(B, 'vertraulich', 'Satz zur Vertraulichkeit', { rows: 2, hint: 'Steht über dem Knopf. Er muss stimmen: Die Angaben gehen nur per E-Mail an die Firma und werden auf der Website nicht gespeichert.' }),
+        txt(B, 'knopf', 'Knopf', { ph: 'Anfrage senden' }), area(B, 'danke', 'Text nach dem Senden', { rows: 2 })]),
+      grp('Auswahl', 'Ein Eintrag pro Zeile.', [
+        linesF(B, 'objektarten', 'Objektarten', null, 5), linesF(B, 'zustand', 'Zustand', null, 5),
+        linesF(B, 'themen', 'Themen, die hierher führen', 'Links mit diesem Thema (z.B. die Karte «Bewertung» im Angebot) öffnen dieses Formular statt der allgemeinen Anfrage.', 2)])];
   }
   function buildImmoInteressenten(k) {
     var I = obj(S.c[k], 'interessenten');
@@ -1605,6 +1653,7 @@
   var US_SLUG = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
   /* Ordner ohne eigene Fotos (Zeichnungen, Bilder genau übereinander) und die ausgeschalteten KI-Bilder */
   var US_KEINE_FOTOS = /^assets\/(icons|fonts|schichten|zeitlinse|planhaus|durchblick|vergleich|flug|filme|adera-bauablauf|adera-haustechnik|rohinstallation)\/|logo|\/og-/;
+  US_ARTEN.push(['bewertung', 'Bewertung (nur Immobilien)']);   /* Runde 35 */
   function usSeiten(k) { return Array.isArray(S.c[k].seiten) ? S.c[k].seiten.filter(function (x) { return x && typeof x === 'object'; }) : []; }
   function usDomain(k) {
     var E = S.c.einstellungen || {};
