@@ -211,6 +211,8 @@
       if (l && dl && l.ansichten === undefined && dl.ansichten) l.ansichten = clone(dl.ansichten);
       if (l && dl && l.modell === undefined && dl.modell) l.modell = clone(dl.modell);
     })();
+    /* R35 Immobilien: neuer Bereich «Im Verkauf» (vermarktung), solange er noch nie gespeichert wurde */
+    if (c.immobilien && c.immobilien.vermarktung === undefined && def && def.immobilien && def.immobilien.vermarktung) c.immobilien.vermarktung = clone(def.immobilien.vermarktung);
     /* R33 Unterseiten: neue Liste «Unterseiten» (content.<firma>.seiten), solange sie noch nie gespeichert wurde */
     ['haustechnik', 'immobilien'].forEach(function (key) {
       if (c[key] && c[key].seiten === undefined && def && def[key] && def[key].seiten) c[key].seiten = clone(def[key].seiten);
@@ -538,6 +540,7 @@
       if (k === 'haustechnik') def(k + '-rohbau', g, 'Rohbau-Fotos', k, 'rohbau', function () { return buildRohbau(k); }, { flag: 'rohbau' });
       def(k + '-zahlen', g, 'Zahlen', k, 'zahlen', function () { return buildZahlen(k); }, { flag: 'zahlen' });
       if (k === 'immobilien') def(k + '-referenzen', g, 'Referenzen', k, 'projekte', function () { return buildReferenzen(k); }, { flag: 'projekte' });
+      if (k === 'immobilien') def(k + '-vermarktung', g, 'Im Verkauf', k, 'im-verkauf', function () { return buildVermarktung(k); }, { flag: 'vermarktung' });   /* R35 Immobilien */
       if (k === 'immobilien') def(k + '-planhaus', g, 'Vom Plan zum Haus', k, 'vom-plan-zum-haus', function () { return buildPlanhaus(k); }, { flag: 'planhaus' });
       if (k === 'immobilien') def(k + '-zeitlinse', g, 'Zeitlinse', k, 'zeitlinse', function () { return buildZeitlinse(k); }, { flag: 'zeitlinse' });
       if (k === 'immobilien') def(k + '-bauschritte', g, 'Bauschritte', k, 'bauablauf', function () { return buildBauschritte(k); }, { flag: 'bauablauf' });
@@ -1713,6 +1716,7 @@
             abschnitte: [], ablauf: [], fakten: [], fragen: [], verwandt: [], knopf: { text: '', art: 'anfrage' } };
         },
         fields: function (it, i, re) {
+          var r35 = usR35(k, it);   /* R35 Immobilien: Felder je nach Art der Seite (Projekt, Projektdossier, Verkauf) */
           var warn = h('p', { class: 'fld__h fld__h--warn', hidden: true });
           var adr = h('p', { class: 'fld__h' });
           function pruefe() {
@@ -1739,7 +1743,7 @@
             an,
             h('div', { class: 'row', style: 'margin-bottom:16px;flex-wrap:wrap' }, [btn('In der Vorschau zeigen', function () { usZeigen(k, it); }, 'btn--sm btn--ghost', 'eye')]),
             grp('Adresse und Art', null, [slugF, h('div', { class: 'row', style: 'margin:-6px 0 16px' }, [vorschlag]),
-              pick(it, 'typ', 'Art der Seite', US_TYPEN, { on: re,
+              pick(it, 'typ', 'Art der Seite', k === 'immobilien' ? US_TYPEN.concat([US_TYP_PROJEKT]) : US_TYPEN, { on: function () { re(); r35.art(); },
                 hint: 'Eine Leistung gehört zur Karte im Angebot mit demselben Titel oder mit allen Wörtern der Adresse im Titel. Eine Referenz gehört zum Projekt mit demselben Namen (Immobilien, «Referenzen»).' })]),
             grp('Oben auf der Seite', null, [
               txt(it, 'titel', 'Titel', { req: true, max: 60, hint: 'Steht gross oben und als Titel bei Google (dazu kommt der Firmenname).' }),
@@ -1752,8 +1756,9 @@
               txt(kn, 'text', 'Text auf dem Knopf', { ph: 'Anfrage stellen', on: knAn }),
               pick(kn, 'art', 'Art der Anfrage im Formular', US_ARTEN, { on: knAn, hint: 'So kommt die Anfrage mit der richtigen Art an (z.B. Störung oder Interessent).' }),
               pick(kn, 'thema', 'Thema im Formular', themen(), { on: knAn, hint: 'Leer: das Thema der Karte im Angebot. Die Themen stehen unter «Kontakt».' })]),
-            grp('Vorher – nachher', 'Zeigt den Vergleich aus dem Bereich «Vorher – nachher» dieser Firma auch auf dieser Seite, z.B. bei Badumbau oder Umbau und Sanierung. Er erscheint nur, wenn er dort eingeschaltet ist und Bilder hat. Hat ein Schritt im Ablauf eine Stufe, steht der Vergleich neben dem Ablauf und wechselt am PC beim Scrollen mit. Sonst steht er oben statt des grossen Fotos.', [
-              sw(it, 'vergleich', 'Vorher – nachher auf dieser Seite zeigen')]),
+            r35.ohneProjekt(grp('Vorher – nachher', 'Zeigt den Vergleich aus dem Bereich «Vorher – nachher» dieser Firma auch auf dieser Seite, z.B. bei Badumbau oder Umbau und Sanierung. Er erscheint nur, wenn er dort eingeschaltet ist und Bilder hat. Hat ein Schritt im Ablauf eine Stufe, steht der Vergleich neben dem Ablauf und wechselt am PC beim Scrollen mit. Sonst steht er oben statt des grossen Fotos.', [
+              sw(it, 'vergleich', 'Vorher – nachher auf dieser Seite zeigen')])),
+            r35.oben,
             usListe(it, 'fakten', 'Eckdaten', {
               item: 'Angabe', open: true, hint: 'Kurze Angaben oben auf der Seite, z.B. «Gebiet: Limmattal und Kanton Aargau». Nur, was sicher stimmt.',
               title: function (x) { return val(x.name).trim() + (val(x.wert).trim() ? ': ' + val(x.wert).trim() : ''); },
@@ -1765,7 +1770,8 @@
               make: function () { return { titel: '', text: '', liste: [] }; },
               fields: function (x) { return [txt(x, 'titel', 'Zwischentitel'), area(x, 'text', 'Text', { rows: 5, hint: 'Eine leere Zeile ergibt einen neuen Absatz.' }), zeilen(x, 'liste', 'Liste (freiwillig)', 'Ein Punkt pro Zeile.')]; }
             }),
-            usListe(it, 'ablauf', 'Ablauf', {
+            r35.mitte,
+            r35.ohneProjekt(usListe(it, 'ablauf', 'Ablauf', {
               item: 'Schritt', open: false, num: true, thumb: function (x) { return x.bild; },
               hint: 'Die Schritte in der richtigen Reihenfolge, die Nummern setzt die Website. Ein Foto pro Schritt ist freiwillig (dann alle mit Foto).',
               make: function () { return { titel: '', text: '' }; },
@@ -1776,7 +1782,7 @@
                   txt(x, 'hinweis', 'Hinweis im Bild', { list: ['Foto', 'Visualisierung', 'Visualisierung auf Basis eigener Fotos'], hint: 'Nur mit Foto. Bilder von der KI: «Visualisierung».' }),
                   pick(x, 'stufe', 'Stufe im Vorher – nachher', stufen, { hint: 'Nur wenn oben «Vorher – nachher auf dieser Seite zeigen» an ist: Beim Scrollen zu diesem Schritt zeigt der Vergleich am PC diese Stufe.' })];
               }
-            }),
+            })),
             usListe(it, 'galerie', 'Fotos', {
               item: 'Foto', open: false, thumb: function (x) { return x.bild; },
               hint: 'Fotostrecke, vor allem bei Referenzen. Das erste Foto steht gross. Nur eigene Fotos, ohne Personen, ohne Adressen.',
@@ -1789,6 +1795,7 @@
                   txt(x, 'hinweis', 'Hinweis im Bild', { list: ['Foto', 'Visualisierung auf Basis eigener Fotos'], hint: 'Mit KI bearbeitete Fotos: «Visualisierung auf Basis eigener Fotos».' })];
               }
             }),
+            r35.unten,
             usListe(it, 'fragen', 'Häufige Fragen', {
               item: 'Frage', open: false, num: true, hint: 'Fragen, die Kunden wirklich stellen. Die Antwort kurz und sachlich.',
               title: function (x) { return val(x.frage).trim(); },
@@ -1815,10 +1822,201 @@
         if (val(s.bild).trim() && !val(s.alt).trim()) w(k + '-seiten', n + ', Unterseite «' + name + '»: Beim grossen Foto fehlt der Bildbeschrieb.');
         if (!val(s.kurz).trim()) w(k + '-seiten', n + ', Unterseite «' + name + '»: Der Kurztext für Google fehlt.', true);
         else if (val(s.kurz).length > 155) w(k + '-seiten', n + ', Unterseite «' + name + '»: Der Kurztext ist länger als 155 Zeichen. Google kürzt ihn.', true);
+        usR35Checks(k, s, function (t, leicht) { w(k + '-seiten', n + ', Unterseite «' + name + '»: ' + t, leicht); });   /* R35 Immobilien */
       });
     });
   }
   /* === Ende R33 Unterseiten: Admin === */
+  /* === R35 Immobilien: Admin (Projekt im Verkauf, Projektdossier, Verkauf, «Im Verkauf») ===
+     Darstellung im Block «R35 Immobilien» in assets/js/unterseiten.js, Text für Google in seite.php (us_text_projekt).
+     Felder je nach Art der Seite, nur bei Immobilien. Wechselt die Art, baut usR35() seine Kästen neu; die anderen
+     Felder bleiben, Ablauf und Vorher – nachher sind beim Projekt ausgeblendet (die Seite zeigt sie dort nicht). */
+  var US_TYP_PROJEKT = ['projekt', 'Projekt im Verkauf (eigene Seite mit Wohnungen, Stand und Unterlagen)'];
+  /* Liste mit einem Eintrag pro Zeile, gespeichert als Liste (wie zeilen() in buildSeiten) */
+  function usZeilenFeld(o2, key, label, hint) {
+    var ta = h('textarea', { class: 'in in--area', rows: 5 });
+    ta.value = (Array.isArray(o2[key]) ? o2[key] : lines(o2[key])).join('\n');
+    ta.addEventListener('input', function () { o2[key] = lines(ta.value); grow(ta); changed(); });
+    return fld(label, ta, { hint: hint });
+  }
+  function usR35(k, it) {
+    var oben = h('div'), mitte = h('div'), unten = h('div'), weg = [];
+    function typ() { return val(it.typ) || 'leistung'; }
+    function bau() {
+      [oben, mitte, unten].forEach(function (b) { b.textContent = ''; });
+      weg.forEach(function (el) { el.style.display = typ() === 'projekt' ? 'none' : ''; });
+      if (k !== 'immobilien') return;
+      if (typ() === 'projekt') { add(oben, usProjektOben(it)); add(mitte, usProjektWohnungen(it)); add(unten, usProjektUnten(it)); }
+      else if (typ() === 'referenz') add(mitte, usStationenFeld(it));
+      else add(oben, usVerkaufFelder(it));
+    }
+    bau();
+    return { oben: oben, mitte: mitte, unten: unten, art: bau, ohneProjekt: function (el) { if (el) { weg.push(el); el.style.display = typ() === 'projekt' ? 'none' : ''; } return el; } };
+  }
+  /* Projekt: Angaben, Stand und «Das macht das Projekt aus» */
+  function usProjektOben(it) {
+    return [
+      grp('Projekt im Verkauf', 'Nur echte Angaben, nichts schätzen. Was noch nicht feststeht, leer lassen: Leere Teile erscheinen nicht. ' +
+        'Der Knopf heisst «Vormerken» (wenn oben nichts anderes steht) und führt zur Interessentenliste («Kaufen oder mieten»), mit dem Projekt in den Bemerkungen. ' +
+        'Am Schluss der Seite steht immer: «Visualisierungen zeigen das Projekt beispielhaft. Es gelten die Baupläne, der Baubeschrieb und der Kaufvertrag.»', [
+        txt(it, 'gemeinde', 'Gemeinde', { ph: 'z.B. Würenlingen AG', hint: 'Nur die Gemeinde mit Kanton, nie Strasse oder Hausnummer.' }),
+        txt(it, 'art', 'Art', { ph: 'z.B. Mehrfamilienhaus mit 8 Eigentumswohnungen' }),
+        pick(it, 'einheit', 'Es geht um', [['', 'Wohnungen'], ['haus', 'Häuser (z.B. Reihenhäuser)']], { hint: 'Ändert nur die Wörter auf der Seite («Wohnung» oder «Haus»).' }),
+        txt(it, 'bezug', 'Bezug', { ph: 'z.B. Frühling 2028', hint: 'Nur, wenn der Termin feststeht.' }),
+        txt(it, 'standText', 'Stand in einem Satz', { ph: 'z.B. Die Baubewilligung liegt vor.' }),
+        txt(it, 'aktualisiert', 'Stand der Angaben', { ph: 'z.B. Januar 2027', hint: 'Zeigt, wie aktuell Preise und Status sind. Bei jeder Änderung anpassen.' })]),
+      usListe(it, 'stand', 'Stand', {
+        item: 'Meilenstein', open: false, num: true, hint: 'z.B. Baubewilligung, Baubeginn, Rohbau, Bezug. Erledigte einschalten, der erste offene gilt als aktuell.',
+        title: function (x) { return val(x.titel).trim() + (val(x.datum).trim() ? ' (' + val(x.datum).trim() + ')' : '') + (x.erledigt ? ', erledigt' : ''); },
+        make: function () { return { titel: '', datum: '', erledigt: false }; },
+        fields: function (x) {
+          return [txt(x, 'titel', 'Meilenstein', { list: ['Baubewilligung', 'Verkaufsstart', 'Baubeginn', 'Rohbau', 'Innenausbau', 'Bezug'] }),
+            txt(x, 'datum', 'Datum oder Zeitraum', { ph: 'z.B. März 2027' }), sw(x, 'erledigt', 'Erledigt')];
+        }
+      }),
+      usListe(it, 'highlights', 'Das macht das Projekt aus', {
+        item: 'Punkt', open: false, num: true, max: 4, hint: 'Zwei bis vier Punkte, sachlich und überprüfbar, ohne Werbesprache.',
+        make: function () { return { titel: '', text: '' }; },
+        fields: function (x) { return [txt(x, 'titel', 'Titel'), area(x, 'text', 'Text', { rows: 3 })]; }
+      })];
+  }
+  /* Projekt: Wohnungsspiegel (Status «vergeben» wie im Modell objekt3d gilt als verkauft) */
+  function usProjektWohnungen(it) {
+    var ST = [['frei', 'Frei'], ['reserviert', 'Reserviert'], ['verkauft', 'Verkauft']];
+    return [
+      grp('Wohnungen', 'Am PC eine Tabelle mit Filter, daneben ein Schema des Hauses nach Geschoss (sobald die Wohnungen ein Geschoss haben), am Handy Karten. ' +
+        'Bei reservierten und verkauften Wohnungen steht kein Preis.', [
+        txt(it, 'wohnungenHinweis', 'Satz unter dem Zähler der Wohnungen (freiwillig)', { ph: 'z.B. Parkplätze in der Einstellhalle werden separat verkauft.' })]),
+      /* Name genau «Wohnungsspiegel»: so steht die Liste bei der Suche «Was brauchst du?» zuoberst */
+      usListe(it, 'wohnungen', 'Wohnungsspiegel', {
+        item: 'Wohnung', open: false, num: true,
+        title: function (x) {
+          var st = ST.filter(function (y) { return y[0] === val(x.status); })[0];
+          var z = val(x.zimmer).trim().replace(/^(\d+)[.,]5$/, '$1½');
+          return [val(x.nr).trim(), z ? z + ' Zimmer' : '', st ? st[1] : val(x.status).trim()].filter(Boolean).join(' · ');
+        },
+        make: function () { return { nr: '', haus: '', geschoss: '', zimmer: '', flaeche: '', aussen: '', aussenArt: '', preis: '', status: 'frei', pdf: '' }; },
+        fields: function (x) {
+          return [txt(x, 'nr', 'Nummer', { ph: 'z.B. 1.02' }),
+            txt(x, 'haus', 'Haus (freiwillig)', { ph: 'z.B. Haus A', hint: 'Nur bei mehreren Häusern. Jedes Haus ist eine Spalte im Schema.' }),
+            txt(x, 'geschoss', 'Geschoss', { list: ['UG', 'EG', '1. OG', '2. OG', '3. OG', '4. OG', 'Attika'], hint: 'z.B. EG, 1. OG, Attika. Daraus entsteht das Schema.' }),
+            txt(x, 'zimmer', 'Zimmer', { ph: 'z.B. 3½', mode: 'decimal' }),
+            txt(x, 'flaeche', 'Wohnfläche in m²', { ph: 'z.B. 92.5', mode: 'decimal' }),
+            txt(x, 'aussen', 'Aussenfläche in m² (freiwillig)', { ph: 'z.B. 14', mode: 'decimal' }),
+            txt(x, 'aussenArt', 'Art der Aussenfläche', { list: ['Balkon', 'Loggia', 'Terrasse', 'Gartensitzplatz', 'Dachterrasse'] }),
+            txt(x, 'preis', 'Preis in CHF', { ph: 'z.B. 890000 oder «auf Anfrage»', hint: 'Leer: «Preis folgt». Eine Zahl erscheint als «CHF 890’000».' }),
+            pick(x, 'status', 'Status', ST),
+            media(x, 'pdf', 'Grundriss (PDF, freiwillig)', 'pdf', { path: true })];
+        }
+      })];
+  }
+  /* Projekt: Kurzbaubeschrieb, Lage, Baufortschritt und Unterlagen */
+  function usProjektUnten(it) {
+    var la = it.lage && typeof it.lage === 'object' ? it.lage : {};
+    /* «lage» erst anlegen, wenn etwas eingetragen wird (sonst gälte schon das Öffnen als Änderung) */
+    var laAn = function () { if (it.lage !== la) { it.lage = la; changed(); } };
+    return [
+      usListe(it, 'baubeschrieb', 'Kurzbaubeschrieb', {
+        item: 'Reiter', open: false, num: true, hint: 'Pro Reiter ein Titel und die Punkte, eine Zeile pro Punkt. Nur, was im Baubeschrieb steht.',
+        make: function () { return { titel: '', punkte: [] }; },
+        fields: function (x) {
+          return [txt(x, 'titel', 'Titel', { list: ['Bauweise', 'Heizung und Energie', 'Küche', 'Bad', 'Böden und Wände', 'Fenster und Sonnenschutz', 'Umgebung'] }),
+            usZeilenFeld(x, 'punkte', 'Punkte', 'Ein Punkt pro Zeile.')];
+        }
+      }),
+      grp('Lage', 'Nur die Gemeinde, nie Strasse oder Hausnummer. Distanzen nur mit Quelle (z.B. Fahrplan, Karte), sonst weglassen.', [
+        area(la, 'text', 'Text', { rows: 4, on: laAn }),
+        txt(la, 'hinweis', 'Hinweis unter dem Text (freiwillig)', { ph: 'z.B. Fahrzeiten laut Fahrplan, Stand Januar 2027', on: laAn }),
+        usListe(la, 'distanzen', 'Distanzen', {
+          item: 'Ziel', open: false, num: true, title: function (x) { return [val(x.minuten).trim() ? val(x.minuten).trim() + ' Min.' : '', val(x.ziel).trim()].filter(Boolean).join(' '); },
+          make: function () { laAn(); return { ziel: '', minuten: '', mittel: '' }; },
+          fields: function (x) {
+            return [txt(x, 'ziel', 'Ziel', { ph: 'z.B. Bahnhof' }), txt(x, 'minuten', 'Minuten', { ph: 'z.B. 5', mode: 'numeric' }),
+              txt(x, 'mittel', 'Unterwegs', { list: ['zu Fuss', 'mit dem Velo', 'mit dem Bus', 'mit dem Zug', 'mit dem Auto'] })];
+          }
+        })]),
+      usListe(it, 'fortschritt', 'Baufortschritt', {
+        item: 'Foto', open: false, thumb: function (x) { return x.bild; },
+        hint: 'Eigene Fotos von der Baustelle mit Datum. Keine Personen, keine Autokennzeichen, keine fremden Logos.',
+        title: function (x) { return val(x.datum).trim() || val(x.alt).trim() || fileName(x.bild); },
+        make: function () { return { bild: '', alt: '', datum: '', hinweis: 'Foto' }; },
+        fields: function (x, j, re2) {
+          return [usBild(x, 'bild', 'Foto', re2), txt(x, 'alt', 'Bildbeschrieb'), txt(x, 'datum', 'Datum', { ph: 'z.B. März 2027' }),
+            txt(x, 'hinweis', 'Hinweis im Bild', { list: ['Foto'], hint: 'Eigene Fotos: «Foto».' })];
+        }
+      }),
+      usListe(it, 'unterlagen', 'Unterlagen', {
+        item: 'Unterlage', open: false, num: true,
+        hint: 'z.B. Verkaufsdokumentation, Baubeschrieb, Preisliste. Als PDF hochladen oder «Auf Anfrage» einschalten: Dann führt die Zeile zum Kontakt, der Titel kommt in die Nachricht.',
+        title: function (x) { return val(x.titel).trim() + (x.aufAnfrage && !val(x.datei).trim() ? ' (auf Anfrage)' : ''); },
+        make: function () { return { titel: '', datei: '', aufAnfrage: false }; },
+        fields: function (x) {
+          return [txt(x, 'titel', 'Titel', { list: ['Verkaufsdokumentation', 'Baubeschrieb', 'Preisliste', 'Pläne'] }),
+            media(x, 'datei', 'Datei (PDF)', 'pdf', { path: true }), sw(x, 'aufAnfrage', 'Auf Anfrage (ohne Datei)')];
+        }
+      })];
+  }
+  /* Referenz: Stationen machen sie zum Projektdossier */
+  function usStationenFeld(it) {
+    return usListe(it, 'stationen', 'Stationen (Projektdossier)', {
+      item: 'Station', open: false, num: true, thumb: function (x) { return Array.isArray(x.bilder) && x.bilder[0] ? x.bilder[0].bild : ''; },
+      hint: 'Mit Stationen wird die Referenz zum Projektdossier: Kasten «Projektdaten» aus den Eckdaten, dann die Stationen mit eigenen Fotos, dann die Fragen. ' +
+        'Ablauf und Fotos der Seite erscheinen dann nicht mehr. Nur echte Fotos mit dem Hinweis «Foto», keine Visualisierungen.',
+      make: function () { return { titel: '', zeit: '', text: '', bilder: [] }; },
+      fields: function (x) {
+        return [txt(x, 'titel', 'Titel', { ph: 'z.B. Rohbau' }), txt(x, 'zeit', 'Zeit (freiwillig)', { ph: 'z.B. Juli bis September 2025' }), area(x, 'text', 'Text', { rows: 2 }),
+          usListe(x, 'bilder', 'Fotos', {
+            item: 'Foto', open: false, max: 6, thumb: function (b) { return b.bild; }, hint: 'Höchstens 6 Fotos pro Station.',
+            title: function (b) { return val(b.titel).trim() || val(b.alt).trim() || fileName(b.bild); },
+            make: function () { return { bild: '', alt: '', titel: '', hinweis: 'Foto' }; },
+            fields: function (b, n, re3) {
+              return [usBild(b, 'bild', 'Foto', re3), txt(b, 'alt', 'Bildbeschrieb'), txt(b, 'titel', 'Zeile unter dem Foto (freiwillig)', { ph: 'z.B. Juli 2025' }),
+                txt(b, 'hinweis', 'Hinweis im Bild', { list: ['Foto'], hint: 'Echte eigene Fotos: «Foto».' })];
+            }
+          })];
+      }
+    });
+  }
+  /* Leistung und Gebiet: Beispielwohnung, Kasten «Neue Projekte», Zeile unter dem Vergleich */
+  function usVerkaufFelder(it) {
+    return grp('Weitere Teile', null, [
+      sw(it, 'grundriss', 'Beispielwohnung zeigen', { hint: 'Der Grundriss mit drei Blicken und dem Wechsel Plan / 3D aus «Angebot», mit dem Hinweis «Beispielwohnung. Visualisierung.». Passt zu Verkauf und Vermietung.' }),
+      sw(it, 'vormerken', 'Kasten «Neue Projekte» zeigen', { hint: 'Mit dem Knopf «Vormerken» zur Interessentenliste. Erscheint nur, wenn die Interessentenliste eingeschaltet ist.' }),
+      txt(it, 'vergleichText', 'Zeile unter dem Vorher – nachher (freiwillig)', { ph: 'z.B. Visualisierung. Beispiel, keine Referenz.', hint: 'Nur auf dieser Seite. Leer: die Zeile aus dem Bereich «Vorher – nachher».' })]);
+  }
+  /* Hinweise zu einer eingeschalteten Unterseite (oben rechts «Hinweise») */
+  function usR35Checks(k, s, w) {
+    if (k !== 'immobilien') return;
+    var ADR = /\b\d{4}\b|strasse\b|str\.|weg\s+\d|gasse\b|platz\s+\d|\b\d+[a-z]?\s*$/i;
+    if (s.typ === 'projekt') {
+      if (!val(s.gemeinde).trim()) w('Die Gemeinde fehlt.');
+      else if (ADR.test(val(s.gemeinde))) w('Bei der Gemeinde nur Ort und Kanton, ohne Postleitzahl, Strasse oder Hausnummer.');
+      var L = s.lage && typeof s.lage === 'object' ? s.lage : {};
+      if (/strasse\b|str\.|gasse\b|\b\w+weg\s+\d/i.test(val(L.text))) w('Im Text zur Lage steht vielleicht eine Strasse. Nur die Gemeinde nennen.');
+      if (!(Array.isArray(s.wohnungen) && s.wohnungen.length)) w('Es sind keine Wohnungen eingetragen.', true);
+      if ((Array.isArray(s.galerie) ? s.galerie : []).some(function (x) { return x && val(x.bild).trim() && !val(x.hinweis).trim(); }))
+        w('Bei einem Bild fehlt der Hinweis («Visualisierung» oder «Foto»).');
+    }
+    if (s.typ === 'referenz' && Array.isArray(s.stationen)) s.stationen.forEach(function (x) {
+      (x && Array.isArray(x.bilder) ? x.bilder : []).forEach(function (b) {
+        if (b && /visualisierung/i.test(val(b.hinweis))) w('In den Stationen steht ein Bild mit «Visualisierung». Eine Referenz zeigt nur echte Fotos.');
+        else if (b && val(b.bild).trim() && !val(b.alt).trim()) w('Bei einem Foto in den Stationen fehlt der Bildbeschrieb.');
+      });
+    });
+  }
+  /* Startseite: «Im Verkauf» nach den Referenzen, mit einer Karte pro eingeschaltetem Projekt */
+  function buildVermarktung(k) {
+    var V = obj(S.c[k], 'vermarktung');
+    var pj = usSeiten(k).filter(function (x) { return x.typ === 'projekt'; });
+    var info = pj.length ? 'Projekte: ' + pj.map(function (x) { return (val(x.titel).trim() || val(x.slug).trim()) + (x.aktiv ? '' : ' (aus)'); }).join(', ') + '.'
+      : 'Noch keine Projekte. Unter «Unterseiten» eine Seite mit der Art «Projekt im Verkauf» anlegen.';
+    return [aktiv(V, 'Erscheint nur, wenn mindestens ein Projekt eingeschaltet ist. Ausgeschaltet bleibt alles gespeichert.'),
+      grp('Text', info, [txt(V, 'kicker', 'Kleine Zeile', { ph: 'Im Verkauf' }), area(V, 'titel', 'Titel', { rows: 2, ph: 'Aktuelle Projekte.' }), area(V, 'text', 'Text (freiwillig)')]),
+      grp('Welche Projekte', 'Leer: alle eingeschalteten Projekte in der Reihenfolge der Unterseiten. Sonst eine Adresse pro Zeile, z.B. «beispielprojekt».', [
+        usZeilenFeld(V, 'seiten', 'Adressen (freiwillig)', 'Eine Adresse pro Zeile.')])];
+  }
+  /* === Ende R35 Immobilien: Admin === */
+
   function buildImpressum(k) {
     var im = obj(S.c[k], 'impressum');
     var empty = ['sitz', 'uid'].some(function (f) { return !val(im[f]).trim(); });
