@@ -2,14 +2,16 @@
    ADERA – Gestaltung (lädt nach site.css)
    Haustechnik: Strangschema. Zwei feine Leitungen (kalt blau, warm rot) laufen links durch die Seite, jeder
    Abschnitt ist ein Anschluss. Immobilien: Bauplan. Achsen, Planpositionen, Plankopf.
-   Schrift Geist und Geist Mono (SIL Open Font License, assets/fonts/OFL.txt). Hell, grosse Fotos, feine Linien.
+   Schrift Archivo (Runde 36, Achsen Gewicht und Breite) und Geist Mono, Geist nur als Ersatz für Zeichen, die Archivo
+   nicht hat (Pfeile, Symbole). Alle unter der SIL Open Font License, assets/fonts/OFL.txt.
    ========================================================================== */
 
+@font-face { font-family: "Archivo"; src: url("../fonts/archivo.woff2") format("woff2"); font-weight: 300 800; font-stretch: 100% 125%; font-style: normal; font-display: swap; }
 @font-face { font-family: "Geist"; src: url("../fonts/geist.woff2") format("woff2"); font-weight: 100 900; font-style: normal; font-display: swap; }
 @font-face { font-family: "Geist Mono"; src: url("../fonts/geist-mono.woff2") format("woff2"); font-weight: 100 900; font-style: normal; font-display: swap; }
 
 :root {
-  --font: "Geist", Arial, "Helvetica Neue", Helvetica, sans-serif;
+  --font: "Archivo", "Geist", Arial, "Helvetica Neue", Helvetica, sans-serif;
   --mono: "Geist Mono", ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
   --warm: #d9472b;                 /* Warmwasser im Strangschema, 4.6:1 auf Weiss */
   --section: clamp(72px, 11vw, 176px);   /* Runde 34: mehr Luft am PC, Handy bleibt bei 72 px */

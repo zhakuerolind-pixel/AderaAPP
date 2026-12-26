@@ -1,9 +1,10 @@
 #!/usr/bin/env python3
-"""Schriften verkleinern: Geist und Geist Mono nur mit den Zeichen, die die Website braucht.
+"""Schriften verkleinern: Archivo, Geist und Geist Mono nur mit den Zeichen, die die Website braucht.
 
 Aufruf:  python3 -I werkzeuge/schriften/teilen.py
 
-Quelle sind die vollständigen Schriften in diesem Ordner (geist-voll.woff2, geist-mono-voll.woff2, beide unter der
+Quelle sind die vollständigen Schriften in diesem Ordner (archivo-voll.woff2 mit den Achsen «wght» 100 bis 900 und
+«wdth» 62 bis 125 %, geist-voll.woff2, geist-mono-voll.woff2, alle unter der
 SIL Open Font License, siehe website-neu/assets/fonts/OFL.txt). Geschrieben werden website-neu/assets/fonts/geist.woff2
 und geist-mono.woff2. Die Achse «wght» (100 bis 900) bleibt ganz, ebenso Kerning und die Funktionen, die der Browser
 von sich aus nutzt, dazu «tnum» (font-variant-numeric: tabular-nums).
@@ -21,7 +22,10 @@ import sys
 
 HIER = os.path.dirname(os.path.abspath(__file__))
 WEB = os.path.abspath(os.path.join(HIER, '..', '..', 'website-neu'))
-SCHRIFTEN = [('geist-voll.woff2', 'geist.woff2'), ('geist-mono-voll.woff2', 'geist-mono.woff2')]
+SCHRIFTEN = [('geist-voll.woff2', 'geist.woff2'), ('geist-mono-voll.woff2', 'geist-mono.woff2'),
+             ('archivo-voll.woff2', 'archivo.woff2')]
+# Archivo: nur der Bereich der Achsen, den die Seiten brauchen (Breite 100 bis 125 %, Gewicht 300 bis 800)
+AXEN = {'archivo.woff2': {'wdth': (100, 125), 'wght': (300, 800)}}
 FUNKTIONEN = ['kern', 'liga', 'calt', 'clig', 'ccmp', 'locl', 'mark', 'mkmk', 'rlig', 'rvrn', 'tnum']
 
 # Grundmenge: ASCII, Latin-1 und Satzzeichen, Zahlen und Masse
@@ -63,6 +67,11 @@ def main():
         subprocess.check_call(['pyftsubset', q, '--output-file=' + ziel_pfad, '--flavor=woff2',
                                '--unicodes=' + ','.join('U+%04X' % c for c in drin),
                                '--layout-features=' + ','.join(FUNKTIONEN), '--name-IDs=*', '--name-languages=*'])
+        if ziel in AXEN:
+            from fontTools.varLib import instancer
+            f = instancer.instantiateVariableFont(TTFont(ziel_pfad), AXEN[ziel])
+            f.flavor = 'woff2'
+            f.save(ziel_pfad)
         print('%s: %d Zeichen, %d -> %d Bytes' % (ziel, len(drin), os.path.getsize(q), os.path.getsize(ziel_pfad)))
 
 
