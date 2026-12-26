@@ -751,7 +751,7 @@ const KAM = {
     { az: 32, el: 24, box: 'alles', zoom: 0.94 }
   ],
   hoch: [
-    { az: 16, el: 9, box: 'haus' }, { az: 48, el: 18, box: 'haus' }, { az: 52, el: 24, box: 'offen' },
+    { az: 16, el: 9, box: 'haus' }, { az: 48, el: 18, box: 'hausH', zoom: 0.94 }, { az: 52, el: 24, box: 'offen' },
     { az: 60, el: 26, box: 'offen' }, { az: 72, el: 27, box: 'offen' }, { az: 128, el: 23, box: 'strasse' },
     { az: 46, el: 24, box: 'alles', zoom: 0.96 }
   ]
@@ -760,6 +760,8 @@ const EXPLODE_BEI = [0, 0, 1, 1, 1, 1, 0.78];
 function kasten(art, ex, gap) {
   const top = 10.1 + 4 * gap * ex;
   if (art === 'haus') return [[-11.2, -0.3, -6.8], [13.7, 10.1, 7.9]];
+  /* Handy hoch, Stufe 01 (Schlüssel 1): links etwas Platz für die Baumkronen, damit das Haus nicht am Rand klebt */
+  if (art === 'hausH') return [[-14.2, -0.3, -6.8], [13.7, 10.1, 7.9]];
   if (art === 'offen') return [[-11.2, -3.3, -6.6], [13.8, top, 7.9]];
   if (art === 'strasse') return [[-7.5, -4.2, -14.4], [11.5, top, 3.5]];
   return [[-11.2, -3.3, -9.1], [13.8, top, 7.9]];
