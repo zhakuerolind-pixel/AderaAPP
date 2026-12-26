@@ -257,6 +257,40 @@
         if (d && d.fenster !== undefined) kp.fenster = clone(d.fenster);
       });
     })();
+    /* Runde 36 Immobilien: gleich wie immoRunde36 in site.js. Neue Felder kommen aus content.js, gespeicherte Werte bleiben.
+       Einmal (Merker runde36): Foto der Fassade Würenlingen als erstes Bild der Referenz, keine doppelten Fotos in
+       «So arbeiten wir», Angebot als Verzeichnis, Handy-Bild und Unterschrift im Start. */
+    (function () {
+      var ci = c.immobilien, di = def && def.immobilien;
+      if (!ci || !di) return;
+      function feld(o, d, x) { if (o && d && o[x] === undefined && d[x] !== undefined) o[x] = clone(d[x]); }
+      ['flugModell', 'flugWohnung', 'flugInnen'].forEach(function (x) { feld(ci, di, x); });
+      feld(ci.story, di.story, 'zeitraffer');
+      feld(ci.bauablauf, di.bauablauf, 'aufStart');
+      var ds = Array.isArray(di.seiten) ? di.seiten : [];
+      if (Array.isArray(ci.seiten)) ci.seiten.forEach(function (sx) {
+        var d = sx && ds.filter(function (x) { return x && x.slug === sx.slug; })[0];
+        if (d) feld(sx, d, 'flug');
+      });
+      if (ci.runde36) return;
+      ci.runde36 = true;
+      var e = ci.hero && ci.hero.einblick, de = di.hero && di.hero.einblick;
+      if (e && de && e.bild === de.bild) ['bildHandy', 'unterschrift'].forEach(function (x) { if (!String(e[x] || '').trim() && de[x]) e[x] = de[x]; });
+      var P = ci.projekte, dP = di.projekte, FASSADE = 'assets/wuerenlingen-bau/07-fertig.webp';
+      var d7 = dP && Array.isArray(dP.liste) && dP.liste.filter(function (x) { return x && x.bild === FASSADE; })[0];
+      if (P && d7 && Array.isArray(P.liste) && !P.liste.some(function (x) { return x && x.bild === FASSADE; })) {
+        var i = -1;
+        P.liste.forEach(function (x, j) { if (i < 0 && x && /^Würenlingen\b/.test(String(x.titel || ''))) i = j; });
+        if (i > -1) P.liste.splice(i, 0, clone(d7));
+      }
+      var V = ci.werte, dV = di.werte, ALT = ['assets/img/klingnau-gartenseite-900.jpg', FASSADE];
+      if (V && dV && Array.isArray(V.liste) && Array.isArray(dV.liste)) V.liste.forEach(function (it) {
+        var d = it && dV.liste.filter(function (x) { return x && x.titel === it.titel; })[0];
+        if (d && d.bild && d.bild !== it.bild && ALT.indexOf(it.bild) > -1) ['bild', 'klein', 'alt', 'fokus', 'bildtext'].forEach(function (x) { it[x] = d[x] !== undefined ? clone(d[x]) : ''; });
+      });
+      var L = ci.leistungen, dL = di.leistungen;
+      if (L && dL && L.darstellung === 'karten' && dL.darstellung === 'verzeichnis') L.darstellung = 'verzeichnis';
+    })();
     /* R33 Unterseiten: neue Liste «Unterseiten» (content.<firma>.seiten), solange sie noch nie gespeichert wurde */
     ['haustechnik', 'immobilien'].forEach(function (key) {
       if (c[key] && c[key].seiten === undefined && def && def[key] && def[key].seiten) c[key].seiten = clone(def[key].seiten);
@@ -584,15 +618,18 @@
       if (k === 'haustechnik') def(k + '-rohbau', g, 'Rohbau-Fotos', k, 'rohbau', function () { return buildRohbau(k); }, { flag: 'rohbau' });
       def(k + '-zahlen', g, 'Zahlen', k, 'zahlen', function () { return buildZahlen(k); }, { flag: 'zahlen' });
       if (k === 'immobilien') def(k + '-referenzen', g, 'Referenzen', k, 'projekte', function () { return buildReferenzen(k); }, { flag: 'projekte' });
-      if (k === 'immobilien') def(k + '-kameraflug', g, 'Kameraflug Würenlingen', k, 'kameraflug', function () { return buildRundgang(k, 'flug', 'Steht nach den Referenzen. Beim Scrollen läuft der Film vor und zurück, die Schritte erscheinen nacheinander.'); }, { flag: 'flug' });   /* Runde 35 */
+      if (k === 'immobilien') def(k + '-kameraflug', g, 'Kameraflug Würenlingen', k, 'kameraflug', function () { return buildRundgang(k, 'flug', 'Steht gleich nach dem Startbereich und schliesst an den Abendfilm an. Beim Scrollen läuft der Film vor und zurück, die Schritte erscheinen nacheinander.'); }, { flag: 'flug' });   /* Runde 35, Ort Runde 36 */
       if (k === 'immobilien') def(k + '-vermarktung', g, 'Im Verkauf', k, 'im-verkauf', function () { return buildVermarktung(k); }, { flag: 'vermarktung' });   /* R35 Immobilien */
       if (k === 'immobilien') def(k + '-planhaus', g, 'Vom Plan zum Haus', k, 'vom-plan-zum-haus', function () { return buildPlanhaus(k); }, { flag: 'planhaus' });
+      if (k === 'immobilien') def(k + '-flug-modell', g, 'Kameraflug: Modell', k, 'flug-modell', function () { return buildRundgang(k, 'flugModell', 'Steht nach den Zahlen. Film um das Modell eines Projekts. Ausgeschaltet, bis der Film da ist. Auf der Startseite stehen höchstens vier Kameraflüge, nie zwei klebende Bereiche direkt hintereinander.'); }, { flag: 'flugModell' });   /* Runde 36 */
       if (k === 'immobilien') def(k + '-zeitlinse', g, 'Zeitlinse', k, 'zeitlinse', function () { return buildZeitlinse(k); }, { flag: 'zeitlinse' });
       if (k === 'immobilien') def(k + '-bauschritte', g, 'Bauschritte', k, 'bauablauf', function () { return buildBauschritte(k); }, { flag: 'bauablauf' });
       if (k === 'immobilien') def(k + '-vergleich', g, 'Vorher – nachher', k, 'vorher-nachher', function () { return buildVergleich(k); }, { flag: 'vergleich' });
       def(k + '-angebot', g, 'Angebot', k, 'angebot', function () { return buildAngebot(k); });
-      if (k === 'immobilien') def(k + '-rundgang', g, 'Rundgang Klingnau', k, 'rundgang', function () { return buildRundgang(k, 'rundgang', 'Steht nach dem Angebot. Beim Scrollen läuft der Film vor und zurück, die Schritte erscheinen nacheinander.'); }, { flag: 'rundgang' });   /* Runde 35 */
+      if (k === 'immobilien') def(k + '-rundgang', g, 'Rundgang Klingnau', k, 'rundgang', function () { return buildRundgang(k, 'rundgang', 'Steht nach «So arbeiten wir». Beim Scrollen läuft der Film vor und zurück, die Schritte erscheinen nacheinander.'); }, { flag: 'rundgang' });   /* Runde 35 */
       def(k + '-band', g, k === 'haustechnik' ? 'Störungsdienst' : 'Hinweis-Band', k, 'band', function () { return buildBand(k); }, { flag: 'band' });
+      if (k === 'immobilien') def(k + '-flug-wohnung', g, 'Kameraflug: Wohnung', k, 'flug-wohnung', function () { return buildRundgang(k, 'flugWohnung', 'Steht nach dem Band. Gang durch die Beispielwohnung. Ausgeschaltet, bis der Film da ist.'); }, { flag: 'flugWohnung' });   /* Runde 36 */
+      if (k === 'immobilien') def(k + '-flug-innen', g, 'Kameraflug: Klingnau innen', k, 'flug-innen', function () { return buildRundgang(k, 'flugInnen', 'Für die Unterseite Klingnau (dort im Feld «Kameraflug»). Ausgeschaltet, bis der Film da ist.'); }, { flag: 'flugInnen' });   /* Runde 36 */
       if (k === 'haustechnik') def(k + '-haus3d', g, 'Haus in 3D', k, 'haus3d', function () { return buildDurchblick(k); }, { flag: 'durchblick' });
       if (k === 'haustechnik') def(k + '-check', g, 'Heizungsersatz', k, 'heizungsersatz', function () { return buildHtCheck(k); }, { flag: 'check' });
       if (k === 'haustechnik') def(k + '-melden', g, 'Störung melden und Wartung', k, 'band', function () { return buildHtMelden(k); });
@@ -998,6 +1035,17 @@
       txt(s, 'hinweis', 'Hinweis im Bild', { ph: 'z.B. Visualisierung', hint: 'Bei Bildern oder Videos, die mit KI erstellt wurden, hier «Visualisierung» eintragen. Sonst könnte es als Irreführung gelten.' })
     ]));
     if (s.medium === 'bilder') out.push(framesTool(k, s));
+    if (phasen && k === 'immobilien') {   /* Runde 36: ein Ablauf als Film, der beim Scrollen läuft */
+      var Z = obj(s, 'zeitraffer');
+      out.push(grp('Zeitraffer', 'Ein Ablauf (Name unten) läuft als Film beim Scrollen, mit Monaten an der Zeitleiste. Ohne Film (Datensparen, «Bewegung reduzieren», Admin) stehen die Bilder des Ablaufs.', [
+        sw(Z, 'aktiv', 'Als Film beim Scrollen zeigen', { def: true }),
+        txt(Z, 'kapitel', 'Name des Ablaufs', { ph: 'Klingnau', hint: 'Gleich wie der Name des Ablaufs unten.' }),
+        media(Z, 'film', 'Film für den Computer', 'video', { hint: 'MP4 4:3, ohne Ton. Damit das Spulen nicht ruckelt: ohne B-Frames, alle 8 Bilder ein Schlüsselbild (wie werkzeuge/rundgang/filme.py).' }),
+        media(Z, 'filmHandy', 'Film für das Handy', 'video', { hint: 'MP4 2:3 hoch. Leer lassen: der Film für den Computer.' }),
+        txt(Z, 'hinweis', 'Hinweis im Bild', { ph: 'Zeitraffer', hint: 'Echte Aufnahmen: «Zeitraffer». Mit KI bearbeitet: «Visualisierung».' }),
+        txt(Z, 'laenge', 'Länge beim Scrollen (Bildschirme)', { ph: '3', hint: '1.5 bis 6 Bildschirmhöhen.' })
+      ]));
+    }
     if (phasen) {
       if (!Array.isArray(s.kapitel)) s.kapitel = [{ name: '', titel: '', text: '', thema: '', phasen: arr(s, 'phasen') }];
       var themen = val(obj(co, 'kontakt').themen).split('\n').map(function (t) { return t.trim(); }).filter(Boolean);
@@ -1240,8 +1288,8 @@
     var topics = function () { return [['', '(kein Thema)']].concat(lines(co.kontakt && co.kontakt.themen).map(function (t) { return [t, t]; })); };
     return [
       grp('Text', null, [txt(L, 'kicker', 'Kleine Zeile'), area(L, 'titel', 'Titel', { rows: 2 }), area(L, 'text', 'Text')].concat(k === 'immobilien' ? [
-        pick(L, 'darstellung', 'Darstellung', [['', 'Liste'], ['karten', 'Karten nach Gruppen, mit Foto oder Zeichnung'], ['grundriss', 'Grundriss: jeder Raum ein Angebot']],
-          { hint: 'Karten: Die Leistungen stehen nach «Gruppe», jede mit eigenem Foto oder, ohne Foto, mit einer Zeichnung, dem ersten Satz und «Mehr zu …» zur Unterseite. Am Handy wischt man durch die Karten. Der Grundriss braucht genau 6 Leistungen, sonst zeigt die Website die Liste. Die Reihenfolge gilt von links oben nach rechts unten.' })] : [])),
+        pick(L, 'darstellung', 'Darstellung', [['', 'Liste'], ['verzeichnis', 'Verzeichnis nach Gruppen, daneben Foto oder Zeichnung'], ['karten', 'Karten nach Gruppen, mit Foto oder Zeichnung'], ['grundriss', 'Grundriss: jeder Raum ein Angebot']],
+          { hint: 'Verzeichnis: grosse Titel nach «Gruppe», am PC zeigt der Titel unter der Maus sein Foto oder seine Zeichnung, am Handy eine ruhige Liste. Karten: Die Leistungen stehen nach «Gruppe», jede mit eigenem Foto oder, ohne Foto, mit einer Zeichnung, dem ersten Satz und «Mehr zu …» zur Unterseite. Am Handy wischt man durch die Karten. Der Grundriss braucht genau 6 Leistungen, sonst zeigt die Website die Liste. Die Reihenfolge gilt von links oben nach rechts unten.' })] : [])),
       listEd(L, 'liste', 'Leistungen', {
         item: 'Leistung', thumb: function (it) { return it.bild; },
         hint: k === 'haustechnik' ? 'Am Computer steht links ein grosses Foto (Hochformat 4:5), rechts pro Leistung Titel, Text (zwei Sätze) und «Mehr zu …», wenn es die Unterseite gibt. Am Handy wischt man durch die Leistungen, dort steht nur der erste Satz. «Anfrage stellen» steht einmal am Schluss. Ohne Foto (Planung) stehen die Planblätter da.'
@@ -1392,7 +1440,7 @@
   /* Bauablauf in Fotos: nummerierte Schritte mit Foto, Titel, Datum und einem Satz (steht nach den Referenzen) */
   function buildBauschritte(k) {
     var B = obj(S.c[k], 'bauablauf');
-    return [aktiv(B), grp('Text', null, [txt(B, 'kicker', 'Kleine Zeile', { ph: 'z.B. Bauablauf Würenlingen' }), area(B, 'titel', 'Titel', { rows: 2 }), area(B, 'text', 'Text')]),
+    return [aktiv(B), sw(B, 'aufStart', 'Auf der Startseite', { def: true, hint: 'Aus: Die Bauschritte stehen nicht auf der Startseite, weil der Zeitraffer und «Vom Plan zum Haus» den Bau dort schon zeigen.' }), grp('Text', null, [txt(B, 'kicker', 'Kleine Zeile', { ph: 'z.B. Bauablauf Würenlingen' }), area(B, 'titel', 'Titel', { rows: 2 }), area(B, 'text', 'Text')]),
       listEd(B, 'liste', 'Schritte', {
         item: 'Schritt', open: false, num: true, thumb: function (it) { return it.bild; },
         hint: 'In der Reihenfolge des Baus, die Nummern setzt die Website. Am besten Fotos im Querformat 4:3. Nur eigene Fotos, keine Gesichter, keine Autokennzeichen, keine fremden Logos und keine Schilder der Adera Partner GmbH.',

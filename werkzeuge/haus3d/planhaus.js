@@ -13,11 +13,14 @@
    entsteht nur das Bild mit den Beschriftungen im Plan.
 
    Licht und Stoffe: bis zum Rohbau bleibt es ein Plan und ein weisses Modell. Ab
-   Schritt 5 wird daraus ein Bild wie ein Architektur-Rendering (echt.js): Himmel als
+   Schritt 5 wird es fotografiert wie ein Architekturmodell (echt.js): Himmel als
    Umgebung für Spiegelungen und weiches Licht, Sonne am späten Nachmittag mit weichem
-   Schatten, ACES, Putz mit feinem Korn, Glas mit Himmel, Rasen, Belag, Kies, Asphalt,
-   Ambient Occlusion (nur Stufe hoch). Bäume sind flache Silhouetten, im Modell weiss,
-   am Schluss grün. Die Nachbarhäuser bleiben weisse Volumen wie im Modellbau.
+   Schatten, ACES, Putz mit feinem Korn, Glas mit Himmel, Ambient Occlusion (nur Stufe
+   hoch). Der Boden bleibt ein helles Modellbrett (Belag mit feinen Fugen, Strasse
+   etwas grauer, kein Rasen, kein Asphalt), Bäume und Nachbarhäuser bleiben weiss.
+   Runde 36: kein grüner Rasen und keine grünen Bäume mehr, das wirkte wie ein Spiel.
+   opt.grund (Hex) ist die Farbe der Fläche um das Modell (Ton des Abschnitts), damit
+   die Bühne nahtlos in die Seite übergeht. Ohne opt.grund bleibt sie weiss.
 
    Koordinaten in Metern: x nach Osten, y nach oben, z nach Süden (Norden = -z). */
 
@@ -54,7 +57,7 @@ const F = {
   rand: '#ffffff',
   raster: '#ebe7e0',
   strasse: '#efece7',
-  rasen: '#e9eee1',
+  rasen: '#eceae4',
   baufeld: '#e9f3f8',
   schatten: '#cdc8c0',
   rohbau: '#dddbd6',
@@ -444,6 +447,9 @@ const FOTO = { pos: [-17.26, 1.5, 20.94], ziel: [-8.71, 6.29, 10.5], fov: 44.5, 
 /* ---------- Start ---------- */
 function start(box, opt = {}) {
   const klein = !!opt.klein;
+  /* Fläche um das Modell: Ton des Abschnitts (opt.grund, #rrggbb), sonst weiss */
+  const FLAECHE = /^#[0-9a-f]{6}$/i.test(opt.grund || '') ? opt.grund : F.rand;
+  const grundSrgb = 'vec3( ' + [1, 3, 5].map((i) => (parseInt(FLAECHE.substr(i, 2), 16) / 255).toFixed(4)).join(', ') + ' )';
   const Q = qualitaet();
   let renderer;
   try {
@@ -460,7 +466,7 @@ function start(box, opt = {}) {
   renderer.toneMappingExposure = 1.0;
   renderer.shadowMap.enabled = true;
   renderer.shadowMap.type = PCFShadowMap;
-  renderer.setClearColor(new Color(F.rand), 1);
+  renderer.setClearColor(new Color(FLAECHE), 1);
   const cv = renderer.domElement;
   cv.className = 'ph3__cv';
   cv.setAttribute('aria-hidden', 'true');
@@ -468,7 +474,7 @@ function start(box, opt = {}) {
   box.appendChild(cv);
 
   const scene = new Scene();
-  scene.background = new Color(F.rand);
+  scene.background = new Color(FLAECHE);
   const cam = new PerspectiveCamera(26, 1, 0.8, 900);
 
   /* Himmel mit Wolken als Umgebung: Spiegelungen im Glas, ab Schritt 5 auch das weiche Licht.
@@ -517,9 +523,9 @@ function start(box, opt = {}) {
         .replace('#include <project_vertex>', '#include <project_vertex>\nvFern = ( modelMatrix * vec4( transformed, 1.0 ) ).xz;');
       sh.fragmentShader = sh.fragmentShader
         .replace('#include <common>', '#include <common>\nvarying vec2 vFern;\nuniform float uFernA; uniform float uFernB; uniform float uFernMax;')
-        .replace('#include <colorspace_fragment>', '#include <colorspace_fragment>\nfloat fernK = uFernMax * smoothstep( uFernA, uFernB, length( vFern ) );\n#ifdef TONE_MAPPING\ngl_FragColor.rgb = mix( gl_FragColor.rgb, vec3( 1.0 ), fernK );\n#else\ngl_FragColor.a *= 1.0 - fernK;\n#endif');
+        .replace('#include <colorspace_fragment>', '#include <colorspace_fragment>\nfloat fernK = uFernMax * smoothstep( uFernA, uFernB, length( vFern ) );\n#ifdef TONE_MAPPING\ngl_FragColor.rgb = mix( gl_FragColor.rgb, ' + grundSrgb + ', fernK );\n#else\ngl_FragColor.a *= 1.0 - fernK;\n#endif');
     };
-    m.customProgramCacheKey = () => 'ph-fern' + schluessel;
+    m.customProgramCacheKey = () => 'ph-fern' + FLAECHE + schluessel;
     return m;
   }
   /* Putz und Beton mit feinem Korn (Relief aus der Rauschtextur, ohne fremde Dateien) */
@@ -558,7 +564,7 @@ function start(box, opt = {}) {
   const masken = bodenMasken(!klein);
   weg.tex.push(masken.tex);
   const bu = {
-    uPapier: { value: new Color(F.papier) }, uRand: { value: new Color(F.rand) }, uRasterFarbe: { value: new Color(F.raster) },
+    uPapier: { value: new Color(F.papier) }, uRand: { value: new Color(FLAECHE) }, uRasterFarbe: { value: new Color(F.raster) },
     uRaster: { value: 0 }, uMasken: { value: masken.tex }, uMaskBox: { value: new Vector3(masken.box[0], masken.box[1], masken.box[2]) },
     uStrasse: { value: 0 }, uStrassenFarbe: { value: new Color(F.strasse) }, uRasen: { value: 0 }, uRasenFarbe: { value: new Color(F.rasen) },
     uBaufeld: { value: 0 }, uBaufeldFarbe: { value: new Color(F.baufeld) }, uLoch: { value: 0 },
@@ -623,22 +629,20 @@ function start(box, opt = {}) {
         'c = mix( c, c * uSchattenFarbe, sh * uSchatten );',
         /* fertiges Haus: Rasen, Belag und Kies auf dem Grundstück, Trottoir und Asphalt, Licht von Sonne und Himmel */
         'if ( uEcht > 0.001 ) {',
-        '  vec4 n1 = texture2D( uRausch, w * 0.045 );',
+        /* Modellbrett: heller Karton mit feinem Korn, Belag mit feinen Fugen, Kiesstreifen am Haus,
+           Trottoir und Strasse etwas grauer. Keine Farben ausser Grau: ein weisses Architekturmodell. */
         '  vec4 n2 = texture2D( uRausch, w * 0.21 + 0.37 );',
         '  vec4 n3 = texture2D( uRausch, w * 1.3 + 0.11 );',
-        '  vec3 e = mix( vec3( 0.08, 0.115, 0.045 ), vec3( 0.15, 0.2, 0.085 ), clamp( n1.r * 0.7 + n2.g * 0.45 - 0.1, 0.0, 1.0 ) );',
-        '  e = mix( e, vec3( 0.2, 0.22, 0.09 ), smoothstep( 0.6, 0.9, n1.a ) * 0.35 );',
-        '  e *= 0.9 + 0.2 * n3.b;',
+        '  vec3 e = vec3( 0.72, 0.716, 0.7 ) * ( 0.985 + 0.03 * n3.b );',
         '  float inP = imFeld( w );',
         '  float fu = max( fugeL( w.x / 0.5 ), fugeL( w.y / 0.5 ) );',
-        '  vec3 belag = vec3( 0.36, 0.35, 0.33 ) * ( 0.9 + 0.16 * n2.r ) * ( 1.0 - 0.3 * fu );',
-        '  vec3 kies = vec3( 0.3, 0.29, 0.27 ) * ( 0.72 + 0.5 * n3.b );',
+        '  vec3 belag = vec3( 0.64, 0.636, 0.622 ) * ( 0.99 + 0.02 * n2.r ) * ( 1.0 - 0.07 * fu );',
+        '  vec3 kies = vec3( 0.58, 0.575, 0.56 ) * ( 0.94 + 0.12 * n3.b );',
         '  belag = mix( kies, belag, smoothstep( 0.85, 1.05, ab ) );',
         '  e = mix( e, belag, inP * ( 1.0 - m.g ) );',
         '  float str = smoothstep( 0.72, 0.9, m.r ), tro = smoothstep( 0.25, 0.4, m.r ) * ( 1.0 - str );',
-        '  vec3 asph = vec3( 0.07, 0.072, 0.075 ) * ( 0.84 + 0.26 * n3.b + 0.2 * ( n1.r - 0.5 ) );',
-        '  e = mix( e, vec3( 0.25, 0.245, 0.235 ) * ( 0.9 + 0.15 * n2.r ), tro );',
-        '  e = mix( e, asph, str );',
+        '  e = mix( e, vec3( 0.67, 0.665, 0.65 ), tro );',
+        '  e = mix( e, vec3( 0.55, 0.55, 0.545 ) * ( 0.98 + 0.04 * n2.r ), str );',
         '  vec3 L = vec3( 0.9, 0.95, 1.08 ) * uHimmelB + uSonneFarbe * uSonneB * ( 1.0 - sh * 0.94 );',
         '  vec3 eL = e * L * ( 1.0 - uAO * 0.42 * exp( -ab * 1.25 ) );',
         '  #ifdef TONE_MAPPING',
@@ -778,10 +782,11 @@ function start(box, opt = {}) {
     return { x: b[0], z: b[1], hoehe: b[2] * 3.0, breite: b[2] * 2.3, samen: 61 + i * 5, form: i % 2 ? 'schlank' : 'rund', t0, t1: t0 + 0.14 };
   }));
   const baeume = silhouetten(baumListe, rausch, {
-    zeit: gem.uZeit, echt: echtU, modell: new Color(1.3, 1.33, 1.27),
+    zeit: gem.uZeit, echt: { value: 0 }, modell: new Color(1.3, 1.33, 1.27),
     dunkel: new Color(0.07, 0.1, 0.05), hell: new Color(0.2, 0.26, 0.12), stamm: new Color(0.08, 0.07, 0.06)
   });
   baeume.u.uFern.value.set(gem.uRadA.value - 4, gem.uRadB.value, 1);
+  baeume.stoff.fragmentShader = baeume.stoff.fragmentShader.replace('mix( gl_FragColor.rgb, vec3( 1.0 ), fernK )', 'mix( gl_FragColor.rgb, ' + grundSrgb + ', fernK )');
   weg.geo.push(baeume.geo);
   weg.stoff.push(baeume.stoff, baeume.tiefe);
   scene.add(baeume.mesh);
@@ -1333,10 +1338,12 @@ function start(box, opt = {}) {
 
   /* ---------- Zeichnen ---------- */
   /* Ambient Occlusion (GTAO) auf starken Geräten, nur am fertigen Haus. Der Hintergrund bleibt dabei
-     durchsichtig und geht im letzten Schritt ins Weiss der Seite über. */
+     durchsichtig und geht im letzten Schritt in die Farbe der Fläche (opt.grund) über. */
   let nachbild = null;
   if (Q.hoch) {
     try { nachbild = new Nachbild(renderer, scene, cam, { samples: dpr >= 1.5 ? 2 : 4, radius: 1.4, dicke: 1.6, ao: 1.2, proben: 12 }); } catch (e) { nachbild = null; }
+    /* Das Bild liegt auf der Farbe der Fläche, nicht auf Weiss */
+    if (nachbild && nachbild.mat) nachbild.mat.fragmentShader = nachbild.mat.fragmentShader.replace('mix( vec3( 1.0 ), gl_FragColor.rgb, a )', 'mix( ' + grundSrgb + ', gl_FragColor.rgb, a )');
   }
   const hintergrund = scene.background;
   let t = 0, tGemalt = -1, raf = 0, sichtbar = true, aus = false, bilder = 0;

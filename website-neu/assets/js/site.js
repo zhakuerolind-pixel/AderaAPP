@@ -91,6 +91,7 @@
     });
     immoRunde34(c, def);
     immoRunde35(c, def);
+    immoRunde36(c, def);
     return c;
   }
   /* Runde 34 (Immobilien): neue Felder aus content.js übernehmen, solange sie fehlen. Gleich im Admin (admin.js).
@@ -141,6 +142,45 @@
       var d = kp && ds.kapitel.filter(function (x) { return x && x.name === kp.name; })[0];
       if (d && d.fenster !== undefined) kp.fenster = cp(d.fenster);
     });
+  }
+  /* Runde 36 (Immobilien): neue Felder aus content.js, solange sie fehlen; gespeicherte Werte bleiben. Gleich im Admin.
+     Neu sind drei Kameraflüge (flugModell, flugWohnung, flugInnen, alle aus), der Zeitraffer zum Scrollen
+     (story.zeitraffer), bauablauf.aufStart und der Kameraflug pro Unterseite (seiten[i].flug, nach der Adresse).
+     Einmal (Merker runde36): das Schlussbild am Handy und die Zeile zum Haus im Start, wenn sie leer sind und das Bild
+     noch dasselbe ist; das Foto der Fassade als erstes Foto von Würenlingen in den Referenzen; die Fotos vom Bau bei
+     «So arbeiten wir» (nur, wo noch das Foto aus Runde 35 steht, das jetzt in den Referenzen gross steht); das
+     Verzeichnis im Angebot statt der Karten. */
+  function immoRunde36(c, def) {
+    var cp = function (x) { return JSON.parse(JSON.stringify(x)); };
+    var ci = c.immobilien, di = def && def.immobilien;
+    if (!ci || !di) return;
+    var feld = function (o, d, k) { if (o && d && o[k] === undefined && d[k] !== undefined) o[k] = cp(d[k]); };
+    ['flugModell', 'flugWohnung', 'flugInnen'].forEach(function (k) { feld(ci, di, k); });
+    feld(ci.story, di.story, 'zeitraffer');
+    feld(ci.bauablauf, di.bauablauf, 'aufStart');
+    var ds = Array.isArray(di.seiten) ? di.seiten : [];
+    if (Array.isArray(ci.seiten)) ci.seiten.forEach(function (s) {
+      var d = s && ds.filter(function (x) { return x && x.slug === s.slug; })[0];
+      if (d) feld(s, d, 'flug');
+    });
+    if (ci.runde36) return;
+    ci.runde36 = true;
+    var e = ci.hero && ci.hero.einblick, de = di.hero && di.hero.einblick;
+    if (e && de && e.bild === de.bild) ['bildHandy', 'unterschrift'].forEach(function (k) { if (!String(e[k] || '').trim() && de[k]) e[k] = de[k]; });
+    var P = ci.projekte, dP = di.projekte, FASSADE = 'assets/wuerenlingen-bau/07-fertig.webp';
+    var d7 = dP && Array.isArray(dP.liste) && dP.liste.filter(function (x) { return x && x.bild === FASSADE; })[0];
+    if (P && d7 && Array.isArray(P.liste) && !P.liste.some(function (x) { return x && x.bild === FASSADE; })) {
+      var i = -1;
+      P.liste.forEach(function (x, j) { if (i < 0 && x && /^Würenlingen\b/.test(String(x.titel || ''))) i = j; });
+      if (i > -1) P.liste.splice(i, 0, cp(d7));
+    }
+    var V = ci.werte, dV = di.werte, ALT = ['assets/img/klingnau-gartenseite-900.jpg', 'assets/wuerenlingen-bau/07-fertig.webp'];
+    if (V && dV && Array.isArray(V.liste) && Array.isArray(dV.liste)) V.liste.forEach(function (it) {
+      var d = it && dV.liste.filter(function (x) { return x && x.titel === it.titel; })[0];
+      if (d && d.bild && d.bild !== it.bild && ALT.indexOf(it.bild) > -1) ['bild', 'klein', 'alt', 'fokus', 'bildtext'].forEach(function (k) { it[k] = d[k] !== undefined ? cp(d[k]) : ''; });
+    });
+    var L = ci.leistungen, dL = di.leistungen;
+    if (L && dL && L.darstellung === 'karten' && dL.darstellung === 'verzeichnis') L.darstellung = 'verzeichnis';
   }
   /* Mehrere Abläufe pro Seite (story.kapitel). Ältere Inhalte haben nur die Liste «phasen»:
      Sind darin eigene, hochgeladene Bilder, wird sie zum ersten Ablauf. Sonst gelten die Abläufe aus content.js.
@@ -3756,6 +3796,8 @@
     var L = co.leistungen || {};
     var items = list(L.liste);
     if (L.darstellung === 'grundriss' && items.length === GR_RAUM.length) return grundriss(co, L, items);
+    /* Runde 36: Verzeichnis mit Vorschau (angebotImmo) */
+    if (L.darstellung === 'verzeichnis' && keyVon(co) === 'immobilien' && items.length) return angebotImmo(co, L, items);
     if (L.darstellung === 'karten' && keyVon(co) === 'immobilien' && items.length) return angebotKarten(co, L, items);
     var mitBild = items.filter(function (x) { return x.bild; }).length;
     var film = items.some(function (x) { return String(x.film || '').trim(); });
@@ -3971,7 +4013,7 @@
     'Modell, Schritt 2: Das Grundstück schräg von oben, darauf der Grenzabstand, das Baufeld und der Umriss des geplanten Hauses.',
     'Modell, Schritt 3: Stangen und Latten des Baugespanns zeigen die Umrisse und die Höhe des Hauses.',
     'Modell, Schritt 4: Der Rohbau mit Untergeschoss, drei Geschossen und Attika, dahinter ein Baukran.',
-    'Modell, Schritt 5: Das fertige Haus mit Fenstern, verglastem Treppenhaus, Rasen und Bäumen im Licht am späten Nachmittag.'
+    'Modell, Schritt 5: Das fertige Haus als weisses Modell mit Fenstern und verglastem Treppenhaus im Licht am späten Nachmittag.'
   ];
   /* Haltepunkte im Modell (0 bis 6): dort steht die Kamera still. Beim Scrollen läuft das Modell von PH_VON bis PH_BIS.
      Der Situationsplan zeichnet sich schon, während der Bereich hereinkommt (0 bis PH_VON), damit die Bühne beim Anhalten nicht leer ist. */
@@ -4013,6 +4055,17 @@
         '</div>' +
       '</div></div>' +
     '</section>';
+  }
+
+  /* Farbe einer CSS-Angabe als #rrggbb (für das Modell, das die Farbe der Fläche braucht); leer, wenn sie durchsichtig ist */
+  function farbeHex(el, wert) {
+    var p = D.createElement('i'), m;
+    p.style.cssText = 'position:absolute;width:0;height:0;color:' + wert;
+    el.appendChild(p);
+    m = (getComputedStyle(p).color || '').match(/[\d.]+/g);
+    el.removeChild(p);
+    if (!m || m.length < 3 || (m.length > 3 && +m[3] < 1)) return '';
+    return '#' + m.slice(0, 3).map(function (v) { var h = Math.round(+v).toString(16); return h.length < 2 ? '0' + h : h; }).join('');
   }
 
   /* Vom Plan zum Haus: three.js wird erst geladen, wenn der Bereich etwa anderthalb Bildschirme entfernt ist */
@@ -4160,7 +4213,7 @@
       ladePlanHaus().then(function () {
         if (tot || modus !== '3d') return;
         try {
-          api = W.AderaPlanHaus.start(gl, { klein: W.innerWidth < 760 || W.innerHeight < 500, sicht: sicht, foto: function () { return fr || fotoRahmen(); }, onFehler: fehler });
+          api = W.AderaPlanHaus.start(gl, { klein: W.innerWidth < 760 || W.innerHeight < 500, grund: farbeHex(sec, 'var(--ph-grund, #fff)'), sicht: sicht, foto: function () { return fr || fotoRahmen(); }, onFehler: fehler });
         } catch (e) { api = null; }
         if (!api) return fehler();
         api.setProgress(t);
@@ -4952,9 +5005,8 @@
        der Zeitlinse, Vorher – nachher, Angebot, Werte, Band und Kontakt. Klebende Abschnitte (Start, Referenzen, Planhaus,
        Zeitraffer) stehen nie direkt hintereinander. Das Menü folgt derselben Reihenfolge (navItems). */
     /* Runde 35: Zeitlinse und Vorher – nachher nur mit aufStart (fehlt das Feld, wie bisher); auf Unterseiten bleiben sie */
-    if (key === 'immobilien') return header(key, co) + '<main id="inhalt">' + hero(key, co) + ticker(co) + projects(co) + rundgang(co, co.flug, 'kameraflug') + vermarktung(co) + zahlen(co) + planhaus(co) + bauschritte(co) + story(key, co) +
-      (aufStart(co.zeitlinse) ? zeitlinse(co) : '') + objekt3d(co) + (aufStart(co.vergleich) ? vergleich(co) : '') + services(co) + rundgang(co, co.rundgang, 'rundgang') + objects(co) + values(co) + bandImmobilien(co) + team(co) + jobs(co) +
-      kontaktImmobilien(key, co) + '</main>' + footerImmobilien(key, co) + immoLeiste(co);
+    /* Immobilien (Runde 36): Reihenfolge und Töne in immoSeite() */
+    if (key === 'immobilien') return header(key, co) + '<main id="inhalt">' + immoSeite(co) + '</main>' + footerImmobilien(key, co) + immoLeiste(co);
     /* Haustechnik (Runde 35): Start (Planblatt mit Bodenaufbau, klebt), Zahlen, Haus in 3D (klebt), Angebot (klebt nicht),
        Störungsdienst-Band, Rohbau (klebt am PC), Bäder und Küchen, Hinter der Wand, Heizungsersatz-Check, So arbeiten wir,
        Unternehmen, Stellen, Kurzantworten und Kontakt. Zwischen zwei klebenden Bühnen steht immer ein Abschnitt, der nicht
@@ -7486,6 +7538,574 @@
     });
   }
 
+  /* ======================================================================
+     Runde 36 (Immobilien): «Material und Licht»
+     Die Seite folgt dem Licht eines Tages. Sie beginnt am Abend (Startfilm: die Lichter gehen an, danach fährt der
+     Kameraflug von derselben Strasse ins Haus), wird hell wie Putz, Stein und Eiche und endet wieder am Abend (Band).
+     Jeder Abschnitt trägt seinen Ton (data-ton, dunkle Töne zusätzlich data-ton-dunkel). Die Farben kommen aus der
+     Ton-Technik in gestaltung.css und feinschliff.* (--ton-<name>-bg …). Fehlt sie, malt seite-immobilien.css die
+     Flächen selbst (Klasse im-ton-selbst am <body>, initImmo36).
+     Reihenfolge: immoSeite(). Klebende Bühnen (Kameraflüge, Vom Plan zum Haus, Zeitraffer) stehen nie direkt
+     hintereinander: Ein Flug, der an eine andere klebende Bühne stösst, fällt auf der Startseite weg, ebenso jeder Flug
+     nach dem vierten und jeder mit aufStart: false.
+     ====================================================================== */
+  var TON_DUNKEL = { abend: 1, anthrazit: 1 };
+  function kommaRoh(t) { return String(t || '').split(/\s+·\s+/).map(function (x) { return x.trim(); }).filter(Boolean).join(', '); }
+  function mitTon(html, ton) {
+    html = String(html || '');
+    if (!html || !ton || /^\s*<section\b[^>]*\sdata-ton=/.test(html)) return html;
+    return html.replace(/<section\b/, '<section data-ton="' + ton + '"' + (TON_DUNKEL[ton] ? ' data-ton-dunkel' : ''));
+  }
+  /* Kameraflüge der Startseite (Felder wie immobilien.flug, rundgang(); Schlüssel: flug, rundgang, flugModell,
+     flugWohnung, flugInnen). aufStart: false = nur auf der Unterseite (seiten[i].flug). */
+  var IM_FLUG_ID = { flug: 'kameraflug', rundgang: 'rundgang', flugModell: 'flug-modell', flugWohnung: 'flug-wohnung', flugInnen: 'flug-innen' };
+  function immoSeite(co) {
+    var T = [
+      { h: immoStart(co) || hero('immobilien', co) },
+      { h: ticker(co) },
+      { flug: 'flug', ton: 'abend' },
+      { h: mitTon(referenzenImmo(co) || projects(co), 'putz') },
+      { h: mitTon(vermarktung(co), 'putz') },
+      { h: mitTon(planhaus(co), 'stein'), klebt: true },
+      { h: mitTon(zahlenImmo(co), 'stein') },
+      { flug: 'flugModell', ton: 'putz' },
+      { h: mitTon(services(co), 'putz') },
+      { h: mitTon(objekt3d(co), 'putz') },
+      { h: mitTon(objects(co), 'putz') },
+      { h: zeitrafferImmo(co), klebt: true },
+      { h: zeitrafferKapitel(co) ? '' : mitTon(story('immobilien', co), 'stein') },
+      { h: aufStart(co.zeitlinse) ? mitTon(zeitlinse(co), 'stein') : '' },
+      { h: aufStart(co.vergleich) ? mitTon(vergleich(co), 'stein') : '' },
+      { h: aufStart(co.bauablauf) ? mitTon(bauschritte(co), 'stein') : '' },
+      { h: mitTon(werteImmo(co), 'eiche') },
+      { flug: 'rundgang', ton: 'eiche' },
+      { h: mitTon(bandImmobilien(co), 'abend') },
+      { flug: 'flugWohnung', ton: 'abend' },
+      { flug: 'flugInnen', ton: 'abend' },
+      { h: mitTon(team(co), 'putz') },
+      { h: mitTon(jobs(co), 'putz') },
+      { h: mitTon(kontaktImmobilien('immobilien', co), 'putz') }
+    ];
+    T.forEach(function (t) {
+      if (!t.flug) return;
+      var R = co[t.flug];
+      t.h = R && R.aufStart !== false ? mitTon(rundgang(co, R, IM_FLUG_ID[t.flug]), t.ton) : '';
+      t.klebt = true;
+    });
+    T = T.filter(function (t) { return t.h; });
+    /* ein Flug fällt weg, wenn davor eine klebende Bühne steht oder der nächste Abschnitt, der kein Flug ist, klebt */
+    var fluege = 0, raus = [], letzte = null;
+    T.forEach(function (t, i) {
+      if (t.flug) {
+        var j = i + 1;
+        while (T[j] && T[j].flug) j++;
+        if ((letzte && letzte.klebt) || (T[j] && T[j].klebt) || fluege >= 4) return;
+        fluege++;
+      }
+      raus.push(t);
+      letzte = t;
+    });
+    return raus.map(function (t) { return t.h; }).join('');
+  }
+
+  /* ---------- Start (Runde 36) ----------
+     Der Abendfilm über die ganze Breite, die Lichter gehen an (hero.startfilm, hero.startfilmHandy; erstes Bild
+     einblick.filmbild und filmbildHandy). Am PC liegt der Titel unten auf der dunklen Strasse, am Handy steht das Bild
+     hochkant 3:4 unter dem Kopf und der Titel beginnt auf der Strasse. Darunter Text, Wege (einblick.wege) und die Zeile
+     zum Haus (einblick.unterschrift). Der Film läuft einmal (initStartfilm, wie im Einblick); am Schluss steht das Foto
+     mit Licht (einblick.bild, bildGross, bildHandy). Ohne Film (Bewegung reduzieren, Datensparen, Admin) gleich das Foto.
+     Der Hinweis (einblick.hinweis) steht immer im Bild. Darunter folgt der Kameraflug Würenlingen mit demselben Bild. */
+  var IMS_HANDY = '(max-width: 760px) and (orientation: portrait)';
+  function immoStart(co) {
+    var h = co.hero || {}, E = einblickOf(h), f = co.firma || {};
+    if (!E) return '';
+    var b = String(E.bild).trim(), hb = String(E.bildHandy || '').trim(), bg = String(E.bildGross || '').trim();
+    var fq = String(h.startfilm || '').trim(), fh = String(h.startfilmHandy || '').trim();
+    var sb0 = String(E.filmbild || '').trim(), sbh = String(E.filmbildHandy || '').trim();
+    var mitFilm = !!((fq || fh) && sb0 && !PREVIEW && filmeErlaubt());
+    var ohneEnd = function (x) { return x.replace(/\.[a-z0-9]+$/i, ''); };
+    var jpg = !!stufen(b, 'jpg', [600]);
+    var doppelt = !jpg && bg && ohneEnd(bg).indexOf(ohneEnd(b) + '-') === 0 ? bg : '';
+    var set = doppelt ? b + ' 1600w, ' + doppelt + ' 3200w' : '';
+    var quellen = '', img;
+    if (mitFilm) {
+      if (sbh) quellen = '<source media="' + IMS_HANDY + '" srcset="' + esc(sbh) + '">';
+      img = '<img src="' + esc(sb0) + '"';
+    } else {
+      if (hb) quellen = '<source media="' + IMS_HANDY + '" srcset="' + (stufen(hb, 'jpg', [600]) ? stufen(hb, 'jpg', [600, 900, 1200]) + '" sizes="100vw' : esc(hb)) + '">';
+      img = jpg ? '<img src="' + esc(b.replace(/-(600|900|1600)\.jpg$/, '-1200.jpg')) + '" srcset="' + stufen(b, 'jpg', [600, 900, 1200]) + '" sizes="100vw"'
+        : '<img src="' + esc(b) + '"' + (set ? ' srcset="' + esc(set) + '" sizes="100vw"' : '');
+    }
+    img += ' alt="' + esc(E.alt || '') + '" fetchpriority="high" decoding="async">';
+    var film = mitFilm ? ' data-film="' + esc(fq || fh) + '"' + (fh ? ' data-film-handy="' + esc(fh) + '"' : '') + (h.startfilmSchleife ? ' data-schleife' : '') +
+      ' data-ende="' + esc(b) + '"' + (set ? ' data-ende-set="' + esc(set) + '"' : '') + (hb ? ' data-ende-handy="' + esc(hb) + '"' : '') : '';
+    var wege = einblickWege(co, E), wk = wege.filter(function (x) { return !x.link; }), wl = wege.filter(function (x) { return x.link; });
+    var knoepfe = wk.length ? '<div class="ims__wege">' + wk.map(function (x, i) {
+      return '<a class="btn ims__weg' + (i ? ' btn--ghost' : '') + (x.tel ? ' ims__weg--tel' : '') + '" href="' + esc(x.href) + '">' + (x.tel ? icon('phone') : '') + esc(x.t) + '</a>';
+    }).join('') + '</div>' : heroBtns(h, f);
+    var hw = String(E.hinweis || (mitFilm ? h.startfilmHinweis : '') || '').trim(), unter = String(E.unterschrift || '').trim();
+    return '<section class="hero ims" id="start" aria-labelledby="ims-titel" data-ton="abend" data-ton-dunkel data-ims>' +
+      '<div class="ims__bild"><div class="eb__foto ims__foto"' + film + '><div class="eb__zoom"><picture>' + quellen + img + '</picture></div></div>' +
+        (hw ? '<p class="ims__hinweis">' + esc(hw) + '</p>' : '') + '</div>' +
+      '<div class="wrap ims__text"><h1 id="ims-titel">' + esc(h.titel) + '</h1>' +
+        '<div class="ims__unten">' + (h.text ? '<p class="ims__lead">' + esc(h.text) + '</p>' : '') +
+          '<div class="ims__tun">' + knoepfe + (wl.length ? '<p class="ims__frage"><a href="' + esc(wl[0].href) + '">' + esc(wl[0].t) + '</a></p>' : '') + '</div>' +
+          (unter ? '<p class="ims__ort">' + esc(unter) + '</p>' : '') + '</div></div>' +
+      '</section>';
+  }
+
+  /* ---------- Referenzen (Runde 36): «Gebaut und verkauft.» ----------
+     Pro Projekt eine grosse Tafel: der Ort sehr gross, darunter das erste Foto (eigene Fotos, «Foto»), daneben die
+     Eckdaten aus projekte.gruppen[i].fakten (Art, Bauzeit, Fertig, Stand) und die übrigen Fotos klein (Grossansicht).
+     Ein Foto gehört zum Projekt, wenn sein Titel mit dem Namen beginnt («Würenlingen · Küche»). Projekte ohne Foto
+     (z.B. bewilligt und verkauft) stehen am Schluss als Zeile mit ihren Eckdaten. Nichts klebt, der Ort gleitet beim
+     Scrollen etwas seitwärts (initImmo36). Der Text mit den Zeilen pro Projekt (projekte.text) steht nicht mehr auf
+     der Startseite: dieselben Angaben stehen auf den Tafeln. */
+  function referenzenImmo(co) {
+    var P = co.projekte || {}, items = list(P.liste).filter(function (x) { return x && x.bild; });
+    if (!P.aktiv || !items.length || !list(P.gruppen).length) return '';
+    var G = list(P.gruppen).filter(function (g) { return g && String(g.name || '').trim(); });
+    var gehoert = function (x, n) { var t = String(x.titel || '').trim(); return t === n || t.indexOf(n + ' ') === 0; };
+    var vergeben = {};
+    var tafeln = G.map(function (g) {
+      var n = String(g.name).trim(), idx = [];
+      items.forEach(function (x, i) { if (!vergeben[i] && gehoert(x, n)) { idx.push(i); vergeben[i] = true; } });
+      return { g: g, n: n, idx: idx };
+    });
+    var rest = items.map(function (x, i) { return i; }).filter(function (i) { return !vergeben[i]; });
+    var ohneOrt = function (t, n) { var s = String(t || '').trim(); return n && s.indexOf(n) === 0 ? s.slice(n.length).replace(/^\s*[·,]\s*/, '') : kommaRoh(s); };
+    var bildTag = function (x, sizes, gross) {
+      var alt = x.alt && x.alt !== x.titel ? x.alt : '', b = String(x.bild).trim(), k = kleinFassung(x);
+      if (/^assets\/img\/.+-(600|900|1200)\.jpg$/.test(b)) return pic(b, alt, sizes, false, gross);
+      return '<img src="' + esc(b) + '"' + (k ? ' srcset="' + esc(k) + ' 600w, ' + esc(b) + ' 1200w" sizes="' + sizes + '"' : '') + ' alt="' + esc(alt) + '" loading="lazy" decoding="async">';
+    };
+    var klein = function (i, n) {
+      var x = items[i], t = ohneOrt(x.titel, n);
+      return '<li><button type="button" class="imr__klein" data-lb="' + i + '">' + bildTag(x, '(max-width: 760px) 30vw, 200px') +
+        '<span class="sr">' + esc((t || 'Foto') + ' vergrössern') + '</span></button><span class="imr__klein-t" aria-hidden="true">' + esc(t) + '</span></li>';
+    };
+    var fakten = function (g) {
+      var L = faktenListe(g.fakten);
+      return L.length ? '<dl class="imr__fakten">' + L.map(function (x) {
+        return '<div><dt' + (x.name ? '>' + esc(x.name) : ' class="sr">Angabe') + '</dt><dd>' + esc(x.wert) + '</dd></div>';
+      }).join('') + '</dl>' : '';
+    };
+    var mitFoto = tafeln.filter(function (t) { return t.idx.length; }), ohne = tafeln.filter(function (t) { return !t.idx.length; });
+    var html = mitFoto.map(function (t, j) {
+      var i0 = t.idx[0], x0 = items[i0], note = String(x0.hinweis || '').trim() || 'Foto', zeile = ohneOrt(x0.titel, t.n);
+      return '<article class="imr__projekt' + (j % 2 ? ' imr__projekt--rechts' : '') + '" aria-labelledby="imr-' + slugVon(t.n) + '">' +
+        '<h3 class="imr__name" id="imr-' + slugVon(t.n) + '"><span>' + esc(t.n) + '</span></h3>' +
+        '<figure class="imr__bild"><button type="button" class="imr__foto" data-lb="' + i0 + '">' +
+          bildTag(x0, '(max-width: 760px) 100vw, (max-width: 1279px) 64vw, 860px', true) +
+          '<span class="sr">' + esc((zeile || t.n) + ' vergrössern') + '</span></button>' +
+          '<span class="imr__tag">' + esc(note) + '</span>' + (zeile ? '<figcaption>' + esc(zeile) + '</figcaption>' : '') + '</figure>' +
+        '<div class="imr__daten">' + fakten(t.g) +
+          (t.idx.length > 1 ? '<ul class="imr__reihe" aria-label="' + esc('Weitere Fotos: ' + t.n) + '">' + t.idx.slice(1).map(function (i) { return klein(i, t.n); }).join('') + '</ul>' : '') +
+          mehrProjekt(co, t.n) + '</div></article>';
+    }).join('');
+    html += ohne.length ? '<div class="imr__weitere">' + ohne.map(function (t) {
+      return '<article class="imr__zeile" aria-labelledby="imr-' + slugVon(t.n) + '"><h3 class="imr__name imr__name--klein" id="imr-' + slugVon(t.n) + '"><span>' + esc(t.n) + '</span></h3>' +
+        fakten(t.g) + mehrProjekt(co, t.n) + '</article>';
+    }).join('') + '</div>' : '';
+    if (rest.length) html += '<ul class="imr__reihe imr__reihe--rest" aria-label="Weitere Fotos">' + rest.map(function (i) { return klein(i, ''); }).join('') + '</ul>';
+    var hw = String(P.hinweis || '').trim();
+    return '<section class="sec imr" id="projekte" aria-labelledby="imr-titel" data-imr><div class="wrap">' +
+      '<div class="imr__kopf">' + kicker(P.kicker) + '<h2 id="imr-titel">' + esc(P.titel) + '</h2>' + (hw ? '<p class="imr__hinweis">' + esc(hw) + '</p>' : '') + '</div>' +
+      html + '</div></section>';
+  }
+
+  /* ---------- Zahlen (Runde 36) ----------
+     Jede Zahl sehr gross, rechts davon eine Masslinie, deren Länge zur Zahl passt (die grösste Zahl ist die ganze Linie,
+     alle beginnen am selben Strich). Die Linien ziehen sich beim ersten Anschauen (initImmo36), die Zahlen stehen sofort
+     richtig da. Der Satz zur Familie bleibt darunter (zahlen.hinweis). */
+  function zahlenImmo(co) {
+    var Z = co.zahlen || {};
+    var items = list(Z.liste).filter(function (x) { return String(x.wert || '').trim(); });
+    if (!Z.aktiv || !items.length) return '';
+    var num = function (w) { var m = /\d+(?:['’]\d{3})*(?:[.,]\d+)?/.exec(String(w)); return m ? parseFloat(m[0].replace(/['’]/g, '').replace(',', '.')) : NaN; };
+    var max = 0;
+    items.forEach(function (x) { var v = num(x.wert); if (v > max) max = v; });
+    var t = String(Z.titel || '').trim();
+    return '<section class="sec imzahl" id="zahlen" ' + (t ? 'aria-labelledby="zahlen-titel"' : 'aria-label="Zahlen"') + ' data-imzahl><div class="wrap">' +
+      '<div class="imzahl__kopf">' + kicker(Z.kicker) + (t ? '<h2 class="zahlen__titel" id="zahlen-titel">' + esc(t) + '</h2>' : '') + '</div>' +
+      '<ul class="imzahl__liste">' + items.map(function (x) {
+        var w = String(x.wert).trim(), v = num(w), a = max > 0 && v >= 0 ? clamp(v / max, 0.03, 1) : 1;
+        return '<li class="imzahl__zeile" style="--anteil:' + a.toFixed(4) + '"><p class="imzahl__wert">' + esc(w) + '</p>' +
+          '<div class="imzahl__rechts"><div class="imzahl__mass" aria-hidden="true"><i></i></div>' +
+          '<div class="imzahl__info">' + (x.titel ? '<p class="imzahl__titel">' + esc(x.titel) + '</p>' : '') + (x.text ? '<p class="imzahl__text">' + esc(x.text) + '</p>' : '') + '</div></div></li>';
+      }).join('') + '</ul>' +
+      (String(Z.hinweis || '').trim() ? '<p class="zahlen__hinweis imzahl__hinweis">' + esc(Z.hinweis) + '</p>' : '') +
+      '</div></section>';
+  }
+
+  /* ---------- Klingnau im Bau (Runde 36): der Zeitraffer folgt dem Scrollen ----------
+     story.zeitraffer: aktiv, film (4:3), filmHandy (2:3, Ausschnitt), hinweis (leer: «Zeitraffer»), laenge (Bildschirme,
+     1.5 bis 6), kapitel (Name des Ablaufs mit den Monaten, leer: der Ablauf mit «Zeitraffer» im Hinweis). Die Monate sind
+     die Bilder dieses Ablaufs (story.kapitel[i].phasen: titel = Monat und Jahr, text, bild, alt); im Film liegen sie
+     gleichmässig verteilt, das erste Bild des Films ist der erste Monat, das letzte der letzte. Unten eine Zeitleiste
+     mit allen Monaten dazwischen. Ein Klick auf einen Monat scrollt dorthin. Ohne Bewegung, beim Datensparen, im Admin
+     und auf niedrigen Bildschirmen klebt nichts: Das Bild des gewählten Monats steht, die Monate sind Knöpfe.
+     Filme: echter Zeitraffer der Baustellenkamera (Bilder aus assets/filme/klingnau-zeitraffer), H.264 ohne B-Frames,
+     Schlüsselbild alle 8 Bilder, ohne Ton und Metadaten. Fehlt der Bereich, gilt der Ablauf wie bisher (story()). */
+  var IMZ_MONATE = ['Januar', 'Februar', 'März', 'April', 'Mai', 'Juni', 'Juli', 'August', 'September', 'Oktober', 'November', 'Dezember'];
+  function monatVon(t) {
+    var m = /([A-Za-zÄÖÜäöü]+)\s+(\d{4})/.exec(String(t || ''));
+    if (!m) return null;
+    var i = IMZ_MONATE.indexOf(m[1].charAt(0).toUpperCase() + m[1].slice(1).toLowerCase());
+    return i < 0 ? null : (+m[2]) * 12 + i;
+  }
+  function zeitrafferKapitel(co) {
+    var s = co.story || {}, Z = s.zeitraffer || {};
+    if (!s.aktiv || !Z.aktiv || !(String(Z.film || '').trim() || String(Z.filmHandy || '').trim())) return null;
+    var K = list(s.kapitel).filter(function (k) { return k && k.aktiv !== false && phasenOf(k).length > 1; });
+    var name = String(Z.kapitel || '').trim();
+    var k = (name && K.filter(function (x) { return String(x.name || '').trim() === name; })[0]) ||
+      K.filter(function (x) { return /zeitraffer/i.test(String(x.hinweis || '') + ' ' + String(x.film || '')); })[0];
+    return k ? { s: s, Z: Z, k: k, P: phasenOf(k) } : null;
+  }
+  function zeitrafferFilm() { return !PREVIEW && filmeErlaubt() && W.innerHeight >= 500; }
+  function zeitrafferImmo(co) {
+    var zk = zeitrafferKapitel(co);
+    if (!zk) return '';
+    var s = zk.s, Z = zk.Z, P = zk.P, n = P.length, letzte = P[n - 1];
+    var hw = String(Z.hinweis || zk.k.hinweis || '').trim() || 'Zeitraffer';
+    var M = P.map(function (p) { return monatVon(p.titel); });
+    var mitSkala = M.every(function (m, i) { return m !== null && (!i || m > M[i - 1]); }) && M[n - 1] - M[0] <= 48;
+    var laenge = clamp(zahl(Z.laenge) || 2.5, 1.5, 6), film = zeitrafferFilm();
+    var phasen = P.map(function (p, i) {
+      var an = i === n - 1;
+      return '<li class="imz__phase' + (an ? ' is-an' : '') + '" data-bild="' + esc(p.bild) + '" data-titel="' + esc(p.titel || '') + '" data-alt="' + esc(p.alt || p.titel || '') + '">' +
+        '<button type="button" data-imz-i="' + i + '" aria-pressed="' + an + '"><span class="imz__monat">' + esc(p.titel || '') + '</span>' +
+        (p.text ? '<span class="imz__satz">' + esc(p.text) + '</span>' : '') + '</button></li>';
+    }).join('');
+    var skala = '';
+    if (mitSkala) {
+      var a = M[0], e = M[n - 1], span = Math.max(1, e - a), striche = '';
+      for (var m = a; m <= e; m++) {
+        var mon = m % 12, key = M.indexOf(m) >= 0;
+        striche += '<span class="imz__strich' + (key ? ' imz__strich--monat' : '') + '" style="--x:' + ((m - a) / span).toFixed(4) + '"><i>' + IMZ_MONATE[mon].charAt(0) + '</i>' +
+          (mon === 0 || (m === a && mon <= 9) ? '<b>' + Math.floor(m / 12) + '</b>' : '') + '</span>';   /* Jahr am Januar (am Anfang nur mit Platz bis zum Januar) */
+      }
+      skala = '<div class="imz__skala" aria-hidden="true" style="--imz-p:1">' + striche + '<span class="imz__marke"></span></div>';
+    }
+    return '<section class="sec imz' + (film ? ' imz--film' : ' imz--ruhig') + '" id="ablauf" aria-labelledby="imz-titel" data-ton="anthrazit" data-ton-dunkel data-imz data-eigene-bewegung' +
+      ' data-film="' + esc(String(Z.film || '').trim()) + '" data-film-handy="' + esc(String(Z.filmHandy || '').trim()) + '"' +
+      ' data-monate="' + (mitSkala ? M.join(',') : '') + '" style="--imz-l:' + laenge + '">' +
+      '<div class="imz__bahn"><div class="imz__buehne">' +
+        '<div class="imz__kopf">' + kicker(s.kicker) + '<h2 id="imz-titel">' + esc(s.titel) + '</h2>' + (s.text ? '<p class="imz__text">' + esc(s.text) + '</p>' : '') + '</div>' +
+        '<figure class="imz__rahmen" role="img" aria-label="' + esc(letzte.alt || letzte.titel || s.titel || '') + '">' +
+          '<img class="imz__bild" src="' + esc(letzte.bild) + '" alt="" loading="lazy" decoding="async">' +
+          '<span class="imz__hinweis">' + esc(hw) + '</span><span class="imz__datum" aria-hidden="true">' + esc(letzte.titel || '') + '</span></figure>' +
+        '<div class="imz__zeit"><ol class="imz__phasen" aria-label="Monate">' + phasen + '</ol>' + skala + '</div>' +
+      '</div></div></section>';
+  }
+
+  /* ---------- Angebot (Runde 36, leistungen.darstellung «verzeichnis») ----------
+     Ein Verzeichnis statt Karten: die Gruppen (Für Eigentümer, Eigene Projekte, Für Käufer und Mieter) mit grossen
+     Titeln, darunter der erste Satz. Der Titel führt zur Unterseite (oder zum Formular mit dem Thema). Am PC steht rechts
+     eine Vorschau, die mitläuft: das Foto oder die Zeichnung der Leistung, auf die man zeigt oder die in der Mitte steht.
+     Am Handy nur die Liste. */
+  function angebotImmo(co, L, items) {
+    var gruppen = [], sizes = '(max-width: 960px) 1px, 34vw';
+    items.forEach(function (x, i) {
+      var g = String(x.gruppe || '').trim(), G = gruppen.filter(function (q) { return q.t === g; })[0];
+      if (!G) gruppen.push(G = { t: g, l: [] });
+      G.l.push({ x: x, i: i });
+    });
+    var reihe = [];
+    gruppen.forEach(function (G) { G.l.forEach(function (o) { reihe.push(o); }); });
+    var vorschau = reihe.map(function (o, j) {
+      var x = o.x, b = String(x.bild || '').trim(), z = String(x.zeichnung || '').trim(), f = String(x.fokus || '').trim(), media;
+      if (b) {
+        var k = kleinFassung(x);
+        media = spaet(/^assets\/img\/.+-(600|900|1200)\.jpg$/.test(b) ? pic(b, '', sizes) :
+          '<img src="' + esc(b) + '"' + (k ? ' srcset="' + esc(k) + ' 600w, ' + esc(b) + ' 1200w" sizes="' + sizes + '"' : '') + ' alt="" loading="lazy" decoding="async">') +
+          '<span class="ima__tag">' + esc(String(x.hinweis || '').trim() || 'Foto') + '</span>' + (x.bildtext ? '<span class="ima__unter">' + esc(x.bildtext) + '</span>' : '');
+      } else {
+        media = '<div class="ima__plan">' + karteSvg(KARTE_ZEICHNUNG.indexOf(z) >= 0 ? z : 'parzelle') + '</div><span class="ima__tag">Zeichnung, Beispiel</span>';
+      }
+      return '<figure class="ima__bild' + (b ? '' : ' ima__bild--plan') + (j ? '' : ' is-an') + '" data-i="' + o.i + '"' +
+        (b && /^-?\d{1,3}(\.\d+)?% -?\d{1,3}(\.\d+)?%$/.test(f) ? ' style="--fokus:' + f + '"' : '') + '>' + media + '</figure>';
+    }).join('');
+    var liste = gruppen.map(function (G) {
+      return '<li class="ima__gruppe">' + (G.t ? '<h3 class="ima__gtitel">' + esc(G.t) + '</h3>' : '') + '<ul>' + G.l.map(function (o) {
+        var x = o.x, s = (x.seite && seiteFinden(co, x.seite)) || seiteZuKarte(co, x), satz = satzTeile(x.text)[0];
+        var titel = seiteAn(s) ? '<a href="' + esc(seiteHref('immobilien', s.slug)) + '" data-us-seite="' + esc(s.slug) + '">' + esc(x.titel) + '</a>'
+          : x.thema ? '<a href="#formular" data-thema="' + esc(x.thema) + '">' + esc(x.titel) + '</a>' : esc(x.titel);
+        return '<li class="ima__zeile' + (o === reihe[0] ? ' is-an' : '') + '" data-i="' + o.i + '"><h4 class="ima__titel">' + titel + '</h4>' +
+          (satz ? '<p class="ima__satz">' + esc(satz) + '</p>' : '') + '</li>';
+      }).join('') + '</ul></li>';
+    }).join('');
+    return '<section class="sec ima" id="angebot" aria-labelledby="ima-titel" data-ima><div class="wrap">' +
+      '<div class="ima__kopf">' + kicker(L.kicker) + '<h2 id="ima-titel">' + esc(L.titel) + '</h2>' + (L.text ? '<p class="lead">' + esc(L.text) + '</p>' : '') + '</div>' +
+      '<div class="ima__raster"><ul class="ima__liste">' + liste + '</ul>' +
+      '<div class="ima__vorschau" aria-hidden="true"><div class="ima__vorschau-in">' + vorschau + '</div></div></div>' +
+      '</div></section>';
+  }
+
+  /* ---------- So arbeiten wir (Runde 36) ----------
+     Drei Punkte versetzt wie Seiten eines Bildbands, jedes Foto in eigener Grösse (hoch, quer, hoch). Die Fotos laufen
+     beim Scrollen etwas langsamer als die Seite (initImmo36, nicht am Handy). Ohne Fotos bleibt die Liste wie bisher. */
+  function werteImmo(co) {
+    var V = co.werte || {};
+    if (!V.aktiv) return '';
+    var L = list(V.liste).filter(function (x) { return x && (String(x.titel || '').trim() || String(x.text || '').trim()); });
+    if (!L.length) return '';
+    if (!L.some(function (x) { return String(x.bild || '').trim(); })) return values(co);
+    return '<section class="sec imw" id="werte" aria-labelledby="imw-titel"><div class="wrap">' +
+      '<div class="imw__kopf">' + kicker(V.kicker) + '<h2 class="values-title" id="imw-titel">' + esc(V.titel) + '</h2></div>' +
+      '<ul class="imw__liste">' + L.map(function (x, i) {
+        var b = String(x.bild || '').trim();
+        return '<li class="imw__punkt imw__punkt--' + (i % 3 + 1) + '">' + (b ? '<div class="imw__bild" data-imw-par>' + werteBild(x) + '</div>' : '') +
+          '<div class="imw__text"><h3>' + esc(x.titel) + '</h3>' + (x.text ? '<p>' + esc(x.text) + '</p>' : '') + '</div></li>';
+      }).join('') + '</ul></div></section>';
+  }
+
+  /* ---------- Bewegung (Runde 36) ----------
+     Ein Scroll-Takt für alles: Startbild atmet (etwas langsamer als die Seite, leicht grösser), die Orte der Referenzen
+     gleiten seitwärts, die Fotos bei «So arbeiten wir» laufen langsamer, das Angebot zeigt die Leistung in der Mitte.
+     Masslinien der Zahlen ziehen sich einmal. Nichts davon bei «Bewegung reduzieren», im Admin und am Handy (ausser
+     den Masslinien, dem Zeitraffer und dem Angebot am PC). */
+  function initImmo36() {
+    if (PAGE !== 'immobilien' || !D.querySelector('[data-ims], [data-imr], [data-imzahl], [data-imz], [data-ima], .imw')) return;
+    var cs = W.getComputedStyle(D.documentElement);
+    if (!String(cs.getPropertyValue('--ton-putz-bg') || '').trim()) BODY.classList.add('im-ton-selbst');
+    var ruhig = function () { return REDUCED || PREVIEW || !!(RUHIG && RUHIG.matches); };
+    var mqKlein = W.matchMedia ? W.matchMedia('(max-width: 760px), (hover: none) and (pointer: coarse)') : null;
+    var mqPc = W.matchMedia ? W.matchMedia('(min-width: 961px)') : null;
+    var ims = D.querySelector('[data-ims]'), zoom = ims && ims.querySelector('.eb__zoom');
+    var namen = [].slice.call(D.querySelectorAll('.imr__name > span'));
+    var par = [].slice.call(D.querySelectorAll('[data-imw-par]'));
+    var ima = D.querySelector('[data-ima]');
+    /* Orte der Referenzen: Schrift so gross, dass auch lange Namen in die Zeile passen */
+    function namenPassen() {
+      namen.forEach(function (sp) {
+        var h = sp.parentNode;
+        h.style.fontSize = '';
+        var w = h.clientWidth, s = sp.scrollWidth;
+        if (w > 0 && s > w) h.style.fontSize = (parseFloat(W.getComputedStyle(h).fontSize) * w / s * 0.98).toFixed(1) + 'px';
+      });
+    }
+    namenPassen();
+    on(W, 'resize', namenPassen);
+    if (D.fonts && D.fonts.ready) D.fonts.ready.then(function () { if (namen.length && namen[0].isConnected) namenPassen(); });
+    /* Grossansicht der Referenzen */
+    var imr = D.querySelector('[data-imr]');
+    if (imr) {
+      var P = (C.immobilien && C.immobilien.projekte) || {};
+      var lbItems = list(P.liste).filter(function (x) { return x && x.bild; }).map(function (x) {
+        return { bild: projektGross(x), titel: kommaRoh(x.titel), hinweis: String(x.hinweis || '').trim(), alt: x.alt || '' };
+      });
+      on(imr, 'click', function (e) { var b = e.target.closest && e.target.closest('[data-lb]'); if (b) lightbox(lbItems, +b.getAttribute('data-lb'), b); });
+    }
+    /* Masslinien: ziehen sich, sobald die Zeile zur Hälfte zu sehen ist */
+    var zeilen = [].slice.call(D.querySelectorAll('.imzahl__zeile'));
+    if (zeilen.length) {
+      if (ruhig() || !('IntersectionObserver' in W)) zeilen.forEach(function (z) { z.classList.add('is-da'); });
+      else {
+        var zio = new IntersectionObserver(function (en) {
+          en.forEach(function (e) { if (e.isIntersecting) { e.target.classList.add('is-da'); zio.unobserve(e.target); } });
+        }, { threshold: 0.5 });
+        zeilen.forEach(function (z) { z.classList.add('is-wartet'); zio.observe(z); });
+        offs.push(function () { zio.disconnect(); });
+        ruhigAn(function () { zio.disconnect(); zeilen.forEach(function (z) { z.classList.add('is-da'); }); });
+      }
+    }
+    /* Angebot: Vorschau zur Leistung, auf die man zeigt (Maus, Fokus) oder die in der Mitte steht */
+    var imaZeilen = ima ? [].slice.call(ima.querySelectorAll('.ima__zeile')) : [], imaBilder = ima ? [].slice.call(ima.querySelectorAll('.ima__bild')) : [];
+    var imaZeig = -1, imaHand = 0;
+    function imaSetzen(i) {
+      if (i === imaZeig) return;
+      imaZeig = i;
+      imaZeilen.forEach(function (z) { z.classList.toggle('is-an', z.getAttribute('data-i') === String(i)); });
+      imaBilder.forEach(function (b) { b.classList.toggle('is-an', b.getAttribute('data-i') === String(i)); });
+    }
+    if (ima) {
+      bildNah(ima, '120% 0px');
+      imaZeilen.forEach(function (z) {
+        var i = +z.getAttribute('data-i');
+        on(z, 'mouseenter', function () { imaHand = Date.now(); imaSetzen(i); });
+        on(z, 'focusin', function () { imaHand = Date.now(); imaSetzen(i); });
+      });
+    }
+    var raf = 0;
+    function takt() {
+      raf = 0;
+      var vh = W.innerHeight, bewegt = !ruhig(), klein = !!(mqKlein && mqKlein.matches);
+      if (zoom && bewegt) {
+        var r = ims.getBoundingClientRect();
+        if (r.bottom > 0) {
+          var k = clamp(-r.top / Math.max(1, r.height), 0, 1);
+          zoom.style.transform = 'translate3d(0,' + (k * r.height * 0.2).toFixed(1) + 'px,0) scale(' + (1 + k * 0.06).toFixed(4) + ')';
+        }
+      }
+      if (bewegt && !klein) {
+        namen.forEach(function (sp) {
+          var r = sp.parentNode.getBoundingClientRect();
+          if (r.bottom < -vh * 0.2 || r.top > vh * 1.2) return;
+          var k = clamp((vh - r.top) / (vh + r.height), 0, 1);
+          sp.style.transform = 'translate3d(' + ((0.5 - k) * 7).toFixed(2) + 'vw,0,0)';
+        });
+        par.forEach(function (el) {
+          var r = el.getBoundingClientRect();
+          if (r.bottom < -vh * 0.2 || r.top > vh * 1.2) return;
+          var d = (r.top + r.height / 2 - vh / 2) / vh;
+          el.style.transform = 'translate3d(0,' + (d * 46).toFixed(1) + 'px,0)';
+        });
+      }
+      if (ima && mqPc && mqPc.matches && Date.now() - imaHand > 1600) {
+        var best = -1, bd = Infinity;
+        imaZeilen.forEach(function (z) {
+          var r = z.getBoundingClientRect(), d = Math.abs(r.top + r.height / 2 - vh * 0.48);
+          if (r.bottom > 0 && r.top < vh && d < bd) { bd = d; best = +z.getAttribute('data-i'); }
+        });
+        if (best >= 0) imaSetzen(best);
+      }
+    }
+    function los() { if (!raf) raf = requestAnimationFrame(takt); }
+    on(W, 'scroll', los, { passive: true });
+    on(W, 'resize', los);
+    ruhigAn(function () {
+      if (zoom) zoom.style.transform = '';
+      namen.forEach(function (sp) { sp.style.transform = ''; });
+      par.forEach(function (el) { el.style.transform = ''; });
+    });
+    offs.push(function () { if (raf) cancelAnimationFrame(raf); raf = 0; });
+    takt();
+    initZeitraffer();
+  }
+
+  /* Zeitraffer: Film als Blob (wie die Kameraflüge, CSP media-src blob:), lädt etwa einen Bildschirm vor dem Abschnitt.
+     Bis er da ist, steht das Bild des Monats, der gerade dran ist. */
+  function initZeitraffer() {
+    var sec = D.querySelector('[data-imz]');
+    if (!sec) return;
+    var bahn = sec.querySelector('.imz__bahn'), buehne = sec.querySelector('.imz__buehne'), rahmen = sec.querySelector('.imz__rahmen');
+    var img = sec.querySelector('.imz__bild'), datum = sec.querySelector('.imz__datum'), skala = sec.querySelector('.imz__skala');
+    var ph = [].slice.call(sec.querySelectorAll('.imz__phase')), n = ph.length;
+    if (!n || !bahn || !buehne || !rahmen) return;
+    var M = (sec.getAttribute('data-monate') || '').split(',').filter(function (x) { return x !== ''; }).map(Number);
+    var quer = sec.getAttribute('data-film') || '', hoch = sec.getAttribute('data-film-handy') || quer;
+    var mqHoch = W.matchMedia ? W.matchMedia(IMS_HANDY) : null;
+    var aktiv = -1, v = null, url = '', geladen = '', dauer = 0, bereit = false, ist = -1, raf = 0, nah = false, tot = false;
+    function filmModus() { return sec.classList.contains('imz--film'); }
+    function phase(i) {
+      if (i === aktiv) return;
+      aktiv = i;
+      ph.forEach(function (li, j) {
+        li.classList.toggle('is-an', j === i);
+        var b = li.querySelector('button');
+        if (b) b.setAttribute('aria-pressed', j === i ? 'true' : 'false');
+      });
+      if (datum) datum.textContent = ph[i].getAttribute('data-titel') || '';
+      rahmen.setAttribute('aria-label', ph[i].getAttribute('data-alt') || '');
+    }
+    function bild(i) { var b = ph[i].getAttribute('data-bild'); if (b && img.getAttribute('src') !== b) img.setAttribute('src', b); }
+    function kalender(f) {
+      if (M.length !== n || n < 2) return f;
+      var x = f * (n - 1), i = Math.min(n - 2, Math.floor(x)), t = x - i;
+      return (M[i] + (M[i + 1] - M[i]) * t - M[0]) / Math.max(1, M[n - 1] - M[0]);
+    }
+    function marke(f) { if (skala) skala.style.setProperty('--imz-p', kalender(f).toFixed(4)); }
+    function fortschritt() {
+      var r = bahn.getBoundingClientRect(), top = parseFloat(W.getComputedStyle(buehne).top) || 0;
+      var strecke = bahn.offsetHeight - buehne.offsetHeight;
+      return strecke > 0 ? clamp((top - r.top) / strecke, 0, 1) : 1;
+    }
+    function aufgeben() {
+      tot = true;
+      if (raf) cancelAnimationFrame(raf);
+      raf = 0;
+      if (v) { filmWeg(v); v = null; }
+      if (url) { URL.revokeObjectURL(url); url = ''; }
+      sec.classList.remove('imz--film', 'imz--laeuft');
+      sec.classList.add('imz--ruhig');
+      phase(n - 1); bild(n - 1); marke(1);
+    }
+    function laden() {
+      if (tot || !filmModus()) return;
+      var src = mqHoch && mqHoch.matches ? hoch : quer;
+      if (!src || geladen === src) return;
+      geladen = src; bereit = false;
+      if (v) v.classList.remove('is-an');
+      sec.classList.remove('imz--laeuft');
+      if (!W.fetch || !W.URL || !URL.createObjectURL) { aufgeben(); return; }
+      fetch(src, { credentials: 'same-origin' }).then(function (res) {
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        return res.blob();
+      }).then(function (blob) {
+        if (tot || geladen !== src || !sec.isConnected) return;
+        if (url) URL.revokeObjectURL(url);
+        url = URL.createObjectURL(blob);
+        if (!v) {
+          v = filmEl('imz__film', url, '', false, 'auto');
+          on(v, 'loadeddata', function () {
+            dauer = v.duration || 0;
+            bereit = isFinite(dauer) && dauer > 0;
+            if (!bereit) return;
+            try { v.currentTime = Math.max(0, ist) * dauer; } catch (e) { /* egal */ }
+          });
+          on(v, 'seeked', function () {
+            if (bereit && !v.classList.contains('is-an')) nachBild(v, function () { if (v && bereit) { v.classList.add('is-an'); sec.classList.add('imz--laeuft'); } });
+            weiter();
+          });
+          on(v, 'error', aufgeben);
+          rahmen.insertBefore(v, img.nextSibling);
+        } else {
+          v.src = url;
+          v.load();
+        }
+      }).catch(aufgeben);
+    }
+    function schritt() {
+      raf = 0;
+      if (tot || !filmModus()) return;
+      var ziel = fortschritt();
+      ist = ist < 0 ? ziel : ist + (ziel - ist) * 0.24;
+      if (Math.abs(ziel - ist) < 0.0008) ist = ziel;
+      var i = Math.round(ist * (n - 1));
+      phase(i); marke(ist);
+      if (bereit && v) {
+        var t = ist * dauer;
+        if (!v.seeking && Math.abs(v.currentTime - t) > 0.04) { try { v.currentTime = t; } catch (e) { /* egal */ } }
+      } else bild(i);
+      if (ist !== ziel) raf = requestAnimationFrame(schritt);
+    }
+    function weiter() { if (!raf && nah && !tot && filmModus()) raf = requestAnimationFrame(schritt); }
+    function modus() {
+      if (tot) return;
+      var film = zeitrafferFilm() && !!(quer || hoch);
+      sec.classList.toggle('imz--film', film);
+      sec.classList.toggle('imz--ruhig', !film);
+      if (!film) { sec.classList.remove('imz--laeuft'); if (v) v.classList.remove('is-an'); phase(n - 1); bild(n - 1); marke(1); return; }
+      if (nah) laden();
+      ist = -1; weiter();
+    }
+    on(sec, 'click', function (e) {
+      var b = e.target.closest && e.target.closest('[data-imz-i]');
+      if (!b) return;
+      var i = +b.getAttribute('data-imz-i'), f = n > 1 ? i / (n - 1) : 1;
+      if (!filmModus()) { phase(i); bild(i); marke(f); return; }
+      var r = bahn.getBoundingClientRect(), top = parseFloat(W.getComputedStyle(buehne).top) || 0;
+      var y = W.scrollY + r.top - top + f * (bahn.offsetHeight - buehne.offsetHeight);
+      W.scrollTo({ top: Math.round(y), behavior: REDUCED ? 'auto' : 'smooth' });
+    });
+    if ('IntersectionObserver' in W) {
+      var io = new IntersectionObserver(function (en) {
+        nah = en[en.length - 1].isIntersecting;
+        if (nah) { laden(); weiter(); }
+      }, { rootMargin: '100% 0px 100% 0px' });
+      io.observe(sec);
+      offs.push(function () { io.disconnect(); });
+    } else { nah = true; laden(); }
+    on(W, 'scroll', weiter, { passive: true });
+    on(W, 'resize', modus);
+    if (mqHoch && mqHoch.addEventListener) on(mqHoch, 'change', function () { if (filmModus()) laden(); });
+    ruhigAn(aufgeben);
+    offs.push(function () { tot = true; if (raf) cancelAnimationFrame(raf); if (v) filmWeg(v); v = null; if (url) URL.revokeObjectURL(url); url = ''; });
+    modus();
+  }
+
   /* === R33 Immobilien: Verkaufen, Interessentenliste und Kontakt mit drei Wegen ===
      Nur auf der Seite der Adera Immobilien AG. Der Kontakt hat drei Wege als Reiter (Planregister): Grundstück oder
      Liegenschaft anbieten (immobilien.verkaufen, art=grundstueck), Interessentenliste für neue Projekte
@@ -7548,7 +8168,7 @@
       '<div class="ik__wege' + (wege.length > 3 ? ' ik__wege--vier' : '') + '" role="tablist" aria-label="' + esc(K.titel || 'Kontakt') + '" style="--n:' + wege.length + '">' + wege.map(function (x, i) {
         var an = x.id === wahl;
         return '<button type="button" class="ik__weg" role="tab" id="ik-tab-' + x.id + '" aria-controls="' + x.id + '" aria-selected="' + an + '"' + (an ? '' : ' tabindex="-1"') + ' data-ik-weg="' + x.id + '">' +
-          '<span class="ik__nr" aria-hidden="true">' + pad(i + 1) + '</span><b>' + esc(x.titel) + '</b><span class="ik__sub">' + esc(x.text) + '</span>' + icon('arrow') + '</button>';
+          '<b>' + esc(x.titel) + '</b><span class="ik__sub">' + esc(x.text) + '</span></button>';   /* Runde 36: ohne Nummern und Pfeil (keine Abfolge) */
       }).join('') + '</div>' +
       wege.map(function (x) {
         var an = x.id === wahl;
@@ -7656,8 +8276,10 @@
     bar._iml = true;
     var mq = W.matchMedia('(max-width: 760px)'), sperre = {}, tast = false;
     /* auch nicht über den klebenden Bühnen, dort steht unten Text */
-    var ziele = ['start', 'vom-plan-zum-haus', 'band', 'kontakt', 'fuss'].map(function (id) { return D.getElementById(id); }).filter(Boolean)
-      .concat([].slice.call(D.querySelectorAll('[data-rundgang]:not(.rg--ohne-handy)')).filter(function (el) { return !!el.id; }));   /* Kameraflug über den ganzen Bildschirm */
+    /* Runde 36: auch nicht über dem Zeitraffer, solange er klebt (unten stehen Monate und Zeitleiste) */
+    var ziele = ['start', 'vom-plan-zum-haus', 'band', 'kontakt', 'fuss'].map(function (id) { return D.getElementById(id); })
+      .concat([].slice.call(D.querySelectorAll('.imz--film[id]'))).filter(Boolean)
+      .concat([].slice.call(D.querySelectorAll('[data-rundgang]')).filter(function (el) { return !!el.id; }));   /* Kameraflüge (Runde 36: auch im Rahmen am Handy) */
     function setze() {
       var zu = !mq.matches || tast || BODY.classList.contains('nav-open') || Object.keys(sperre).some(function (k) { return sperre[k]; });
       bar.classList.toggle('is-da', !zu);
@@ -9023,7 +9645,8 @@
     abschnitte(main);
     var achsen = [];
     [].forEach.call(main.children, function (s) {
-      if (!s.classList.contains('sec') || s.classList.contains('sec--soft') || s.classList.contains('band')) return;
+      /* Runde 36: nicht in Abschnitten mit Ton (data-ton): dort tragen Fläche und Licht, nicht der Plan */
+      if (!s.classList.contains('sec') || s.classList.contains('sec--soft') || s.classList.contains('band') || s.hasAttribute('data-ton')) return;
       var w = [].filter.call(s.children, function (c) { return c.classList.contains('wrap'); })[0];
       if (!w) return;
       var a = D.createElement('div');
@@ -9508,6 +10131,7 @@
     initWand();
     initGrundriss();
     initPlanHaus();
+    initImmo36();   /* Runde 36 Immobilien: Töne, Bewegung, Zeitraffer */
     initZeitlinse();
     initVergleich();
     initRohbau();

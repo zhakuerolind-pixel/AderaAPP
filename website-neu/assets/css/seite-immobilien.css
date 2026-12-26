@@ -485,7 +485,9 @@
    ph--stufen (ohne WebGL, «Bewegung reduzieren», Vorschau im Admin): Bild und Text, die Schritte als Knöpfe.
    Das Modell legt seine Beschriftungen (.ph3-m), den Nordpfeil und den Massstab (.ph3__nord) in .ph__gl.
    ========================================================================== */
-[data-page="immobilien"] .ph { padding-bottom: 0; }
+[data-page="immobilien"] .ph { --ph-grund: #fff; padding-bottom: 0; }
+/* Runde 36: Die Bühne hat den Ton des Abschnitts. Das Modell bekommt dieselbe Farbe (opt.grund in planhaus3d.js), so gibt es keine Kante. */
+[data-page="immobilien"] .ph[data-ton] { --ph-grund: var(--ton-bg, #fff); }
 [data-page="immobilien"] .ph .sec-head { margin-bottom: clamp(8px, 2vw, 24px); }
 [data-page="immobilien"] .ph__bild { position: relative; }
 [data-page="immobilien"] .ph__gl { position: absolute; inset: 0; }
@@ -531,13 +533,13 @@
 /* ---------- mit Modell: klebende Bühne ---------- */
 /* Runde 35: halbe Strecke (vorher 560svh), dieselben sechs Stufen; site.js ausScroll() rechnet mit dem Anteil der Strecke */
 [data-page="immobilien"] .ph--3d .ph__bahn { position: relative; height: 300vh; height: 300svh; }
-[data-page="immobilien"] .ph--3d .ph__buehne { position: sticky; top: 0; height: 100vh; height: 100svh; overflow: hidden; background: #fff; }
+[data-page="immobilien"] .ph--3d .ph__buehne { position: sticky; top: 0; height: 100vh; height: 100svh; overflow: hidden; background: var(--ph-grund); }
 [data-page="immobilien"] .ph--3d .ph__bild { position: absolute; inset: 0; }
 [data-page="immobilien"] .ph--3d .ph__ersatz { display: none; }
 [data-page="immobilien"] .ph--3d .ph__gl { opacity: 0; transition: opacity .9s var(--ease-aus); }
 [data-page="immobilien"] .ph--3d.is-bereit .ph__gl { opacity: 1; }
 /* Schleier über dem Modell, während das Foto kommt */
-[data-page="immobilien"] .ph--3d .ph__bild::after { content: ""; position: absolute; z-index: 1; inset: 0; background: #fff; opacity: min(1, calc(var(--ph-w, 0) * 1.6)); pointer-events: none; }
+[data-page="immobilien"] .ph--3d .ph__bild::after { content: ""; position: absolute; z-index: 1; inset: 0; background: var(--ph-grund); opacity: min(1, calc(var(--ph-w, 0) * 1.6)); pointer-events: none; }
 [data-page="immobilien"] .ph--3d .ph__foto { position: absolute; z-index: 2; visibility: hidden; clip-path: inset(0 100% 0 0); }
 [data-page="immobilien"] .ph--3d.is-foto .ph__foto { visibility: visible; }
 [data-page="immobilien"] .ph--3d .ph__fotobox { box-shadow: 0 28px 70px rgba(30, 26, 20, .2); }
@@ -558,9 +560,9 @@
 [data-page="immobilien"] .ph--3d .ph__hinweis { top: calc(var(--header-h) + 16px); right: var(--gutter); }
 [data-page="immobilien"] .ph--3d .ph__unten { position: absolute; z-index: 4; left: 0; right: 0; bottom: 0; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr);
   align-items: end; gap: 20px clamp(32px, 5vw, 96px); padding: 56px var(--rand) clamp(18px, 3.4vh, 40px);
-  background: linear-gradient(rgba(255, 255, 255, 0), rgba(255, 255, 255, .9) 34%, #fff 70%); pointer-events: none; }
+  background: linear-gradient(color-mix(in srgb, var(--ph-grund) 0%, transparent), color-mix(in srgb, var(--ph-grund) 90%, transparent) 34%, var(--ph-grund) 70%); pointer-events: none; }
 /* Runde 34: über dem grossen Foto ist der Grund unter Titel und Text früher ganz weiss (Text auf Fotos nur auf weisser Fläche) */
-[data-page="immobilien"] .ph--3d.is-foto-gross .ph__unten { background: linear-gradient(rgba(255, 255, 255, 0), rgba(255, 255, 255, .96) 24%, #fff 46%); }
+[data-page="immobilien"] .ph--3d.is-foto-gross .ph__unten { background: linear-gradient(color-mix(in srgb, var(--ph-grund) 0%, transparent), color-mix(in srgb, var(--ph-grund) 96%, transparent) 24%, var(--ph-grund) 46%); }
 [data-page="immobilien"] .ph--3d .ph__unten > * { pointer-events: auto; }
 [data-page="immobilien"] .ph--3d .ph__texte { pointer-events: none; }
 /* Beschriftungen im Modell (mono wie auf den Plänen) */
@@ -590,7 +592,7 @@
 /* Handy hoch: Texte unten auf hellem Verlauf, die Schritte nur mit Nummern */
 @media (max-width: 760px) {
   [data-page="immobilien"] .ph--3d .ph__unten { grid-template-columns: minmax(0, 1fr); gap: 12px; padding: 64px var(--gutter) max(14px, env(safe-area-inset-bottom));
-    background: linear-gradient(rgba(255, 255, 255, 0), rgba(255, 255, 255, .92) 26%, #fff 52%); }
+    background: linear-gradient(color-mix(in srgb, var(--ph-grund) 0%, transparent), color-mix(in srgb, var(--ph-grund) 92%, transparent) 26%, var(--ph-grund) 52%); }
   [data-page="immobilien"] .ph--3d .ph__leiste { order: -1; }
   [data-page="immobilien"] .ph__leiste { gap: 0 8px; }
   [data-page="immobilien"] .ph__schritt { min-height: 44px; padding-top: 12px; }
@@ -609,7 +611,7 @@
 @media (max-height: 520px) and (orientation: landscape) {
   [data-page="immobilien"] .ph--3d .ph__unten { top: 0; right: auto; width: min(42%, 380px); grid-template-columns: minmax(0, 1fr); align-content: end; gap: 12px;
     padding: 16px 20px max(12px, env(safe-area-inset-bottom)) max(var(--gutter), env(safe-area-inset-left));
-    background: linear-gradient(90deg, #fff 62%, rgba(255, 255, 255, .9) 80%, rgba(255, 255, 255, 0)); }
+    background: linear-gradient(90deg, var(--ph-grund) 62%, color-mix(in srgb, var(--ph-grund) 90%, transparent) 80%, color-mix(in srgb, var(--ph-grund) 0%, transparent)); }
   [data-page="immobilien"] .ph--3d .ph__leiste { order: 1; }
   [data-page="immobilien"] .ph__schritt { min-height: 40px; padding-top: 10px; }
   [data-page="immobilien"] .ph__schritt b { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
@@ -629,7 +631,7 @@
   [data-page="immobilien"] .ph--stufen .ph__buehne { max-width: min(var(--container), max(600px, calc((100vh - 290px) * 1.5 + 2 * var(--gutter))));
     max-width: min(var(--container), max(600px, calc((100svh - 290px) * 1.5 + 2 * var(--gutter)))); }
 }
-[data-page="immobilien"] .ph--stufen .ph__bild { aspect-ratio: 3 / 2; overflow: hidden; border-radius: var(--im-r-bild); background: #fbfaf7; }
+[data-page="immobilien"] .ph--stufen .ph__bild { aspect-ratio: 3 / 2; overflow: hidden; border-radius: var(--im-r-bild); background: var(--ph-grund); }
 [data-page="immobilien"] .ph--stufen .ph__gl { display: none; }
 [data-page="immobilien"] .ph--stufen .ph__foto { position: absolute; z-index: 2; inset: 0; opacity: 0; transition: opacity .45s var(--ease-aus); }
 [data-page="immobilien"] .ph--stufen.is-foto .ph__foto { opacity: 1; }
@@ -642,6 +644,13 @@
   [data-page="immobilien"] .ph--stufen .ph__unten { grid-template-columns: minmax(0, 1fr); gap: 16px; margin-top: 12px; }
   [data-page="immobilien"] .ph--stufen .ph__leiste { order: -1; }
   [data-page="immobilien"] .ph--stufen .ph__foto img { object-position: 69% 50%; }
+}
+
+/* Tablet: Schritte über die ganze Breite über dem Text, sonst stossen die Namen aneinander (Runde 36) */
+@media (min-width: 761px) and (max-width: 1100px) and (min-height: 521px) {
+  [data-page="immobilien"] :is(.ph--3d, .ph--stufen) .ph__unten { grid-template-columns: minmax(0, 1fr); gap: 16px; }
+  [data-page="immobilien"] :is(.ph--3d, .ph--stufen) .ph__leiste { order: -1; }
+  [data-page="immobilien"] .ph__text p:not(.ph__kz) { max-width: 52ch; }
 }
 
 /* === R33 Immobilien: Band «Sie möchten verkaufen?» ===
@@ -964,3 +973,402 @@
 [data-page="immobilien"] .ib__modelle li { padding: 14px 16px; border: 1px solid var(--line-2); border-radius: var(--im-r-karte); background: #fff; }
 [data-page="immobilien"] .ib__modelle b { display: block; font-size: 16px; color: var(--ink); }
 [data-page="immobilien"] .ib__modelle span { display: block; margin-top: 4px; color: var(--muted); font-size: 14.5px; line-height: 1.45; }
+
+/* ==========================================================================
+   Runde 36: Material und Licht
+   Die Seite folgt dem Licht eines Tages: Sie beginnt am Abend (Start, Kameraflug Würenlingen), wird hell wie Putz,
+   Stein und Eiche und endet wieder am Abend (Band). Jeder Abschnitt trägt seinen Ton (data-ton, Reihenfolge in
+   immoSeite() in site.js). Die Farben stehen in gestaltung.css (--ton-<name>-…); dort und in feinschliff.* werden die
+   Flächen gemalt, die Abschnitte selbst sind durchsichtig. Fehlt diese Technik, setzt site.js am <body> die Klasse
+   im-ton-selbst: Dann gelten hier dieselben Werte, und die Flächen werden hier gemalt.
+   Schrift: Grössen und Gewichte aus den Variablen von gestaltung.css (--t-h1, --t-h2, --t-gewicht …), mit denselben
+   Werten als Ersatz.
+   ========================================================================== */
+body.im-ton-selbst {
+  --ton-putz-bg: #edece8; --ton-putz-soft: #e3e1dc; --ton-putz-fg: #2b3034; --ton-putz-muted: #565b60;
+  --ton-putz-line: #d9d7d1; --ton-putz-line-2: #c2bfb8; --ton-putz-line-3: #787b7e; --ton-putz-akzent: #006890;
+  --ton-putz-knopf: #2b3034; --ton-putz-knopf-fg: #fff;
+  --ton-stein-bg: #deddd7; --ton-stein-soft: #d3d1cb; --ton-stein-fg: #2b3034; --ton-stein-muted: #4a4f54;
+  --ton-stein-line: #c9c7c0; --ton-stein-line-2: #b0ada6; --ton-stein-line-3: #6e7178; --ton-stein-akzent: #005d80;
+  --ton-stein-knopf: #2b3034; --ton-stein-knopf-fg: #fff;
+  --ton-eiche-bg: #e6d9c6; --ton-eiche-soft: #dccdb7; --ton-eiche-fg: #29241f; --ton-eiche-muted: #53493f;
+  --ton-eiche-line: #d2c2ab; --ton-eiche-line-2: #bcab93; --ton-eiche-line-3: #786a59; --ton-eiche-akzent: #005878;
+  --ton-eiche-knopf: #29241f; --ton-eiche-knopf-fg: #fff;
+  --ton-abend-bg: #1b2a40; --ton-abend-soft: #22344d; --ton-abend-fg: #f3f1ec; --ton-abend-muted: #b3bdcb;
+  --ton-abend-line: #314259; --ton-abend-line-2: #485a73; --ton-abend-line-3: #8494aa; --ton-abend-akzent: #f4b972;
+  --ton-abend-knopf: #f4b972; --ton-abend-knopf-fg: #1b2a40;
+  --ton-anthrazit-bg: #2b2f32; --ton-anthrazit-soft: #34393d; --ton-anthrazit-fg: #f1f0ec; --ton-anthrazit-muted: #b4b8bb;
+  --ton-anthrazit-line: #43484c; --ton-anthrazit-line-2: #5a6064; --ton-anthrazit-line-3: #8d9398; --ton-anthrazit-akzent: #8fd3f2;
+  --ton-anthrazit-knopf: #f1f0ec; --ton-anthrazit-knopf-fg: #2b2f32;
+  --bg: var(--ton-putz-bg); --knopf: var(--ton-putz-knopf); --knopf-fg: var(--ton-putz-knopf-fg);
+  background-color: var(--ton-putz-bg);
+}
+body.im-ton-selbst [data-ton="putz"] { --ton-bg: var(--ton-putz-bg); --ton-soft: var(--ton-putz-soft); --ton-fg: var(--ton-putz-fg); --ton-muted: var(--ton-putz-muted);
+  --ton-line: var(--ton-putz-line); --ton-line-2: var(--ton-putz-line-2); --ton-line-3: var(--ton-putz-line-3); --ton-akzent: var(--ton-putz-akzent);
+  --ton-knopf: var(--ton-putz-knopf); --ton-knopf-fg: var(--ton-putz-knopf-fg); }
+body.im-ton-selbst [data-ton="stein"] { --ton-bg: var(--ton-stein-bg); --ton-soft: var(--ton-stein-soft); --ton-fg: var(--ton-stein-fg); --ton-muted: var(--ton-stein-muted);
+  --ton-line: var(--ton-stein-line); --ton-line-2: var(--ton-stein-line-2); --ton-line-3: var(--ton-stein-line-3); --ton-akzent: var(--ton-stein-akzent);
+  --ton-knopf: var(--ton-stein-knopf); --ton-knopf-fg: var(--ton-stein-knopf-fg); }
+body.im-ton-selbst [data-ton="eiche"] { --ton-bg: var(--ton-eiche-bg); --ton-soft: var(--ton-eiche-soft); --ton-fg: var(--ton-eiche-fg); --ton-muted: var(--ton-eiche-muted);
+  --ton-line: var(--ton-eiche-line); --ton-line-2: var(--ton-eiche-line-2); --ton-line-3: var(--ton-eiche-line-3); --ton-akzent: var(--ton-eiche-akzent);
+  --ton-knopf: var(--ton-eiche-knopf); --ton-knopf-fg: var(--ton-eiche-knopf-fg); }
+body.im-ton-selbst [data-ton="abend"] { --ton-bg: var(--ton-abend-bg); --ton-soft: var(--ton-abend-soft); --ton-fg: var(--ton-abend-fg); --ton-muted: var(--ton-abend-muted);
+  --ton-line: var(--ton-abend-line); --ton-line-2: var(--ton-abend-line-2); --ton-line-3: var(--ton-abend-line-3); --ton-akzent: var(--ton-abend-akzent);
+  --ton-knopf: var(--ton-abend-knopf); --ton-knopf-fg: var(--ton-abend-knopf-fg); }
+body.im-ton-selbst [data-ton="anthrazit"] { --ton-bg: var(--ton-anthrazit-bg); --ton-soft: var(--ton-anthrazit-soft); --ton-fg: var(--ton-anthrazit-fg); --ton-muted: var(--ton-anthrazit-muted);
+  --ton-line: var(--ton-anthrazit-line); --ton-line-2: var(--ton-anthrazit-line-2); --ton-line-3: var(--ton-anthrazit-line-3); --ton-akzent: var(--ton-anthrazit-akzent);
+  --ton-knopf: var(--ton-anthrazit-knopf); --ton-knopf-fg: var(--ton-anthrazit-knopf-fg); }
+body.im-ton-selbst [data-ton] { --bg: var(--ton-bg); --soft: var(--ton-soft); --ink: var(--ton-fg); --text: var(--ton-fg); --muted: var(--ton-muted);
+  --line: var(--ton-line); --line-2: var(--ton-line-2); --line-3: var(--ton-line-3); --brand-ink: var(--ton-akzent); --knopf: var(--ton-knopf); --knopf-fg: var(--ton-knopf-fg); }
+body.im-ton-selbst :is([data-ton="abend"], [data-ton="anthrazit"]) { color-scheme: dark; }
+body.im-ton-selbst #inhalt > [data-ton] { background-color: var(--ton-bg); }
+/* Text im Ton (body rechnet seine Farbe mit dem Standardton) */
+[data-page="immobilien"] [data-ton] { color: var(--text); }
+[data-page="immobilien"] [data-ton] :is(h1, h2, h3, h4) { color: var(--ink); }
+/* Abschnitte mit eigener Fläche werden durchsichtig, wenn der Ton malt (Kontakt hatte .sec--soft) */
+[data-page="immobilien"]:not(.im-ton-selbst) #inhalt > .sec--soft[data-ton] { background-color: transparent; }
+/* Zwei Abschnitte mit verschiedenem Ton: beide behalten ihren Abstand (site.css nimmt ihn bei gleichem Grund weg) */
+[data-page="immobilien"] #inhalt > .sec[data-ton]:not(.rg) { padding-top: var(--section); padding-bottom: var(--section); }
+[data-page="immobilien"] #inhalt > .sec[data-ton="stein"] + .sec[data-ton="stein"]:not(.rg) { padding-top: 0; }
+/* Knöpfe im Ton: Fläche und Schrift aus dem Ton (im Abend warmes Fensterlicht mit dunkler Schrift) */
+[data-page="immobilien"] #inhalt [data-ton] .btn:not(.btn--ghost) { background: var(--knopf, var(--brand-ink)); border-color: var(--knopf, var(--brand-ink)); color: var(--knopf-fg, #fff); }
+[data-page="immobilien"] #inhalt [data-ton] .btn:not(.btn--ghost):hover { background: color-mix(in srgb, var(--knopf, var(--brand-ink)) 86%, var(--ink)); border-color: color-mix(in srgb, var(--knopf, var(--brand-ink)) 86%, var(--ink)); }
+[data-page="immobilien"] #inhalt [data-ton] .btn--ghost { background: transparent; border-color: var(--line-3); color: var(--ink); }
+[data-page="immobilien"] #inhalt [data-ton] .btn--ghost:hover { border-color: var(--ink); background: color-mix(in srgb, var(--ink) 6%, transparent); }
+[data-page="immobilien"] [data-ton-dunkel] :focus-visible { outline-color: var(--ink); }
+
+/* Titel: sehr gross und fein, normale Breite (Werte wie gestaltung.css, Runde 36) */
+[data-page="immobilien"] h2:where(:not(.bau h2)) { font-size: var(--t-h2, clamp(38px, 6.6vw, 120px)); font-weight: var(--t-gewicht, 330); line-height: var(--t-zeile, .95); letter-spacing: var(--t-spur, -.05em); }
+[data-page="immobilien"] .kicker { color: var(--muted); }
+
+/* Hinweis im Bild (Foto, Visualisierung, Zeitraffer): eine helle Pille, auch in dunklen Tönen mit dunkler Schrift */
+[data-page="immobilien"] :is(.ims__hinweis, .imr__tag, .ima__tag, .imz__hinweis) { position: absolute; z-index: 4; top: 14px; right: 14px; margin: 0; padding: 5px 10px;
+  border-radius: 999px; background: rgba(255, 255, 255, .92); box-shadow: 0 1px 6px rgba(30, 26, 20, .14); color: #2b3034;
+  font: 600 12.5px/1.2 var(--font); letter-spacing: .01em; pointer-events: none; }
+/* Hinweise auf hellen Schildern behalten dunkle Schrift, auch in dunklen Tönen (Kameraflüge, Vom Plan zum Haus, Band) */
+[data-page="immobilien"] [data-ton-dunkel] :is(.rg__hinweis, .ph__hinweis, .ph__tag, .ph__foto figcaption, .ph3-m) { color: #2b3034; }
+
+/* ---------- Start: der Abend in Würenlingen ---------- */
+[data-page="immobilien"] .ims { position: relative; display: grid; margin: 0; padding: 0; overflow: hidden; isolation: isolate; }
+[data-page="immobilien"] .ims::before { display: none; }
+[data-page="immobilien"] .ims__bild { position: relative; margin: 0; }
+[data-page="immobilien"] .ims__foto { position: absolute; inset: 0; overflow: hidden; }
+[data-page="immobilien"] .ims .eb__zoom { position: absolute; inset: 0; transform-origin: 50% 30%; will-change: transform; }
+[data-page="immobilien"] .ims .eb__zoom picture { display: block; width: 100%; height: 100%; }
+[data-page="immobilien"] .ims :is(.eb__foto img, .eb__film) { display: block; width: 100%; height: 100%; object-fit: cover; object-position: 46% 34%; }
+[data-page="immobilien"] .ims__text { position: relative; z-index: 2; }
+[data-page="immobilien"] .ims h1 { margin: 0; max-width: 12.5ch; font-size: var(--t-h1, clamp(46px, 8.8vw, 160px)); font-weight: 300; line-height: .93; letter-spacing: -.055em;
+  color: var(--ink); text-wrap: balance; }
+[data-page="immobilien"] .ims__lead { margin: 0; max-width: 40ch; font-size: var(--t-lead, clamp(18px, 1.4vw, 22px)); line-height: 1.5; color: var(--ink); opacity: .9; }
+[data-page="immobilien"] .ims__tun { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 14px; margin-top: clamp(22px, 3.4vh, 34px); }
+[data-page="immobilien"] .ims__wege { display: flex; flex-wrap: wrap; gap: 12px; }
+[data-page="immobilien"] .ims__weg { min-height: 52px; padding: 0 24px; font-weight: 600; }
+[data-page="immobilien"] .ims__weg--tel { padding: 0 20px 0 16px; }
+[data-page="immobilien"] .ims__frage { flex-basis: 100%; margin: 4px 0 0; }
+[data-page="immobilien"] .ims__frage a { display: inline-flex; align-items: center; min-height: 44px; font: 500 16px/1.3 var(--font); color: var(--ink);
+  text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 6px; text-decoration-color: color-mix(in srgb, var(--ink) 45%, transparent); }
+[data-page="immobilien"] .ims__frage a:hover { text-decoration-color: currentColor; }
+[data-page="immobilien"] .ims__ort { display: flex; align-items: center; gap: 12px; margin: clamp(22px, 3.4vh, 34px) 0 0; font: 500 14px/1.3 var(--font); color: var(--muted); }
+[data-page="immobilien"] .ims__ort::before { content: ""; flex: none; width: 28px; height: 1px; background: currentColor; }
+/* Breit (PC, Tablet quer, Handy quer): das Bild über die ganze Fläche, unten wird es Abend, darauf Titel und Wege */
+@media (min-width: 1025px), (orientation: landscape) {
+  [data-page="immobilien"] .ims { min-height: calc(100vh - var(--header-h)); min-height: calc(100svh - var(--header-h)); align-items: end; }
+  [data-page="immobilien"] .ims__bild { position: absolute; inset: 0; z-index: -1; }
+  [data-page="immobilien"] .ims__bild::after { content: ""; position: absolute; z-index: 2; inset: 0; pointer-events: none;
+    background: linear-gradient(180deg, rgba(27, 42, 64, 0) 0%, rgba(27, 42, 64, 0) 42%, rgba(27, 42, 64, .5) 64%, rgba(27, 42, 64, .86) 86%, var(--ton-bg, #1b2a40) 100%),
+      linear-gradient(90deg, rgba(27, 42, 64, .42) 0%, rgba(27, 42, 64, 0) 48%); }
+  [data-page="immobilien"] .ims__hinweis { top: 16px; right: var(--gutter); }
+  [data-page="immobilien"] .ims__text { position: static; display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); align-items: end; gap: 28px clamp(32px, 5vw, 96px);
+    padding-top: 24vh; padding-bottom: clamp(32px, 7vh, 80px); }
+  [data-page="immobilien"] .ims h1 { max-width: none; font-size: clamp(44px, min(5.7vw, 10.5svh), 112px); text-shadow: 0 2px 40px rgba(10, 18, 30, .35); }
+  [data-page="immobilien"] .ims__unten { padding-bottom: .3em; }
+  /* die Zeile zum Haus steht oben links im Bild, gegenüber dem Hinweis */
+  [data-page="immobilien"] .ims__ort { position: absolute; top: 16px; left: var(--gutter); margin: 0; color: #f3f1ec; text-shadow: 0 1px 12px rgba(10, 18, 30, .5); }
+  [data-page="immobilien"] .ims__lead { max-width: 36ch; }
+}
+/* Hoch (Handy, Tablet): das Bild in seinem Format unter dem Kopf, der Titel beginnt auf der Strasse */
+@media (max-width: 1024px) and (orientation: portrait) {
+  [data-page="immobilien"] .ims__bild { aspect-ratio: 4 / 3; }
+  [data-page="immobilien"] .ims__bild::after { content: ""; position: absolute; z-index: 2; left: 0; right: 0; bottom: 0; height: 46%; pointer-events: none;
+    background: linear-gradient(180deg, rgba(27, 42, 64, 0), rgba(27, 42, 64, .6) 55%, var(--ton-bg, #1b2a40)); }
+  [data-page="immobilien"] .ims__text { margin-top: calc(-1 * clamp(70px, 13vw, 150px)); padding-bottom: clamp(48px, 9vw, 88px); }
+  [data-page="immobilien"] .ims h1 { max-width: none; font-size: clamp(32px, 11vw, 84px); text-shadow: 0 2px 30px rgba(10, 18, 30, .4); }
+  [data-page="immobilien"] .ims__unten { margin-top: clamp(20px, 4vw, 36px); }
+}
+/* Hoch: steht der Kameraflug gleich danach, nennt er das Haus schon (gleiche Zeile zweimal hintereinander) */
+@media (max-width: 1024px) and (orientation: portrait) {
+  [data-page="immobilien"] .ims:has(+ #kameraflug) .ims__ort { display: none; }
+}
+@media (max-width: 760px) and (orientation: portrait) {
+  [data-page="immobilien"] .ims__bild { aspect-ratio: 3 / 4; max-height: calc(100svh - var(--header-h) - 110px); width: 100%; }
+  [data-page="immobilien"] .ims :is(.eb__foto img, .eb__film) { object-position: 50% 40%; }
+  [data-page="immobilien"] .ims__weg { flex: 1 1 auto; }
+  [data-page="immobilien"] .ims__wege { width: 100%; }
+}
+
+/* Niedrig und quer (Handy quer): Titel und die zwei Wege, der Text darunter fällt weg */
+@media (orientation: landscape) and (max-height: 560px) {
+  [data-page="immobilien"] .ims__text { grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); align-items: end; gap: 16px 28px; padding-top: 18svh; padding-bottom: max(18px, 5svh); }
+  [data-page="immobilien"] .ims h1 { font-size: clamp(28px, min(4.6vw, 10svh), 52px); }
+  [data-page="immobilien"] :is(.ims__lead, .ims__frage, .ims__ort) { display: none; }
+  [data-page="immobilien"] .ims__tun { margin-top: 0; }
+  [data-page="immobilien"] .ims__wege { gap: 8px; }
+  [data-page="immobilien"] .ims__weg { min-height: 44px; padding: 0 16px; font-size: 14.5px; }
+}
+
+/* ---------- Referenzen: eine Tafel pro Projekt ---------- */
+[data-page="immobilien"] .imr { overflow-x: clip; }
+[data-page="immobilien"] .imr__kopf { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: end; gap: 12px 40px; margin-bottom: clamp(48px, 7vw, 112px); }
+[data-page="immobilien"] .imr__kopf .kicker { grid-column: 1 / -1; margin-bottom: 0; }
+[data-page="immobilien"] .imr__kopf h2 { margin: 0; }
+[data-page="immobilien"] .imr__hinweis { margin: 0 0 .5em; font: 500 14px/1.35 var(--font); color: var(--muted); }
+[data-page="immobilien"] .imr__projekt { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: clamp(16px, 2.2vw, 36px); align-items: end;
+  margin: 0 0 clamp(96px, 13vw, 200px); }
+[data-page="immobilien"] .imr__name { grid-column: 1 / -1; position: relative; z-index: 0; margin: 0 0 -.16em; font-size: clamp(64px, 15.4vw, 280px); font-weight: 300;
+  line-height: .86; letter-spacing: -.065em; white-space: nowrap; -webkit-hyphens: manual; hyphens: manual; color: var(--ink); }
+[data-page="immobilien"] .imr__name > span { display: inline-block; padding-right: .06em; will-change: transform; }
+[data-page="immobilien"] .imr__projekt--rechts .imr__name { text-align: right; }
+[data-page="immobilien"] .imr__bild { grid-column: 1 / span 8; grid-row: 2; position: relative; z-index: 1; margin: 0; }
+[data-page="immobilien"] .imr__daten { grid-column: 9 / -1; grid-row: 2; padding-bottom: 34px; }
+[data-page="immobilien"] .imr__projekt--rechts .imr__bild { grid-column: 5 / -1; }
+[data-page="immobilien"] .imr__projekt--rechts .imr__daten { grid-column: 1 / span 4; }
+[data-page="immobilien"] :is(.imr__foto, .imr__klein) { position: relative; display: block; width: 100%; margin: 0; padding: 0; overflow: hidden; border: 0; border-radius: var(--im-r-bild);
+  background: var(--soft); cursor: zoom-in; -webkit-tap-highlight-color: transparent; }
+[data-page="immobilien"] .imr__foto { aspect-ratio: 4 / 3; box-shadow: 0 30px 70px -30px rgba(30, 26, 20, .45); }
+[data-page="immobilien"] :is(.imr__foto, .imr__klein) :is(picture, img) { display: block; width: 100%; height: 100%; }
+[data-page="immobilien"] :is(.imr__foto, .imr__klein) img { object-fit: cover; transition: transform 1.4s var(--ease-aus); }
+@media (hover: hover) { [data-page="immobilien"] :is(.imr__foto, .imr__klein):hover img { transform: scale(1.03); } }
+[data-page="immobilien"] .imr__bild figcaption { margin-top: 12px; font: 500 14px/1.35 var(--font); color: var(--muted); }
+[data-page="immobilien"] .imr__fakten { margin: 0 0 clamp(24px, 3vw, 40px); border-top: 1px solid var(--line-3); }
+[data-page="immobilien"] .imr__fakten > div { display: grid; grid-template-columns: minmax(84px, 7.5em) minmax(0, 1fr); gap: 16px; padding: 13px 0 12px; border-bottom: 1px solid var(--line-2); }
+[data-page="immobilien"] .imr__fakten dt { font: 500 14px/1.4 var(--font); color: var(--muted); }
+[data-page="immobilien"] .imr__fakten dd { margin: 0; font: 400 17px/1.4 var(--font); color: var(--ink); }
+[data-page="immobilien"] .imr__reihe { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin: 0 0 clamp(24px, 3vw, 36px); padding: 0; list-style: none; }
+[data-page="immobilien"] .imr__klein { aspect-ratio: 1; }
+[data-page="immobilien"] .imr__klein-t { display: block; margin-top: 7px; font: 500 13px/1.3 var(--font); color: var(--muted); }
+[data-page="immobilien"] .imr .us-mehr { color: var(--ink); }
+/* Projekte ohne Foto: eine Zeile mit Ort und Eckdaten */
+[data-page="immobilien"] .imr__weitere { border-top: 1px solid var(--line-3); }
+[data-page="immobilien"] .imr__zeile { display: grid; grid-template-columns: minmax(0, 6fr) minmax(0, 6fr); gap: 16px clamp(24px, 4vw, 72px); align-items: start; padding: clamp(24px, 3vw, 40px) 0; border-bottom: 1px solid var(--line-2); }
+[data-page="immobilien"] .imr__name--klein { grid-column: auto; margin: 0; font-size: clamp(40px, 5.2vw, 92px); line-height: .9; white-space: normal; -webkit-hyphens: manual; hyphens: manual; }
+[data-page="immobilien"] .imr__zeile .imr__fakten { margin: 0; border-top: 0; }
+[data-page="immobilien"] .imr__zeile .imr__fakten > div:first-child { padding-top: 4px; }
+[data-page="immobilien"] .imr__zeile .us-mehr { grid-column: 2; }
+[data-page="immobilien"] .imr__reihe--rest { grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); margin-top: 48px; }
+@media (max-width: 960px) {
+  [data-page="immobilien"] .imr__kopf { grid-template-columns: minmax(0, 1fr); }
+  [data-page="immobilien"] .imr__projekt { display: block; }
+  [data-page="immobilien"] .imr__projekt--rechts .imr__name { text-align: left; }
+  [data-page="immobilien"] .imr__name:not(.imr__name--klein) { margin-bottom: .06em; font-size: clamp(54px, 15.4vw, 150px); }
+  [data-page="immobilien"] .imr__bild { margin: 0 calc(-1 * var(--rand)); }
+  [data-page="immobilien"] .imr__foto { border-radius: 0; box-shadow: none; }
+  [data-page="immobilien"] .imr__bild figcaption { padding: 0 var(--rand); }
+  [data-page="immobilien"] .imr__daten { padding: clamp(24px, 5vw, 40px) 0 0; }
+  [data-page="immobilien"] .imr__zeile { grid-template-columns: minmax(0, 1fr); }
+  [data-page="immobilien"] .imr__zeile .us-mehr { grid-column: auto; }
+}
+
+/* ---------- Zahlen: die Zahl ist das Diagramm, die Masslinie zeigt das Verhältnis ---------- */
+[data-page="immobilien"] .imzahl__kopf { margin-bottom: clamp(40px, 5vw, 80px); }
+[data-page="immobilien"] .imzahl__kopf h2 { margin: 0; max-width: 14ch; }
+[data-page="immobilien"] .imzahl__liste { margin: 0; padding: 0; list-style: none; border-top: 1px solid var(--line-3); }
+[data-page="immobilien"] .imzahl__zeile { display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 8fr); align-items: center; column-gap: clamp(24px, 4vw, 72px);
+  padding: clamp(14px, 2vw, 30px) 0 clamp(18px, 2.4vw, 34px); border-bottom: 1px solid var(--line-2); }
+[data-page="immobilien"] .imzahl__wert { margin: 0; font-size: var(--t-zahl, clamp(64px, 13vw, 210px)); font-weight: var(--t-zahl-gewicht, 300); line-height: .84; letter-spacing: -.07em;
+  font-variant-numeric: proportional-nums lining-nums; color: var(--ink); }
+[data-page="immobilien"] .imzahl__rechts { min-width: 0; }
+[data-page="immobilien"] .imzahl__mass { position: relative; height: 22px; margin: 0 0 clamp(14px, 1.6vw, 22px); }
+[data-page="immobilien"] .imzahl__mass i { position: absolute; left: 0; top: 0; bottom: 0; width: calc(var(--anteil, 1) * 100%);
+  background: linear-gradient(var(--ink), var(--ink)) 0 50% / 100% 2px no-repeat; clip-path: inset(0 0 0 0); transition: clip-path 1.5s var(--ease-aus); }
+[data-page="immobilien"] .imzahl__mass i::before, [data-page="immobilien"] .imzahl__mass i::after { content: ""; position: absolute; top: 2px; bottom: 2px; width: 2px; background: var(--ink); }
+[data-page="immobilien"] .imzahl__mass i::before { left: 0; }
+[data-page="immobilien"] .imzahl__mass i::after { right: 0; }
+[data-page="immobilien"] .imzahl__zeile.is-wartet:not(.is-da) .imzahl__mass i { clip-path: inset(0 100% 0 0); }
+[data-page="immobilien"] .imzahl__zeile:nth-child(2) .imzahl__mass i { transition-delay: .12s; }
+[data-page="immobilien"] .imzahl__zeile:nth-child(3) .imzahl__mass i { transition-delay: .24s; }
+[data-page="immobilien"] .imzahl__titel { margin: 0; font: 500 clamp(19px, 1.6vw, 24px)/1.25 var(--font); letter-spacing: -.015em; color: var(--ink); }
+[data-page="immobilien"] .imzahl__text { margin: 4px 0 0; font: 400 15px/1.45 var(--font); color: var(--muted); }
+[data-page="immobilien"] .imzahl__hinweis { max-width: 62ch; margin: clamp(22px, 2.6vw, 32px) 0 0; font: 400 15px/1.5 var(--font); color: var(--muted); }
+@media (max-width: 760px) {
+  [data-page="immobilien"] .imzahl__zeile { grid-template-columns: minmax(0, 1fr); row-gap: 10px; }
+  [data-page="immobilien"] .imzahl__wert { font-size: clamp(88px, 30vw, 140px); }
+}
+
+/* ---------- Angebot: Verzeichnis mit Vorschau ---------- */
+[data-page="immobilien"] .ima__kopf { margin-bottom: clamp(40px, 6vw, 96px); }
+[data-page="immobilien"] .ima__kopf h2 { margin: 0; max-width: 15ch; }
+[data-page="immobilien"] .ima__kopf .lead { margin: 22px 0 0; color: var(--muted); }
+[data-page="immobilien"] .ima__raster { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); align-items: start; column-gap: clamp(32px, 6vw, 120px); }
+[data-page="immobilien"] .ima__liste, [data-page="immobilien"] .ima__gruppe > ul { margin: 0; padding: 0; list-style: none; }
+[data-page="immobilien"] .ima__gruppe + .ima__gruppe { margin-top: clamp(44px, 5.4vw, 84px); }
+[data-page="immobilien"] .ima__gtitel { margin: 0 0 12px; font: 500 15px/1.35 var(--font); letter-spacing: -.005em; color: var(--muted); }
+[data-page="immobilien"] .ima__gruppe > ul { border-top: 1px solid var(--line-3); }
+[data-page="immobilien"] .ima__zeile { position: relative; padding: clamp(18px, 2.1vw, 30px) 0 clamp(20px, 2.3vw, 32px); border-bottom: 1px solid var(--line-2); }
+[data-page="immobilien"] .ima__titel { margin: 0; font-size: clamp(32px, 4.1vw, 68px); font-weight: 320; line-height: 1; letter-spacing: -.05em; color: var(--ink); transition: color .35s ease; }
+[data-page="immobilien"] .ima__titel a { color: inherit; text-decoration: none; background: linear-gradient(currentColor, currentColor) 0 100% / 0 1px no-repeat;
+  transition: background-size .6s var(--ease-aus); }
+[data-page="immobilien"] .ima__titel a::after { content: ""; position: absolute; inset: 0; }
+[data-page="immobilien"] .ima__titel a:focus-visible { outline: none; }
+[data-page="immobilien"] .ima__zeile:has(a:focus-visible) { outline: 2px solid var(--ink); outline-offset: 4px; }
+[data-page="immobilien"] .ima__satz { max-width: 50ch; margin: 12px 0 0; font: 400 16px/1.5 var(--font); color: var(--muted); }
+[data-page="immobilien"] .ima__vorschau { position: sticky; top: calc(var(--header-h) + clamp(24px, 4vh, 48px)); }
+[data-page="immobilien"] .ima__vorschau-in { position: relative; aspect-ratio: 4 / 5; max-height: calc(100vh - var(--header-h) - 96px); margin-left: auto; overflow: hidden;
+  border-radius: var(--im-r-bild); background: var(--soft); }
+[data-page="immobilien"] .ima__bild { position: absolute; inset: 0; margin: 0; opacity: 0; transform: scale(1.045); transition: opacity .55s ease, transform 1.4s var(--ease-aus); }
+[data-page="immobilien"] .ima__bild.is-an { opacity: 1; transform: none; }
+[data-page="immobilien"] .ima__bild :is(picture, img) { display: block; width: 100%; height: 100%; }
+[data-page="immobilien"] .ima__bild img { object-fit: cover; object-position: var(--fokus, 50% 50%); }
+[data-page="immobilien"] .ima__bild--plan { background: #f6f5f1; }
+[data-page="immobilien"] .ima__plan { position: absolute; inset: 9% 7% 12%; display: flex; align-items: center; justify-content: center; }
+[data-page="immobilien"] .ima__plan svg { width: 100%; height: auto; max-height: 100%; }
+[data-page="immobilien"] .ima__unter { position: absolute; z-index: 3; left: 0; bottom: 0; padding: 9px 14px 8px; border-top-right-radius: var(--im-r-bild);
+  background: rgba(255, 255, 255, .94); color: #2b3034; font: 500 13px/1.3 var(--font); }
+@media (min-width: 961px) and (hover: hover) {
+  [data-page="immobilien"] .ima__zeile:not(.is-an) .ima__titel { color: var(--muted); }
+  [data-page="immobilien"] .ima__zeile.is-an .ima__titel a { background-size: 100% 1px; }
+}
+@media (max-width: 960px) {
+  [data-page="immobilien"] .ima__raster { grid-template-columns: minmax(0, 1fr); }
+  [data-page="immobilien"] .ima__vorschau { display: none; }
+}
+
+/* ---------- Klingnau im Bau: der echte Zeitraffer folgt dem Scrollen ---------- */
+[data-page="immobilien"] #inhalt > .sec.imz.imz--film[data-ton] { padding: 0; }
+[data-page="immobilien"] .imz--film .imz__bahn { height: calc((var(--imz-l, 3) + 1) * (100vh - var(--header-h))); height: calc((var(--imz-l, 3) + 1) * (100svh - var(--header-h))); }
+[data-page="immobilien"] .imz--film .imz__buehne { position: sticky; top: var(--header-h); height: calc(100vh - var(--header-h)); height: calc(100svh - var(--header-h)); overflow: hidden; }
+[data-page="immobilien"] .imz__buehne { display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 8fr); grid-template-rows: auto minmax(0, 1fr) auto; column-gap: clamp(28px, 4vw, 72px);
+  padding: clamp(24px, 4.4vh, 52px) var(--rand) clamp(18px, 3.4vh, 36px); }
+[data-page="immobilien"] .imz__kopf .kicker { margin-bottom: 12px; }
+[data-page="immobilien"] .imz__kopf h2 { margin: 0; font-size: clamp(38px, min(5.2vw, 9svh), 96px); }
+[data-page="immobilien"] .imz__text { max-width: 40ch; margin: clamp(14px, 2vh, 22px) 0 0; font: 400 16px/1.5 var(--font); color: var(--muted); }
+[data-page="immobilien"] .imz__rahmen { position: relative; align-self: start; justify-self: end; width: 100%;
+  max-width: calc((100svh - var(--header-h) - 150px) * 4 / 3); aspect-ratio: 4 / 3; margin: 0; overflow: hidden; border-radius: var(--im-r-bild); background: var(--soft); }
+[data-page="immobilien"] .imz__rahmen :is(.imz__bild, .imz__film) { position: absolute; inset: 0; display: block; width: 100%; height: 100%; object-fit: cover; }
+[data-page="immobilien"] .imz__film { z-index: 1; opacity: 0; transition: opacity .4s ease; }
+[data-page="immobilien"] .imz__film.is-an { opacity: 1; }
+[data-page="immobilien"] .imz__datum { position: absolute; z-index: 3; left: 0; bottom: 0; padding: 12px 18px 11px; border-top-right-radius: var(--im-r-bild);
+  background: var(--ton-bg, #2b2f32); color: var(--ink); font: 400 clamp(18px, 1.6vw, 26px)/1.1 var(--font); letter-spacing: -.02em; }
+[data-page="immobilien"] .imz__phasen { margin: 0; padding: 0; list-style: none; border-top: 1px solid var(--line-2); }
+[data-page="immobilien"] .imz__phase { border-bottom: 1px solid var(--line); }
+[data-page="immobilien"] .imz__phase button { display: block; width: 100%; padding: clamp(8px, 1.3vh, 12px) 0; border: 0; background: none; color: var(--muted); font: inherit; text-align: left;
+  cursor: pointer; -webkit-tap-highlight-color: transparent; transition: color .3s ease; }
+[data-page="immobilien"] .imz__monat { display: block; font: 500 15px/1.3 var(--font); }
+[data-page="immobilien"] .imz__satz { display: block; max-height: 0; overflow: hidden; opacity: 0; font: 400 15px/1.45 var(--font); transition: max-height .45s var(--ease-aus), opacity .35s ease, margin .35s ease; }
+[data-page="immobilien"] .imz__phase.is-an button { color: var(--ink); }
+[data-page="immobilien"] .imz__phase.is-an .imz__satz { max-height: 5em; margin-top: 4px; opacity: 1; }
+[data-page="immobilien"] .imz__phase button:hover { color: var(--ink); }
+[data-page="immobilien"] .imz__skala { position: relative; height: 46px; margin: 0; }
+[data-page="immobilien"] .imz__strich { position: absolute; left: calc(var(--x) * 100%); top: 0; width: 0; height: 100%; }
+[data-page="immobilien"] .imz__strich::before { content: ""; position: absolute; left: -.5px; top: 0; width: 1px; height: 8px; background: var(--line-3); }
+[data-page="immobilien"] .imz__strich--monat::before { height: 14px; width: 2px; left: -1px; background: var(--ink); }
+[data-page="immobilien"] .imz__strich i { position: absolute; top: 16px; left: 0; transform: translateX(-50%); font: 500 11px/1 var(--font); font-style: normal; color: var(--muted); }
+[data-page="immobilien"] .imz__strich b { position: absolute; top: 31px; left: 0; font: 500 12px/1 var(--font); color: var(--ink); white-space: nowrap; }
+[data-page="immobilien"] .imz__marke { position: absolute; top: -3px; left: calc(var(--imz-p, 1) * 100%); width: 12px; height: 12px; margin-left: -6px; border-radius: 50%;
+  background: var(--ton-akzent, var(--brand)); box-shadow: 0 0 0 4px var(--ton-bg, #2b2f32); }
+[data-page="immobilien"] .imz__skala::before { content: ""; position: absolute; left: 0; right: 0; top: 0; height: 1px; background: var(--line-2); }
+/* Die Zeitleiste steht unter dem Film, über die Breite des Rahmens */
+[data-page="immobilien"] .imz__buehne { grid-template-areas: "kopf rahmen" "zeit rahmen" "zeit skala"; }
+[data-page="immobilien"] .imz__kopf { grid-area: kopf; }
+[data-page="immobilien"] .imz__rahmen { grid-area: rahmen; }
+[data-page="immobilien"] .imz__zeit { grid-area: zeit; }
+[data-page="immobilien"] .imz__zeit { display: contents; }
+[data-page="immobilien"] .imz__phasen { grid-area: zeit; align-self: end; }
+[data-page="immobilien"] .imz__skala { grid-area: skala; align-self: end; width: 100%; max-width: calc((100svh - var(--header-h) - 150px) * 4 / 3); justify-self: end; margin-top: 18px; }
+/* ohne Film: nichts klebt, die Monate sind Knöpfe */
+[data-page="immobilien"] .imz--ruhig .imz__buehne { padding: 0 var(--rand); }
+[data-page="immobilien"] .imz--ruhig .imz__rahmen { max-width: none; }
+[data-page="immobilien"] .imz--ruhig .imz__skala { max-width: none; }
+@media (max-width: 960px), (max-height: 560px) {
+  [data-page="immobilien"] .imz__buehne { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto auto auto auto; grid-template-areas: "kopf" "rahmen" "skala" "zeit"; }
+  [data-page="immobilien"] .imz__rahmen { justify-self: stretch; max-width: none; margin-top: clamp(18px, 3vw, 28px); }
+  [data-page="immobilien"] .imz__skala { max-width: none; margin-top: 14px; }
+  [data-page="immobilien"] .imz__phasen { margin-top: 26px; }
+}
+@media (max-width: 960px) {
+  [data-page="immobilien"] .imz--film .imz__buehne { grid-template-rows: auto minmax(0, 1fr) auto auto; padding-top: 18px; padding-bottom: 14px; }
+  [data-page="immobilien"] .imz--film .imz__kopf h2 { font-size: clamp(32px, 8.4vw, 56px); }
+  [data-page="immobilien"] .imz--film .imz__text { display: none; }
+  [data-page="immobilien"] .imz--film .imz__rahmen { align-self: stretch; aspect-ratio: auto; min-height: 0; margin-top: 14px; }
+  [data-page="immobilien"] .imz--film .imz__phasen { margin-top: 10px; border-top: 0; }
+  [data-page="immobilien"] .imz--film .imz__phase { border: 0; }
+  [data-page="immobilien"] .imz--film .imz__phase:not(.is-an) { display: none; }
+  [data-page="immobilien"] .imz--film .imz__phase button { padding: 2px 0 0; }
+  [data-page="immobilien"] .imz--film .imz__satz { min-height: 2.9em; }
+}
+@media (max-width: 760px) and (orientation: portrait) {
+  [data-page="immobilien"] .imz--film .imz__bild { object-position: 53% 50%; }
+  [data-page="immobilien"] .imz--ruhig .imz__rahmen { aspect-ratio: 4 / 3; }
+  [data-page="immobilien"] .imz__strich b { font-size: 11px; }
+  [data-page="immobilien"] .imz__strich i { font-size: 10px; }
+}
+
+/* Handy quer: Monate links, das Bild rechts in der Höhe des Bildschirms (ohne Film, siehe zeitrafferFilm) */
+@media (orientation: landscape) and (max-height: 560px) {
+  [data-page="immobilien"] .imz__buehne { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); grid-template-rows: auto auto minmax(0, 1fr); grid-template-areas: "kopf rahmen" "zeit rahmen" "zeit skala"; column-gap: 28px; }
+  [data-page="immobilien"] .imz__rahmen { margin-top: 0; max-height: 84svh; }
+  [data-page="immobilien"] .imz--ruhig .imz__rahmen { aspect-ratio: 4 / 3; }
+  [data-page="immobilien"] .imz__phasen { margin-top: 18px; }
+}
+
+/* ---------- So arbeiten wir: versetzt wie Seiten eines Bildbands ---------- */
+[data-page="immobilien"] .imw__kopf { margin-bottom: clamp(48px, 7vw, 112px); }
+[data-page="immobilien"] .imw__kopf h2 { margin: 0; }
+[data-page="immobilien"] .imw__liste { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: clamp(16px, 2.2vw, 36px); row-gap: clamp(56px, 8vw, 128px);
+  margin: 0; padding: 0; list-style: none; }
+[data-page="immobilien"] .imw__punkt { min-width: 0; }
+[data-page="immobilien"] .imw__punkt--1 { grid-column: 1 / span 5; }
+[data-page="immobilien"] .imw__punkt--2 { grid-column: 7 / -1; margin-top: clamp(120px, 18vw, 300px); }
+[data-page="immobilien"] .imw__punkt--3 { grid-column: 3 / span 6; }
+[data-page="immobilien"] .imw__bild { position: relative; margin-bottom: clamp(20px, 2.4vw, 32px); will-change: transform; }
+[data-page="immobilien"] .imw .value__bild { position: relative; margin: 0; overflow: hidden; border-radius: var(--im-r-bild); background: var(--soft); }
+[data-page="immobilien"] .imw__punkt--1 .value__bild { aspect-ratio: 4 / 5; }
+[data-page="immobilien"] .imw__punkt--2 .value__bild { aspect-ratio: 3 / 2; }
+[data-page="immobilien"] .imw__punkt--3 .value__bild { aspect-ratio: 16 / 10; }
+[data-page="immobilien"] .imw .value__bild :is(picture, img) { display: block; width: 100%; height: 100%; }
+[data-page="immobilien"] .imw .value__bild img { object-fit: cover; object-position: var(--fokus, 50% 50%); }
+[data-page="immobilien"] .imw .value__bild figcaption { position: absolute; left: 0; bottom: 0; padding: 9px 14px 8px; border-top-right-radius: var(--im-r-bild);
+  background: rgba(255, 255, 255, .94); color: #2b3034; font: 500 13px/1.3 var(--font); }
+[data-page="immobilien"] .imw__text { max-width: 40ch; }
+[data-page="immobilien"] .imw__text h3 { margin: 0 0 10px; font-size: clamp(26px, 2.6vw, 40px); font-weight: 360; line-height: 1.05; letter-spacing: -.035em; }
+[data-page="immobilien"] .imw__text p { margin: 0; font: 400 17px/1.55 var(--font); color: var(--muted); }
+[data-page="immobilien"] .imw__punkt--3 .imw__text { margin-left: auto; margin-right: 0; }
+@media (max-width: 760px) {
+  [data-page="immobilien"] .imw__liste { grid-template-columns: minmax(0, 1fr); }
+  [data-page="immobilien"] .imw__punkt { grid-column: 1 !important; margin-top: 0 !important; }
+  [data-page="immobilien"] .imw__punkt--1 .value__bild { aspect-ratio: 4 / 5; margin-right: 18%; }
+  [data-page="immobilien"] .imw__punkt--2 .value__bild { margin-left: calc(-1 * var(--rand)); border-radius: 0; }
+  [data-page="immobilien"] .imw__punkt--3 .value__bild { aspect-ratio: 4 / 3; margin-left: 14%; }
+  [data-page="immobilien"] .imw__punkt--3 .imw__text { margin-left: 14%; }
+}
+
+/* ---------- Band «Sie möchten verkaufen?» am Abend ---------- */
+[data-page="immobilien"] [data-ton="abend"] .band__box { background: transparent; box-shadow: none; }
+[data-page="immobilien"] [data-ton="abend"] .ib__art { background: transparent; border-color: var(--line-3); color: var(--ink); }
+[data-page="immobilien"] [data-ton="abend"] .ib__art[aria-pressed="true"] { background: var(--ink); border-color: var(--ink); color: var(--ton-bg, #1b2a40); }
+[data-page="immobilien"] [data-ton="abend"] .ib__art[aria-pressed="true"] i { background: var(--ton-akzent, #f4b972); border-color: var(--ton-akzent, #f4b972); }
+[data-page="immobilien"] [data-ton="abend"] .ib__schritte li::before { background: var(--ink); }
+[data-page="immobilien"] [data-ton="abend"] .ib__plan svg { color: var(--ink); }
+
+/* ---------- Kontakt: Reiter ohne Nummern ---------- */
+@media (min-width: 761px) { [data-page="immobilien"] .ik__weg { grid-template-areas: "t" "s"; min-height: 104px; } }
+[data-page="immobilien"] .ik__weg b { font-weight: 500; }
+
+/* ---------- Leiste am Handy: dunkel und schwebend ---------- */
+@media (max-width: 760px) {
+  [data-page="immobilien"] .iml { left: 10px; right: 10px; bottom: max(10px, env(safe-area-inset-bottom)); padding: 6px; border: 0; border-radius: 999px;
+    background: rgba(43, 47, 50, .94); box-shadow: 0 12px 34px rgba(20, 22, 24, .32); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); }
+  [data-page="immobilien"] .iml__k { border-color: transparent; background: transparent; color: #f1f0ec; padding: 6px 12px; font-size: 14.5px; white-space: nowrap; }
+  [data-page="immobilien"] .iml__k:nth-child(2) { background: #f1f0ec; border-color: #f1f0ec; color: #2b2f32; }
+  @media (max-width: 374px) { [data-page="immobilien"] .iml__k { padding: 6px 9px; font-size: 13.5px; } [data-page="immobilien"] .iml__k .i { display: none; } }
+}
+
+/* ---------- Ohne Bewegung ---------- */
+@media (prefers-reduced-motion: reduce) {
+  [data-page="immobilien"] :is(.ima__bild, .imzahl__mass i, .imz__satz, .imz__film) { transition: none; }
+  [data-page="immobilien"] :is(.imr__foto, .imr__klein) img { transition: none; }
+}
+
+/* ---------- Unterseiten (Runde 36): Kopf im Ton «Putz» wie die Startseite, Titel leicht statt fett ---------- */
+[data-page="immobilien"] .us-kopf { background: #edece8; }
+[data-page="immobilien"] .us-kopf h1 { font-size: clamp(42px, 5.6vw, 96px); font-weight: 330; line-height: .97; letter-spacing: -.05em; }
+[data-page="immobilien"] .us-kopf__unter { font-weight: 450; }

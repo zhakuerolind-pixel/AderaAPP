@@ -1577,7 +1577,7 @@ window.ADERA_CONTENT = {
         "worte": "Ankauf\nNeubau\nVerkauf",
         "bild": "assets/wuerenlingen/04-abend-ecke.webp",
         "bildGross": "assets/wuerenlingen/04-abend-ecke-2x.webp",
-        "bildHandy": "",
+        "bildHandy": "assets/wuerenlingen/04-abend-ecke-handy.webp",
         "filmbild": "assets/wuerenlingen/04-abend-dunkel-pc.webp",
         "filmbildHandy": "assets/wuerenlingen/04-abend-dunkel-handy.webp",
         "fokus": "45% 40%",
@@ -1585,7 +1585,7 @@ window.ADERA_CONTENT = {
         "handyOhneWorte": true,
         "pcOhneWorte": true,
         "alt": "Mehrfamilienhaus in Würenlingen am Abend, in einigen Wohnungen brennt Licht. Visualisierung auf Basis eigener Fotos.",
-        "unterschrift": "",
+        "unterschrift": "Würenlingen, fertig 2024",
         "hinweis": "Visualisierung auf Basis eigener Fotos",
         "wege": [
           {
@@ -1595,10 +1595,6 @@ window.ADERA_CONTENT = {
           {
             "text": "Vormerken",
             "ziel": "interessent"
-          },
-          {
-            "text": "",
-            "ziel": "telefon"
           },
           {
             "text": "Was ist meine Liegenschaft wert?",
@@ -1627,6 +1623,14 @@ window.ADERA_CONTENT = {
       "titelbildAlt": "Die fertigen Reihenhäuser in Klingnau im März 2026, Bild der Baustellenkamera. Vorne die Gärten mit frischer Erde und dunklen Sichtschutzwänden.",
       "titelzeile": "",
       "medium": "phasen",
+      "zeitraffer": {
+        "aktiv": true,
+        "film": "assets/klingnau-zeitraffer/zeitraffer-pc.mp4",
+        "filmHandy": "assets/klingnau-zeitraffer/zeitraffer-handy.mp4",
+        "hinweis": "Zeitraffer",
+        "laenge": 3,
+        "kapitel": "Klingnau"
+      },
       "video": "",
       "bilderfolge": null,
       "kapitel": [
@@ -1778,6 +1782,7 @@ window.ADERA_CONTENT = {
         { "name": "Othmarsingen", "fakten": "Projekt mit 8 Wohnungen · bewilligt und verkauft" }
       ],
       "liste": [
+        { "bild": "assets/wuerenlingen-bau/07-fertig.webp", "klein": "assets/wuerenlingen-bau/07-fertig-600.webp", "titel": "Würenlingen · Fassade mit Treppenhaus", "alt": "Das fertige Mehrfamilienhaus in Würenlingen mit weissem Verputz und einem verglasten Treppenhaus über alle Geschosse.", "hinweis": "Foto" },
         { "bild": "assets/img/wuerenlingen-kueche-900.jpg", "titel": "Würenlingen · Küche", "alt": "Küche mit dunkelgrauen Fronten, Hochschränken in Eiche, Kochinsel mit Natursteinabdeckung und Eichenparkett.", "hinweis": "Foto" },
         { "bild": "assets/img/wuerenlingen-wohnen-900.jpg", "titel": "Würenlingen · Wohnen und Essen", "alt": "Heller Wohn- und Essraum mit grossen Platten am Boden und raumhohen Fenstern zum Garten. Vorne rechts die Abdeckung der Küche.", "hinweis": "Foto" },
         { "bild": "assets/img/wuerenlingen-bad-900.jpg", "titel": "Würenlingen · Bad", "alt": "Bad mit grossen grauen Platten, bodenebener Dusche und Waschtisch aus Eiche mit grüner Natursteinplatte und Aufsatzbecken, darüber ein beleuchteter Spiegelschrank.", "hinweis": "Foto" },
@@ -1894,6 +1899,7 @@ window.ADERA_CONTENT = {
     },
     "bauablauf": {
       "aktiv": true,
+      "aufStart": false,
       "kicker": "Bauablauf Würenlingen",
       "titel": "So ist das Haus in Würenlingen entstanden.",
       "text": "Vom Aushub bis zum fertigen Mehrfamilienhaus. Ab der Bodenplatte war das Haus in 12 Monaten fertig.",
@@ -1910,7 +1916,7 @@ window.ADERA_CONTENT = {
       "kicker": "Angebot",
       "titel": "Für Eigentümer, Käufer und Mieter.",
       "text": "",
-      "darstellung": "karten",
+      "darstellung": "verzeichnis",
       "ansichten": [
         { "raum": 0, "bild": "assets/wohnung/wohnen-1200.webp", "bildHoch": "assets/wohnung/wohnen-hoch-800.webp", "alt": "Wohnen und Essen in einer hellen Wohnung: Eichenparkett, Sofa vor grossen Fenstern, Esstisch vor der Balkontür, Sideboard neben der Tür zum Korridor. Visualisierung.", "hinweis": "Visualisierung" },
         { "raum": 2, "bild": "assets/wohnung/zimmer-1200.webp", "bildHoch": "assets/wohnung/zimmer-hoch-800.webp", "alt": "Zimmer mit Einbauschrank, Doppelbett und Fenster mit hellen Vorhängen. Visualisierung.", "hinweis": "Visualisierung" },
@@ -1950,6 +1956,66 @@ window.ADERA_CONTENT = {
         { "titel": "Dachterrasse", "text": "Grosse Platten, Blick über das Dorf auf die Hügel.", "bei": 82 }
       ]
     },
+    "flugModell": {
+      "aktiv": false,
+      "aufStart": true,
+      "kicker": "Projektentwicklung",
+      "titel": "Das Modell von allen Seiten.",
+      "text": "",
+      "alt": "",
+      "hinweis": "",
+      "format": "quer",
+      "film": "assets/rundgang/modell.mp4",
+      "filmHandy": "assets/rundgang/modell-handy.mp4",
+      "handyRahmen": false,
+      "bild": "assets/rundgang/modell-start.webp",
+      "bildHandy": "assets/rundgang/modell-handy-start.webp",
+      "bildEnde": "assets/rundgang/modell-ende.webp",
+      "bildEndeHandy": "assets/rundgang/modell-handy-ende.webp",
+      "laenge": 6,
+      "fokusHandy": "",
+      "schritte": []
+    },
+    "flugWohnung": {
+      "aktiv": false,
+      "aufStart": true,
+      "kicker": "Beispielwohnung",
+      "titel": "Einmal durch die Wohnung.",
+      "text": "",
+      "alt": "",
+      "hinweis": "",
+      "format": "quer",
+      "film": "assets/rundgang/wohnung.mp4",
+      "filmHandy": "assets/rundgang/wohnung-handy.mp4",
+      "handyRahmen": false,
+      "bild": "assets/rundgang/wohnung-start.webp",
+      "bildHandy": "assets/rundgang/wohnung-handy-start.webp",
+      "bildEnde": "assets/rundgang/wohnung-ende.webp",
+      "bildEndeHandy": "assets/rundgang/wohnung-handy-ende.webp",
+      "laenge": 6,
+      "fokusHandy": "",
+      "schritte": []
+    },
+    "flugInnen": {
+      "aktiv": false,
+      "aufStart": false,
+      "kicker": "Klingnau, fertig 2026",
+      "titel": "Innen, bis ins Bad.",
+      "text": "",
+      "alt": "",
+      "hinweis": "",
+      "format": "quer",
+      "film": "assets/rundgang/klingnau-innen.mp4",
+      "filmHandy": "assets/rundgang/klingnau-innen-handy.mp4",
+      "handyRahmen": false,
+      "bild": "assets/rundgang/klingnau-innen-start.webp",
+      "bildHandy": "assets/rundgang/klingnau-innen-handy-start.webp",
+      "bildEnde": "assets/rundgang/klingnau-innen-ende.webp",
+      "bildEndeHandy": "assets/rundgang/klingnau-innen-handy-ende.webp",
+      "laenge": 6,
+      "fokusHandy": "",
+      "schritte": []
+    },
     "objekte": {
       "aktiv": true,
       "kicker": "Objekte",
@@ -1975,8 +2041,8 @@ window.ADERA_CONTENT = {
       "titel": "So arbeiten wir.",
       "liste": [
         { "titel": "Ehrliche Einschätzung", "text": "Wir sagen Ihnen, was ein Grundstück oder eine Liegenschaft hergibt, auch wenn die Antwort nicht die erhoffte ist.", "bild": "assets/img/klingnau-dachterrasse-900.jpg", "fokus": "38% 50%", "bildtext": "Klingnau, Dachterrasse", "alt": "Dachterrasse mit grossen Platten und Geländer, Blick über das Dorf mit dem Kirchturm auf die Hügel" },
-        { "titel": "Eigene Bauprojekte", "text": "Wir entwickeln und bauen auch selbst, zuletzt in Würenlingen und Klingnau.", "bild": "assets/img/klingnau-gartenseite-900.jpg", "fokus": "52% 50%", "bildtext": "Klingnau, Reihenhäuser", "alt": "Gartenseite der Reihenhäuser in Klingnau mit hellen Fassaden, grossen Fenstern und dunklen Sichtschutzwänden" },
-        { "titel": "Kurze Bauzeit", "text": "In Würenlingen war das Mehrfamilienhaus ab der Bodenplatte in 12 Monaten fertig.", "bild": "assets/wuerenlingen-bau/07-fertig.webp", "klein": "assets/wuerenlingen-bau/07-fertig-600.webp", "fokus": "60% 50%", "bildtext": "Würenlingen, fertig 2024", "alt": "Das fertige Mehrfamilienhaus in Würenlingen mit weissem Verputz und einem verglasten Treppenhaus über alle Geschosse." }
+        { "titel": "Eigene Bauprojekte", "text": "Wir entwickeln und bauen auch selbst, zuletzt in Würenlingen und Klingnau.", "bild": "assets/wuerenlingen-bau/05-geruest.webp", "klein": "assets/wuerenlingen-bau/05-geruest-600.webp", "fokus": "62% 50%", "bildtext": "Würenlingen, Rohbau", "alt": "Rohbau des Mehrfamilienhauses in Würenlingen mit Gerüst über alle Geschosse, dahinter Betondecken und Wände aus Backstein." },
+        { "titel": "Kurze Bauzeit", "text": "In Würenlingen war das Mehrfamilienhaus ab der Bodenplatte in 12 Monaten fertig.", "bild": "assets/wuerenlingen-bau/03-bodenplatte.webp", "klein": "assets/wuerenlingen-bau/03-bodenplatte-600.webp", "fokus": "50% 55%", "bildtext": "Würenlingen, Bodenplatte", "alt": "Armierung der Bodenplatte in Würenlingen vor dem Betonieren, mit Anschlusseisen für die Wände, dahinter die Wand der Baugrube." }
       ]
     },
     "team": {
@@ -2184,6 +2250,7 @@ window.ADERA_CONTENT = {
       },
       {
         "slug": "projektentwicklung",
+        "flug": "flugModell",
         "typ": "leistung",
         "aktiv": true,
         "titel": "Projektentwicklung",
@@ -2409,6 +2476,7 @@ window.ADERA_CONTENT = {
       },
       {
         "slug": "verkauf",
+        "flug": "flugWohnung",
         "typ": "leistung",
         "aktiv": true,
         "titel": "Verkauf",
@@ -2742,6 +2810,7 @@ window.ADERA_CONTENT = {
       },
       {
         "slug": "wuerenlingen",
+        "flug": "flug",
         "typ": "referenz",
         "aktiv": true,
         "titel": "Mehrfamilienhaus in Würenlingen",
@@ -2906,6 +2975,7 @@ window.ADERA_CONTENT = {
       },
       {
         "slug": "klingnau",
+        "flug": "flugInnen",
         "typ": "referenz",
         "aktiv": true,
         "titel": "Reihenhäuser in Klingnau",
