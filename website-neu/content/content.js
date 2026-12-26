@@ -2553,7 +2553,7 @@ window.ADERA_CONTENT = {
         "fragen": [
           {
             "frage": "Sind in Würenlingen noch Wohnungen frei?",
-            "antwort": "Nein, das Haus ist verkauft. Freie Objekte finden Sie unter «Objekte». Ist nichts ausgeschrieben, tragen Sie sich in die Interessentenliste ein."
+            "antwort": "Nein, das Haus ist verkauft. Zurzeit ist nichts ausgeschrieben. Tragen Sie sich in die Interessentenliste ein."
           },
           {
             "frage": "Bauen Sie wieder ähnliche Häuser?",

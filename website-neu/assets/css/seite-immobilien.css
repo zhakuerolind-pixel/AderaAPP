@@ -701,6 +701,17 @@
   [data-page="immobilien"] .ik__blatt { padding: 24px 18px 32px; }
   [data-page="immobilien"] .ik__laden { min-height: 480px; }
 }
+/* Runde 34, Handy kürzer: Telefon, E-Mail und Adresse unter dem Formular enger */
+@media (max-width: 560px) {
+  [data-page="immobilien"] .ik .sec-head { margin-bottom: 28px; }
+  [data-page="immobilien"] .ik__direkt { margin-top: 26px; }
+  [data-page="immobilien"] .ik__direkt .contact__list a { min-height: 50px; padding: 4px 0; gap: 14px; }
+  [data-page="immobilien"] .ik__direkt .contact__list .i, [data-page="immobilien"] .ik__profil .i { width: 36px; height: 36px; padding: 9px; }
+  /* Allgemeine Anfrage: Vorname und Nachname, PLZ und Ort nebeneinander wie in den anderen zwei Formularen */
+  [data-page="immobilien"] .ik__anfrage .form__grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px 12px; }
+  [data-page="immobilien"] .ik__anfrage .form__grid > * { grid-column: 1 / -1; }
+  [data-page="immobilien"] .ik__anfrage .form__grid > .field:has(> [name="vorname"], > [name="nachname"], > [name="plz"], > [name="ort"]) { grid-column: auto; }
+}
 
 /* === R33 Immobilien: Fuss als Plankopf ===
    site.js footerImmobilien(): oben die zwei Wege, dann Firma, Kontakt (mit Firmenprofil, wenn gesetzt) und Inhalt
@@ -730,11 +741,32 @@
   [data-page="immobilien"] .fim__zelle--firma + .fim__zelle { border-left: 0; }
 }
 @media (max-width: 600px) {
-  [data-page="immobilien"] .fim__wege { grid-template-columns: minmax(0, 1fr); }
+  /* Runde 34, Handy: der Fuss passt auf einen Bildschirm. Jede Zelle ist eine Zeile des Plankopfs: links die Bezeichnung,
+     rechts die Verweise nebeneinander. Oben Zeichen und Adresse in einer Zeile. Tippflächen 32 px hoch (mindestens 24 px). */
+  [data-page="immobilien"] .fim { padding-top: 28px; }
+  [data-page="immobilien"] .fim__wege { grid-template-columns: minmax(0, 1fr); margin-bottom: 20px; }
+  [data-page="immobilien"] .fim__weg { min-height: 56px; padding: 10px 0; font-size: 18px; }
+  [data-page="immobilien"] .fim__weg .i { width: 20px; height: 20px; }
   [data-page="immobilien"] .fim__weg + .fim__weg { border-top: 0; }
   [data-page="immobilien"] .fim__kopf { grid-template-columns: minmax(0, 1fr); }
-  [data-page="immobilien"] .fim__zelle { border-left: 0; border-top: 1px solid var(--line-2); }
+  [data-page="immobilien"] .fim__zelle { display: grid; grid-template-columns: 74px minmax(0, 1fr); align-items: start; gap: 0 10px; padding: 6px 14px; border-left: 0; border-top: 1px solid var(--line-2); }
   [data-page="immobilien"] .fim__zelle:first-child { border-top: 0; }
-  [data-page="immobilien"] .fim__zelle--firma { border-bottom: 0; }
-  [data-page="immobilien"] .fim .ftr__bottom nav { margin-left: 0; }
+  [data-page="immobilien"] .fim__zelle--firma { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 14px; border-bottom: 0; }
+  [data-page="immobilien"] .fim .fim__zelle--firma .brand { flex: 0 1 auto; min-width: 0; margin: 0; }
+  [data-page="immobilien"] .fim__zelle--firma .brand__mark { height: 28px; }
+  [data-page="immobilien"] .fim__zelle--firma .brand__logo { height: 36px; }
+  [data-page="immobilien"] .fim__zelle--firma address { font-size: 13px; line-height: 1.45; text-align: right; }
+  [data-page="immobilien"] .fim .fim__zelle .ftr__titel { margin: 0; font-size: 13px; line-height: 32px; }
+  [data-page="immobilien"] .fim .fim__zelle .ftr__links { display: flex; flex-wrap: wrap; gap: 0 16px; columns: auto; }
+  [data-page="immobilien"] .fim .fim__zelle .ftr__links a { min-height: 32px; font-size: 14.5px; line-height: 1.3; }
+  [data-page="immobilien"] .fim .fim__zelle .fim__profil { gap: 8px; font-weight: 500; }
+  [data-page="immobilien"] .fim .fim__zelle .fim__profil .i { width: 16px; height: 16px; }
+  [data-page="immobilien"] .fim .ftr__bottom { gap: 0 18px; padding-top: 6px; font-size: 13px; }
+  [data-page="immobilien"] .fim .ftr__bottom a { min-height: 36px; }
+  [data-page="immobilien"] .fim .ftr__bottom nav { gap: 18px; margin-left: 0; }
+  [data-page="immobilien"] .fim .ftr__marke { padding-top: 12px; }
+}
+@media (max-width: 389px) {
+  [data-page="immobilien"] .fim__zelle--firma .brand__logo { height: 29px; }
+  [data-page="immobilien"] .fim__zelle--firma .brand__mark { height: 24px; }
 }

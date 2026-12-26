@@ -162,18 +162,38 @@
   [data-page="immobilien"] .iki__bild img { aspect-ratio: 4 / 3; }
 }
 @media (max-width: 560px) {
-  [data-page="immobilien"] .ikf .ikf__zwei { grid-template-columns: minmax(0, .8fr) minmax(0, 1.2fr); gap: 22px 18px; }
-  [data-page="immobilien"] .ikf__chip span { padding: 8px 13px 8px 11px; font-size: 15px; }
-  [data-page="immobilien"] .ikp__kopf { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  [data-page="immobilien"] .ikp__kopf > div { border-left: 1px solid var(--line-2) !important; border-top: 1px solid var(--line-2) !important; }
-  [data-page="immobilien"] .ikp__kopf > div:nth-child(2n + 1) { border-left: 0 !important; }
-  [data-page="immobilien"] .ikp__kopf > div:nth-child(-n + 2) { border-top: 0 !important; }
-  [data-page="immobilien"] .ikp__status { border-top: 1px solid var(--line-2) !important; }
+  /* Runde 34, Handy kürzer: Felder in Gruppen (Vorname und Nachname nebeneinander), Auswahl in zwei Spalten,
+     Plankopf mit den Angaben zur Lage in drei Zellen. Die Zeichnung bleibt quadratisch, sonst wird die Schrift im Plan zu klein. */
+  [data-page="immobilien"] .ikf .form__grid { gap: 18px 12px; }
+  [data-page="immobilien"] .ikf .ikf__zwei { grid-template-columns: minmax(0, .8fr) minmax(0, 1.2fr); }
+  [data-page="immobilien"] .ikf .form__grid:not(.ikf__zwei) { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  [data-page="immobilien"] .ikf .form__grid:not(.ikf__zwei) > * { grid-column: 1 / -1; }
+  [data-page="immobilien"] .ikf .form__grid:not(.ikf__zwei) > .field:has(> [name="vorname"], > [name="nachname"]) { grid-column: auto; }
+  [data-page="immobilien"] .ikf__schritt { margin-bottom: 28px; }
+  [data-page="immobilien"] .ikf__titel { margin-bottom: 16px; padding-bottom: 10px; }
+  [data-page="immobilien"] .ikf__frage { margin-bottom: 8px; }
+  [data-page="immobilien"] .ikf__chipreihe { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
+  [data-page="immobilien"] .ikf__chip { display: flex; min-width: 0; }
+  [data-page="immobilien"] .ikf__chip span { flex: 1 1 auto; min-width: 0; min-height: 48px; padding: 7px 10px 7px 12px; border-radius: 6px; font-size: 14.5px; line-height: 1.2; }
+  [data-page="immobilien"] .ikf__ablage { min-height: 76px; padding: 14px 16px; }
+  [data-page="immobilien"] .ikf__vertraulich { padding: 12px 14px; font-size: 14px; line-height: 1.45; }
+  [data-page="immobilien"] .ikp__kopf { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  [data-page="immobilien"] .ikp__kopf > div { padding: 7px 9px 8px; border-left: 1px solid var(--line-2) !important; border-top: 1px solid var(--line-2) !important; }
+  [data-page="immobilien"] .ikp__kopf > :is([data-k="objekt"], [data-k="zustand"], [data-k="zeit"], [data-k="fotos"]) { display: none; }
+  [data-page="immobilien"] .ikp__kopf > :is([data-k="ort"], [data-k="zone"], .ikp__status) { border-left: 0 !important; }
+  [data-page="immobilien"] .ikp__kopf > :is([data-k="ort"], [data-k="parzelle"], [data-k="flaeche"]) { border-top: 0 !important; }
+  [data-page="immobilien"] .ikp__kopf > [data-k="zone"] { grid-column: span 2; }
+  [data-page="immobilien"] .ikp__kopf dt { font-size: 9.5px; }
+  [data-page="immobilien"] .ikp__kopf dd { font-size: 13.5px; }
+  [data-page="immobilien"] .ikp__status { padding-block: 6px 7px !important; }
+  [data-page="immobilien"] .ikp__hinweis { margin-top: 6px; font-size: 12.5px; }
   [data-page="immobilien"] .ikf__bilder { gap: 8px; }
   [data-page="immobilien"] .iki__bild img { aspect-ratio: 1; }
   [data-page="immobilien"] .iki__profil dl > div { grid-template-columns: 70px minmax(0, 1fr); }
   [data-page="immobilien"] .ikf__ablage-pc { display: none; }
 }
+/* Sehr schmale Handys (unter 360 px): «Mehrfamilienhaus» passt nicht in eine halbe Zeile, die Auswahl steht untereinander */
+@media (max-width: 359px) { [data-page="immobilien"] .ikf__chipreihe { grid-template-columns: minmax(0, 1fr); } }
 @media (hover: none) { [data-page="immobilien"] .ikf__ablage-pc { display: none; } }
 
 /* Bewegung: Parzelle gleitet in die neue Grösse, Gebäude zeichnet sich ein, Stempel setzt auf */
