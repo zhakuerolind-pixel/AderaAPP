@@ -118,6 +118,9 @@
   .lk__karte:has(.us-mehr) .lk__anfrage { display: none; }
   .lk__plan-link { display: inline-flex; }
   .lk__links .arrow-link { min-height: 44px; }
+  /* bricht «Mehr zu …» um (schmale Handys), steht der Pfeil hinter dem letzten Wort statt am rechten Rand */
+  .lk__links a.arrow-link { display: block; padding: 11px 0; line-height: 1.45; }
+  .lk__links a.arrow-link .i { margin-left: 8px; vertical-align: -.26em; }
   .lk__ende { display: block; margin: 28px 0 0; }
 }
 /* Grossansicht der Planblätter: die Blätter liegen unsichtbar im Abschnitt (.lk__plaene), initPlanBlaetter holt sie dort */
@@ -788,10 +791,10 @@
 .hs--wisch .hs__film { position: absolute; inset: 0; display: block; width: 100%; height: 100%; object-fit: cover; opacity: 0; transition: opacity .6s ease; pointer-events: none; }
 .hs--wisch .hs__film.is-an { opacity: 1; }
 .hs__unter { display: flex; align-items: baseline; justify-content: space-between; gap: 16px; margin-top: 12px; font: 500 14px/1.45 var(--font); color: var(--ink); }
-.hs__marke { flex: none; font: 400 13px/1.45 var(--font); color: var(--muted); }
+.hs__marke { flex: none; max-width: 100%; font: 400 13px/1.45 var(--font); color: var(--muted); }
 /* langer Hinweis (z.B. «Visualisierung auf Basis eigener Fotos»): der Hinweis rutscht unter den Titel statt den Titel zu
    quetschen; Karten mit Film halten zwei Zeilen frei, damit nichts springt, wenn der Hinweis wechselt */
-.hs__unter { flex-wrap: wrap; row-gap: 2px; }
+.hs__unter { flex-wrap: wrap; align-content: flex-start; row-gap: 2px; }
 .hs__unter > span { flex: 1 1 14em; min-width: 0; }
 .hs__fig[data-film] .hs__unter { min-height: 2.9em; }
 /* Runde 35: Angaben zur Referenz (nur wenn ausgefüllt) auf eigener Zeile, in Mono wie im Plankopf */
@@ -814,6 +817,9 @@
 @media (max-width: 760px) and (orientation: landscape), (max-height: 520px) {
   .hs--wisch { --hs-h: clamp(220px, 64svh, 420px); }
   .hs--wisch .hs__fig { width: calc(var(--hs-h) * .75); }
+  /* Handy quer: die Karten sind schmaler als der lange Hinweis, er bricht um. Platz für zwei Zeilen Titel und zwei Zeilen
+     Hinweis, damit nichts springt, wenn nach dem Film «Foto» steht */
+  .hs__fig[data-film] .hs__unter { min-height: 5.8em; }
 }
 @media (prefers-reduced-motion: reduce) { .hs--wisch .hs__film { display: none; } }
 @media print { .hs--wisch .hs__film { display: none !important; } }
