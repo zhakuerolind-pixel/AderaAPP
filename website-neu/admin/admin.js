@@ -1245,11 +1245,12 @@
         item: 'Foto', open: false, thumb: function (it) { return it.bild; },
         hint: (k === 'haustechnik' ? 'Die Fotos stehen in einer Reihe zum Wischen (Handy) oder Ziehen mit der Maus (Computer), Hochformat 3:4. ' : '') +
           'Nur eigene Fotos, ohne Personen und ohne Adresse. Fotos vor der Schlüsselübergabe sind in Ordnung, bei Bädern in bewohnten Wohnungen vorher das Einverständnis der Kunden einholen. Der Titel ist auch der Text für Suchmaschinen und Screenreader.',
-        make: function () { return k === 'haustechnik' ? { bild: '', titel: '', film: '', filmHinweis: '' } : { bild: '', titel: '' }; },
+        make: function () { return k === 'haustechnik' ? { bild: '', titel: '', film: '', filmHinweis: '', filmBild: '' } : { bild: '', titel: '' }; },
         fields: function (it, i, re) {
           return [media(it, 'bild', 'Foto', 'image', { on: re }), txt(it, 'titel', 'Titel', k === 'haustechnik' ? { hint: 'Steht unter dem Foto. Sagen, was zu sehen ist, z.B. «Waschtisch mit Lichtband».' } : {})].concat(k === 'haustechnik' ? [
             media(it, 'film', 'Film (MP4)', 'video', { maxMb: 30, path: true, none: 'Kein Film', hint: 'Optional. Läuft einmal ohne Ton, sobald das Foto zur Hälfte zu sehen ist, danach steht wieder das Foto. MP4 (H.264), 4 bis 6 Sekunden, höchstens 1.5 MB, gleicher Ausschnitt wie das Foto (Hochformat 3:4).' }),
-            txt(it, 'filmHinweis', 'Hinweis zum Film', { ph: 'Visualisierung', hint: 'Steht unter dem Foto, solange der Film läuft. Leer: «Visualisierung». Sonst steht dort «Foto».' })] : []);
+            txt(it, 'filmHinweis', 'Hinweis zum Film', { ph: 'Visualisierung', hint: 'Steht unter dem Foto, solange der Film läuft. Leer: «Visualisierung». Sonst steht dort «Foto».' }),
+            media(it, 'filmBild', 'Startbild des Films', 'image', { path: true, none: 'Kein Startbild, bis zum Film steht das Foto', hint: 'Optional, nur mit Film. Das erste Bild des Films (z.B. Licht aus). Es steht schon da, wenn man zum Abschnitt kommt, und trägt den Hinweis zum Film. So springt das Bild nicht, wenn der Film beginnt.' })] : []);
         }
       })];
   }

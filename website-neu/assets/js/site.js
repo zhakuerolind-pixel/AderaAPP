@@ -1105,7 +1105,7 @@
   var WAND_ROHBAU = 'assets/img/wand-rohbau';
   /* Stellen im Rohbau (Koordinaten des Fotos, 1200 × 2134) und ihre Namen. Die Namen sind im Admin änderbar
      (wand.rohbauTeile, eine Zeile pro Stelle, gleiche Reihenfolge), die Stellen gehören fest zum Bild. */
-  var WAND_PUNKTE = [[600, 1170], [250, 1200], [420, 1460], [800, 1040], [860, 1400]];
+  var WAND_PUNKTE = [[600, 1170], [230, 1160], [420, 1460], [795, 1015], [860, 1400]];
   var WAND_TEILE = ['WC-Element mit Spülkasten', 'Anschlüsse für den Waschtisch', 'Kalt- und Warmwasser, Abwasser',
     'Unterputz-Armatur der Dusche', 'Duschrinne und Abdichtung'];
   function wandTeile(Wd) {
@@ -4025,7 +4025,8 @@
   /* Bäder und Küchen (Haustechnik, Runde 34): eine Reihe zum Wischen (Handy) oder Ziehen mit der Maus (PC), klebt nie
      (initGallery). Fotos 3:4 ohne Rundung, darunter die Zeile, was zu sehen ist, rechts «Foto» (oder der Hinweis).
      Pro Foto freiwillig ein Film (film, MP4, 4 bis 6 s): läuft einmal ohne Ton, sobald das Foto zur Hälfte zu sehen ist
-     (initKartenfilme); solange er läuft, steht rechts filmHinweis (leer: «Visualisierung»). */
+     (initKartenfilme); solange er läuft, steht rechts filmHinweis (leer: «Visualisierung»). Mit filmBild (erstes Bild
+     des Films, z.B. Licht aus) steht dieses Bild schon da, wenn man zum Abschnitt kommt, damit der Film nicht springt. */
   function projekteHaustechnik(P, items) {
     var sizes = '(max-width: 760px) 80vw, (max-width: 1500px) 34vw, 540px';
     return '<section class="hs hs--wisch" id="projekte"><div class="hs__sticky">' +
@@ -4034,7 +4035,9 @@
       '<div class="hs__row" tabindex="0" role="region" aria-label="' + esc(P.titel || P.kicker || 'Projektfotos') + '">' + items.map(function (x, i) {
         var note = String(x.hinweis || '').trim() || 'Foto', film = String(x.film || '').trim();
         var alt = x.alt && x.alt !== x.titel ? x.alt : '';
-        return '<figure class="hs__fig"' + (film ? ' data-film="' + esc(film) + '" data-text-film="' + esc(String(x.filmHinweis || '').trim() || 'Visualisierung') + '"' : '') + '>' +
+        var fb = film ? String(x.filmBild || '').trim() : '';
+        return '<figure class="hs__fig"' + (film ? ' data-film="' + esc(film) + '" data-text-film="' + esc(String(x.filmHinweis || '').trim() || 'Visualisierung') + '"' +
+          (fb ? ' data-film-bild="' + esc(fb) + '"' : '') : '') + '>' +
           '<button type="button" class="hs__item" data-lb="' + i + '">' + pic(x.bild, alt, sizes) + '<span class="sr">' + esc(x.titel ? x.titel + ' vergrössern' : 'Foto vergrössern') + '</span></button>' +
           '<figcaption class="hs__unter"><span>' + esc(x.titel) + '</span><small class="hs__marke">' + esc(note) + '</small></figcaption></figure>';
       }).join('') + '</div>' +
@@ -7994,7 +7997,8 @@
     var box = fig.querySelector('.hs__item') || fig, img = box.querySelector('img'), tag = fig.querySelector('.card__tag, .hs__marke');
     var text = tag ? tag.textContent : '', textFilm = fig.getAttribute('data-text-film') || 'Visualisierung';
     /* einmal abspielen; der Film endet auf seinem ersten Bild, danach steht wieder das Foto mit seinem Hinweis */
-    var v = filmEl(box === fig ? 'card__film' : 'hs__film', fig.getAttribute('data-film'), img ? img.currentSrc || img.getAttribute('src') : '', false, 'none');
+    var vorBild = fig.getAttribute('data-film-bild') || '';
+    var v = filmEl(box === fig ? 'card__film' : 'hs__film', fig.getAttribute('data-film'), vorBild || (img ? img.currentSrc || img.getAttribute('src') : ''), false, 'none');
     var tot = false, warte = 0;
     function hinweis(film) { if (tag) { var t = film ? textFilm : text; tag.textContent = t; tag.hidden = !t; } }
     function weg() { if (tot) return; tot = true; clearTimeout(warte); filmWeg(v); hinweis(false); fertig(); }
@@ -8013,22 +8017,33 @@
       kartenTakt = jetzt + 1500;
       abspielen(v, weg);
     }
-    return { an: an, aus: function () { clearTimeout(warte); if (!tot) v.pause(); }, weg: weg };
+    /* mit Startbild: das erste Bild des Films steht schon da (als Vorschaubild des Films), bevor er läuft */
+    function vorab() { if (!tot && vorBild) { v.classList.add('is-an'); hinweis(true); } }
+    return { an: an, aus: function () { clearTimeout(warte); if (!tot) v.pause(); }, weg: weg, vorab: vorab };
   }
   function initKartenfilme() {
     var figs = [].slice.call(D.querySelectorAll('.card__bild[data-film], .hs__fig[data-film]'));
     if (!figs.length || !filmeErlaubt() || !('IntersectionObserver' in W)) return;
+    function film(fig) { if (!fig._film) fig._film = kartenFilm(fig, function () { io.unobserve(fig); }); return fig._film; }
     var io = new IntersectionObserver(function (en) {
       en.forEach(function (e) {
         var fig = e.target;
-        if (e.isIntersecting && e.intersectionRatio >= 0.49) {
-          if (!fig._film) fig._film = kartenFilm(fig, function () { io.unobserve(fig); });
-          fig._film.an();
-        } else if (fig._film) fig._film.aus();
+        if (e.isIntersecting && e.intersectionRatio >= 0.49) film(fig).an();
+        else if (fig._film) fig._film.aus();
       });
     }, { threshold: [0, 0.5] });
     figs.forEach(function (f) { io.observe(f); });
-    function alleWeg() { io.disconnect(); figs.forEach(function (f) { if (f._film) f._film.weg(); f._film = null; }); }
+    /* Filme mit Startbild: sobald der Abschnitt nahe ist (auch Karten weiter rechts in der Reihe), das Startbild zeigen */
+    var mitBild = figs.filter(function (f) { return f.hasAttribute('data-film-bild'); });
+    var nah = mitBild.length ? new IntersectionObserver(function (en) {
+      en.forEach(function (e) {
+        if (!e.isIntersecting) return;
+        nah.unobserve(e.target);
+        mitBild.forEach(function (f) { if ((f.closest('section') || f) === e.target) film(f).vorab(); });
+      });
+    }, { rootMargin: '60% 0px 60% 0px' }) : null;
+    if (nah) mitBild.map(function (f) { return f.closest('section') || f; }).filter(function (x, i, a) { return a.indexOf(x) === i; }).forEach(function (x) { nah.observe(x); });
+    function alleWeg() { io.disconnect(); if (nah) nah.disconnect(); figs.forEach(function (f) { if (f._film) f._film.weg(); f._film = null; }); }
     ruhigAn(alleWeg);
     offs.push(alleWeg);
   }

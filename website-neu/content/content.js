@@ -117,9 +117,9 @@ window.ADERA_CONTENT = {
           "bild": "assets/schichten/decke-voll-1600.jpg",
           "bildHandy": "assets/schichten/decke-voll-hoch-720.jpg",
           "alt": "Decke vor dem Betonieren mit Armierung, blauen Lüftungsleitungen, zwei Lüftungsverteilern aus Blech und einer roten Leitung",
-          "film": "",
-          "filmHandy": "",
-          "hinweis": "Visualisierung"
+          "film": "assets/clips/haustechnik-decke-pc.mp4",
+          "filmHandy": "assets/clips/haustechnik-decke-handy.mp4",
+          "hinweis": "Foto"
         },
         "liste": [
           { "titel": "Belag", "text": "Platten, verklebt", "bild": "assets/schichten/belag-1000.jpg", "art": "belag" },
@@ -477,10 +477,10 @@ window.ADERA_CONTENT = {
       "titel": "Bäder und Küchen.",
       "text": "Alle Fotos stammen aus unseren eigenen Projekten.",
       "liste": [
-        { "bild": "assets/img/waschtisch-blau-led-v2-900.jpg", "titel": "Waschtisch mit Lichtband" },
+        { "bild": "assets/img/waschtisch-blau-led-v2-900.jpg", "titel": "Waschtisch mit Lichtband", "film": "assets/clips/bad-waschtisch-blau-licht.mp4", "filmHinweis": "Visualisierung auf Basis eigener Fotos", "filmBild": "assets/clips/bad-waschtisch-blau-licht-start.webp" },
         { "bild": "assets/img/dusche-armatur-bronze-v2-900.jpg", "titel": "Duscharmatur in Bronze" },
         { "bild": "assets/img/kueche-spuele-v2-900.jpg", "titel": "Spüle aus Chromstahl" },
-        { "bild": "assets/img/doppellavabo-rundspiegel-v2-900.jpg", "titel": "Doppelwaschtisch mit Lichtspiegeln" },
+        { "bild": "assets/img/doppellavabo-rundspiegel-v2-900.jpg", "titel": "Doppelwaschtisch mit Lichtspiegeln", "film": "assets/clips/bad-doppellavabo-licht.mp4", "filmHinweis": "Visualisierung auf Basis eigener Fotos", "filmBild": "assets/clips/bad-doppellavabo-licht-start.webp" },
         { "bild": "assets/img/kueche-armatur-schwarz-v2-900.jpg", "titel": "Küchenarmaturen in Schwarz" },
         { "bild": "assets/img/wanne-marmor-v2-900.jpg", "titel": "Wanne vor Platten in Marmoroptik" },
         { "bild": "assets/img/wanne-armatur-schwarz-900.jpg", "titel": "Freistehende Wanne mit Standarmatur" }

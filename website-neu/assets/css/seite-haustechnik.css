@@ -789,6 +789,11 @@
 .hs--wisch .hs__film.is-an { opacity: 1; }
 .hs__unter { display: flex; align-items: baseline; justify-content: space-between; gap: 16px; margin-top: 12px; font: 500 14px/1.45 var(--font); color: var(--ink); }
 .hs__marke { flex: none; font: 400 13px/1.45 var(--font); color: var(--muted); }
+/* langer Hinweis (z.B. «Visualisierung auf Basis eigener Fotos»): der Hinweis rutscht unter den Titel statt den Titel zu
+   quetschen; Karten mit Film halten zwei Zeilen frei, damit nichts springt, wenn der Hinweis wechselt */
+.hs__unter { flex-wrap: wrap; row-gap: 2px; }
+.hs__unter > span { flex: 1 1 14em; min-width: 0; }
+.hs__fig[data-film] .hs__unter { min-height: 2.9em; }
 .hs--wisch .hs__fuss { display: flex; align-items: center; gap: clamp(16px, 2vw, 28px); margin: clamp(22px, 2.6vw, 36px) var(--rand) 0; }
 .hs--wisch .hs__bar { flex: 1; height: 1px; margin: 0; border-radius: 0; }
 .hs--wisch .hs__nav { flex: none; margin: 0; gap: 8px; }
