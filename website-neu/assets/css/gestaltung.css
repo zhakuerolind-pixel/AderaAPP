@@ -213,7 +213,7 @@ b, strong { font-weight: 600; }
 
 /* Planblätter (Karte «Planung»): gezeichnet wie die Pläne von Adera Partner.
    Farben nach der eigenen «HAUSTECHNIK LEGENDE», Kennzeichnung und Symbole nach SIA 410, Schrift Arial wie im CAD. */
-.pzb, .pzv { --pz-ink: #1a1d1f; --pz-rot: #e2001a; --pz-blau: #1d3fdc; --pz-gruen: #00933a; --pz-hgruen: #2fbf3b; --pz-gelb: #f0b400;
+.pzb, .pzv, .leist__auszug { --pz-ink: #1a1d1f; --pz-rot: #e2001a; --pz-blau: #1d3fdc; --pz-gruen: #00933a; --pz-hgruen: #2fbf3b; --pz-gelb: #f0b400;
   --pz-orange: #f08a00; --pz-braun: #8f4420; --pz-cyan: #12b3ec; --pz-arch: #8d969b; --pz-netz: #c9ced1; --pz-oliv: #808015; --pz-teal: #0f8b8d; --pz-magenta: #d81bd8;
   --pz-violett: #7d3cc8; }
 .pzb { position: absolute; inset: 0; display: flex; flex-direction: column; justify-content: center; gap: 12px; padding: 3.2% 4%;

@@ -1151,14 +1151,16 @@
           { hint: 'Der Grundriss braucht genau 6 Leistungen, sonst zeigt die Website die Liste. Die Reihenfolge gilt von links oben nach rechts unten.' })] : [])),
       listEd(L, 'liste', 'Leistungen', {
         item: 'Leistung', thumb: function (it) { return it.bild; },
-        hint: 'Jede Leistung ist eine Karte mit Symbol und, wenn gewünscht, mit Bild. Der Button öffnet das Formular mit dem passenden Thema.',
+        hint: k === 'haustechnik' ? 'Am Computer steht links ein grosses Foto (Hochformat 4:5), rechts pro Leistung Titel, Text (zwei Sätze) und «Mehr zu …», wenn es die Unterseite gibt. Am Handy wischt man durch die Leistungen, dort steht nur der erste Satz. «Anfrage stellen» steht einmal am Schluss. Ohne Foto (Planung) stehen die Planblätter da.'
+          : 'Jede Leistung ist eine Karte mit Symbol und, wenn gewünscht, mit Bild. Der Button öffnet das Formular mit dem passenden Thema.',
         make: function () { return { icon: 'service', titel: '', text: '', thema: '', bild: '', alt: '', bildtext: '', hinweis: '', film: '', filmHinweis: '' }; },
         fields: function (it, i, re) {
           return [pick(it, 'icon', 'Symbol', ICONS), txt(it, 'titel', 'Titel'), area(it, 'text', 'Text'),
             pick(it, 'thema', 'Thema im Formular', topics(), { hint: 'Die Themen stehen unter «Kontakt».' }),
             media(it, 'bild', 'Bild (freiwillig)', 'image', { on: re }),
             txt(it, 'alt', 'Bildbeschrieb', { hint: 'Was auf dem Bild zu sehen ist. Für Suchmaschinen und Screenreader.' })].concat(k === 'haustechnik' ? [
-            txt(it, 'bildtext', 'Zeile im Foto', { ph: 'z.B. Lüftungsverteiler im Rohbau', hint: 'Kurz, steht klein unten links im Foto (statt der Nummer). Leer lassen, wenn keine Zeile gewünscht ist.' })] : []).concat([
+            txt(it, 'bildtext', 'Zeile im Foto', { ph: 'z.B. Lüftungsverteiler im Rohbau', hint: 'Kurz, steht klein unten links im Foto, nur am Computer. Leer lassen, wenn keine Zeile gewünscht ist.' }),
+            txt(it, 'fokus', 'Bildausschnitt', { ph: 'z.B. 30% 50%', spell: false, hint: 'Querformate werden im Hochformat 4:5 gezeigt. Welcher Teil sichtbar bleibt: zuerst waagrecht (0% links, 100% rechts), dann senkrecht (0% oben, 100% unten). Leer = Mitte.' })] : []).concat([
             txt(it, 'hinweis', 'Hinweis im Bild', { ph: 'z.B. Visualisierung', hint: 'Bei Bildern, die mit KI erstellt wurden, «Visualisierung» eintragen. Bei eigenen Fotos leer lassen.' }),
             media(it, 'film', 'Film (MP4)', 'video', { maxMb: 30, path: true, none: 'Kein Film', hint: 'Optional, nur mit Bild. Läuft ohne Ton in Schleife, sobald die Karte zu sehen ist. MP4 (H.264), höchstens 30 MB, gleicher Ausschnitt wie das Bild.' }),
             txt(it, 'filmHinweis', 'Hinweis zum Film', { ph: 'Visualisierung', hint: 'Steht im Bild, solange der Film läuft. Leer: «Visualisierung».' })]);

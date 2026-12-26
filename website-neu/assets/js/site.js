@@ -1637,9 +1637,9 @@
      nummerierte Liste. Am Handy steht das Foto bei jeder Leistung. Ohne Foto stehen dort vier Planblätter im Stil der
      eigenen Pläne (planBlaetter, initPlanBlaetter).
      Ohne Fotos (Immobilien): Legende wie auf einem Plan, Felder mit Nummer. Mit Film in einer Karte: die Karten wie bisher. */
-  /* Der Rahmen ist am PC quadratisch, Querformate füllen ihn in der Höhe und sind dann 1.5-mal so breit wie der Rahmen
-     (Rahmen etwa 40 % der Fensterbreite, also rund 60vw Bildbreite) */
-  var LEIST_SIZES = '(max-width: 900px) 92vw, 60vw';
+  /* Runde 34: Das Foto steht am PC links bis zur halben Breite (4:5, so hoch wie das Fenster), am Handy in einer Reihe
+     zum Wischen (80 % der Breite) */
+  var LEIST_SIZES = '(max-width: 900px) 80vw, 50vw';
   /* Vier Planblätter für die Karte «Planung» (Haustechnik), gezeichnet wie die Pläne von Adera Partner.
      Blatt A1 quer: 840 × 594 Einheiten, 1 Einheit = 1 mm, Grundriss im Massstab 1:50 (1 Einheit = 5 cm).
      Plankopf, «HAUSTECHNIK LEGENDE», Kennzeichnung und Symbole nach SIA 410, Belastungswerte (LU) nach SVGW W3.
@@ -3310,7 +3310,9 @@
   function leistMedia(x, i, sizes, cls) {
     var note = String(x.hinweis || '').trim(), zeile = x.bild ? String(x.bildtext || '').trim() : '';
     var inhalt = x.bild ? pic(x.bild, x.alt || '', sizes) : planBlaetter();
-    return '<figure class="' + cls + (x.bild ? '' : ' ' + cls + '--plan') + '" data-i="' + i + '">' + inhalt +
+    /* fokus: Bildausschnitt wie «30% 50%» (Haustechnik, Runde 34: Querformate im Rahmen 4:5) */
+    var f = x.bild ? String(x.fokus || '').trim() : '', fs = /^-?\d{1,3}(\.\d+)?% -?\d{1,3}(\.\d+)?%$/.test(f) ? ' style="--fokus:' + f + '"' : '';
+    return '<figure class="' + cls + (x.bild ? '' : ' ' + cls + '--plan') + '" data-i="' + i + '"' + fs + '>' + inhalt +
       (zeile ? '<figcaption class="leist__pille">' + esc(zeile) + '</figcaption>' : '') +
       (note ? '<span class="hero__tag">' + esc(note) + '</span>' : '') + '</figure>';
   }
@@ -3424,6 +3426,7 @@
     if (L.darstellung === 'grundriss' && items.length === GR_RAUM.length) return grundriss(co, L, items);
     var mitBild = items.filter(function (x) { return x.bild; }).length;
     var film = items.some(function (x) { return String(x.film || '').trim(); });
+    if (keyVon(co) === 'haustechnik' && items.length > 1 && mitBild * 2 >= items.length && !film) return leistHaustechnik(co, L, items);
     if (items.length > 1 && mitBild * 2 >= items.length && !film) {
       return '<section class="sec leist" id="angebot"><div class="wrap">' + head(L) + '<div class="leist__grid">' +
         '<div class="leist__media">' + items.map(function (x, i) { return leistMedia(x, i, LEIST_SIZES, 'leist__bild' + (i ? '' : ' is-an')); }).join('') +
@@ -3454,6 +3457,40 @@
         return '<article class="card' + (bild ? ' card--bild' : '') + '">' + bild + '<div class="card__icon">' + icon(x.icon) + '</div><h3>' + esc(x.titel) + '</h3><p>' + esc(x.text) + '</p>' +
           (x.thema ? '<a class="arrow-link" href="#formular" data-thema="' + esc(x.thema) + '">Anfrage stellen' + icon('arrow') + '</a>' : '') + mehrKarte(co, x) + '</article>';
       }).join('') + '</div></div></section>';
+  }
+
+  /* Angebot Haustechnik (Runde 34): PC links ein grosses Foto 4:5 ohne Rahmen, bündig am linken Seitenrand und so hoch
+     wie das Fenster (klebt, wechselt mit der Leistung: initLeist), rechts pro Leistung Titel, zwei Sätze und «Mehr zu …»
+     zur Unterseite. «Anfrage stellen» steht einmal am Schluss. Handy und Tablet: eine Reihe zum Wischen mit Foto 4:5,
+     Titel und dem ersten Satz. Planung ohne Foto: am PC die Planblätter, am Handy ein lesbarer Ausschnitt aus A-01 und
+     «Planblatt öffnen» (Grossansicht mit allen Blättern, initPlanBlaetter). */
+  function satzTeile(t) {
+    t = String(t || '').trim();
+    var m = /^(.{20,}?[.!?])\s+(?=[A-ZÄÖÜ«])/.exec(t);
+    return m ? [m[1], t.slice(m[0].length)] : [t, ''];
+  }
+  /* Ausschnitt aus A-01 (Technikraum, 4:5, Einheiten wie das Blatt: 1 = 1 mm auf A1). Die Zeichnung kommt erst, wenn der
+     Abschnitt in die Nähe kommt (initLeist, aus den Planblättern), bis dahin ist das Blatt leer. */
+  var PLAN_AUSZUG = [150, 180, 150, 187.5];
+  function planAuszug(x, i) {
+    var note = String(x.hinweis || '').trim();
+    return '<figure class="leist__bild-m leist__bild-m--plan leist__auszug" data-i="' + i + '">' +
+      '<svg class="pz is-sicht" data-auszug="0" viewBox="' + PLAN_AUSZUG.join(' ') + '" preserveAspectRatio="xMidYMid slice" role="img" ' +
+      'aria-label="Ausschnitt aus dem Grundriss A-01, Untergeschoss mit Technikraum (Beispielprojekt)"></svg>' +
+      '<button type="button" class="leist__plan-auf" data-plan-gross>Planblatt öffnen</button>' +
+      (note ? '<span class="hero__tag">' + esc(note) + '</span>' : '') + '</figure>';
+  }
+  function leistHaustechnik(co, L, items) {
+    return '<section class="sec leist leist--ht" id="angebot"><div class="wrap">' + head(L) + '</div><div class="leist__grid">' +
+      '<div class="leist__media">' + items.map(function (x, i) { return leistMedia(x, i, LEIST_SIZES, 'leist__bild' + (i ? '' : ' is-an')); }).join('') + '</div>' +
+      '<div class="leist__spalte"><ol class="leist__liste">' + items.map(function (x, i) {
+        var st = satzTeile(x.text);
+        return '<li class="leist__item' + (i ? '' : ' is-an') + '" data-i="' + i + '">' + (x.bild ? leistMedia(x, i, '(max-width: 900px) 80vw, 1px', 'leist__bild-m') : planAuszug(x, i)) +
+          '<div class="leist__text"><h3>' + esc(x.titel) + '</h3>' +
+          (st[0] ? '<p><span class="leist__s1">' + esc(st[0]) + '</span>' + (st[1] ? ' <span class="leist__s2">' + esc(st[1]) + '</span>' : '') + '</p>' : '') +
+          mehrKarte(co, x) + '</div></li>';
+      }).join('') + '</ol>' +
+      '<p class="leist__ende"><a class="btn" href="#formular">Anfrage stellen</a></p></div></div></section>';
   }
 
   /* ---------- Band ---------- */
@@ -7644,6 +7681,28 @@
     function hoehe() { if (media && media.offsetHeight) media.style.setProperty('--lm-h', media.offsetHeight + 'px'); }
     hoehe();
     on(W, 'resize', hoehe);
+    /* Ausschnitt aus A-01 (Haustechnik, Handy): die Zeichnung aus den Planblättern übernehmen, sobald der Abschnitt
+       in die Nähe kommt, und nur, wenn der Ausschnitt zu sehen ist (am PC steht das ganze Planblatt) */
+    var auszuege = [].slice.call(sec.querySelectorAll('svg[data-auszug]')), nah = false;
+    function auszugZeichnen(alle) {
+      auszuege.forEach(function (svg) {
+        if (svg.firstChild || (!alle && !svg.getClientRects().length)) return;
+        var teile = r33Plan && r33Plan.inhalte ? r33Plan : r33PlanTeilen(planBlaetter());
+        var nr = +svg.getAttribute('data-auszug') || 0;
+        if (teile && teile.inhalte && teile.inhalte[nr] != null) svg.innerHTML = teile.inhalte[nr];
+      });
+    }
+    if (auszuege.length) {
+      if ('IntersectionObserver' in W) {
+        var io3 = new IntersectionObserver(function (en) {
+          if (en.some(function (e) { return e.isIntersecting; })) { nah = true; auszugZeichnen(); }
+        }, { rootMargin: '100% 0px' });
+        io3.observe(sec);
+        offs.push(function () { io3.disconnect(); });
+      } else { nah = true; auszugZeichnen(); }
+      on(W, 'resize', function () { if (nah) auszugZeichnen(); });
+      on(W, 'beforeprint', function () { auszugZeichnen(true); });
+    }
     /* Handy und Tablet: das Planblatt zeichnet sich, sobald die Karte ins Bild kommt (nicht erst in der Mitte) */
     var plaene = [].slice.call(sec.querySelectorAll('.leist__bild-m--plan'));
     if (plaene.length && 'IntersectionObserver' in W) {
@@ -7746,9 +7805,23 @@
         if (app) app.inert = false;
         zu = null;
         if (sofort || REDUCED) v.remove(); else setTimeout(function () { v.remove(); }, 300);
-        if (!sofort) box.querySelector('.pzb__gross').focus({ preventScroll: true });
+        var zurueck = auf && auf.offsetParent ? auf : box.querySelector('.pzb__gross');
+        auf = null;
+        if (!sofort && zurueck) zurueck.focus({ preventScroll: true });
       };
     }
+    /* «Planblatt öffnen» (Angebot am Handy, Ausschnitt aus A-01): die Grossansicht der Planblätter im Angebot */
+    var auf = null;
+    on(D, 'click', function (e) {
+      var b = e.target.closest && e.target.closest('[data-plan-gross]');
+      if (!b || zu) return;
+      var box = D.querySelector('.leist__media .pzb') || boxen[0];
+      if (!box) return;
+      r33PlanFuellen(box, true);
+      planZeige(box, 0);
+      auf = b;
+      gross(box);
+    });
     boxen.forEach(function (box) {
       on(box, 'click', function (e) {
         var t = e.target.closest('.pzb__tab');
