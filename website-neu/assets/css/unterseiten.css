@@ -32,7 +32,7 @@
 
 /* ---------- Handy-Menü: «Mehr dazu» unter den Punkten ---------- */
 .mnav__seiten { flex: none; margin: 26px 0 0; }
-.mnav__seiten-k { margin: 0; padding-bottom: 10px; font: 500 11px/1 var(--mono); letter-spacing: .1em; text-transform: uppercase; color: var(--muted); }
+.mnav__seiten-k { margin: 0; padding-bottom: 10px; font: 500 14px/1.4 var(--font); letter-spacing: 0; text-transform: none; color: var(--muted); }
 /* zwei Spalten wie ein Planverzeichnis, damit Telefon und Adresse unten im Menü nah bleiben */
 .mnav__seiten ul { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 18px; margin: 0; padding: 0; list-style: none; border-bottom: 1px solid var(--line); }
 .mnav .mnav__seiten a { display: flex; align-items: center; justify-content: space-between; gap: 10px; min-height: 48px; height: 100%; padding: 7px 0; border-top: 1px solid var(--line);
@@ -78,7 +78,7 @@
 .us-aus { padding: 12px 0; background: #fff6dc; border-bottom: 1px solid #ecd9a0; font-size: 15px; line-height: 1.45; color: var(--ink); }
 
 /* ---------- Brotkrumen ---------- */
-.us-pfad { position: relative; z-index: 1; margin: 0 0 clamp(26px, 3.6vw, 54px); font: 500 12px/1.4 var(--mono); letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+.us-pfad { position: relative; z-index: 1; margin: 0 0 clamp(26px, 3.6vw, 54px); font: 500 14px/1.4 var(--font); letter-spacing: 0; text-transform: none; color: var(--muted); }
 .us-pfad ol { display: flex; flex-wrap: wrap; align-items: center; margin: 0; padding: 0; list-style: none; }
 .us-pfad li { display: inline-flex; align-items: center; min-height: 32px; }
 .us-pfad li + li::before { content: "/"; content: "/" / ""; margin: 0 12px; color: var(--line-3); }
@@ -104,7 +104,7 @@
 .us-kopf__pos { color: var(--brand-ink); font-weight: 600; letter-spacing: .06em; }
 .us-kopf__unter { margin: 0 0 22px; max-width: 30ch; font-size: clamp(19px, 1.55vw, 24px); font-weight: 500; line-height: 1.3; letter-spacing: -.02em; color: var(--ink); }
 .us-kopf .lead { margin: 0 0 30px; }
-.us-kopf__hinweis { display: flex; align-items: center; gap: 10px; margin: 22px 0 0; font: 500 12px/1.3 var(--mono); letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+.us-kopf__hinweis { display: flex; align-items: center; gap: 10px; margin: 22px 0 0; font: 500 14px/1.4 var(--font); letter-spacing: 0; text-transform: none; color: var(--muted); }
 .us-kopf__hinweis .pulse { width: 9px; height: 9px; }
 .us-kopf__foto { position: relative; margin: 0; min-width: 0; }
 .us-kopf__bild { position: relative; aspect-ratio: 4 / 3; overflow: hidden; background: var(--soft); }
@@ -205,7 +205,7 @@
 .us-fakten { display: grid; grid-template-columns: repeat(var(--n, 4), minmax(0, 1fr)); margin: clamp(28px, 3vw, 44px) 0 0; border-top: 1px solid var(--ink); border-bottom: 1px solid var(--line-2); overflow: hidden; }
 .us-fakten__z { margin: 0 0 0 -1px; padding: 16px 20px 18px; border-left: 1px solid var(--line-2); }
 .us-fakten__z:first-child { padding-left: 0; }
-.us-fakten__z dt { font: 500 11px/1.3 var(--mono); letter-spacing: .1em; text-transform: uppercase; color: var(--muted); }
+.us-fakten__z dt { font: 500 13px/1.3 var(--font); letter-spacing: 0; text-transform: none; color: var(--muted); }
 .us-fakten__z dd { margin: 8px 0 0; font-size: clamp(17px, 1.35vw, 21px); font-weight: 600; line-height: 1.25; letter-spacing: -.02em; color: var(--ink); }
 
 /* ---------- Überblick: Positionen (Haustechnik) und Achsen (Immobilien) ---------- */
@@ -324,7 +324,7 @@
 .us-foto img { position: absolute; inset: 0; display: block; width: 100%; height: 100%; object-fit: cover; transition: transform .9s var(--ease-aus); }
 .us-foto:hover img { transform: scale(1.035); }
 .us-foto .hero__tag { max-width: calc(100% - 24px); text-align: right; }
-.us-fotos__t { margin: 10px 0 0; font: 500 12px/1.35 var(--mono); letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
+.us-fotos__t { margin: 12px 0 0; font: 500 14px/1.4 var(--font); letter-spacing: 0; text-transform: none; color: var(--muted); }
 .us-fotos__f--gross { grid-column: span 4; grid-row: span 2; }
 .us-fotos__f--gross .us-foto { flex: 1 1 0; min-height: 0; aspect-ratio: auto; }
 .us-fotos__f--halb { grid-column: span 3; }

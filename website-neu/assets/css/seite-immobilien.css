@@ -7,7 +7,8 @@
    ========================================================================== */
 [data-page="immobilien"] {
   --im-r-bild: 4px; --im-r-karte: 6px; --im-schatten: 0 24px 60px rgba(30, 26, 20, .16);
-  --soft: #f5f3ef; --line: #e6e2db; --line-2: #d3cdc3;
+  /* Runde 34: Putz statt Creme, Anthrazit wie die Fensterrahmen */
+  --soft: #eeedea; --line: #e2e1dc; --line-2: #cbc9c3; --ink: #33383c; --text: #33383c;
 }
 /* Titel: ruhig und gleich, gross nur die zwei Kapitelanfänge (Referenzen und Klingnau) */
 [data-page="immobilien"] h2:where(:not(.bau h2)) { font-size: clamp(36px, 4.6vw, 76px); font-weight: 500; line-height: .98; letter-spacing: -.045em; }

@@ -12,7 +12,7 @@
   --font: "Geist", Arial, "Helvetica Neue", Helvetica, sans-serif;
   --mono: "Geist Mono", ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
   --warm: #d9472b;                 /* Warmwasser im Strangschema, 4.6:1 auf Weiss */
-  --section: clamp(72px, 9vw, 144px);
+  --section: clamp(72px, 11vw, 176px);   /* Runde 34: mehr Luft am PC, Handy bleibt bei 72 px */
   --radius: 6px;
   --radius-s: 4px;
   --radius-l: 8px;
@@ -20,27 +20,37 @@
   --ease-wisch: cubic-bezier(.77, 0, .18, 1);
 }
 
+/* ---------- Farben (Runde 34) ----------
+   Haustechnik: Tusche statt Grau-Grün, ruhige Flächen wie Beton (weniger blau). Immobilien: seite-immobilien.css. */
+[data-page="haustechnik"] { --ink: #23272a; --text: #23272a; --soft: #eef1f2; }
+
 /* ---------- Schrift ---------- */
 body { font-size: 17px; letter-spacing: -.006em; font-feature-settings: "liga", "calt"; text-rendering: optimizeLegibility; }
 h1, h2, h3, h4 { font-weight: 600; }
-h1 { font-size: clamp(42px, 5.6vw, 92px); letter-spacing: -.045em; line-height: .98; }
-h2 { font-size: clamp(34px, 4.4vw, 70px); letter-spacing: -.04em; line-height: 1; }
-h3 { font-size: clamp(20px, 1.5vw, 24px); letter-spacing: -.02em; }
+h1 { font-size: clamp(44px, 7.8vw, 124px); letter-spacing: -.045em; line-height: .98; }
+h2 { font-size: clamp(36px, 5.3vw, 88px); letter-spacing: -.04em; line-height: 1; }
+h3 { font-size: clamp(22px, 1.95vw, 28px); letter-spacing: -.02em; }
+h1, h2, h3 { text-wrap: balance; }
+.zahl, .zahlen, td, .tabular { font-variant-numeric: tabular-nums; }
 .lead { font-size: clamp(18px, 1.35vw, 21px); line-height: 1.5; letter-spacing: -.012em; }
+p, li, figcaption { text-wrap: pretty; }
 b, strong { font-weight: 600; }
 
-/* Kicker: Planposition. Nummer (data-nr, site.js abschnitte) in der Firmenfarbe, dann eine kurze Linie, dann der Begriff. */
-.kicker { gap: 12px; margin-bottom: 22px; font: 500 12.5px/1.35 var(--mono); letter-spacing: .14em; text-transform: uppercase; color: var(--muted); }
-.kicker::before { width: 22px; height: 1px; }
-.kicker[data-nr]::before { content: attr(data-nr); width: auto; height: auto; padding-right: 34px; color: var(--brand-ink); font-weight: 600; letter-spacing: .06em;
-  background: linear-gradient(var(--brand), var(--brand)) right center / 22px 1px no-repeat; }
+/* Kicker (Runde 34): ein ruhiger Begriff über dem Titel, in normaler Schreibweise, ohne Nummer und ohne Linie.
+   Nummern gibt es nur noch dort, wo der Inhalt eine Abfolge ist (Rohbau, Bauablauf, Schritte, Stufen). */
+.kicker { gap: 10px; margin-bottom: 18px; font: 500 15px/1.35 var(--font); letter-spacing: -.005em; text-transform: none; color: var(--muted); }
+.kicker::before { content: none; }
 .band__box .kicker:has(.pulse)::before { display: none; }
 
-/* Knöpfe: ruhiger, Pfeil läuft beim Darüberfahren mit */
+/* Knöpfe: ruhig. Pfeile (icon('arrow') → .i-arrow) gibt es nur noch bei «Weiter» in einer Abfolge; Links sind
+   unterstrichen statt mit Pfeil. */
 .btn { min-height: 52px; padding: 0 26px; font: 600 16px/1.15 var(--font); letter-spacing: -.01em; }
 .btn .i { transition: transform .35s var(--ease-aus); }
 .btn:hover .i:last-child { transform: translateX(3px); }
-.arrow-link { font-weight: 600; }
+.i-arrow { display: none; }
+:is(.db__weiter, [data-hc-weiter]) .i-arrow { display: inline-block; }
+.arrow-link { font-weight: 600; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: .26em; }
+.arrow-link:hover { text-decoration-thickness: 2px; }
 
 /* ---------- Kopf ---------- */
 .nav a { font-weight: 500; letter-spacing: -.01em; }
@@ -68,7 +78,7 @@ b, strong { font-weight: 600; }
 .schau__h1 { margin: 0 0 clamp(24px, 3.6vh, 40px); font-size: clamp(42px, 4.7vw, 84px); line-height: .96; letter-spacing: -.05em; max-width: 10.5em; }
 .schau__unten .lead { margin: 0 0 clamp(24px, 3.4vh, 36px); max-width: 44ch; }
 .schau__fakten { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 0; margin-top: clamp(32px, 6vh, 64px); border-top: 1px solid var(--ink); }
-.schau__fakten li { padding: 14px 14px 0 0; font: 500 12px/1.45 var(--mono); letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
+.schau__fakten li { padding: 14px 14px 0 0; font: 500 14px/1.4 var(--font); letter-spacing: 0; text-transform: none; color: var(--muted); }
 .schau__fakten li + li { padding-left: 14px; border-left: 1px solid var(--line); }
 
 /* Wörter steigen aus der Zeile */
@@ -94,7 +104,7 @@ b, strong { font-weight: 600; }
 .schau.is-steht .schau__bild.is-an img { animation-play-state: running; }
 
 .schau__badge { position: absolute; z-index: 5; left: clamp(16px, 2vw, 28px); top: clamp(16px, 2vw, 28px); display: flex; align-items: center; gap: 12px; margin: 0; padding: 11px 18px 11px 14px; border-radius: 999px;
-  background: rgba(255, 255, 255, .94); color: var(--ink); font: 500 12.5px/1.2 var(--mono); letter-spacing: .06em; text-transform: uppercase; box-shadow: 0 10px 30px rgba(10, 20, 28, .14); }
+  background: rgba(255, 255, 255, .94); color: var(--ink); font: 500 14px/1.4 var(--font); letter-spacing: 0; text-transform: none; box-shadow: 0 10px 30px rgba(10, 20, 28, .14); }
 .hero--schau .hero__tag { z-index: 5; top: auto; bottom: 86px; right: 16px; }
 .schau__leiste { position: absolute; z-index: 5; left: 0; bottom: 0; display: flex; align-items: center; gap: 18px; min-width: min(520px, 82%); max-width: 100%; padding: 16px 14px 16px clamp(18px, 2vw, 28px); background: #fff; }
 .schau__zahl { flex: none; font: 500 13px/1 var(--mono); letter-spacing: .06em; color: var(--muted); }
@@ -168,8 +178,6 @@ b, strong { font-weight: 600; }
 .strang--klein .strang__knoten { stroke-width: 1; }
 .strang--kalt.is-an .strang__knoten { stroke: var(--brand); fill: var(--brand); transform: scale(1.15); }
 .strang--warm.is-an .strang__knoten { stroke: var(--warm); fill: var(--warm); transform: scale(1.15); }
-/* angeschlossener Abschnitt: die Nummer im Kicker in der Farbe seines Strangs */
-.is-angeschlossen .kicker[data-nr]::before { transition: color .4s .5s; }
 @media (prefers-reduced-motion: reduce) { .strang__leitung, .strang__ventil, .strang__knoten { transition: none; } }
 /* Projekte kleben am PC: die Leitungen laufen dahinter durch, die Fotos liegen darüber */
 [data-page="haustechnik"] .hs.is-pinned .hs__sticky { z-index: 4; background: var(--bg); }
@@ -582,7 +590,7 @@ b, strong { font-weight: 600; }
 .jobs { grid-template-columns: minmax(0, 1fr); gap: 0; border-top: 1px solid var(--ink); }
 .job { display: grid; grid-template-columns: minmax(150px, .5fr) minmax(0, 1.4fr) auto; grid-template-areas: "art titel knopf" "art text knopf"; align-items: start; gap: 6px clamp(24px, 4vw, 64px);
   padding: clamp(26px, 3.4vw, 40px) 0; border: 0; border-bottom: 1px solid var(--line); border-radius: 0; background: none; }
-.job .tag { grid-area: art; margin: 6px 0 0; padding: 0; border-radius: 0; background: none; color: var(--brand-ink); font: 500 12.5px/1.4 var(--mono); letter-spacing: .1em; text-transform: uppercase; }
+.job .tag { grid-area: art; margin: 6px 0 0; padding: 0; border-radius: 0; background: none; color: var(--brand-ink); font: 500 14px/1.4 var(--font); letter-spacing: 0; text-transform: none; }
 .job h3 { grid-area: titel; margin: 0; font-size: clamp(24px, 2.2vw, 34px); letter-spacing: -.03em; }
 .job p { grid-area: text; margin: 6px 0 0; max-width: 60ch; }
 .job .btn { grid-area: knopf; align-self: center; margin: 0; }
@@ -593,7 +601,7 @@ b, strong { font-weight: 600; }
 
 /* Kontakt: Formular mit Linien statt Kästen */
 .form { padding: clamp(24px, 3vw, 44px); border-radius: var(--radius-l); border: 0; box-shadow: 0 1px 0 var(--line), 0 30px 60px rgba(20, 40, 55, .06); }
-.field label { font: 500 12px/1.4 var(--mono); letter-spacing: .09em; text-transform: uppercase; color: var(--muted); margin-bottom: 4px; }
+.field label { font: 500 14px/1.4 var(--font); letter-spacing: 0; text-transform: none; color: var(--ink); margin-bottom: 4px; }
 .field label small { text-transform: none; letter-spacing: 0; font-family: var(--font); }
 .field input, .field select, .field textarea { padding: 10px 0; border: 0; border-bottom: 1.5px solid #747c81; border-radius: 0; background-color: transparent; font-family: var(--font); font-size: 17px; }
 .field select { background-position: right 2px center; }

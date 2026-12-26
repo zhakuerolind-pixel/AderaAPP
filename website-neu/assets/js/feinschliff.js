@@ -3,13 +3,13 @@
    Wie sich die Seite anfühlt: Scrollen, Zeiger, Einblenden, Knöpfe.
    - Glattes Scrollen mit dem Mausrad (nur PC): die Seite gleitet zur Zielposition. Gescrollt wird weiter vom Browser
      (window.scrollTo), darum laufen klebende Teile, IntersectionObserver und alle Scroll-Abschnitte wie bisher.
-   - Zeiger (nur Maus): Haustechnik ein CAD-Fadenkreuz mit Pickbox und Planfeld (A–H, 1–4 wie der Planrahmen im
-     Startbereich), Immobilien und Startseite ein feiner Ring. Über Links ein Ring, über Fotos mit Grossansicht «Ansehen»,
-     über Fotoreihen, die quer scrollen, «Ziehen» (dort lässt sich die Reihe mit der Maus ziehen). In Textfeldern der
-     normale Zeiger.
-   - Einblenden: baut auf initRein() in site.js auf (Klassen rein und rein--da, gleiche Zeiten). Titel steigen zeilenweise
-     aus einer Maske, Kicker-Linien zeichnen sich, Texte kommen kurz danach, Fotos öffnen sich.
-   - Magnetische Knöpfe, Fortschrittslinie im Kopf, Laufband mit den eigenen Leistungen vor dem Kontakt.
+   - Zeiger (nur Maus), seit Runde 34 nur dort, wo er etwas zeigt (ZONE: Pläne, Zeichnungen, 3D, Lupe, Schieber):
+     Haustechnik ein CAD-Fadenkreuz mit Pickbox und Planfeld (A–H, 1–4 wie der Planrahmen im Startbereich), Immobilien
+     ein feiner Ring, über dem Schieber «Ziehen». Sonst der normale Zeiger. Fotoreihen, die quer scrollen, lassen sich
+     überall mit der Maus ziehen.
+   - Einblenden: baut auf initRein() in site.js auf (Klassen rein und rein--da, gleiche Zeiten). Nur die Titel steigen
+     zeilenweise aus einer Maske, der Rest steht sofort.
+   - Fortschrittslinie im Kopf. (Magnetische Knöpfe und das Laufband vor dem Kontakt sind seit Runde 34 weg.)
    - Handy: kein eigener Zeiger, kein glattes Scrollen, kürzeres Einblenden; Knöpfe geben beim Antippen kurz nach.
    Keine Bibliotheken. Versteckt wird nur über Klassen von hier und von site.js: ohne JavaScript, bei «Bewegung reduzieren»
    und in der Vorschau im Admin bleibt alles wie vorher. Abschnitte mit data-eigene-bewegung bewegen sich selbst und
@@ -181,6 +181,9 @@
     var x = -200, y = -200, rx = -200, ry = -200, art = '', sicht = false, raf = 0, feldAlt = '';
     var TEXT = { foto: 'Ansehen', ziehen: 'Ziehen' };
     zeiger = el;
+    /* Runde 34: nur hier der eigene Zeiger, sonst der des Browsers */
+    var ZONE = '.sch, .pzb, .pzv, .gr, .ph__buehne, #haus3d, .band__plan, .ik__plan, [data-hw], [data-zl], [data-vg]';
+    function inZone(t) { return !!(t && t.nodeType === 1 && t.closest(ZONE)); }
 
     /* Planfeld wie im Rahmen des Startbereichs: 8 Spalten A–H über die Breite, 4 Zeilen unter dem Kopf */
     var rahmen = null;
@@ -293,9 +296,11 @@
     }
     D.addEventListener('pointermove', function (e) {
       if (e.pointerType && e.pointerType !== 'mouse') return;
+      if (!inZone(e.target)) { if (aktiv) stoppen(); return; }
+      var neu = !aktiv;
       starten();
       x = e.clientX; y = e.clientY;
-      if (rx < -100) { rx = x; ry = y; }
+      if (neu || rx < -100) { rx = x; ry = y; }
       /* über der Bildlaufleiste: dort zeigt der Browser seinen Zeiger */
       zeigen(x < ROOT.clientWidth && art !== 'text');
       los();
@@ -322,7 +327,9 @@
       nachScroll = requestAnimationFrame(function () {
         nachScroll = 0;
         rahmen = null;
-        setzeArt(artVon(D.elementFromPoint(x, y)));
+        var t = D.elementFromPoint(x, y);
+        if (!inZone(t)) { stoppen(); return; }
+        setzeArt(artVon(t));
         if (CAD) feldSetzen();
       });
     }, { passive: true });
@@ -485,32 +492,6 @@
   })();
 
   /* ======================================================================
-     4. Magnetische Knöpfe (nur Maus)
-     ====================================================================== */
-  (function () {
-    if (!maus() || ruhig()) return;
-    var akt = null;
-    function lassen(b) { b.style.translate = ''; b.classList.remove('fs-zieht'); }
-    D.addEventListener('pointermove', function (e) {
-      if (e.pointerType && e.pointerType !== 'mouse') return;
-      var b = e.target && e.target.closest ? e.target.closest('.btn, .hdr__call') : null;
-      if (b && (b.disabled || b.closest('[data-eigene-bewegung], .bau'))) b = null;
-      if (b !== akt) { if (akt) lassen(akt); akt = b; }
-      if (!b) return;
-      var r = b.getBoundingClientRect(), ox = b._fsX || 0, oy = b._fsY || 0;
-      var cx = r.left - ox + r.width / 2, cy = r.top - oy + r.height / 2;
-      var mx = clamp((e.clientX - cx) / (r.width / 2), -1, 1), my = clamp((e.clientY - cy) / (r.height / 2), -1, 1);
-      b._fsX = Math.round(mx * 6 * 10) / 10; b._fsY = Math.round(my * 4 * 10) / 10;
-      b.classList.add('fs-zieht');
-      b.style.translate = b._fsX + 'px ' + b._fsY + 'px';
-    }, { passive: true });
-    D.addEventListener('pointerout', function (e) {
-      if (akt && (!e.relatedTarget || !akt.contains(e.relatedTarget))) { akt._fsX = akt._fsY = 0; lassen(akt); akt = null; }
-    }, { passive: true });
-    beiRuhe(function () { if (akt) lassen(akt); akt = null; });
-  })();
-
-  /* ======================================================================
      5. Fortschrittslinie im Kopf
      Haustechnik: eine Leitung, blau, gegen Ende warm. Immobilien: Masslinie mit einem Strich an jedem Abschnitt,
      die Striche werden dunkel, sobald man am Abschnitt vorbei ist.
@@ -564,53 +545,6 @@
     if ('ResizeObserver' in W) new ResizeObserver(spaeter).observe(MAIN);
     messen();
     zeichnen();
-  })();
-
-  /* ======================================================================
-     6. Laufband vor dem Kontakt: die eigenen Leistungen (nur Wörter, die schon im Angebot stehen), sehr gross und
-     nur als Umriss. Läuft mit dem Scrollen: schneller Scrollen, schneller Band. Nur Schmuck (aria-hidden).
-     ====================================================================== */
-  (function () {
-    if (PAGE === 'start' || !MAIN) return;
-    var kontakt = D.getElementById('kontakt'), angebot = D.getElementById('angebot');
-    if (!kontakt || !angebot || kontakt.parentNode !== MAIN) return;
-    var woerter = [].map.call(angebot.querySelectorAll('h3'), function (h) { return h.textContent.replace(/\s+/g, ' ').trim(); })
-      .filter(function (w, i, a) { return w && w.length < 40 && a.indexOf(w) === i; });
-    if (woerter.length < 3) return;
-    var band = D.createElement('div');
-    band.className = 'fs-band fs-band--' + PAGE;
-    band.setAttribute('aria-hidden', 'true');
-    var reihe = woerter.map(function (w) { return '<span class="fs-band__wort">' + w.replace(/[&<>]/g, '') + '</span><i class="fs-band__zeichen"></i>'; }).join('');
-    band.innerHTML = '<div class="fs-band__spur"><div class="fs-band__satz">' + reihe + '</div><div class="fs-band__satz">' + reihe + '</div></div>';
-    MAIN.insertBefore(band, kontakt);
-    var spur = band.querySelector('.fs-band__spur'), satz = band.querySelector('.fs-band__satz');
-    var lang = 1, pos = 0, v = 0, yAlt = W.scrollY, tAlt = 0, raf = 0, sicht = false;
-    function messen() { lang = satz.offsetWidth || 1; }
-    function zeichnen(t) {
-      raf = 0;
-      var dt = tAlt ? Math.min(t - tAlt, 64) : 16.7;
-      tAlt = t;
-      var y = W.scrollY, dy = y - yAlt;
-      yAlt = y;
-      /* Grundgeschwindigkeit plus Scrollgeschwindigkeit (geglättet) */
-      v += (dy / dt * 1000 - v) * 0.12;
-      if (!ruhig()) pos += (26 + v * 0.42) * dt / 1000;
-      pos = ((pos % lang) + lang) % lang;
-      spur.style.transform = 'translate3d(' + (-pos).toFixed(2) + 'px,0,0)';
-      if (sicht && !ruhig()) raf = requestAnimationFrame(zeichnen); else tAlt = 0;
-    }
-    function los() { if (!raf) raf = requestAnimationFrame(zeichnen); }
-    if ('IntersectionObserver' in W) {
-      new IntersectionObserver(function (en) {
-        sicht = en[en.length - 1].isIntersecting;
-        if (sicht) { yAlt = W.scrollY; v = 0; los(); }
-      }, { rootMargin: '10% 0px' }).observe(band);
-    }
-    W.addEventListener('resize', messen);
-    if (D.fonts && D.fonts.ready) D.fonts.ready.then(messen);
-    messen();
-    pos = lang * 0.18;
-    zeichnen(0);
   })();
 
   /* ======================================================================
