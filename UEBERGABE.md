@@ -1,6 +1,6 @@
 # Übergabe Website Adera
 
-Stand: 26.12.2026. Für den Informatiker, der die zwei Websites online bringt und betreut.
+Stand: 27.12.2026. Für den Informatiker, der die zwei Websites online bringt und betreut.
 
 ## Was es ist
 
@@ -9,6 +9,7 @@ Stand: 26.12.2026. Für den Informatiker, der die zwei Websites online bringt un
   - **www.aderaimmobilien.ch**: Immobilien, Adera Immobilien AG, info@aderaimmobilien.ch
 - Technik: HTML, CSS und JavaScript. PHP (8.4 oder 8.5) braucht es nur für den Admin und das Kontaktformular. Keine Datenbank, keine Cookies, keine Tracker.
 - Die Firma ändert Texte und Bilder selber im Admin unter `/admin/`.
+- Beide Startseiten sind Fotoseiten mit grossen eigenen Fotos (seit 27.12.2026). Ein- und ausschalten im Admin: Haustechnik «Fotoseite», Immobilien «Grosse Fotos (Vollbild)». Ausgeschaltet gilt die frühere Gestaltung. Bei Haustechnik dann das Vorladen des Startbilds in `haustechnik.html` zurückstellen (Kommentar dort).
 - Code auf GitHub: `zhakuerolind-pixel/AderaAPP`.
   - Aktueller Stand im Zweig `claude/jolly-einstein-koiwsa`.
   - Online geht nur der Zweig `live`. Den baut `werkzeuge/live/veroeffentlichen.sh --push`.
@@ -130,7 +131,7 @@ Auf dem Server nach dem Aufschalten prüfen:
 
 ## Unterseiten und Suchmaschinen
 
-- Jede Leistung und Referenz hat eine eigene Seite, z.B. `https://www.aderapartner.ch/lueftung/` oder `https://www.aderaimmobilien.ch/klingnau/`. Haustechnik hat 6 Unterseiten, Immobilien 8. Die Seite «Einsatzgebiet» ist vorbereitet und bleibt aus, bis die Gemeinden feststehen. Texte, Bilder und Ein/Aus im Admin unter «Unterseiten».
+- Jede Leistung und Referenz hat eine eigene Seite, z.B. `https://www.aderapartner.ch/lueftung/` oder `https://www.aderaimmobilien.ch/klingnau/`. Haustechnik hat 7 Unterseiten, Immobilien 8. Die Seite «Einsatzgebiet» ist vorbereitet und bleibt aus, bis die Gemeinden feststehen. Texte, Bilder und Ein/Aus im Admin unter «Unterseiten».
 - Auf dem Server baut `website-neu/seite.php` die Startseite und jede Unterseite. Titel, Beschreibung, Text, canonical und die Firmendaten (JSON-LD) stehen schon im HTML, damit Google und KI-Suchen die Seiten auch ohne JavaScript lesen. Die `.htaccess` leitet `/` und `/<name>/` dorthin. Unbekannte und ausgeschaltete Seiten geben 404. Geht in `seite.php` etwas schief, kommt die normale HTML-Datei, und die Seite läuft wie bisher mit JavaScript.
 - `/sitemap.xml` kommt ebenfalls aus `seite.php`, nur mit den eingeschalteten Seiten der jeweiligen Domain. Als Ersatz liegt eine feste Datei in `domains/<domain>/sitemap.xml` (neu erzeugen mit `werkzeuge/sitemap-erzeugen.py`).
 - Alte Adressen der bisherigen Website führen mit 301 auf die neuen Seiten, z.B. `/services/heizung/` auf `/heizung-waermepumpen/` (Regel 6 in der `.htaccess`). Wird eine dieser Unterseiten im Admin ausgeschaltet, die Zeile dort anpassen, sonst endet die alte Adresse mit 404.
