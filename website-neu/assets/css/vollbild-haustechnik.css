@@ -170,10 +170,17 @@ main.vb-ht > #zahlen.vb-zahlen { padding: 0; }
 
 /* ---------- Kameraflug: wie bisher, ohne Planraster, im dunklen Ton der Seite ---------- */
 main.vb-ht > section.hs.vb-bad + section.sec.rg { padding-top: clamp(72px, 8vw, 128px); }
+/* Runde 40: Folgt dem Flug der Kontakt mit Foto (Flug Heizung), steht dazwischen ein dunkler Rand, sonst stossen das
+   letzte Filmbild und das Foto hart aneinander. Kleiner als der Rand oben im Kontakt (Handy 72 px, PC 10vw), damit der
+   Übergang der Töne (feinschliff.js naehte) unter dem Foto bleibt und der Rand dunkel. */
+main.vb-ht > section.sec.rg:has(+ section.vb-kontakt--bild) { padding-bottom: clamp(56px, 7vw, 112px); }
 .vb-ht .rg--plan .rg__buehne { background: var(--ton-anthrazit-bg, #2b2f32); }
 .vb-ht .rg--plan .rg__rahmen { background: #34393d; }
 .vb-ht .rg__raster, .vb-ht .rg__schein { display: none !important; }
 .vb-ht .rg__nr { font-family: var(--font); font-weight: 650; letter-spacing: .02em; }   /* Archivo statt Mono */
+/* Runde 40: Die Titel der Schritte stehen gross; am Handy trennte der Browser «Wär-mepumpe» und «Bo-denheizung».
+   Umbruch nur zwischen den Wörtern, auch auf den Unterseiten (Flug Heizung auf heizung-waermepumpen). */
+:is(.vb-ht, .us--vb-ht) .rg__text h3 { -webkit-hyphens: manual; hyphens: manual; }
 /* die Zeile steht unter dem Titel, nicht rechts daneben */
 .vb-ht .rg__kopf .sec-head .lead { justify-self: start; width: auto; max-width: 40ch; font-size: clamp(17px, 1.35vw, 21px); }
 
