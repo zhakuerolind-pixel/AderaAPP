@@ -11212,6 +11212,11 @@
         var el = d.ziel === 'top' ? null : D.getElementById(d.ziel);
         if (el) el.scrollIntoView({ behavior: REDUCED ? 'auto' : 'smooth', block: 'start' });
         else if (d.ziel === 'top') W.scrollTo({ top: 0, behavior: REDUCED ? 'auto' : 'smooth' });
+        /* Antwort an den Admin: Steht der Bereich auf dieser Seite? Sonst zeigt er einen Hinweis über der Vorschau */
+        try {
+          W.parent.postMessage({ type: 'adera:ziel', ziel: d.ziel, da: d.ziel === 'top' || !!(el && el.getClientRects().length) },
+            location.origin && location.origin !== 'null' ? location.origin : '*');
+        } catch (err) { /* kein Admin */ }
       }
     });
     /* Links auf andere Seiten bleiben in der Vorschau */

@@ -457,6 +457,11 @@
       var zeile = h('div', { class: 'auf__zeile' }, [status('Claude liest die Inhalte …', true)]);
       var ctl = laeuft = new AbortController();
       zeile.appendChild(api.btn('Stopp', function () { ctl.abort(); }, 'btn--sm btn--ghost'));
+      /* Runde 42: dauert es lange, sagt ein Satz, was man tun kann (kein Abbruch von selbst, Claude kann noch fertig werden) */
+      setTimeout(function () {
+        if (laeuft !== ctl || !box.isConnected) return;
+        box.insertBefore(h('p', { class: 'auf__klein', text: 'Das dauert länger als üblich. Warten oder mit «Stopp» abbrechen; der Auftrag bleibt oben im Feld stehen.' }), log);
+      }, 90000);
       box.appendChild(h('div', { class: 'auf__frage', text: text }));
       box.appendChild(zeile);
       box.appendChild(log);
@@ -483,7 +488,7 @@
         if (AUS[code]) { sample = null; bErledigen.hidden = true; }
         if (!box.isConnected) { if (code !== 'cancelled') api.toast(FEHLER[code] || 'Claude ist gerade nicht erreichbar. Bitte nochmals versuchen.', { err: true }); return; }
         zeile.textContent = '';
-        box.appendChild(h('div', { class: 'msg ' + (code === 'cancelled' ? 'msg--info' : 'msg--err'), text: FEHLER[code] || ('Claude ist gerade nicht erreichbar' + (code ? ' (' + code + ')' : '') + '. Bitte nochmals versuchen.') }));
+        box.appendChild(h('div', { class: 'msg ' + (code === 'cancelled' ? 'msg--info' : 'msg--err'), text: FEHLER[code] || 'Claude ist gerade nicht erreichbar. Bitte nochmals versuchen.', title: code ? 'Code: ' + code : null }));
         box.appendChild(h('div', { class: 'auf__btns' }, [
           code === 'cancelled' || code === 'invalid_json' || code === 'upstream_error' || code === 'tools_unavailable' || !FEHLER[code] ? api.btn('Nochmals', function () { erledigen(text); }, 'btn--sm', 'spark') : null,
           api.btn('An Claude im Chat schicken', function () { anClaudeAnsicht(text); }, 'btn--sm btn--ghost', 'send')]));
@@ -571,6 +576,7 @@
       var cm = comments;
       (cm && cm.canSendToClaude ? cm.canSendToClaude().catch(function () { return 'off'; }) : Promise.resolve('off')).then(function (st) {
         if (st === 'available') { weg = 'claude'; info.textContent = 'Geht direkt an Claude im Chat. Claude antwortet als Kommentar und hier unten.'; }
+        else if (!db) info.textContent = 'Der Speicher des Programms ist hier nicht erreichbar: Der Auftrag kann nicht gespeichert werden. Den Text kopieren und Claude im Chat schicken.';
         else if (st === 'no_session') info.textContent = 'Claude im Chat ist gerade nicht verbunden. Der Auftrag wird hier gespeichert. Sag Claude im Chat: «Aufträge im Programm erledigen».';
         else info.textContent = 'Der Auftrag wird hier gespeichert. Sag Claude im Chat: «Aufträge im Programm erledigen».';
       });
@@ -606,6 +612,8 @@
         api.toast(eintrag.anClaude ? 'Auftrag an Claude geschickt.' : 'Auftrag gespeichert.');
       }, function () {
         if (eintrag.anClaude) { info.textContent = 'Geschickt. Claude antwortet als Kommentar (oben rechts).'; ta.value = ''; return; }
+        /* ohne Speicher hilft «nochmals versuchen» nicht: der Text bleibt im Feld zum Kopieren */
+        if (!db) { info.textContent = 'Der Speicher des Programms ist hier nicht erreichbar, der Auftrag ist nicht gespeichert. Den Text kopieren und Claude im Chat schicken.'; api.toast('Nicht gespeichert: Der Speicher ist hier nicht erreichbar.', { err: true }); return; }
         api.toast('Der Auftrag konnte nicht gespeichert werden. Bitte nochmals versuchen.', { err: true });
       }).then(function () { knopf.disabled = false; });
     }

@@ -252,7 +252,14 @@ def main():
         if not sj:
             fehler(quelle + ': <script src="assets/js/site.js"> fehlt')
         d = sj.group(1) or ''
-        h = ersetzen(h, sj.group(0), '<script src="programm/speicher.js"%s></script>\n<script src="programm/seite.js"%s></script>' % (d, d), quelle)
+        # feinschliff.js prüft beim Laden, ob site.js schon lief (W.AderaSite), sonst tut es nichts (keine Töne, kein Fuss).
+        # Im Programm startet seite.js site.js erst nach dem Speicher: feinschliff.js lädt darum seite.js danach (data-danach).
+        fs = re.search(r'<script src="assets/js/feinschliff\.js"( defer)?></script>\n?', h)
+        danach = ''
+        if fs:
+            h = ersetzen(h, fs.group(0), '', quelle)
+            danach = ' data-danach="assets/js/feinschliff.js"'
+        h = ersetzen(h, sj.group(0), '<script src="programm/speicher.js"%s></script>\n<script src="programm/seite.js"%s%s></script>' % (d, danach, d), quelle)
         schreiben(name, h)
         noetig.add(name)
     noetig.discard('index.html')
@@ -278,8 +285,12 @@ def main():
         noetig.add('programm/' + n)
     fotos = [{'url': p, 'groesse': os.path.getsize(os.path.join(ziel, p))}
              for p in sorted(noetig) if re.match(r'^assets/img/.+-900\.jpg$', p)]
+    # Alle Dateien unter assets/, die im Programm liegen: Der Admin lädt Vorschaubilder nur von diesen (backend.js hatDatei),
+    # die übrigen (z.B. die Fassungen fürs Handy, NICHT_LIVE) zeigt er als Symbol statt als kaputtes Bild. Keine neue Datei.
+    dabei = sorted(p for p in noetig if p.startswith('assets/'))
     schreiben('programm/fotos.js', '/* vom Bauskript (werkzeuge/programm/bauen.py) */\nwindow.ADERA_PROGRAMM_FOTOS = '
-              + json.dumps(fotos, ensure_ascii=False) + ';\n')
+              + json.dumps(fotos, ensure_ascii=False) + ';\nwindow.ADERA_PROGRAMM_DATEIEN = '
+              + json.dumps(dabei, ensure_ascii=False, separators=(',', ':')) + ';\n')
     noetig.add('programm/fotos.js')
 
     # --- prüfen und Liste schreiben ---

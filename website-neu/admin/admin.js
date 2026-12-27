@@ -106,8 +106,9 @@
      und stand dort noch die gezeichnete Animation, werden die Bauphasen übernommen (gleich wie in site.js). */
   /* Runde 36: alle Flug-Plätze beider Firmen (site.js FLUEGE), Namen für die Auswahl auf den Unterseiten */
   var FLUEGE = ['flug', 'rundgang', 'flugPlan', 'flugHeizung', 'flugLueftung', 'flugBad', 'flugWohnung', 'flugModell', 'flugInnen'];
-  var FLUG_NAMEN = { haustechnik: { flug: 'Vom Bad in den Technikraum', flugPlan: 'Vom Plan in die Decke', flugHeizung: 'Kameraflug Heizung', flugLueftung: 'Kameraflug Lüftung', flugBad: 'Kameraflug Bad' },
-    immobilien: { flug: 'Kameraflug Würenlingen', rundgang: 'Rundgang Klingnau', flugWohnung: 'Kameraflug Wohnung', flugModell: 'Kameraflug Modell', flugInnen: 'Kameraflug Klingnau innen' } };
+  /* Runde 42: Namen wie im Inhaltsverzeichnis (Wörter des Inhabers: «Kameraflug Technikraum» statt «Vom Bad in den Technikraum») */
+  var FLUG_NAMEN = { haustechnik: { flug: 'Kameraflug Technikraum', flugPlan: 'Kameraflug Planung', flugHeizung: 'Kameraflug Heizung', flugLueftung: 'Kameraflug Lüftung', flugBad: 'Kameraflug Bad' },
+    immobilien: { flug: 'Kameraflug Würenlingen', rundgang: 'Rundgang Klingnau', flugWohnung: 'Kameraflug Wohnung', flugModell: 'Kameraflug Modell', flugInnen: 'Kameraflug Bad Klingnau' } };
   /* Runde 40: Der Film fürs Handy «Vom Bad in den Technikraum» (technikraum.mp4) ist verworfen und gelöscht (Nebel und
      unmögliche Leitungen im Schacht). Runde 41: Neu ist technikraum-handy.mp4 (9:16). Steht im gespeicherten Inhalt noch
      der alte Film oder ist der Handy-Film leer wie in Runde 40 (Film für den Computer unverändert), kommt der neue aus
@@ -358,7 +359,12 @@
   function drop(key) { try { W.localStorage.removeItem(key); } catch (e) { /* egal */ } }
   /* Pfad aus den Inhalten (relativ zur Website) für den Admin auflösen */
   function src(u) { u = val(u); return /^(data:|blob:|https?:|\/)/.test(u) ? u : ROOT + u; }
-  function thumb(u) { u = val(u); return /^assets\/img\/.+-(900|1200)\.jpg$/.test(u) ? ROOT + u.replace(/-(900|1200)\.jpg$/, '-600.jpg') : src(u); }
+  function thumbRel(u) { u = val(u); return /^assets\/img\/.+-(900|1200)\.jpg$/.test(u) ? u.replace(/-(900|1200)\.jpg$/, '-600.jpg') : u; }
+  function thumb(u) { var r = thumbRel(u); return r !== val(u) ? ROOT + r : src(u); }
+  /* Programm: Dateien, die dort nicht mitgeliefert sind (z.B. die Fassungen fürs Handy), gar nicht erst laden.
+     Im normalen Admin gibt es BACKEND.hatDatei nicht, dann fehlt nie etwas. */
+  function fehlt(u) { return !!(BACKEND && BACKEND.hatDatei) && BACKEND.hatDatei(thumbRel(u)) === false; }
+  var FEHLT_TEXT = 'Im Programm nicht dabei (zu viele Dateien), auf der Website vorhanden';
   function fileName(u) { u = val(u); var n = BACKEND && BACKEND.dateiname ? BACKEND.dateiname(u) : ''; if (n) return n; if (/^data:/.test(u)) return 'Bild aus diesem Browser'; if (/^blob:/.test(u)) return 'Datei aus diesem Browser'; return u.split('/').pop(); }
   function bytes(s) { var m = /^(\d+(?:\.\d+)?)\s*([kmg]?)/i.exec(String(s || '')); if (!m) return 0; var n = parseFloat(m[1]), u = m[2].toLowerCase(); return Math.round(n * (u === 'g' ? 1073741824 : u === 'm' ? 1048576 : u === 'k' ? 1024 : 1)); }
   function rgb(hex) { var m = /^#?([0-9a-f]{6})$/i.exec(val(hex)); if (!m) return null; var n = parseInt(m[1], 16); return [n >> 16 & 255, n >> 8 & 255, n & 255]; }
@@ -663,37 +669,37 @@
       if (k === 'haustechnik') def(k + '-rohbau', g, 'Rohbau-Fotos', k, 'rohbau', function () { return buildRohbau(k); }, { flag: 'rohbau' });
       def(k + '-zahlen', g, 'Zahlen', k, 'zahlen', function () { return buildZahlen(k); }, { flag: 'zahlen' });
       if (k === 'immobilien') def(k + '-referenzen', g, 'Referenzen', k, 'projekte', function () { return buildReferenzen(k); }, { flag: 'projekte' });
-      if (k === 'immobilien') def(k + '-kameraflug', g, 'Kameraflug Würenlingen', k, 'kameraflug', function () { return buildRundgang(k, 'flug', 'Steht gleich nach dem Startbereich und schliesst an den Abendfilm an. Beim Scrollen läuft der Film vor und zurück, die Schritte erscheinen nacheinander.'); }, { flag: 'flug' });   /* Runde 35, Ort Runde 36 */
+      if (k === 'immobilien') def(k + '-kameraflug', g, 'Kameraflug Würenlingen', k, 'kameraflug', function () { return buildRundgang(k, 'flug', 'Von der Strasse am Abend durchs Fenster in die Küche. Steht nach dem Startbereich, mit den grossen Fotos (Vollbild) nach den Referenzen. Beim Scrollen läuft der Film vor und zurück, die Schritte erscheinen nacheinander.'); }, { flag: 'flug' });   /* Runde 35, Ort Runde 36 */
       if (k === 'immobilien') def(k + '-vermarktung', g, 'Im Verkauf', k, 'im-verkauf', function () { return buildVermarktung(k); }, { flag: 'vermarktung' });   /* R35 Immobilien */
       if (k === 'immobilien') def(k + '-planhaus', g, 'Vom Plan zum Haus', k, 'vom-plan-zum-haus', function () { return buildPlanhaus(k); }, { flag: 'planhaus' });
-      if (k === 'immobilien') def(k + '-flug-modell', g, 'Kameraflug: Modell', k, 'flug-modell', function () { return buildRundgang(k, 'flugModell', 'Steht nach den Zahlen. Film um das Modell eines Projekts. Ausgeschaltet, bis der Film da ist. Auf der Startseite stehen höchstens vier Kameraflüge, nie zwei klebende Bereiche direkt hintereinander.'); }, { flag: 'flugModell' });   /* Runde 36 */
+      if (k === 'immobilien') def(k + '-flug-modell', g, 'Kameraflug Modell', k, 'flug-modell', function () { return buildRundgang(k, 'flugModell', 'Vom eigenen Foto zum Haus als weisses Modell. Auf der Unterseite «Projektentwicklung»; mit «Auf der Startseite zeigen» auch nach den Zahlen. Auf der Startseite stehen höchstens vier Kameraflüge, nie zwei Bereiche, die beim Scrollen stehen bleiben, direkt hintereinander.'); }, { flag: 'flugModell' });   /* Runde 36 */
       if (k === 'immobilien') def(k + '-zeitlinse', g, 'Zeitlinse', k, 'zeitlinse', function () { return buildZeitlinse(k); }, { flag: 'zeitlinse' });
       if (k === 'immobilien') def(k + '-bauschritte', g, 'Bauschritte', k, 'bauablauf', function () { return buildBauschritte(k); }, { flag: 'bauablauf' });
       if (k === 'immobilien') def(k + '-vergleich', g, 'Vorher – nachher', k, 'vorher-nachher', function () { return buildVergleich(k); }, { flag: 'vergleich' });
       def(k + '-angebot', g, 'Angebot', k, 'angebot', function () { return buildAngebot(k); });
-      if (k === 'haustechnik') def(k + '-flug-plan', g, 'Vom Plan in die Decke', k, 'vom-plan-in-die-decke', function () { return buildRundgang(k, 'flugPlan', 'Steht nach dem Angebot. Beim Scrollen läuft der Film vor und zurück, die Schritte erscheinen nacheinander. Auf der Unterseite «Planung».'); }, { flag: 'flugPlan' });   /* Runde 36 */
-      if (k === 'immobilien') def(k + '-rundgang', g, 'Rundgang Klingnau', k, 'rundgang', function () { return buildRundgang(k, 'rundgang', 'Steht nach «So arbeiten wir». Beim Scrollen läuft der Film vor und zurück, die Schritte erscheinen nacheinander.'); }, { flag: 'rundgang' });   /* Runde 35 */
+      if (k === 'haustechnik') def(k + '-flug-plan', g, 'Kameraflug Planung', k, 'vom-plan-in-die-decke', function () { return buildRundgang(k, 'flugPlan', 'Vom Plan in die Decke: Planblatt, Plan für die Decke, Decke vor dem Betonieren, Steigzone. Auf der Unterseite «Planung»; ohne Fotoseite mit «Auf der Startseite zeigen» auch nach dem Angebot. Beim Scrollen läuft der Film vor und zurück, die Schritte erscheinen nacheinander.'); }, { flag: 'flugPlan' });   /* Runde 36 */
+      if (k === 'immobilien') def(k + '-rundgang', g, 'Rundgang Klingnau', k, 'rundgang', function () { return buildRundgang(k, 'rundgang', 'Von der Haustüre durch Küche, Treppe und Zimmer auf die Dachterrasse. Steht nach dem Angebot. Beim Scrollen läuft der Film vor und zurück, die Schritte erscheinen nacheinander.'); }, { flag: 'rundgang' });   /* Runde 35 */
       def(k + '-band', g, k === 'haustechnik' ? 'Störungsdienst' : 'Hinweis-Band', k, 'band', function () { return buildBand(k); }, { flag: 'band' });
-      if (k === 'immobilien') def(k + '-flug-wohnung', g, 'Kameraflug: Wohnung', k, 'flug-wohnung', function () { return buildRundgang(k, 'flugWohnung', 'Steht nach dem Band. Gang durch die Beispielwohnung. Ausgeschaltet, bis der Film da ist.'); }, { flag: 'flugWohnung' });   /* Runde 36 */
-      if (k === 'immobilien') def(k + '-flug-innen', g, 'Kameraflug: Klingnau innen', k, 'flug-innen', function () { return buildRundgang(k, 'flugInnen', 'Für die Unterseite Klingnau (dort im Feld «Kameraflug»). Ausgeschaltet, bis der Film da ist.'); }, { flag: 'flugInnen' });   /* Runde 36 */
+      if (k === 'immobilien') def(k + '-flug-wohnung', g, 'Kameraflug Wohnung', k, 'flug-wohnung', function () { return buildRundgang(k, 'flugWohnung', 'Gang durch die leere Wohnung in Würenlingen vor der Übergabe. Auf der Unterseite «Verkauf»; mit «Auf der Startseite zeigen» auch nach dem Band.'); }, { flag: 'flugWohnung' });   /* Runde 36 */
+      if (k === 'immobilien') def(k + '-flug-innen', g, 'Kameraflug Bad Klingnau', k, 'flug-innen', function () { return buildRundgang(k, 'flugInnen', 'Durch das Bad in Klingnau bis zur Dusche. Für die Unterseite «Klingnau» (dort im Feld «Kameraflug»).'); }, { flag: 'flugInnen' });   /* Runde 36 */
       if (k === 'haustechnik') def(k + '-haus3d', g, 'Haus in 3D', k, 'haus3d', function () { return buildDurchblick(k); }, { flag: 'durchblick' });
       if (k === 'haustechnik') def(k + '-check', g, 'Heizungsersatz', k, 'heizungsersatz', function () { return buildHtCheck(k); }, { flag: 'check' });
       if (k === 'haustechnik') def(k + '-melden', g, 'Störung melden und Wartung', k, 'band', function () { return buildHtMelden(k); });
       if (k === 'haustechnik') def(k + '-vergleich', g, 'Vorher – nachher', k, 'vorher-nachher', function () { return buildVergleich(k); }, { flag: 'vergleich' });
       if (k === 'haustechnik') def(k + '-wand', g, 'Hinter der Wand', k, 'wand', function () { return buildWand(k); }, { flag: 'wand' });
-      if (k === 'haustechnik') def(k + '-kameraflug', g, 'Vom Bad in den Technikraum', k, 'technikraum', function () { return buildRundgang(k, 'flug', 'Steht nach «Hinter der Wand». Beim Scrollen läuft der Film vor und zurück, die Schritte erscheinen nacheinander.'); }, { flag: 'flug' });   /* Runde 35 */
-      if (k === 'haustechnik') def(k + '-projekte', g, 'Projektfotos', k, 'projekte', function () { return buildProjekte(k); }, { flag: 'projekte' });
+      if (k === 'haustechnik') def(k + '-kameraflug', g, 'Kameraflug Technikraum', k, 'technikraum', function () { return buildRundgang(k, 'flug', 'Vom fertigen Bad durch den Schacht in den Technikraum. Auf der Fotoseite nach dem Angebot, dazu auf der Unterseite «Service». Beim Scrollen läuft der Film vor und zurück, die Schritte erscheinen nacheinander.'); }, { flag: 'flug' });   /* Runde 35 */
+      if (k === 'haustechnik') def(k + '-projekte', g, 'Bäder und Küchen', k, 'projekte', function () { return buildProjekte(k); }, { flag: 'projekte' });
       /* Runde 36: weitere Kameraflüge der Haustechnik (zuerst aus, bis die Filme da sind) */
-      if (k === 'haustechnik') def(k + '-flug-bad', g, 'Kameraflug Bad', k, 'kameraflug-bad', function () { return buildRundgang(k, 'flugBad', 'Steht nach «Bäder und Küchen». Auf der Unterseite «Badumbau».'); }, { flag: 'flugBad' });
-      if (k === 'haustechnik') def(k + '-flug-heizung', g, 'Kameraflug Heizung', k, 'kameraflug-heizung', function () { return buildRundgang(k, 'flugHeizung', 'Steht nach dem Heizungsersatz-Check. Auf der Unterseite «Heizung und Wärmepumpen».'); }, { flag: 'flugHeizung' });
-      if (k === 'haustechnik') def(k + '-flug-lueftung', g, 'Kameraflug Lüftung', k, 'kameraflug-lueftung', function () { return buildRundgang(k, 'flugLueftung', 'Steht, wenn «Auf der Startseite» an ist, nach «So arbeiten wir». Auf der Unterseite «Lüftung».'); }, { flag: 'flugLueftung' });
+      if (k === 'haustechnik') def(k + '-flug-bad', g, 'Kameraflug Bad', k, 'kameraflug-bad', function () { return buildRundgang(k, 'flugBad', 'Dasselbe Bad in vier Phasen. Steht nach «Bäder und Küchen» und auf der Unterseite «Badumbau».'); }, { flag: 'flugBad' });
+      if (k === 'haustechnik') def(k + '-flug-heizung', g, 'Kameraflug Heizung', k, 'kameraflug-heizung', function () { return buildRundgang(k, 'flugHeizung', 'Von der Wärmepumpe vor dem Haus bis in den Boden der Wohnung. Auf der Fotoseite vor dem Kontakt, dazu auf der Unterseite «Heizung und Wärmepumpen».'); }, { flag: 'flugHeizung' });
+      if (k === 'haustechnik') def(k + '-flug-lueftung', g, 'Kameraflug Lüftung', k, 'kameraflug-lueftung', function () { return buildRundgang(k, 'flugLueftung', 'Auf der Unterseite «Lüftung»; ohne Fotoseite mit «Auf der Startseite zeigen» auch nach «So arbeiten wir».'); }, { flag: 'flugLueftung' });
       else def(k + '-objekte', g, 'Objekte', k, 'objekte', function () { return buildObjekte(k); }, { flag: 'objekte' });
       def(k + '-werte', g, 'Werte', k, 'werte', function () { return buildWerte(k); }, { flag: 'werte' });
       def(k + '-unternehmen', g, 'Unternehmen', k, 'unternehmen', function () { return buildTeam(k); }, { flag: 'team' });
       if (k === 'haustechnik') def(k + '-jobs', g, 'Lehre und Stellen', k, 'jobs', function () { return buildJobs(k).concat(buildHtLehre(k)); }, { flag: 'jobs' });
       if (k === 'haustechnik') def(k + '-fragen', g, 'Kurzantworten', k, 'fragen', function () { return buildHtFragen(k); }, { flag: 'fragen' });
       def(k + '-kontakt', g, 'Kontakt', k, 'kontakt', function () { return buildKontakt(k); });
-      if (k === 'immobilien') def(k + '-wege', g, 'Kontakt: drei Wege', k, 'kontakt', function () { return buildImmoWege(k); });   /* R33 Immobilien */
+      if (k === 'immobilien') def(k + '-wege', g, 'Kontakt: Reiter', k, 'kontakt', function () { return buildImmoWege(k); });   /* R33 Immobilien */
       if (k === 'immobilien') def(k + '-verkaufen', g, 'Verkaufen', k, 'kontakt', function () { return buildImmoVerkaufen(k); }, { flag: 'verkaufen' });
       if (k === 'immobilien') def(k + '-interessenten', g, 'Interessentenliste', k, 'kontakt', function () { return buildImmoInteressenten(k); }, { flag: 'interessenten' });
       if (k === 'immobilien') def(k + '-bewertung', g, 'Bewertung', k, 'kontakt', function () { return buildImmoBewertung(k); }, { flag: 'bewertung' });   /* Runde 35 */
@@ -809,11 +815,13 @@
       box.textContent = '';
       var v = val(o2[key]);
       var prev;
-      if (kind === 'image' && v) prev = h('img', { class: 'med__img', src: thumb(v), alt: '', style: /\.svg$/i.test(v) ? 'object-fit:contain;padding:8px;background:#fff' : null });
-      else prev = h('div', { class: 'med__img', html: ic(kind === 'image' ? 'image' : kind === 'video' ? 'film' : 'doc') });
+      var weg = v && fehlt(v);
+      if (kind === 'image' && v && !weg) prev = h('img', { class: 'med__img', src: thumb(v), alt: '', style: /\.svg$/i.test(v) ? 'object-fit:contain;padding:8px;background:#fff' : null });
+      else prev = h('div', { class: 'med__img', html: ic(kind === 'image' ? 'image' : kind === 'video' ? 'film' : 'doc'), title: weg ? FEHLT_TEXT : null });
       box.appendChild(prev);
       box.appendChild(h('div', { class: 'med__info' }, [
         h('div', { class: 'med__name', title: v }, v ? fileName(v) : h('span', { text: o.none || 'Keine Datei gewählt' })),
+        weg ? h('div', { class: 'med__fehlt', text: FEHLT_TEXT + '.' }) : null,
         h('div', { class: 'med__btns' }, [
           btn('Hochladen', function () { chooseFile(kind, function (u) { set(u); }, o.maxMb); }, 'btn--sm', 'upload'),
           btn('Auswählen', function () { pickMedia(kind, function (u) { set(u); }, o.maxMb); }, 'btn--sm btn--ghost'),
@@ -854,7 +862,7 @@
         function retitle() { var s = title(it, i); t.textContent = s || '(noch ohne Titel)'; t.classList.toggle('is-empty', !s); }
         retitle();
         var th = h('img', { class: 'itm__th', alt: '', hidden: true });
-        function rethumb() { var u = o.thumb && o.thumb(it); th.hidden = !u; if (u) th.src = thumb(u); else th.removeAttribute('src'); }
+        function rethumb() { var u = o.thumb && o.thumb(it); if (u && fehlt(u)) u = ''; th.hidden = !u; if (u) th.src = thumb(u); else th.removeAttribute('src'); }
         if (o.thumb) rethumb();
         var tog = h('button', { type: 'button', class: 'itm__tog', 'aria-expanded': String(open) }, [o.num ? h('span', { class: 'itm__no', text: String(i + 1) }) : null, o.thumb ? th : null, t]);
         tog.addEventListener('click', function () { var on = !card.classList.contains('is-open'); card.classList.toggle('is-open', on); tog.setAttribute('aria-expanded', String(on)); if (on) growAll(card); });
@@ -1035,7 +1043,7 @@
         })]);
     }
     var fl = obj(x, 'flug');
-    var flug = grp('Kamerafahrt am Anfang', 'Ganz oben läuft beim Scrollen ein Film über den ganzen Bildschirm, Titel und Buttons stehen auf dem ersten Bild. Die Filmbilder liegen in einem Ordner mit flug.json (gemacht mit werkzeuge/ki-medien.js).', [
+    var flug = grp('Kamerafahrt am Anfang', 'Ganz oben läuft beim Scrollen ein Film über den ganzen Bildschirm, Titel und Buttons stehen auf dem ersten Bild. Die Filmbilder liegen in einem Ordner mit flug.json (gemacht mit werkzeuge/ki-medien.js). Zurzeit nicht verwendbar: Die Filmbilder (Ordner assets/flug) kommen nicht auf den Server und sind nicht im Programm (Entscheid 13.12.2026). Einschalten nur zusammen mit Claude.', [
       sw(fl, 'aktiv', 'Seite mit der Kamerafahrt beginnen', { def: false }),
       txt(fl, 'pfad', 'Ordner mit den Filmbildern', { ph: k === 'haustechnik' ? 'assets/flug/bad' : 'assets/flug/haus', spell: false }),
       txt(fl, 'wort', 'Grosses Wort hinter dem Haus', { ph: 'z.B. ADERA', hint: 'Geht nur, wenn im Ordner der Ausschnitt dazu liegt (vorne-d.webp und vorne-m.webp). Leer lassen für kein Wort.' }),
@@ -1411,7 +1419,7 @@
   function buildProjekte(k) {
     var P = obj(S.c[k], 'projekte');
     return [aktiv(P), grp('Text', null, [txt(P, 'kicker', 'Kleine Zeile'), area(P, 'titel', 'Titel', { rows: 2 }), area(P, 'text', 'Text'),
-        k === 'haustechnik' ? txt(P, 'menu', 'Name im Menü', { ph: 'Ausführung', hint: 'Steht im Menü oben. Leer: «Ausführung». Am Computer muss das Menü in eine Zeile passen, darum kurz.' }) : null]),
+        k === 'haustechnik' ? txt(P, 'menu', 'Name im Menü', { ph: 'z.B. Projekte', hint: 'Steht im Menü oben. Leer: «Ausführung». Am Computer muss das Menü in eine Zeile passen, darum kurz.' }) : null]),
       listEd(P, 'liste', 'Fotos', {
         item: 'Foto', open: false, thumb: function (it) { return it.bild; },
         hint: (k === 'haustechnik' ? 'Die Fotos stehen in einer Reihe zum Wischen (Handy) oder Ziehen mit der Maus (Computer), Hochformat 3:4. ' : '') +
@@ -1620,7 +1628,7 @@
               txt(it, 'hinweis', 'Hinweis im Bild', { list: HW, ph: 'Foto' }),
               txt(it, 'fokus', 'Ausschnitt am Computer', { ph: '50% 50%', hint: fokusHint }),
               txt(it, 'fokusHandy', 'Ausschnitt am Handy', { ph: '50% 50%', hint: 'Am Handy steht das Foto hochkant: welcher Teil sichtbar bleibt.' }),
-              media(it, 'film', 'Film (Computer, optional)', 'video', { maxMb: 30, path: true, none: 'Kein Film, es steht das Foto', hint: 'MP4 (H.264), 16:9, ohne Ton. Läuft in Schleife, solange das Foto zu sehen ist (am besten hin und zurück, ohne Schnitt). Nur zusammen mit «Erstes Bild des Films». Bei «Bewegung reduzieren» und «Datensparen» steht das Foto.' }),
+              media(it, 'film', 'Film (Computer, optional)', 'video', { maxMb: 30, path: true, none: 'Kein Film, es steht das Foto', hint: 'Zum Beispiel der Drohnenfilm von Würenlingen. MP4 (H.264), 16:9, ohne Ton. Läuft in Schleife, solange das Foto zu sehen ist (am besten hin und zurück, ohne Schnitt). Nur zusammen mit «Erstes Bild des Films». Bei «Bewegung reduzieren» und «Datensparen» steht das Foto.' }),
               media(it, 'filmBild', 'Erstes Bild des Films (Computer)', 'image', { path: true, hint: 'Genau das erste Bild des Films, gleich gross und gleicher Ausschnitt. Es steht da, bis der Film läuft.' }),
               media(it, 'filmHandy', 'Film am Handy (hochkant, optional)', 'video', { maxMb: 30, path: true, none: 'Kein eigener Film fürs Handy, dort läuft der Film für den Computer (mittig zugeschnitten)', hint: '2:3, ohne Ton. Nur zusammen mit «Erstes Bild des Films (Handy)».' }),
               media(it, 'filmBildHandy', 'Erstes Bild des Films (Handy)', 'image', { path: true }),
@@ -1782,7 +1790,7 @@
     var flugAn = function (f) { var R = S.c[k] && S.c[k][f]; return !(R && R.aufStart === false); };
     var flugGrp = function (X, f, name, wo) {
       return grp(name, 'Film und Schritte aus «' + FLUG_NAMEN.haustechnik[f] + '». Steht ' + wo + ', dunkel, ohne kleine Zeile.', [
-        sw(X, 'zeigen', 'Auf der Fotoseite zeigen', { def: flugAn(f), hint: 'Gilt nur für die Fotoseite. Auf der Unterseite steht der Flug, solange er eingeschaltet ist. Nie zwei klebende Bereiche direkt hintereinander: Ist der Abschnitt davor oder danach aus, fällt der Flug weg.' }),
+        sw(X, 'zeigen', 'Auf der Fotoseite zeigen', { def: flugAn(f), hint: 'Gilt nur für die Fotoseite. Auf der Unterseite steht der Flug, solange er eingeschaltet ist. Nie zwei Bereiche, die beim Scrollen stehen bleiben, direkt hintereinander: Ist der Abschnitt davor oder danach aus, fällt der Flug weg.' }),
         area(X, 'text', 'Zeile unter dem Titel', { rows: 2, hint: 'Leer: keine Zeile.' }),
         sw(X, 'nurTitel', 'Bei den Schritten nur die Titel', { def: true })]);
     };
@@ -2061,7 +2069,7 @@
     var f = usSlugFehler(k, it);
     if (f) { toast(f, { err: true }); return; }
     preview(k, 'top', val(it.slug).trim());
-    D.body.classList.add('pv-open'); setTimeout(fit, 30);
+    pvAuf();
   }
   function usVerwandt(k, it) {
     var andere = usSeiten(k).filter(function (x) { return x !== it && US_SLUG.test(val(x.slug).trim()); });
@@ -2466,7 +2474,7 @@
     return h('div', { class: 'gal' }, items.map(function (m) {
       var inUse = json.indexOf('"' + m.url + '"') >= 0;
       return h('button', { type: 'button', class: 'gal__i', title: m.url, onclick: function () { onPick(m); } }, [
-        m.typ === 'image' ? h('img', { src: thumb(m.url), alt: '', loading: 'lazy' }) : h('div', { class: 'gal__f', html: ic(m.typ === 'video' ? 'film' : 'doc') }),
+        m.typ === 'image' && !fehlt(m.url) ? h('img', { src: thumb(m.url), alt: '', loading: 'lazy' }) : h('div', { class: 'gal__f', html: ic(m.typ === 'video' ? 'film' : m.typ === 'image' ? 'image' : 'doc') }),
         h('span', { class: 'gal__n', text: fileName(m.url) }),
         m.groesse ? h('span', { text: kb(m.groesse) + (m.mitgeliefert ? ' · mitgeliefert' : '') }) : (m.mitgeliefert ? h('span', { text: 'mitgeliefert' }) : null),
         inUse ? h('span', { class: 'gal__use', text: 'verwendet' }) : null
@@ -2835,11 +2843,102 @@
     });
   }
 
+  /* ---------- Wo ein Bereich zu sehen ist ----------
+     Für den Hinweis oben im Bereich, die Marke im Inhaltsverzeichnis und die Vorschau. art: 'start' (auf der Firmenseite),
+     'aus' (ausgeschaltet), 'unterseite' (nur auf Unterseiten, die Vorschau zeigt die erste), 'fotoseite' (die Fotoseite der
+     Haustechnik zeigt ihn nicht), 'nirgends' (eingeschaltet, aber auf keiner Seite). Regeln wie in site.js (seite(),
+     vbHtSeite(), immoSeite()) und unterseiten.js: Flüge (rundgang) und Check brauchen auch auf Unterseiten «aktiv»,
+     Vorher – nachher steht auf Leistungsseiten auch ausgeschaltet. Was site.js zusätzlich weglässt (zwei klebende Bühnen
+     hintereinander, mehr als vier Flüge), meldet die Vorschau (adera:ziel). */
+  var FS_NICHT = ['story', 'rohbau', 'durchblick', 'check', 'vergleich', 'wand', 'werte', 'fragen', 'flugPlan', 'flugLueftung'];
+  var FS_FLUG = { flugBad: 'flug', flug: 'flugTechnikraum', flugHeizung: 'flugHeizung' };   /* wie VB_FLUEGE in site.js */
+  function fotoseiteAn(k) { var V = S.c[k] && S.c[k].vollbild; return k === 'haustechnik' && !!(V && V.aktiv); }
+  function vollbildAn(k) { var V = S.c[k] && S.c[k].vollbild; return k === 'immobilien' && !!(V && V.aktiv); }
+  function namenListe(a) { return joinDe(a.map(function (s) { return '«' + (val(s.kurztitel).trim() || val(s.titel).trim() || val(s.slug).trim()) + '»'; })); }
+  function stand(sec) {
+    var k = firmOf(sec.id), f = sec.o.flag;
+    if (!k || !f) return { art: 'start' };
+    var co = S.c[k], x = co[f] && typeof co[f] === 'object' ? co[f] : {};
+    var istFlug = FLUEGE.indexOf(f) >= 0, fs = fotoseiteAn(k), ziel = sec.ziel, test = null;
+    if (f === 'vollbild') {
+      return x.aktiv ? { art: 'start' } : { art: 'aus', titel: 'Ausgeschaltet.', text: 'Die Startseite zeigt die bisherige Darstellung' + (k === 'haustechnik' ? ' ohne Fotoseite.' : ' ohne grosse Fotos.') + ' Alles hier bleibt gespeichert.' };
+    }
+    if (istFlug) { test = function (s) { return val(s.flug).trim() === f; }; ziel = 'kameraflug'; }
+    else if (f === 'check') { test = function (s) { return s.check === true; }; ziel = 'heizungsersatz'; }
+    else if (f === 'vergleich') {
+      test = function (s) { var t = s.typ || 'leistung'; return s.vergleich === true && t !== 'projekt' && (t !== 'referenz' || x.aktiv !== false); };
+      ziel = 'top';
+    }
+    if (f === 'objekte' && x.aktiv !== false && !(Array.isArray(x.liste) && x.liste.length) && !x.leerZeigen) {
+      return { art: 'nirgends', marke: 'leer', titel: 'Zurzeit nicht zu sehen.', text: 'Es sind keine Objekte eingetragen. Ohne Objekte verschwindet der Abschnitt samt Menüpunkt (ausser mit «Abschnitt trotzdem zeigen» unten).' };
+    }
+    var alle = test ? usSeiten(k).filter(function (s) { return US_SLUG.test(val(s.slug).trim()) && test(s); }) : [];
+    var an = alle.filter(function (s) { return s.aktiv; });
+    var seiten = an.length ? an : alle;
+    var wo = seiten.length ? (seiten.length > 1 ? ' auf den Unterseiten ' : ' auf der Unterseite ') + namenListe(seiten) + (an.length ? '' : seiten.length > 1 ? ' (zurzeit ausgeschaltet)' : ' (zurzeit ausgeschaltet)') : '';
+    /* ausgeschaltet: Flüge und Check auch auf den Unterseiten, Vorher – nachher nur auf der Startseite */
+    if ((x.aktiv === false || (istFlug && !val(x.film).trim() && !val(x.filmHandy).trim())) && f !== 'vergleich') {
+      return istFlug && x.aktiv !== false ? { art: 'aus', titel: 'Ohne Film.', text: 'Ohne Film erscheint der Kameraflug nicht (unten unter «Film und Bilder»).' }
+        : { art: 'aus', titel: 'Ausgeschaltet.', text: 'Dieser Bereich ist auf der Website nicht zu sehen. Alles hier bleibt gespeichert.' };
+    }
+    var aufS = x.aufStart !== false, start, grund = '';
+    if (fs && istFlug && FS_FLUG[f]) {
+      var F = (co.vollbild && co.vollbild[FS_FLUG[f]]) || {};
+      start = F.zeigen !== undefined ? F.zeigen === true : aufS;
+      if (!start) grund = 'Auf der Fotoseite ist er ausgeschaltet (unter «Fotoseite», «Auf der Fotoseite zeigen»).';
+    } else if (fs && FS_NICHT.indexOf(f) >= 0) {
+      start = false;
+      grund = 'Die Fotoseite zeigt diesen Bereich nicht' + (aufS ? '; ohne Fotoseite steht er auf der Startseite.' : '.');
+    } else if (f === 'vergleich') {
+      start = x.aktiv !== false && aufS;
+      if (!start) grund = x.aktiv === false ? 'Auf der Startseite ist er ausgeschaltet.' : 'Auf der Startseite ist er aus («Auf der Startseite zeigen»).';
+    } else {
+      start = aufS;
+      if (!start) grund = 'Auf der Startseite ist er aus («Auf der Startseite zeigen»).';
+    }
+    if (start) return { art: 'start', seiten: seiten, ziel: sec.ziel, flug: istFlug };
+    if (seiten.length) return { art: 'unterseite', seiten: seiten, ziel: ziel, titel: 'Nur auf ' + (seiten.length > 1 ? 'Unterseiten.' : 'einer Unterseite.'), text: grund + ' Er steht' + wo + ', die Vorschau zeigt ' + (seiten.length > 1 ? 'die erste.' : 'diese Seite.') };
+    if (f === 'vergleich' && x.aktiv === false) return { art: 'aus', titel: 'Ausgeschaltet.', text: 'Dieser Bereich ist auf der Website nicht zu sehen. Alles hier bleibt gespeichert.' };
+    return { art: grund && fs && FS_NICHT.indexOf(f) >= 0 ? 'fotoseite' : 'nirgends', titel: 'Zurzeit nicht zu sehen.',
+      text: grund + (test ? ' Keine Unterseite zeigt ihn' + (istFlug ? ' (dort unter «Kameraflug» wählen).' : f === 'check' ? ' (dort «Heizungsersatz-Check auf dieser Seite»).' : '.') : '') };
+  }
+  /* Teile eines Bereichs, die mit der Fotoseite (Haustechnik) oder den grossen Fotos (Immobilien) nicht gelten */
+  function teilHinweis(sec) {
+    var k = firmOf(sec.id), teil = sec.id.slice(k.length + 1);
+    if (fotoseiteAn(k)) {
+      return {
+        oben: 'Mit der Fotoseite gelten hier nur Titel, Button, Link zum Heizungsersatz-Check und «Bodenaufbau in 3D» (steht nach den Zahlen). Foto, Startfilm und die Zeile unter dem Titel stehen unter «Fotoseite». Alle übrigen Gruppen gelten nur ohne Fotoseite.',
+        angebot: 'Mit der Fotoseite gelten der Titel und pro Leistung Titel, Text (der erste Satz), Bild, Bildbeschrieb, Bildausschnitt, Hinweis und Thema. Kleine Zeile, Text, Darstellung, Symbol, Zeile im Foto und Film gelten nur ohne Fotoseite. Eigene Zeilen pro Kachel und das Bild für «Planung» stehen unter «Fotoseite».',
+        band: 'Mit der Fotoseite gelten Kleine Zeile, Titel, Button und die Knöpfe «Störung melden» und «Wartung anmelden». Der Text gilt nur ohne Fotoseite.',
+        projekte: 'Mit der Fotoseite gelten Titel, der erste Satz des Texts und alle Fotos mit Titel, Hinweis und Film. Die kleine Zeile gilt nur ohne Fotoseite.',
+        unternehmen: 'Mit der Fotoseite gelten Titel, Text und die Logos. Kleine Zeile, Plankopf, Bild und Personen gelten nur ohne Fotoseite; das Foto und eine eigene Zeile stehen unter «Fotoseite».',
+        jobs: 'Mit der Fotoseite gelten Titel, die Stellen (Art und Titel), die Lehrberufe und der Knopf zur Schnupperlehre. Kleine Zeile, Text und der Text der Stellen gelten nur ohne Fotoseite; eine eigene Zeile steht unter «Fotoseite».',
+        kameraflug: 'Auf der Fotoseite ohne kleine Zeile, mit der Zeile und den Einstellungen unter «Fotoseite» (meist nur die Titel der Schritte).',
+        'flug-bad': 'Auf der Fotoseite ohne kleine Zeile, mit der Zeile und den Einstellungen unter «Fotoseite» (meist nur die Titel der Schritte).',
+        'flug-heizung': 'Auf der Fotoseite ohne kleine Zeile, mit der Zeile und den Einstellungen unter «Fotoseite» (meist nur die Titel der Schritte).'
+      }[teil] || '';
+    }
+    if (vollbildAn(k)) {
+      return {
+        oben: 'Mit den grossen Fotos (Vollbild) läuft der Abendfilm über die ganze Fläche, das Laufband fehlt, und statt «Text» gilt die Zeile unter «Grosse Fotos (Vollbild)», wenn dort eine steht.',
+        kameraflug: 'Mit den grossen Fotos (Vollbild) stehen nur Titel, kleine Zeile und die Titel der Schritte; Text und die Texte der Schritte gelten nur ohne Vollbild.',
+        rundgang: 'Mit den grossen Fotos (Vollbild) stehen nur Titel, kleine Zeile und die Titel der Schritte; Text und die Texte der Schritte gelten nur ohne Vollbild.'
+      }[teil] || '';
+    }
+    return '';
+  }
+  function standBox(sec, st) {
+    var t = st.art === 'start' ? '' : st.text, teil = teilHinweis(sec);
+    if (!t && !teil) return null;
+    return h('div', { class: 'stand stand--' + st.art, role: 'note' }, [
+      t ? h('p', null, [st.titel ? h('b', { text: st.titel + ' ' }) : null, t]) : null,
+      teil ? h('p', { text: teil }) : null]);
+  }
   function navItem(sec) {
-    var flag = sec.o.flag, k = firmOf(sec.id);
-    var off = flag && k && S.c[k][flag] && S.c[k][flag].aktiv === false;
+    var st = stand(sec);
+    var marke = st.marke || { aus: 'aus', fotoseite: 'aus', nirgends: 'aus', unterseite: 'Unterseite' }[st.art] || '';
     return h('button', { type: 'button', class: 'nav__a' + (sec.id === S.sec ? ' is-on' : ''), 'data-sec': sec.id, onclick: function () { go(sec.id); D.body.classList.remove('nav-open'); } }, [
-      sec.label, off ? h('span', { class: 'nav__off', text: 'aus' }) : null, h('span', { class: 'w', hidden: true, title: 'Hinweis' })]);
+      sec.label, marke ? h('span', { class: 'nav__off', text: marke, title: st.text ? (st.titel ? st.titel + ' ' : '') + st.text : null }) : null, h('span', { class: 'w', hidden: true, title: 'Hinweis' })]);
   }
   function renderNav() {
     defineSections();
@@ -2874,17 +2973,48 @@
     }
     ui.main.textContent = '';
     var k = firmOf(sec.id);
-    var s0 = k && sec.o.flag ? S.c[k][sec.o.flag] : null;
-    var wrap = h('div', { class: s0 && s0.aktiv === false ? 'is-off' : '' });
+    var st = stand(sec);
+    var wrap = h('div', { class: st.art === 'start' || st.art === 'unterseite' ? '' : 'is-off' });
     wrap.appendChild(h('div', { class: 'sec__h' }, h('h1', { text: sec.label })));
     if (k) wrap.appendChild(h('p', { class: 'sec__firm', text: S.c[k].firma && S.c[k].firma.name || NAME[k] }));
     else if (sec.group !== sec.label) wrap.appendChild(h('p', { class: 'sec__firm', text: sec.group }));
+    add(wrap, standBox(sec, st));
     add(wrap, sec.build());
     ui.main.appendChild(wrap);
     if (keep) ui.main.scrollTop = y; else ui.main.scrollTop = 0;
     setTimeout(function () { growAll(ui.main); if (keep) ui.main.scrollTop = y; }, 0);
-    if (!keep && sec.page) preview(sec.page, sec.ziel);
+    /* Vorschau: beim Wechsel des Bereichs dorthin, sonst nur, wenn sich geändert hat, wo der Bereich steht (z.B. eingeschaltet) */
+    var wo = st.art + '|' + (st.art === 'unterseite' ? val(st.seiten[0].slug) : '');
+    if (sec.page && (!keep || wo !== S.wo)) zeigeBereich(sec, st, keep);
+    S.wo = wo;
     updChecks();
+  }
+  /* Vorschau für einen Bereich: die Stelle auf der Firmenseite, bei «nur auf Unterseiten» die erste Unterseite, sonst ein
+     Hinweis über der Vorschau (ausgeschaltet oder nicht auf dieser Seite) */
+  function zeigeBereich(sec, st, nachAenderung) {
+    var k = firmOf(sec.id);
+    S.hinweis = st.art === 'start' ? '' : st.art === 'unterseite' ? 'Diese Unterseite zeigt den Bereich «' + sec.label + '».' : (st.titel ? st.titel + ' ' : '') + st.text;
+    S.hinweisFehlt = st.flug ? 'Dieser Kameraflug ist auf der Startseite zurzeit nicht zu sehen: Dort stehen höchstens vier Kameraflüge und nie zwei Bereiche, die beim Scrollen stehen bleiben, direkt hintereinander. Ist der Abschnitt davor oder danach aus, fällt er weg.'
+      : 'Dieser Bereich ist auf dieser Seite zurzeit nicht zu sehen, zum Beispiel weil er noch leer ist.';
+    S.zielFehlt = false;
+    if (nachAenderung && st.art === 'start' && S.page === sec.page && !S.seite) {
+      /* eben eingeschaltet: hinspringen, sobald die Seite mit den neuen Inhalten neu gezeichnet ist (sendContent) */
+      S.goto = sec.ziel || 'top'; S.zielFehlt = true; pvHinweis('');
+      return;
+    }
+    if (st.art === 'unterseite') preview(k, st.ziel || 'top', val(st.seiten[0].slug).trim());
+    else if (st.art === 'start') preview(sec.page, sec.ziel);
+    else preview(sec.page, 'top');
+    pvHinweis(S.hinweis);
+  }
+  var pvNoteT = 0;
+  function pvHinweis(t, kurz) {
+    if (!ui.pvNote) return;
+    clearTimeout(pvNoteT);
+    ui.pvNote.textContent = t || '';
+    ui.pvNote.hidden = !t;
+    /* ist der Bereich zu sehen, ist der Hinweis nur zur Erklärung und geht nach ein paar Sekunden weg (er deckt sonst die Vorschau) */
+    if (t && kurz) pvNoteT = setTimeout(function () { ui.pvNote.hidden = true; }, 6000);
   }
 
   /* ---------- Vorschau ---------- */
@@ -2893,8 +3023,14 @@
     if (!f) return;
     try { f.postMessage(msg, location.origin && location.origin !== 'null' ? location.origin : '*'); } catch (e) { /* Vorschau nicht bereit */ }
   }
-  function sendContent() { if (S.ready) post({ type: 'adera:content', content: S.c }); }
+  function sendContent() {
+    if (!S.ready) return;
+    post({ type: 'adera:content', content: S.c });
+    /* Stand der Bereich beim letzten Sprung nicht auf der Seite (z.B. eben erst eingeschaltet), nochmals hinspringen */
+    if (S.zielFehlt && S.goto && S.goto !== 'top') { var z = S.goto; setTimeout(function () { post({ type: 'adera:goto', ziel: z }); }, 120); }
+  }
   function preview(page, ziel, seite) {
+    if (page !== S.page || (seite || '') !== (S.seite || '') || (ziel || 'top') !== S.goto) pvHinweis('');
     S.goto = ziel || 'top';
     seite = seite || '';   /* R33 Unterseiten: Unterseite der Firma (?seite=<adresse>) */
     if (page !== S.page || seite !== (S.seite || '')) {
@@ -2908,6 +3044,14 @@
   function onMessage(e) {
     if (!ui.frame || e.source !== ui.frame.contentWindow) return;
     var d = e.data;
+    /* Antwort der Seite auf «hinspringen» (site.js): Steht der Bereich nicht auf dieser Seite, ein Hinweis über der Vorschau */
+    if (d && d.type === 'adera:ziel' && d.ziel === S.goto) {
+      if (!ui.pvBox || !ui.pvBox.clientWidth) return;   /* Vorschau zu (Handy): ohne Layout ist nichts zu sehen, pvAuf fragt nochmals */
+      S.zielFehlt = !d.da;
+      if (d.da) pvHinweis(S.hinweis, true);
+      else pvHinweis(S.hinweis || S.hinweisFehlt || 'Dieser Bereich ist auf dieser Seite zurzeit nicht zu sehen.');
+      return;
+    }
     if (!d || d.type !== 'adera:ready') return;
     var p = d.page === 'start' ? 'index' : d.page;
     /* «bereit» der Seite, die gerade ersetzt wird (schnell umgeschaltet): nicht beachten, sonst geht das Ziel verloren */
@@ -2920,6 +3064,12 @@
     if ((d.seite || '') !== (S.seite || '')) { S.seite = d.seite || ''; ui.open.href = pageFile(S.page) + (S.seite ? '?seite=' + encodeURIComponent(S.seite) : ''); }
     post({ type: 'adera:content', content: S.c });
     if (S.goto) { var z = S.goto; setTimeout(function () { post({ type: 'adera:goto', ziel: z }); }, 80); }
+  }
+  /* Vorschau am Handy öffnen. Solange sie zu ist, hat die Seite darin kein Layout: Sprung zum Bereich und die Antwort,
+     ob er zu sehen ist (adera:ziel), kommen erst jetzt richtig, darum hier den Sprung nochmals schicken. */
+  function pvAuf() {
+    D.body.classList.add('pv-open');
+    setTimeout(function () { fit(); if (S.ready && S.goto) post({ type: 'adera:goto', ziel: S.goto }); }, 30);
   }
   function fit() {
     var box = ui.pvBox, f = ui.frame;
@@ -3005,7 +3155,10 @@
     var out = [];
     [].forEach.call(box.querySelectorAll(FELD_SEL), function (el, n) {
       var f = nach.get(el);
-      if (f) out.push({ pfad: f.pfad, feld: f.feld, art: f.art, nr: n });
+      if (!f) return;
+      /* Runde 42: Titel der Gruppe und Hinweis zum Feld zählen bei der Suche mit (Wörter des Inhabers wie «Drohnenfilm») */
+      var g = el.closest('.grp'), gt = g && g.querySelector('.grp__t'), hw = el.querySelector('.fld__h, .sw__t small');
+      out.push({ pfad: f.pfad, feld: f.feld, art: f.art, nr: n, titel: gt ? gt.textContent : '', hinweis: hw ? hw.textContent : '' });
     });
     return out;
   }
@@ -3086,17 +3239,21 @@
     var hits = [], gesehen = {};
     verzeichnis().forEach(function (f, i) {
       var v = holen(S.c, f.pfad), wert = wertText(v), nv = norm(wert);
-      var lw = woerter(f.feld), bw = woerter(f.bereich + ' ' + f.gruppe + (f.firma ? ' ' + KURZ[f.firma] + ' ' + NAME[f.firma] : ''));
+      var lw = woerter(f.feld), bw = woerter(f.bereich + ' ' + f.gruppe + ' ' + (f.titel || '') + (f.firma ? ' ' + KURZ[f.firma] + ' ' + NAME[f.firma] : ''));
+      var hw = f.hinweis ? norm(f.hinweis) : '';
       var score = 0, treffer = 0;
       ws.forEach(function (x) {
         var kurz = x.length < 3;
-        if (!kurz && wortPasst(x, lw)) { score += 5; treffer++; }
+        if (!kurz && wortPasst(x, lw)) { score += lw.indexOf(x) >= 0 ? 5 : 4; treffer++; }
         else if (!kurz && wortPasst(x, bw)) { score += 2; treffer++; }
-        else if (!kurz && nv.indexOf(x) >= 0) { score += 1; treffer++; }
+        else if (!kurz && (nv.indexOf(x) >= 0 || hw.indexOf(x) >= 0)) { score += 1; treffer++; }
       });
       if (satz.length >= 3 && nv.indexOf(satz) >= 0) { score += 8; treffer++; }
       if (satz && norm(f.feld) === satz) score += 6;
       if (!treffer) return;
+      /* Was zurzeit auf keiner Seite steht (Bereich aus, nicht auf der Fotoseite, Felder, die mit der Fotoseite nicht
+         gelten), kommt nach dem, was zu sehen ist */
+      score -= zuSehen(f.sec) && !(FS_TOT.test(f.pfad) && fotoseiteAn('haustechnik')) ? 0 : 3;
       var key = f.pfad + '|' + f.feld;
       if (gesehen[key]) return;
       gesehen[key] = 1;
@@ -3108,6 +3265,34 @@
       return { pfad: f.pfad, feld: f.feld, bereich: f.bereich, gruppe: f.gruppe, firma: f.firma, art: f.art, sec: f.sec, nr: f.nr,
         eintrag: b && b.eintrag || '', wert: x.wert };
     });
+  }
+  /* Runde 42: Steht der Bereich zurzeit auf einer Seite (Startseite oder Unterseite)? Für die Reihenfolge der Treffer;
+     gilt für eine Suche (danach neu gerechnet). */
+  var SEH = null;
+  /* Felder der Haustechnik, die mit der Fotoseite nicht gelten (wie teilHinweis): Startbereich ausser Titel, Button,
+     Link zum Check und Bodenaufbau, kleine Zeilen, Texte, die die Fotoseite nicht zeigt */
+  var FS_TOT = /^haustechnik\.(hero\.(?!(titel|button|checkLink)$|schichten(\.|$))|leistungen\.(kicker|text|darstellung)$|leistungen\.liste\.\d+\.(icon|bildtext|film|filmHinweis)$|band\.text$|projekte\.kicker$|team\.(kicker|plankopf|bild|personen)(\.|$)|jobs\.(kicker|text)$|jobs\.liste\.\d+\.text$|(flug|flugBad|flugHeizung)\.kicker$)/;
+  function zuSehen(id) {
+    if (!SEH) { SEH = {}; setTimeout(function () { SEH = null; }, 0); }
+    if (!Object.prototype.hasOwnProperty.call(SEH, id)) {
+      var sec = secById(id), st = sec ? stand(sec) : null;
+      SEH[id] = !st || st.art === 'start' || st.art === 'unterseite';
+    }
+    return SEH[id];
+  }
+  /* Bereiche, deren Name zur Suche passt (z.B. «Kameraflug», «Bäder und Küchen», «Impressum»): jedes Wort muss im Namen
+     oder im Namen der Firma stehen, mindestens eines im Namen des Bereichs */
+  function suchBereiche(q) {
+    var ws = woerter(q).filter(function (x) { return x.length >= 3; }), satz = norm(q).replace(/\s+/g, ' ').trim(), out = [];
+    if (!ws.length) return [];
+    SECS.forEach(function (sec, i) {
+      var k = firmOf(sec.id), lw = woerter(sec.label), fw = k ? woerter(KURZ[k] + ' ' + NAME[k]) : [], n = 0;
+      var ok = ws.every(function (x) { if (wortPasst(x, lw)) { n++; return true; } return wortPasst(x, fw); });
+      if (!ok || !n) return;
+      out.push({ sec: sec, sc: n * 5 + (norm(sec.label) === satz ? 10 : 0) + (zuSehen(sec.id) ? 2 : 0), i: i });
+    });
+    out.sort(function (a, b) { return b.sc - a.sc || a.i - b.i; });
+    return out.slice(0, 4).map(function (x) { return x.sec; });
   }
   /* Zum Feld springen: Bereich öffnen, zugeklappte Einträge aufklappen, Feld kurz markieren */
   function zuFeld(sec, nr) {
@@ -3162,7 +3347,7 @@
   }
   function vorschauZu(pfad) {
     var b = bereichVon(pfad), sec = b && secById(b.sec);
-    if (sec && sec.page) { preview(sec.page, sec.ziel); if (W.innerWidth < 1200) { D.body.classList.add('pv-open'); setTimeout(fit, 30); } }
+    if (sec && sec.page) { preview(sec.page, sec.ziel); if (W.innerWidth < 1200) pvAuf(); }
   }
 
   var HELFER = {
@@ -3188,15 +3373,25 @@
     var liste = h('div', { class: 'such__treffer', hidden: true, 'aria-live': 'polite' });
     var ext = BACKEND && typeof BACKEND.assistent === 'function' ? BACKEND.assistent(HELFER) : null;
     var hinweis = h('p', { class: 'such__h', id: 'such-h', text: ext && ext.hinweis ? ext.hinweis : 'Findet das passende Feld. Klicken springt hin.' });
-    var tmr = 0, letzte = [];
+    var tmr = 0, letzte = [], bereiche = [];
     function zeichnen() {
       var q = ta.value.trim();
       liste.textContent = '';
       letzte = q ? suchen(q, 6) : [];
+      bereiche = q ? suchBereiche(q) : [];
       liste.hidden = !q;
       if (!q) return;
-      if (!letzte.length) { liste.appendChild(h('p', { class: 'such__leer', text: 'Kein passendes Feld gefunden.' + (ext ? ' Claude findet es trotzdem.' : '') })); return; }
-      liste.appendChild(h('p', { class: 'such__kopf', text: 'Im Inhaltsverzeichnis' }));
+      if (!letzte.length && !bereiche.length) { liste.appendChild(h('p', { class: 'such__leer', text: 'Kein passendes Feld gefunden.' + (ext ? ' Claude findet es trotzdem.' : '') })); return; }
+      if (bereiche.length) {
+        liste.appendChild(h('p', { class: 'such__kopf', text: 'Bereiche' }));
+        bereiche.forEach(function (sec) {
+          var k = firmOf(sec.id), st = stand(sec);
+          liste.appendChild(h('button', { type: 'button', class: 'such__t such__t--b', onclick: function () { D.body.classList.remove('nav-open'); go(sec.id); } }, [
+            h('b', { text: sec.label }), h('span', { text: (k ? KURZ[k] + ' › ' : '') + 'ganzer Bereich' + (st.art === 'unterseite' ? ', nur auf Unterseiten' : st.art !== 'start' ? ', zurzeit nicht zu sehen' : '') })]));
+        });
+      }
+      if (!letzte.length) return;
+      liste.appendChild(h('p', { class: 'such__kopf', text: 'Felder' }));
       letzte.forEach(function (x) {
         var ort = (x.firma ? KURZ[x.firma] + ' › ' : '') + x.bereich + (x.eintrag && x.eintrag !== x.feld ? ' › ' + x.eintrag : '');
         var w = x.wert ? (x.wert.length > 70 ? x.wert.slice(0, 68) + ' …' : x.wert) : '';
@@ -3216,7 +3411,10 @@
       e.preventDefault();
       if (ext && ext.enter) { ext.enter(); return; }
       clearTimeout(tmr); zeichnen();
-      if (letzte[0]) zuFeld(letzte[0].sec, letzte[0].nr);
+      var q = norm(ta.value).replace(/\s+/g, ' ').trim();
+      if (bereiche[0] && norm(bereiche[0].label) === q) { D.body.classList.remove('nav-open'); go(bereiche[0].id); }
+      else if (letzte[0]) zuFeld(letzte[0].sec, letzte[0].nr);
+      else if (bereiche[0]) { D.body.classList.remove('nav-open'); go(bereiche[0].id); }
     });
     return h('div', { class: 'such' }, [
       h('label', { class: 'such__l', for: 'such-in', text: 'Was brauchst du?' }), ta,
@@ -3249,7 +3447,8 @@
     ui.main = h('main', { class: 'main' });
     ui.frame = h('iframe', { class: 'pv__frame', title: 'Vorschau der Website' });
     ui.load = h('div', { class: 'pv__load', text: 'Vorschau lädt …' });
-    ui.pvBox = h('div', { class: 'pv__box' }, [ui.frame, ui.load]);
+    ui.pvNote = h('p', { class: 'pv__note', role: 'status', hidden: true });   /* Hinweis, wenn der Bereich auf der Seite nicht zu sehen ist */
+    ui.pvBox = h('div', { class: 'pv__box' }, [ui.frame, ui.load, ui.pvNote]);
     ui.pageSel = h('select', { class: 'in', 'aria-label': 'Seite in der Vorschau', onchange: function () { preview(ui.pageSel.value, 'top'); } },
       PAGES.map(function (p) { return h('option', { value: p[0], text: p[1] }); }));
     ui.seg = h('div', { class: 'seg', role: 'group', 'aria-label': 'Ansicht' }, [
@@ -3263,12 +3462,12 @@
     var top = h('header', { class: 'top' }, [
       h('button', { type: 'button', class: 'ibtn top__menu', 'aria-label': 'Bereiche', html: ic('menu'), onclick: function () { D.body.classList.toggle('nav-open'); } }),
       logo(),
-      S.mode === 'lokal' ? h('span', { class: 'badge', title: S.note, text: 'Ohne Server' }) : null,
+      S.mode === 'lokal' ? h('span', { class: 'badge', title: S.note, text: BACKEND ? 'Nur in diesem Browser' : 'Ohne Server' }) : null,
       ui.status,
       h('div', { class: 'top__act' }, [
         BACKEND && BACKEND.knopf ? BACKEND.knopf({ h: h, btn: btn, icn: icn, toast: toast }) : null,
         h('button', { type: 'button', class: 'btn btn--ghost', onclick: showChecks, title: 'Hinweise zu fehlenden Angaben' }, [h('span', { class: 't-long', text: 'Hinweise' }), ui.chkN]),
-        h('button', { type: 'button', class: 'btn btn--ghost top__pv', title: 'Vorschau', onclick: function () { D.body.classList.add('pv-open'); setTimeout(fit, 30); } }, [icn('eye'), h('span', { class: 't-long', text: 'Vorschau' })]),
+        h('button', { type: 'button', class: 'btn btn--ghost top__pv', title: 'Vorschau', onclick: pvAuf }, [icn('eye'), h('span', { class: 't-long', text: 'Vorschau' })]),
         ui.save])]);
     var app = h('div', { class: 'app' }, [top,
       S.mode === 'lokal' ? h('div', { class: 'lokal' }, BACKEND ? [h('b', { text: 'Achtung: ' }), S.note] : [h('b', { text: 'Ohne Server: ' }), 'Änderungen bleiben in diesem Browser. Zum Veröffentlichen unter «Verwaltung → Veröffentlichen» die Datei content.js herunterladen.']) : null,
