@@ -50,10 +50,11 @@ body:has(#inhalt.vbim) .fs-fort { display: none; }
 #inhalt.vbim > .sec.vbf { padding-top: 0; }
 #inhalt.vbim .vbf .rg__nr, #inhalt.vbim .vbf .rg__linie { display: none; }
 #inhalt.vbim .vbf__kopf { position: absolute; z-index: 4; left: 0; right: 0; top: 0; padding: calc(var(--header-h) + clamp(22px, 6vh, 64px)) var(--rand) clamp(70px, 14vh, 160px);
-  background: linear-gradient(180deg, rgba(10, 16, 26, .5), rgba(10, 16, 26, 0)); color: #fff; pointer-events: none;
+  background: linear-gradient(180deg, rgba(10, 16, 26, .62), rgba(10, 16, 26, .4) 50%, rgba(10, 16, 26, 0)); color: #fff; pointer-events: none;
   opacity: clamp(0, calc(1 - var(--rg-p, 0) * 6), 1); }
-#inhalt.vbim .vbf__kopf h2 { margin: 0; max-width: 14ch; color: #fff; font-size: clamp(40px, min(5.6vw, 10.5svh), 108px); text-shadow: 0 2px 32px rgba(0, 0, 0, .22); }
-#inhalt.vbim .vbf__kopf p { margin: 16px 0 0; font: 500 15px/1.4 var(--font); color: rgba(255, 255, 255, .88); }
+#inhalt.vbim .vbf__kopf h2 { margin: 0; max-width: 14ch; color: #fff; font-size: clamp(40px, min(5.6vw, 10.5svh), 108px);
+  text-shadow: 0 1px 2px rgba(0, 0, 0, .16), 0 2px 36px rgba(0, 0, 0, .38); }   /* lesbar auch vor der hellen Wand am Anfang des Rundgangs */
+#inhalt.vbim .vbf__kopf p { margin: 16px 0 0; font: 500 15px/1.4 var(--font); color: #fff; text-shadow: 0 1px 12px rgba(0, 0, 0, .55); }
 #inhalt.vbim .vbf .rg__text h3 { font-size: clamp(26px, 3.2vw, 54px); font-weight: 400; letter-spacing: -.035em; }
 #inhalt.vbim .vbf.rg--ruhig .vbf__kopf { opacity: 1; }
 @media (max-width: 760px) {
@@ -154,6 +155,12 @@ body:has(#inhalt.vbim) .fs-fort { display: none; }
   #inhalt.vbim .vbn__wert { font-size: clamp(96px, 32vw, 140px); }
 }
 @media (prefers-reduced-motion: reduce) { #inhalt.vbim .vbn__zahl { transition: none; } #inhalt.vbim .vbn__zahl.is-wartet:not(.is-da) { opacity: 1; transform: none; } }
+/* Drei Zahlen stehen ab 600 px immer nebeneinander (sonst steht auf dem Tablet die dritte allein in einer zweiten Reihe) */
+@media (min-width: 600px) { #inhalt.vbim .vbn__liste:has(> .vbn__zahl:nth-child(3):last-child) { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@media (min-width: 600px) and (max-width: 760px) {
+  #inhalt.vbim .vbn__liste:has(> .vbn__zahl:nth-child(3):last-child) { gap: 40px 28px; }
+  #inhalt.vbim .vbn__liste:has(> .vbn__zahl:nth-child(3):last-child) .vbn__wert { font-size: clamp(88px, 15vw, 140px); }
+}
 
 /* ---------- Klingnau im Bau: der Zeitraffer über die ganze Fläche ---------- */
 #inhalt.vbim > .sec.vbz, #inhalt.vbim > .sec.vbz[data-ton] { padding: 0; }
@@ -306,35 +313,36 @@ body:has(#inhalt.vbim) .fs-fort { display: none; }
 
 /* Fuss: die Kontaktspalte doppelt den Kontakt direkt darüber (Telefon, E-Mail, Firmenprofil) und entfällt hier;
    die Adresse steht bei der Firma, die grosse Nummer bleibt der Schluss */
-:is(#inhalt.vbim, #inhalt.us--immobilien:has(> .us-kopf--vb)) ~ .fim .fim__kopf > .fim__zelle:nth-child(2) { display: none; }
+:is(#inhalt.vbim, #inhalt.us--vb-im) ~ .fim .fim__kopf > .fim__zelle:nth-child(2) { display: none; }
 #inhalt.vbim ~ .fim .fim__kopf { grid-template-columns: minmax(0, 1.4fr) repeat(3, minmax(0, 1fr)); }
 
-/* Unterseiten mit Fotokopf: Fuss wie auf der Startseite (ohne Wege, die schon im Kontakt stehen, und ohne Rahmen) */
-#inhalt.us--immobilien:has(> .us-kopf--vb) ~ .fim .fim__wege { display: none; }
-#inhalt.us--immobilien:has(> .us-kopf--vb) ~ .fim .fim__kopf { grid-template-columns: minmax(0, 1.4fr) repeat(3, minmax(0, 1fr)); gap: 32px clamp(24px, 3vw, 48px); border: 0; background: none; }
-#inhalt.us--immobilien:has(> .us-kopf--vb) ~ .fim .fim__kopf > .fim__zelle { grid-column: auto; padding: 0; border: 0; }
-#inhalt.us--immobilien:has(> .us-kopf--vb) ~ .fim .fim__inhalt { columns: 1; }
+/* Unterseiten mit Vollbild (main.us--vb-im, auch mit Vorher – nachher im Kopf): Fuss wie auf der Startseite
+   (ohne Wege, die schon im Kontakt stehen, und ohne Rahmen) */
+#inhalt.us--vb-im ~ .fim .fim__wege { display: none; }
+#inhalt.us--vb-im ~ .fim .fim__kopf { grid-template-columns: minmax(0, 1.4fr) repeat(3, minmax(0, 1fr)); gap: 32px clamp(24px, 3vw, 48px); border: 0; background: none; }
+#inhalt.us--vb-im ~ .fim .fim__kopf > .fim__zelle { grid-column: auto; padding: 0; border: 0; }
+#inhalt.us--vb-im ~ .fim .fim__inhalt { columns: 1; }
 @media (max-width: 1100px) {
-  :is(#inhalt.vbim, #inhalt.us--immobilien:has(> .us-kopf--vb)) ~ .fim .fim__kopf { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-  #inhalt.us--immobilien:has(> .us-kopf--vb) ~ .fim .fim__zelle--firma { grid-column: 1 / -1; border: 0; }
+  :is(#inhalt.vbim, #inhalt.us--vb-im) ~ .fim .fim__kopf { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  #inhalt.us--vb-im ~ .fim .fim__zelle--firma { grid-column: 1 / -1; border: 0; }
 }
 @media (max-width: 760px) {
-  :is(#inhalt.vbim, #inhalt.us--immobilien:has(> .us-kopf--vb)) ~ .fim .fim__kopf { grid-template-columns: minmax(0, 1fr); gap: 0; }
-  #inhalt.us--immobilien:has(> .us-kopf--vb) ~ .fim .fim__kopf > .fim__zelle { padding: 8px 0; border: 0; }
-  #inhalt.us--immobilien:has(> .us-kopf--vb) ~ .fim .fim__zelle--firma { padding: 4px 0 14px; }
+  :is(#inhalt.vbim, #inhalt.us--vb-im) ~ .fim .fim__kopf { grid-template-columns: minmax(0, 1fr); gap: 0; }
+  #inhalt.us--vb-im ~ .fim .fim__kopf > .fim__zelle { padding: 8px 0; border: 0; }
+  #inhalt.us--vb-im ~ .fim .fim__zelle--firma { padding: 4px 0 14px; }
 }
 
-/* Unterseiten mit Fotokopf: «Weitere Leistungen» als Fotos ohne Kasten, wie das Angebot auf der Startseite */
-#inhalt.us--immobilien:has(> .us-kopf--vb) .us-karten { gap: clamp(36px, 4vh, 56px) clamp(20px, 2.2vw, 36px); }
-#inhalt.us--immobilien:has(> .us-kopf--vb) .us-karte { border: 0; border-radius: 0; background: none; box-shadow: none; }
-#inhalt.us--immobilien:has(> .us-kopf--vb) .us-karte:hover { box-shadow: none; transform: none; }
-#inhalt.us--immobilien:has(> .us-kopf--vb) .us-karte__bild { aspect-ratio: 4 / 3; border-radius: 0; }
-#inhalt.us--immobilien:has(> .us-kopf--vb) .us-karte:hover .us-karte__bild img { transform: scale(1.03); }
-#inhalt.us--immobilien:has(> .us-kopf--vb) .us-karte__titel { margin: 18px 0 6px; font-size: clamp(24px, 2vw, 32px); font-weight: 400; letter-spacing: -.03em; }
-#inhalt.us--immobilien:has(> .us-kopf--vb) .us-karte__link::after { border-radius: 0; }
-#inhalt.us--immobilien:has(> .us-kopf--vb) .us-karte__text { margin: 0 0 12px; max-width: 46ch; color: var(--muted); }
-#inhalt.us--immobilien:has(> .us-kopf--vb) .us-karte__mehr { margin: auto 0 0; font-weight: 500; color: var(--ink); }
-@media (prefers-reduced-motion: reduce) { #inhalt.us--immobilien:has(> .us-kopf--vb) .us-karte__bild img { transition: none; } }
+/* Unterseiten mit Vollbild: «Weitere Leistungen» als Fotos ohne Kasten, wie das Angebot auf der Startseite */
+#inhalt.us--vb-im .us-karten { gap: clamp(36px, 4vh, 56px) clamp(20px, 2.2vw, 36px); }
+#inhalt.us--vb-im .us-karte { border: 0; border-radius: 0; background: none; box-shadow: none; }
+#inhalt.us--vb-im .us-karte:hover { box-shadow: none; transform: none; }
+#inhalt.us--vb-im .us-karte__bild { aspect-ratio: 4 / 3; border-radius: 0; }
+#inhalt.us--vb-im .us-karte:hover .us-karte__bild img { transform: scale(1.03); }
+#inhalt.us--vb-im .us-karte__titel { margin: 18px 0 6px; font-size: clamp(24px, 2vw, 32px); font-weight: 400; letter-spacing: -.03em; }
+#inhalt.us--vb-im .us-karte__link::after { border-radius: 0; }
+#inhalt.us--vb-im .us-karte__text { margin: 0 0 12px; max-width: 46ch; color: var(--muted); }
+#inhalt.us--vb-im .us-karte__mehr { margin: auto 0 0; font-weight: 500; color: var(--ink); }
+@media (prefers-reduced-motion: reduce) { #inhalt.us--vb-im .us-karte__bild img { transition: none; } }
 
 /* Runde 39 Immobilien: Steht der Rundgang Klingnau ohne Film (Bewegung reduzieren, Datensparen, langsames Netz,
    Handy quer), zeigt er sein Schlussbild, die Dachterrasse. Der Kontakt direkt danach zeigt dann nicht noch einmal
@@ -367,3 +375,23 @@ body:has(#inhalt.vbim) .fs-fort { display: none; }
 /* Handy hoch: alle Fotos der Reihe gleich hoch (das letzte ist breiter, damit es am Schluss die Breite füllt);
    sonst ist die Reihe so hoch wie das letzte und unter den ersten bleibt ein heller Streifen */
 @media (max-width: 760px) and (orientation: portrait) { #inhalt.vbim .vbr__reihe .vbr__klein { height: 52vw; aspect-ratio: auto; } }
+
+/* ---------- Runde 42 Immobilien: Fokus mit der Tastatur sichtbar ---------- */
+/* Fotos mit Link oder Grossansicht: der Umriss lag unter dem Foto (Angebot) oder war auf hellen Fotos kaum zu sehen
+   (Referenzen); jetzt ein Ring weiss mit dunklem Rand über dem Bild */
+#inhalt.vbim :is(.vba__link, button.vbr__foto):focus-visible { outline: none; }
+#inhalt.vbim button.vbr__foto { position: relative; }
+#inhalt.vbim :is(.vba__link, button.vbr__foto):focus-visible::before { content: ""; position: absolute; inset: 8px; z-index: 6; border: 3px solid #fff; border-radius: 2px;
+  box-shadow: 0 0 0 2px rgba(10, 16, 26, .55), inset 0 0 0 2px rgba(10, 16, 26, .55); pointer-events: none; }
+/* Start: Knöpfe und Link stehen auf dem dunklen Abendfilm, der dunkle Umriss war dort nicht zu sehen */
+#inhalt.vbim .vbs :focus-visible { outline-color: #fff; }
+
+/* Unterseiten mit Vollbild: Titel der Schritte ohne Trennung im Wort («Beurkundung», «Ausschreibung» wurden getrennt):
+   von 900 bis 1199 px drei pro Reihe, ab 1200 px alle in einer Reihe mit etwas kleinerem Titel */
+@media (min-width: 900px) and (max-width: 1199px) {
+  #inhalt.us--vb-im .us-folge:has(> .us-folge__s:nth-child(5)) { grid-template-columns: repeat(3, minmax(0, 1fr)); row-gap: 30px; }
+}
+@media (min-width: 1200px) {
+  #inhalt.us--vb-im .us-folge__s { padding-right: clamp(10px, 1.2vw, 18px); }
+  #inhalt.us--vb-im .us-folge h3 { font-size: clamp(19px, 1.45vw, 22px); }
+}

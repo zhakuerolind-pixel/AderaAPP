@@ -539,7 +539,7 @@
         : '<a class="hdr__call" href="' + telHref(f.telefon) + '" aria-label="Anrufen: ' + esc(f.telefon) + '">' + icon('phone') + '<span>' + esc(f.telefon) + '</span></a>') +
       '<button class="burger" type="button" aria-label="Menü" aria-expanded="false" aria-controls="mnav"><span></span><span></span><span></span></button>' +
       '</div></header>' +
-      mnav(co, f, items);
+      mnav(co, f, items, basis);
   }
   /* Handy-Menü: grosse Punkte mit Nummer, unten Telefon, E-Mail und Adresse der Firma dieser Seite (auftritt.css «Menü») */
   /* Kurzzeile zu einem Projekt im Handy-Menü: erste Angabe und «fertig …» aus den Fakten */
@@ -576,17 +576,18 @@
   }
   /* Gebaute und verkaufte Projekte im Handy-Menü (nur mit Projektgruppen, z.B. Immobilien): füllt die leere Fläche unter den Punkten.
      Es zählen nur Gruppen, deren Fakten «fertig» und «verkauft» enthalten. */
-  function mnavRef(co, i) {
+  function mnavRef(co, i, basis) {
     var pj = co && co.projekte, g = pj && pj.aktiv !== false && Array.isArray(pj.gruppen) ? pj.gruppen.filter(function (x) {
       var t = faktenText(x && x.fakten);
       return x && x.name && /\bfertig\b/i.test(t) && /\bverkauft\b/i.test(t);
     }).slice(0, 3) : [];
     if (!g.length) return '';
-    return '<a class="mnav__ref" href="#projekte" style="--i:' + i + '"><span class="mnav__ref-k">Gebaut und verkauft</span>' +
+    /* basis: auf Impressum und Datenschutz gibt es #projekte nicht, der Link führt dann zur Firmenseite (wie mitBasis) */
+    return '<a class="mnav__ref" href="' + (basis || '') + '#projekte" style="--i:' + i + '"><span class="mnav__ref-k">Gebaut und verkauft</span>' +
       g.map(function (x) { var z = mnavRefZeile(x.fakten); return '<span class="mnav__ref-z"><b>' + esc(x.name) + '</b>' + (z ? '<span>' + esc(z) + '</span>' : '') + '</span>'; }).join('') + '</a>';
   }
-  function mnav(co, f, items) {
-    var hw = co ? String(f.hinweis || '').trim() : '', ref = mnavRef(co, items.length);
+  function mnav(co, f, items, basis) {
+    var hw = co ? String(f.hinweis || '').trim() : '', ref = mnavRef(co, items.length, basis);
     return '<nav class="mnav" id="mnav" aria-label="Navigation"><ol class="mnav__liste">' + items.map(function (x, i) {
       return '<li style="--i:' + i + '"><a href="' + x.href + '"><span class="mnav__t">' + esc(x.t) + '</span></a></li>';
     }).join('') + '</ol>' + mnavSeiten(co, items.length) + ref +
