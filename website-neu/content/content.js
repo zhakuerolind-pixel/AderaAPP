@@ -2095,11 +2095,11 @@ window.ADERA_CONTENT = {
       ]
     },
     "rundgang": {
-      "aktiv": false,
+      "aktiv": true,
       "kicker": "Klingnau, fertig 2026",
       "titel": "Einmal durchs Haus.",
-      "text": "Ein Reihenhaus, das wir gebaut und verkauft haben. Beim Scrollen geht es von der Gartenseite durch Küche, Treppe und Zimmer bis auf die Dachterrasse.",
-      "alt": "Kamerafahrt durch ein Reihenhaus in Klingnau: Gartenseite mit Sitzplätzen, Küche mit Kochinsel, Treppe aus Eiche, Zimmer mit Blick auf den Kirchturm und Dachterrasse mit Blick über das Dorf.",
+      "text": "Ein Reihenhaus, das wir gebaut und verkauft haben. Beim Scrollen geht es von der Haustüre durch Küche, Treppe und Zimmer bis auf die Dachterrasse.",
+      "alt": "Kamerafahrt durch ein Reihenhaus in Klingnau: gedeckter Eingang mit Haustüre, Küche mit Kochinsel, Treppe aus Eiche, Zimmer mit Blick auf den Kirchturm und Dachterrasse mit Blick über das Dorf.",
       "hinweis": "Visualisierung auf Basis eigener Fotos",
       "format": "quer",
       "film": "assets/rundgang/klingnau.mp4",
@@ -2109,13 +2109,13 @@ window.ADERA_CONTENT = {
       "bildHandy": "assets/rundgang/klingnau-handy-hoch-start.webp",
       "bildEnde": "assets/rundgang/klingnau-ende.webp",
       "bildEndeHandy": "assets/rundgang/klingnau-handy-hoch-ende.webp",
-      "laenge": 8,
+      "laenge": 7,
       "schritte": [
-        { "titel": "Gartenseite", "text": "Sitzplätze aus Platten, grosse Fenster und Sichtschutz zwischen den Häusern.", "bei": 0 },
-        { "titel": "Küche", "text": "Weisse Küche mit Kochinsel und schwarzer Abdeckung, Eichenparkett.", "bei": 20 },
-        { "titel": "Treppe", "text": "Stufen aus Eiche, Geländer aus dunklen Stäben.", "bei": 41 },
-        { "titel": "Zimmer", "text": "Eichenparkett, im Fenster der Kirchturm.", "bei": 65 },
-        { "titel": "Dachterrasse", "text": "Grosse Platten, Blick über das Dorf auf die Hügel.", "bei": 82 }
+        { "titel": "Eingang", "text": "Gedeckter Eingang mit dunkler Haustüre und langem Stossgriff.", "bei": 0 },
+        { "titel": "Küche", "text": "Weisse Küche mit Kochinsel und schwarzer Abdeckung, Eichenparkett.", "bei": 27 },
+        { "titel": "Treppe", "text": "Stufen aus Eiche, Geländer aus dunklen Stäben.", "bei": 50 },
+        { "titel": "Zimmer", "text": "Eichenparkett, im Fenster der Kirchturm.", "bei": 76 },
+        { "titel": "Dachterrasse", "text": "Grosse Platten, Blick über das Dorf auf die Hügel.", "bei": 89 }
       ]
     },
     "flugModell": {
