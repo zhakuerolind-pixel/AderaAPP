@@ -778,3 +778,21 @@ a.pj-ul__a:hover > .i:last-child { transform: translateX(4px); }
 @keyframes usVbFoto { from { opacity: 0; transform: scale(1.06); } to { opacity: 1; transform: none; } }
 /* Kopf ohne Vollbild: lange Wörter (z.B. «Wärmepumpen») nach Silben trennen statt mitten im Wort (lang="de-CH") */
 .us-kopf:not(.us-kopf--vb) h1 { overflow-wrap: normal; -webkit-hyphens: auto; hyphens: auto; }
+
+/* ==========================================================================
+   Runde 40: Feinschliff der Unterseiten
+   ========================================================================== */
+/* Formularnamen wie «EN-103-AG» brechen nicht am Bindestrich (nb() in unterseiten.js) */
+.us-nb { white-space: nowrap; }
+/* Eckdaten Immobilien: Wörter unter 12 Zeichen («bewilligt») bleiben ganz, lange («Eigentumswohnungen») nur mit
+   mindestens sechs Zeichen vor und nach dem Strich (nicht «Einfa-milienhäuser») */
+[data-page="immobilien"] .us-fakten__z dd { hyphenate-limit-chars: 12 6 6; }
+/* Kameraflug auf Unterseiten: die Titel der Schritte nicht trennen («Die Wärmepumpe», nicht «Die Wär-mepumpe») */
+.us .rg__text h3 { -webkit-hyphens: manual; hyphens: manual; }
+/* Kameraflug Haustechnik auf Unterseiten: der Film beginnt teils auf weissen Planblättern (Planung, Tabelle unten im
+   Blatt). Ein dunklerer Verlauf unten hält die weisse Schrift der Schritte lesbar. */
+.us .rg--plan:not(.rg--hoch):not(.rg--ruhig) .rg__rahmen::after { height: 66%;
+  background: linear-gradient(to top, rgba(8, 14, 18, .84), rgba(8, 14, 18, .58) 34%, rgba(8, 14, 18, .2) 70%, rgba(8, 14, 18, 0)); }
+/* Immobilien mit Vollbild: keine Kicker auf den Unterseiten, wie auf der Firmenseite (vollbild-immobilien.css) und bei
+   Haustechnik (.us--vb-ht); main.us--vb-im setzt seite() in unterseiten.js */
+.us--vb-im .kicker { display: none; }

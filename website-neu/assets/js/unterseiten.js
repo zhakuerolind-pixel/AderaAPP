@@ -86,12 +86,27 @@
     return eager ? h.replace('<img ', '<img fetchpriority="high" ') : h;
   }
 
+  /* Runde 40: Zahlen, Normen und Telefonnummern brechen nicht mitten durch («SN 592 000», «SIA 382/5», «20 %»,
+     «12 Monate», «056 402 10 00»), Formularnamen wie «EN-103-AG» bleiben ganz (.us-nb). h ist schon maskiert (T.esc). */
+  var NB_EINHEIT = /(\d[\d.,’'½]*) (?=%|°C|m²|m³|kWh?\b|l\/s\b|[DL]U\b|mm\b|cm\b|m\b|Min\.|Minuten\b|Stunden\b|Tagen?\b|Wochen\b|Monaten?\b|Jahren?\b|Zimmer\b|Wohnungen\b|Häuser\b)/g;
+  function nb(h) {
+    return String(h || '')
+      .replace(/\b0\d{2} \d{3} \d{2} \d{2}\b/g, function (m) { return m.replace(/ /g, '\u00a0'); })
+      .replace(/\b(SN|SIA|SVGW|EN|VKF|SWKI) (?=\d|EN \d|W\d)/g, '$1\u00a0')
+      .replace(/(\d) (?=\d{3}\b)/g, '$1\u00a0')
+      .replace(NB_EINHEIT, '$1\u00a0')
+      .replace(/\b([A-Z]{2,4}-\d{2,4}-[A-Z]{2})\b/g, '<span class="us-nb">$1</span>');
+  }
+  /* Titel: wie nb(), dazu bleibt ein Gedankenstrich beim Wort davor («… Wasserschaden – was tun?», keine Zeile beginnt mit –) */
+  function titelH(T, x) { return nb(T.esc(x)).replace(/ ([–—]) /g, '\u00a0$1 '); }
+
   /* Text mit Absätzen (Leerzeile oder Zeilenumbruch = neuer Absatz). Die Telefonnummer der Firma wird zum Link. */
   function absaetze(T, text, cls) {
     var tel = t(T.co.firma && T.co.firma.telefon);
     return String(text || '').split(/\r?\n+/).map(t).filter(Boolean).map(function (p) {
       var h = T.esc(p);
-      if (tel && h.indexOf(T.esc(tel)) > -1) h = h.split(T.esc(tel)).join('<a href="' + T.telHref(tel) + '">' + T.esc(tel).replace(/ /g, '&nbsp;') + '</a>');
+      if (tel && h.indexOf(T.esc(tel)) > -1) h = h.split(T.esc(tel)).map(nb).join('<a href="' + T.telHref(tel) + '">' + T.esc(tel).replace(/ /g, '&nbsp;') + '</a>');
+      else h = nb(h);
       return '<p' + (cls ? ' class="' + cls + '"' : '') + '>' + h + '</p>';
     }).join('');
   }
@@ -101,7 +116,7 @@
      ====================================================================== */
   function pfad(T, s, basis) {
     return '<nav class="us-pfad" aria-label="Brotkrumen"><ol><li><a href="' + T.esc(basis) + '">' + T.esc(T.co.firma.name) + '</a></li>' +
-      '<li aria-current="page">' + T.esc(s.titel || s.slug) + '</li></ol></nav>';
+      '<li aria-current="page">' + T.esc(t(s.kurztitel) || s.titel || s.slug) + '</li></ol></nav>';   /* R40: Kurztitel wie in Menü und Fuss */
   }
   function knopf(T, s, thema) {
     var k = s.knopf && typeof s.knopf === 'object' ? s.knopf : {}, z = t(k.ziel), f = T.co.firma;
@@ -119,7 +134,7 @@
   function fakten(s) { return objs(s.fakten).filter(function (x) { return t(x.name) && t(x.wert); }); }
   function zellen(T, F, cls) {
     return F.map(function (x) {
-      return '<div class="' + cls + '"><dt>' + T.esc(x.name) + '</dt><dd>' + T.esc(x.wert) + '</dd></div>';
+      return '<div class="' + cls + '"><dt>' + T.esc(x.name) + '</dt><dd>' + nb(T.esc(x.wert)) + '</dd></div>';
     }).join('');
   }
   function kickerTyp(T, typ) { return '<p class="kicker us-kopf__k">' + T.esc(TYP_KICKER[typ]) + '</p>'; }
@@ -146,9 +161,9 @@
     var hw = T.key === 'haustechnik' ? t(T.co.firma.hinweis) : '';
     return '<section class="us-kopf us-kopf--' + (T.key === 'haustechnik' ? 'plan' : 'bau') + (ctx.vgKopf ? ' us-kopf--vg' : '') + '" id="start" aria-labelledby="us-titel">' +
       '<div class="wrap us-kopf__in">' + pfad(T, s, ctx.basis) +
-      '<div class="us-kopf__grid"><div class="us-kopf__text">' + kickerTyp(T, typVon(s)) + '<h1 id="us-titel">' + T.esc(s.titel) + '</h1>' +
-      (t(s.untertitel) ? '<p class="us-kopf__unter">' + T.esc(s.untertitel) + '</p>' : '') +
-      (t(s.kurz) ? '<p class="lead">' + T.esc(s.kurz) + '</p>' : '') + knopf(T, s, ctx.thema) +
+      '<div class="us-kopf__grid"><div class="us-kopf__text">' + kickerTyp(T, typVon(s)) + '<h1 id="us-titel">' + titelH(T, s.titel) + '</h1>' +
+      (t(s.untertitel) ? '<p class="us-kopf__unter">' + nb(T.esc(s.untertitel)) + '</p>' : '') +
+      (t(s.kurz) ? '<p class="lead">' + nb(T.esc(s.kurz)) + '</p>' : '') + knopf(T, s, ctx.thema) +
       (hw ? '<p class="us-kopf__hinweis"><span class="pulse" aria-hidden="true"></span>' + T.esc(hw) + '</p>' : '') +
       '</div>' + kopfBild(T, s, ctx) + '</div>' + faktenZeile(T, fakten(s)) + '</div></section>';
   }
@@ -162,9 +177,9 @@
     var F = fakten(s), plan = T.key === 'haustechnik';
     var leiste = ctx.ohneFakten ? '' : ctx.faktenHtml != null ? ctx.faktenHtml : faktenZeile(T, F);
     return '<section class="us-kopf us-kopf--ref' + (plan ? ' us-kopf--ref-plan' : '') + (ctx.typ === 'projekt' ? ' us-kopf--pj' : '') + '" id="start" aria-labelledby="us-titel"><div class="wrap us-kopf__in">' + pfad(T, s, ctx.basis) +
-      '<div class="us-ref__kopf"><div>' + kickerTyp(T, ctx.typ || 'referenz') + '<h1 id="us-titel">' + T.esc(s.titel) + '</h1>' +
-      (t(s.untertitel) ? '<p class="us-kopf__unter">' + T.esc(s.untertitel) + '</p>' : '') + '</div>' +
-      '<div class="us-ref__text">' + (t(s.kurz) ? '<p class="lead">' + T.esc(s.kurz) + '</p>' : '') + (ctx.knoepfe || knopf(T, s, ctx.thema)) + '</div></div>' +
+      '<div class="us-ref__kopf"><div>' + kickerTyp(T, ctx.typ || 'referenz') + '<h1 id="us-titel">' + titelH(T, s.titel) + '</h1>' +
+      (t(s.untertitel) ? '<p class="us-kopf__unter">' + nb(T.esc(s.untertitel)) + '</p>' : '') + '</div>' +
+      '<div class="us-ref__text">' + (t(s.kurz) ? '<p class="lead">' + nb(T.esc(s.kurz)) + '</p>' : '') + (ctx.knoepfe || knopf(T, s, ctx.thema)) + '</div></div>' +
       (mitBild(s) ? '<figure class="us-ref__foto"><div class="us-ref__bild" data-us-held>' + bild(T, s.bild, s.alt, GR_REF, true, true) +
         (t(s.hinweis) ? '<span class="hero__tag">' + T.esc(s.hinweis) + '</span>' : '') + '</div></figure>' : '') + leiste +
       '</div></section>';
@@ -176,10 +191,16 @@
      darunter, ohne Kicker; die Eckdaten unter dem Kopf. Mit Vorher – nachher im Kopf (ctx.vgKopf) oder ohne Foto bleibt der
      Kopf wie vorher. Die Titelgrösse folgt dem längsten Wort (--w, unterseiten.css), damit kein Wort mitten im Wort bricht.
      Die Grössen des Fotos (GR_VB) stehen gleich in seite.php (US_GR_VB, für den Preload). */
-  var GR_VB = '(max-width: 900px) 100vw, 56vw';
+  /* R40: Ein Foto 3:2 füllt am PC den Rahmen 5:4 (58 % der Breite) und am Handy das Quadrat: es ist rund 64 bzw. 150 %
+     der Fensterbreite breit, sonst nimmt der Browser eine zu kleine Fassung (unscharf) */
+  var GR_VB = '(max-width: 900px) 150vw, 64vw';
   function vbAn(T) { var v = T.co && T.co.vollbild; return !!(v && typeof v === 'object' && v.aktiv === true); }
+  /* R40: wie titelH() hängt « – » am Wort davor («Wasserschaden –» zählt als ein Wort); getrennt wird an Leerzeichen
+     und nach Bindestrichen (der Strich bleibt in der Zeile) */
   function langesWort(x) {
-    return String(x || '').split(/[\s\u00a0\u2013-]+/).reduce(function (m, w) { return Math.max(m, w.length); }, 5);
+    return String(x || '').replace(/ ([–—]) /g, '\u00a0$1 ').split(/[ \t\r\n]+/).reduce(function (m, w) {
+      return w.split('-').reduce(function (n, v, i, a) { return Math.max(n, v.length + (i < a.length - 1 ? 1 : 0)); }, m);
+    }, 5);
   }
   /* Bildausschnitt «x% y%»: seiten[i].fokus, sonst der Ausschnitt der Karte im Angebot mit demselben Foto */
   var FOKUS = /^-?\d{1,3}(\.\d+)?% -?\d{1,3}(\.\d+)?%$/;
@@ -194,10 +215,10 @@
     return '<section class="us-kopf us-kopf--vb us-kopf--' + (plan ? 'plan' : 'bau') + (ctx.typ === 'projekt' ? ' us-kopf--pj' : '') +
       '" id="start" aria-labelledby="us-titel"><div class="us-vb">' +
       '<div class="us-vb__text"><div class="us-kopf__text">' + pfad(T, s, ctx.basis) +
-      '<h1 id="us-titel" style="--w:' + langesWort(s.titel) + '">' + T.esc(s.titel) + '</h1>' +
-      (t(s.untertitel) ? '<p class="us-kopf__unter">' + T.esc(s.untertitel) + '</p>' : '') +
+      '<h1 id="us-titel" style="--w:' + langesWort(s.titel) + '">' + titelH(T, s.titel) + '</h1>' +
+      (t(s.untertitel) ? '<p class="us-kopf__unter">' + nb(T.esc(s.untertitel)) + '</p>' : '') +
       /* wenig Text: der Kurztext (Beschreibung für Google) steht nur, wenn es keinen Untertitel gibt */
-      (t(s.kurz) && !t(s.untertitel) ? '<p class="lead">' + T.esc(s.kurz) + '</p>' : '') + ((ref && ctx.knoepfe) || knopf(T, s, ctx.thema)) +
+      (t(s.kurz) && !t(s.untertitel) ? '<p class="lead">' + nb(T.esc(s.kurz)) + '</p>' : '') + ((ref && ctx.knoepfe) || knopf(T, s, ctx.thema)) +
       (hw ? '<p class="us-kopf__hinweis"><span class="pulse" aria-hidden="true"></span>' + T.esc(hw) + '</p>' : '') + '</div></div>' +
       '<figure class="us-vb__foto"><div class="us-vb__bild" data-us-held' + (fk ? ' style="--fokus:' + fk + '"' : '') + '>' + bild(T, s.bild, s.alt, GR_VB, true, true) +
       (t(s.hinweis) ? '<span class="hero__tag">' + T.esc(s.hinweis) + '</span>' : '') + '</div></figure>' +
@@ -210,7 +231,7 @@
     return '<div class="us-pos">' + A.map(function (a) {
       var L = zeilen(a.liste);
       return '<div class="us-pos__z" data-us-rein>' + (t(a.titel) ? '<h2>' + T.esc(a.titel) + '</h2>' : '<span></span>') +
-        '<div class="us-pos__text">' + absaetze(T, a.text) + (L.length ? '<ul class="us-pos__liste" role="list">' + L.map(function (x) { return '<li>' + T.esc(x) + '</li>'; }).join('') + '</ul>' : '') + '</div></div>';
+        '<div class="us-pos__text">' + absaetze(T, a.text) + (L.length ? '<ul class="us-pos__liste" role="list">' + L.map(function (x) { return '<li>' + nb(T.esc(x)) + '</li>'; }).join('') + '</ul>' : '') + '</div></div>';
     }).join('') + '</div>';
   }
   function ueberblick(T, s) {
@@ -379,8 +400,8 @@
         var b = o.bild ? '<span class="us-karte__bild">' + bild(T, o.bild, o.alt, '(max-width: 699px) 92vw, 30vw', false, false) + vis + '</span>'
           : '<span class="us-karte__bild us-karte__bild--symbol" aria-hidden="true">' + T.icon(o.icon || (o.typ === 'referenz' ? 'pin' : 'doc')) + '</span>';
         return '<li class="us-karte' + (o.an ? '' : ' us-karte--aus') + '" data-us-rein>' + b +
-          '<h3 class="us-karte__titel"><a class="us-karte__link" href="' + T.esc(o.href) + '">' + T.esc(o.titel) + '</a></h3>' +
-          (o.text ? '<p class="us-karte__text">' + T.esc(o.text) + '</p>' : '') +
+          '<h3 class="us-karte__titel"><a class="us-karte__link" href="' + T.esc(o.href) + '">' + titelH(T, o.titel) + '</a></h3>' +
+          (o.text ? '<p class="us-karte__text">' + nb(T.esc(o.text)) + '</p>' : '') +
           '<span class="us-karte__mehr" aria-hidden="true">' + T.esc(o.mehr) + T.icon('arrow') + '</span></li>';
       }).join('') + '</ul></div></section>';
   }
@@ -749,7 +770,7 @@
     if (!F.length) return '';
     var n = F.length > 6 ? Math.ceil(F.length / 2) : F.length;
     return '<dl class="us-fakten us-fakten--pj" style="--n:' + n + '">' + F.map(function (x, i) {
-      return '<div class="us-fakten__z' + (i && i % n === 0 ? ' us-fakten__z--anfang' : '') + '"><dt>' + T.esc(x.name) + '</dt><dd>' + T.esc(x.wert) + '</dd></div>';
+      return '<div class="us-fakten__z' + (i && i % n === 0 ? ' us-fakten__z--anfang' : '') + '"><dt>' + T.esc(x.name) + '</dt><dd>' + nb(T.esc(x.wert)) + '</dd></div>';
     }).join('') + '</dl>';
   }
   function pjZaehler(W, E) {
@@ -1214,7 +1235,7 @@
     /* R35: Projekt im Verkauf mit Namen und Gemeinde am <main> (für die Vorwahl im Kontakt), danach der Vorbehalt */
     var mainPj = P ? ' data-projekt="' + T.esc(t(s.titel)) + '"' + (t(s.gemeinde) ? ' data-projekt-ort="' + T.esc(t(s.gemeinde)) + '"' : '') : '';
     var html = T.header(T.key, co, basis) +
-      '<main id="inhalt" class="us us--' + typ + ' us--' + T.key + (dossierAn ? ' us--dossier' : '') + '"' + mainPj + '>' + aus + kopf + teile.join('') + nach + T.contact(T.key, co) + '</main>' +
+      '<main id="inhalt" class="us us--' + typ + ' us--' + T.key + (dossierAn ? ' us--dossier' : '') + (vbAn(T) && T.key === 'immobilien' ? ' us--vb-im' : '') + '"' + mainPj + '>' + aus + kopf + teile.join('') + nach + T.contact(T.key, co) + '</main>' +
       T.footer(T.key, co, basis);
     if (T.toene) html = T.toene(html);   /* Runde 36 */
     return {
