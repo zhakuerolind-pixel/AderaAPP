@@ -8448,7 +8448,7 @@
       VB ? { h: '' } : { flug: 'flug', ton: 'abend' },
       { h: (VB && mitTon(vbImReferenzen(co, VB), 'putz')) || mitTon(referenzenImmo(co) || projects(co), 'putz') },
       /* Runde 39 Vollbild: Start am Abend, dann die Referenzen (Würenlingen von oben am Tag, Klingnau), erst danach der
-         Kameraflug am Abend von der Strasse ins Wohnzimmer; so folgen nicht zwei fast gleiche Abendbilder aufeinander */
+         Kameraflug am Abend von der Strasse in die Küche; so folgen nicht zwei fast gleiche Abendbilder aufeinander */
       VB ? { flug: 'flug', ton: 'abend' } : { h: '' },
       { h: mitTon(vermarktung(co), 'putz') },
       { h: mitTon(planhaus(co), 'stein'), klebt: true },
