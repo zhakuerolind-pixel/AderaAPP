@@ -341,40 +341,53 @@ window.ADERA_CONTENT = {
       "schritte": []
     },
     "flugLueftung": {
-      "aktiv": false,
+      "aktiv": true,
       "aufStart": false,
       "kicker": "Lüftung",
       "titel": "Der Weg der Luft.",
-      "text": "",
-      "alt": "Kamerafahrt zur Lüftung.",
+      "text": "Beim Scrollen geht es vom Lüftungsgerät im Keller in die Decke, wo die Rohre vor dem Betonieren verlegt werden, und durch ein Rohr bis ins Zimmer.",
+      "alt": "Kamerafahrt: Lüftungsgerät mit gedämmten Leitungen in einem Kellerraum, Blick an die Decke, die sich öffnet: Verteilkästen und blaue Lüftungsrohre auf der Schalung vor dem Betonieren. Die Kamera fährt in ein Rohr und kommt im fertigen Zimmer am Luftgitter heraus.",
       "hinweis": "Visualisierung auf Basis eigener Fotos",
       "format": "quer",
       "film": "assets/rundgang/lueftung.mp4",
       "filmHandy": "assets/rundgang/lueftung-handy.mp4",
+      "handyRahmen": false,
       "bild": "assets/rundgang/lueftung-start.webp",
       "bildHandy": "assets/rundgang/lueftung-handy-start.webp",
       "bildEnde": "assets/rundgang/lueftung-ende.webp",
       "bildEndeHandy": "assets/rundgang/lueftung-handy-ende.webp",
       "laenge": 5,
-      "schritte": []
+      "fokusHandy": "",
+      "schritte": [
+        { "titel": "Das Lüftungsgerät", "text": "Es holt Aussenluft, filtert sie und gewinnt die Wärme aus der Abluft zurück.", "bei": 0 },
+        { "titel": "In der Decke", "text": "Vor dem Betonieren liegen Verteilkästen und Lüftungsrohre auf der Schalung. Später sieht man davon nichts mehr.", "bei": 30 },
+        { "titel": "Im Zimmer", "text": "Über Ventile und Gitter kommt frische Luft in die Zimmer. Abgesaugt wird in Küche und Bad.", "bei": 86 }
+      ]
     },
     "flugBad": {
-      "aktiv": false,
+      "aktiv": true,
       "aufStart": true,
       "kicker": "Bad",
       "titel": "Ein Bad entsteht.",
-      "text": "",
-      "alt": "Kamerafahrt durch ein Bad.",
+      "text": "Beim Scrollen zeigt sich dasselbe Bad in vier Phasen: Vorwand, Abdichtung, Platten und Fertigmontage.",
+      "alt": "Kamerafahrt durch ein Bad im Neubau: Vorwand mit Montageelementen und Leitungen, dann beplankt und abgedichtet, dann mit grossformatigen Platten, am Schluss mit Wand-WC, Betätigungsplatte und Dusche mit Thermostat und Brausestange.",
       "hinweis": "Visualisierung auf Basis eigener Fotos",
       "format": "quer",
       "film": "assets/rundgang/bad.mp4",
       "filmHandy": "assets/rundgang/bad-handy.mp4",
+      "handyRahmen": false,
       "bild": "assets/rundgang/bad-start.webp",
       "bildHandy": "assets/rundgang/bad-handy-start.webp",
       "bildEnde": "assets/rundgang/bad-ende.webp",
       "bildEndeHandy": "assets/rundgang/bad-handy-ende.webp",
       "laenge": 5,
-      "schritte": []
+      "fokusHandy": "",
+      "schritte": [
+        { "titel": "Rohbau", "text": "Vorwand mit Montageelementen und Leitungen, links der Unterputzkörper der Dusche.", "bei": 0 },
+        { "titel": "Beplankt und abgedichtet", "text": "Die Vorwand ist beplankt, Wand und Boden sind abgedichtet, mit Dichtband in den Ecken und der Duschrinne im Boden.", "bei": 22 },
+        { "titel": "Platten", "text": "Grossformatige Platten an Wand und Boden. Die Anschlüsse bleiben frei.", "bei": 47 },
+        { "titel": "Fertig montiert", "text": "Wand-WC mit Betätigungsplatte, Unterputz-Thermostat mit Brausestange.", "bei": 71 }
+      ]
     },
     "vergleich": {
       "aktiv": false,
