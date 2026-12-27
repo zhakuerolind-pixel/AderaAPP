@@ -163,7 +163,8 @@
       '<div class="wrap us-kopf__in">' + pfad(T, s, ctx.basis) +
       '<div class="us-kopf__grid"><div class="us-kopf__text">' + kickerTyp(T, typVon(s)) + '<h1 id="us-titel">' + titelH(T, s.titel) + '</h1>' +
       (t(s.untertitel) ? '<p class="us-kopf__unter">' + nb(T.esc(s.untertitel)) + '</p>' : '') +
-      (t(s.kurz) ? '<p class="lead">' + nb(T.esc(s.kurz)) + '</p>' : '') + knopf(T, s, ctx.thema) +
+      /* R40: mit Vollbild (Kopf mit Vorher – nachher) wie im Fotokopf: der Kurztext nur ohne Untertitel */
+      (t(s.kurz) && !(vbAn(T) && t(s.untertitel)) ? '<p class="lead">' + nb(T.esc(s.kurz)) + '</p>' : '') + knopf(T, s, ctx.thema) +
       (hw ? '<p class="us-kopf__hinweis"><span class="pulse" aria-hidden="true"></span>' + T.esc(hw) + '</p>' : '') +
       '</div>' + kopfBild(T, s, ctx) + '</div>' + faktenZeile(T, fakten(s)) + '</div></section>';
   }

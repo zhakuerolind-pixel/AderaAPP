@@ -796,3 +796,6 @@ a.pj-ul__a:hover > .i:last-child { transform: translateX(4px); }
 /* Immobilien mit Vollbild: keine Kicker auf den Unterseiten, wie auf der Firmenseite (vollbild-immobilien.css) und bei
    Haustechnik (.us--vb-ht); main.us--vb-im setzt seite() in unterseiten.js */
 .us--vb-im .kicker { display: none; }
+/* Vorher – nachher als Teil (Kopf «Umbau und Sanierung», neben dem Ablauf «Badumbau»): nur das Bild steht auf Weiss,
+   Masskette, Bildzeile und Film-Knopf auf dem Grund der Seite in der Flucht des Texts (nicht am Rand einer weissen Fläche) */
+.us .vg--teil.vg--frei { background: none; }
