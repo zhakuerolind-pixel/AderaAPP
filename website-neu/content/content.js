@@ -1961,7 +1961,7 @@ window.ADERA_CONTENT = {
       ],
       "liste": [
         { "bild": "assets/wuerenlingen-bau/07-fertig.webp", "klein": "assets/wuerenlingen-bau/07-fertig-600.webp", "titel": "Würenlingen · Fassade mit Treppenhaus", "alt": "Das fertige Mehrfamilienhaus in Würenlingen mit weissem Verputz und einem verglasten Treppenhaus über alle Geschosse.", "hinweis": "Foto" },
-        { "bild": "assets/img/wuerenlingen-kueche-900.jpg", "titel": "Würenlingen · Küche", "alt": "Küche mit dunkelgrauen Fronten, Hochschränken in Eiche, Kochinsel mit Natursteinabdeckung und Eichenparkett.", "hinweis": "Foto" },
+        { "bild": "assets/img/wuerenlingen-kueche-900.jpg", "titel": "Würenlingen · Küche", "alt": "Küche mit dunkelgrauen Fronten, Oberschränken in Eiche, Kochinsel mit Natursteinabdeckung und Eichenparkett.", "hinweis": "Foto" },
         { "bild": "assets/img/wuerenlingen-wohnen-900.jpg", "titel": "Würenlingen · Wohnen und Essen", "alt": "Heller Wohn- und Essraum mit grossen Platten am Boden und raumhohen Fenstern zum Garten. Vorne rechts die Abdeckung der Küche.", "hinweis": "Foto" },
         { "bild": "assets/img/wuerenlingen-bad-900.jpg", "titel": "Würenlingen · Bad", "alt": "Bad mit grossen grauen Platten, bodenebener Dusche und Waschtisch aus Eiche mit grüner Natursteinplatte und Aufsatzbecken, darüber ein beleuchteter Spiegelschrank.", "hinweis": "Foto" },
         { "bild": "assets/img/klingnau-gartenseite-900.jpg", "titel": "Klingnau · Gartenseite", "alt": "Gartenseite der Reihenhäuser in Klingnau mit hellen Fassaden, grossen Fenstern, Sitzplätzen aus Platten und dunklen Sichtschutzwänden. Vorne frische Erde für den Garten.", "hinweis": "Foto" },
@@ -1973,9 +1973,9 @@ window.ADERA_CONTENT = {
     "flug": {
       "aktiv": true,
       "kicker": "Würenlingen, fertig 2024",
-      "titel": "Von der Strasse ins Wohnzimmer.",
+      "titel": "Von der Strasse in die Küche.",
       "text": "Ein Mehrfamilienhaus, das wir gebaut und verkauft haben. Beim Scrollen fährt die Kamera am Abend von der Strasse durchs Fenster in die Wohnung.",
-      "alt": "Kamerafahrt am Abend: von der Strasse zum beleuchteten Mehrfamilienhaus in Würenlingen und durch ein Fenster in den Wohn- und Essbereich mit grossen Platten am Boden und Kochinsel.",
+      "alt": "Kamerafahrt am Abend: von der Strasse zum beleuchteten Mehrfamilienhaus in Würenlingen und durch ein Fenster in eine Küche mit Kochinsel, dunklen Fronten, Oberschränken in Holz und Parkett.",
       "hinweis": "Visualisierung auf Basis eigener Fotos",
       "format": "quer",
       "film": "assets/rundgang/wuerenlingen-pc.mp4",
@@ -1988,7 +1988,7 @@ window.ADERA_CONTENT = {
       "schritte": [
         { "titel": "Am Abend", "text": "Das Haus von der Strasse aus. In den Wohnungen brennt Licht.", "bei": 0 },
         { "titel": "Durchs Fenster", "text": "Die Kamera fährt durch eines der grossen Fenster.", "bei": 45 },
-        { "titel": "Wohnen und Essen", "text": "Offener Raum mit grossen Platten am Boden, Kochinsel und Fenstern zum Garten.", "bei": 70 }
+        { "titel": "Küche", "text": "Kochinsel und Küchenzeile mit dunklen Fronten, darüber Oberschränke in Holz, Parkett am Boden.", "bei": 69 }
       ]
     },
     "vermarktung": {
@@ -2721,7 +2721,7 @@ window.ADERA_CONTENT = {
         "untertitel": "Kauf ab Plan oder nach Fertigstellung.",
         "kurz": "Wir verkaufen Wohnungen und Häuser im Aargau, mit vollständigen Unterlagen zu jedem Objekt. Was beim Kauf ab Plan und bei der Finanzierung wichtig ist.",
         "bild": "assets/img/wuerenlingen-kueche-900.jpg",
-        "alt": "Küche mit dunkelgrauen Fronten, Hochschränken in Eiche, Kochinsel mit Natursteinabdeckung und Eichenparkett, Mehrfamilienhaus Würenlingen",
+        "alt": "Küche mit dunkelgrauen Fronten, Oberschränken in Eiche, Kochinsel mit Natursteinabdeckung und Eichenparkett, Mehrfamilienhaus Würenlingen",
         "hinweis": "Foto",
         "abschnitte": [
           {
@@ -3065,7 +3065,7 @@ window.ADERA_CONTENT = {
           },
           {
             "titel": "Innen",
-            "text": "Aus einer der Wohnungen: Küche mit dunkelgrauen Fronten, Hochschränken in Eiche und Kochinsel mit Natursteinabdeckung. Wohn- und Essraum mit grossen Platten und raumhohen Fenstern zum Garten. Bad mit grossen grauen Platten, bodenebener Dusche und Waschtisch aus Eiche.",
+            "text": "Aus verschiedenen Wohnungen: Küche mit dunkelgrauen Fronten, Oberschränken in Eiche und Kochinsel mit Natursteinabdeckung. Wohn- und Essraum mit grossen Platten und raumhohen Fenstern zum Garten. Bad mit grossen grauen Platten, bodenebener Dusche und Waschtisch aus Eiche.",
             "liste": []
           },
           {
@@ -3154,7 +3154,7 @@ window.ADERA_CONTENT = {
               },
               {
                 "bild": "assets/img/wuerenlingen-kueche-900.jpg",
-                "alt": "Küche mit dunkelgrauen Fronten, Hochschränken in Eiche, Kochinsel mit Natursteinabdeckung und Eichenparkett",
+                "alt": "Küche mit dunkelgrauen Fronten, Oberschränken in Eiche, Kochinsel mit Natursteinabdeckung und Eichenparkett",
                 "titel": "Küche",
                 "hinweis": "Foto"
               },
