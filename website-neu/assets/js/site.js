@@ -8143,6 +8143,14 @@
   function vbImBasis(b) { return String(b || '').trim().replace(/(-(600|900|1200|1600|1920|2x))?\.(jpe?g|webp|avif|png)$/i, ''); }
   /* Runde 39 Immobilien: Eckdaten ohne Umbruch zwischen Zahl und Einheit («ca. 800 m²», «8 Wohnungen») */
   function vbImNb(s) { return String(s || '').replace(/\bca\. /g, 'ca.\u00a0').replace(/(\d[\d’'½]*) (?=m²|m2\b|Zimmer|Wohnung|Häuser|Haus\b|Monate|Jahre)/g, '$1\u00a0'); }
+  /* Eckdaten als einzelne Angaben (Runde 40): jede bleibt zusammen, der Punkt gehört zur folgenden Angabe und steht
+     so nie am Ende einer Zeile; am Anfang einer Zeile schneidet vollbild-immobilien.css ihn ab. Lange Angaben dürfen umbrechen. */
+  function vbImFakten(s) {
+    var t = String(s || '').split(/\s+·\s+/).map(function (x) { return x.trim(); }).filter(Boolean);
+    return t.length ? '<p class="vbr__fakten"><span class="vbr__fz">' + t.map(function (x, i) {
+      return '<span class="vbr__f' + (x.length > 34 ? ' vbr__f--lang' : '') + '">' + (i ? '<span class="vbr__t"> · </span>' : '') + esc(x) + '</span>';
+    }).join('<wbr>') + '</span></p>' : '';
+  }
   function vbImStil(f, fh) { var s = (f ? '--vb-fokus:' + f + ';' : '') + (fh ? '--vb-fokus-handy:' + fh + ';' : ''); return s ? ' style="' + s + '"' : ''; }
   var VB_GROSS = /^(assets\/img\/.+)-1920\.webp$/;
   var VB_VOLL = '(max-width: 760px) and (orientation: portrait) 190vw, 100vw';
@@ -8219,7 +8227,7 @@
       var n = rest.length, sp = n <= 5 ? Math.max(1, n) : n % 3 === 0 ? 3 : 4, sizes = '(max-width: 760px) 78vw, ' + Math.ceil(100 / sp) + 'vw';
       return '<article class="vbr__projekt" aria-labelledby="' + id + '">' +
         '<div class="vbr__buehne"' + (F ? '' : vbImStil(vbImFokus(B && B.fokus), vbImFokus(B && B.fokusHandy))) + '><div class="vbr__bild"><div class="vbr__par" data-vb-par>' + foto + '</div></div>' + tag(x) +
-          '<div class="vbr__text"><h3 class="vbr__ort" id="' + id + '">' + esc(t.n) + '</h3>' + (fakten ? '<p class="vbr__fakten">' + esc(fakten) + '</p>' : '') + mehrProjekt(co, t.n) + '</div></div>' +
+          '<div class="vbr__text"><h3 class="vbr__ort" id="' + id + '">' + esc(t.n) + '</h3>' + vbImFakten(fakten) + mehrProjekt(co, t.n) + '</div></div>' +
         (n ? '<ul class="vbr__reihe" style="--n:' + sp + '" aria-label="' + esc('Weitere Fotos: ' + t.n) + '">' + rest.map(function (i) {
           var y = items[i], tt = ohneOrt(y.titel, t.n);
           return '<li><button type="button" class="vbr__klein" data-lb="' + i + '">' + vbImBild({ bild: y.bild, klein: y.klein, alt: '' }, sizes, false) + tag(y) +
@@ -8293,9 +8301,9 @@
     var K = vbImTeil(V, 'kontakt'), KK = co.kontakt || {}, b = String(K.bild || '').trim(), z = String(K.text || '').trim();
     if (z && KK.text) html = html.replace('<p class="lead">' + esc(KK.text) + '</p>', function () { return '<p class="lead">' + esc(z) + '</p>'; });
     html = html.replace(/(<div class="sec-head"><div>)<p class="kicker">[\s\S]*?<\/p>/, '$1');
-    var f = vbImFokus(K.fokus);
+    var f = vbImFokus(K.fokus), kh = String(K.hinweis || '').trim() || 'Foto';   /* ein langer Hinweis passt am PC nicht in den Rand */
     var bild = b ? '<div class="vbk__bild" aria-hidden="true"' + (f ? ' style="--vb-fokus:' + f + '"' : '') + '><div class="vbk__halt">' + vbImBild({ bild: b, alt: '' }, '100vw', false) +
-      '<span class="vb-tag">' + esc(String(K.hinweis || '').trim() || 'Foto') + '</span></div></div>' : '';
+      '<span class="vb-tag' + (kh.length > 8 ? ' vb-tag--lang' : '') + '">' + esc(kh) + '</span></div></div>' : '';
     return html.replace(/^<section class="sec sec--soft ik"([^>]*)>/, function (m, a) { return '<section data-vbim class="sec sec--soft ik vbk' + (b ? ' vbk--bild' : '') + '"' + a + '>' + bild; });
   }
   /* Nach dem Zeichnen: Klasse am <main>, langsames Gleiten der grossen Fotos beim Scrollen (nicht bei «Bewegung
