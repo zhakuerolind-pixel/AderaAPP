@@ -142,6 +142,7 @@
   }
   /* ---------- Kopf Leistung und Gebiet: Titel, Text und Knopf links, das Bild rechts, darunter die Eckdaten ---------- */
   function kopfLeistung(T, s, ctx) {
+    if (vbAn(T) && !ctx.vgKopf && mitBild(s)) return vbKopf(T, s, ctx, false);
     var hw = T.key === 'haustechnik' ? t(T.co.firma.hinweis) : '';
     return '<section class="us-kopf us-kopf--' + (T.key === 'haustechnik' ? 'plan' : 'bau') + (ctx.vgKopf ? ' us-kopf--vg' : '') + '" id="start" aria-labelledby="us-titel">' +
       '<div class="wrap us-kopf__in">' + pfad(T, s, ctx.basis) +
@@ -157,6 +158,7 @@
      R35: ctx.ohneFakten (Projektdossier: die Fakten stehen im Kasten «Projektdaten»), ctx.typ, ctx.knoepfe und
      ctx.faktenHtml (Projekt im Verkauf) */
   function kopfReferenz(T, s, ctx) {
+    if (vbAn(T) && mitBild(s)) return vbKopf(T, s, ctx, true);
     var F = fakten(s), plan = T.key === 'haustechnik';
     var leiste = ctx.ohneFakten ? '' : ctx.faktenHtml != null ? ctx.faktenHtml : faktenZeile(T, F);
     return '<section class="us-kopf us-kopf--ref' + (plan ? ' us-kopf--ref-plan' : '') + (ctx.typ === 'projekt' ? ' us-kopf--pj' : '') + '" id="start" aria-labelledby="us-titel"><div class="wrap us-kopf__in">' + pfad(T, s, ctx.basis) +
@@ -166,6 +168,40 @@
       (mitBild(s) ? '<figure class="us-ref__foto"><div class="us-ref__bild" data-us-held>' + bild(T, s.bild, s.alt, GR_REF, true, true) +
         (t(s.hinweis) ? '<span class="hero__tag">' + T.esc(s.hinweis) + '</span>' : '') + '</div></figure>' : '') + leiste +
       '</div></section>';
+  }
+
+  /* ---------- Runde 38 Vollbild: Fotokopf bis an den Rand ----------
+     Hat die Firma den Vollbild-Auftritt (co.vollbild.aktiv), steht das grosse Foto der Unterseite über die ganze Höhe des
+     Kopfs: am PC rechts bis an den Rand, am Handy oben über die ganze Breite. Titel, Text und Knöpfe stehen links bzw.
+     darunter, ohne Kicker; die Eckdaten unter dem Kopf. Mit Vorher – nachher im Kopf (ctx.vgKopf) oder ohne Foto bleibt der
+     Kopf wie vorher. Die Titelgrösse folgt dem längsten Wort (--w, unterseiten.css), damit kein Wort mitten im Wort bricht.
+     Die Grössen des Fotos (GR_VB) stehen gleich in seite.php (US_GR_VB, für den Preload). */
+  var GR_VB = '(max-width: 900px) 100vw, 56vw';
+  function vbAn(T) { var v = T.co && T.co.vollbild; return !!(v && typeof v === 'object' && v.aktiv === true); }
+  function langesWort(x) {
+    return String(x || '').split(/[\s\u00a0\u2013-]+/).reduce(function (m, w) { return Math.max(m, w.length); }, 5);
+  }
+  /* Bildausschnitt «x% y%»: seiten[i].fokus, sonst der Ausschnitt der Karte im Angebot mit demselben Foto */
+  var FOKUS = /^-?\d{1,3}(\.\d+)?% -?\d{1,3}(\.\d+)?%$/;
+  function vbFokus(s, K) {
+    var f = t(s.fokus);
+    if (!FOKUS.test(f) && K && K.x && K.x.bild === s.bild) f = t(K.x.fokus);
+    return FOKUS.test(f) ? f : '';
+  }
+  function vbKopf(T, s, ctx, ref) {
+    var plan = T.key === 'haustechnik', hw = !ref && plan ? t(T.co.firma.hinweis) : '', fk = vbFokus(s, ctx.karte);
+    var leiste = ref && ctx.ohneFakten ? '' : ref && ctx.faktenHtml != null ? ctx.faktenHtml : faktenZeile(T, fakten(s));
+    return '<section class="us-kopf us-kopf--vb us-kopf--' + (plan ? 'plan' : 'bau') + (ctx.typ === 'projekt' ? ' us-kopf--pj' : '') +
+      '" id="start" aria-labelledby="us-titel"><div class="us-vb">' +
+      '<div class="us-vb__text"><div class="us-kopf__text">' + pfad(T, s, ctx.basis) +
+      '<h1 id="us-titel" style="--w:' + langesWort(s.titel) + '">' + T.esc(s.titel) + '</h1>' +
+      (t(s.untertitel) ? '<p class="us-kopf__unter">' + T.esc(s.untertitel) + '</p>' : '') +
+      /* wenig Text: der Kurztext (Beschreibung für Google) steht nur, wenn es keinen Untertitel gibt */
+      (t(s.kurz) && !t(s.untertitel) ? '<p class="lead">' + T.esc(s.kurz) + '</p>' : '') + ((ref && ctx.knoepfe) || knopf(T, s, ctx.thema)) +
+      (hw ? '<p class="us-kopf__hinweis"><span class="pulse" aria-hidden="true"></span>' + T.esc(hw) + '</p>' : '') + '</div></div>' +
+      '<figure class="us-vb__foto"><div class="us-vb__bild" data-us-held' + (fk ? ' style="--fokus:' + fk + '"' : '') + '>' + bild(T, s.bild, s.alt, GR_VB, true, true) +
+      (t(s.hinweis) ? '<span class="hero__tag">' + T.esc(s.hinweis) + '</span>' : '') + '</div></figure>' +
+      '</div>' + (leiste ? '<div class="wrap us-vb__fakten">' + leiste + '</div>' : '') + '</section>';
   }
 
   /* ---------- Überblick: die Abschnitte untereinander, Zwischentitel links, Text rechts (keine Reihenfolge, keine Nummern) ---------- */

@@ -3240,6 +3240,12 @@ window.ADERA_CONTENT = {
                 "alt": "März 2026, Bild der Baustellenkamera: fertige Reihenhäuser mit dunklen Sichtschutzwänden und frisch angelegten Gärten",
                 "titel": "März 2026",
                 "hinweis": "Foto"
+              },
+              {
+                "bild": "assets/img/klingnau-weg-900.jpg",
+                "alt": "Weg aus grauen Betonsteinen entlang der weissen Hausfassade, daneben ausgeebnete Gartenerde, hinten die Wärmepumpe vor dem Gitterzaun",
+                "titel": "Weg und Garten",
+                "hinweis": "Foto"
               }
             ]
           },
@@ -3248,6 +3254,12 @@ window.ADERA_CONTENT = {
             "zeit": "2026",
             "text": "Die Reihenhäuser sind fertig und verkauft.",
             "bilder": [
+              {
+                "bild": "assets/img/klingnau-eingang-900.jpg",
+                "alt": "Gedeckter Hauseingang mit anthrazitfarbener Haustüre, Glasstreifen und Stangengriff, davor ein Weg aus grauen Betonsteinen",
+                "titel": "Eingang",
+                "hinweis": "Visualisierung"
+              },
               {
                 "bild": "assets/img/klingnau-dachterrasse-900.jpg",
                 "alt": "Dachterrasse mit grossen Platten und Geländer, Blick über das Dorf mit dem Kirchturm auf die Hügel",

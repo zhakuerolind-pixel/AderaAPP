@@ -33,6 +33,8 @@ const US_HINWEIS_VIS = 'Bilder mit dem Hinweis «Visualisierung» sind auf Basis
 // Grössen des grossen Fotos (gleich in unterseiten.js), für den Preload
 const US_GR_KOPF = '(max-width: 900px) 92vw, 46vw';
 const US_GR_REF = '(max-width: 900px) 100vw, 1200px';
+// Runde 38: Fotokopf im Vollbild-Auftritt (co.vollbild.aktiv, GR_VB in unterseiten.js)
+const US_GR_VB = '(max-width: 900px) 100vw, 56vw';
 
 $US = [
     'firma' => is_string($_GET['firma'] ?? null) ? $_GET['firma'] : '',
@@ -1495,6 +1497,7 @@ if ($slug === '') {
         $html = us_setzen($html, '~<link rel="preload" href="assets/fonts/~', us_vg_vorladen($vgKopf), 'vor');
     } elseif ($bild !== '') {
         $groesse = us_typ($s) === 'referenz' || us_typ($s) === 'projekt' ? US_GR_REF : US_GR_KOPF;   // R35: Projekt mit dem Kopf der Referenz
+        if (is_array($co['vollbild'] ?? null) && ($co['vollbild']['aktiv'] ?? false) === true) $groesse = US_GR_VB;   // R38: Fotokopf (vbKopf)
         if (preg_match('~^(assets/img/.+)-(600|900|1200)\.jpg$~', $bild, $m) && is_file(__DIR__ . '/' . $m[1] . '-1200.avif')) {
             $set = $m[1] . '-600.avif 600w, ' . $m[1] . '-900.avif 900w, ' . $m[1] . '-1200.avif 1200w';
             $pre = '<link rel="preload" as="image" type="image/avif" imagesrcset="' . us_h($set) . '" imagesizes="' . us_h($groesse) . '" fetchpriority="high">';

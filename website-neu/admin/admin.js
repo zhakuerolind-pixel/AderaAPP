@@ -2005,7 +2005,9 @@
               area(it, 'kurz', 'Kurztext', { max: 155, rows: 3, hint: 'Ein bis zwei Sätze. Steht unter dem Titel und bei Google unter dem Link. Höchstens 155 Zeichen.' }),
               usBild(it, 'bild', 'Grosses Foto', re, 'Nur eigene Fotos. Am besten im Querformat 3:2. Ohne Foto steht das Symbol der Leistung.'),
               txt(it, 'alt', 'Bildbeschrieb', { hint: 'Was auf dem Foto zu sehen ist. Für Suchmaschinen und Screenreader.' }),
-              txt(it, 'hinweis', 'Hinweis im Bild', { list: ['Foto', 'Visualisierung auf Basis eigener Fotos'], hint: 'Eigene Fotos: «Foto» oder leer. Mit KI bearbeitete Fotos: «Visualisierung auf Basis eigener Fotos».' })]),
+              txt(it, 'hinweis', 'Hinweis im Bild', { list: ['Foto', 'Visualisierung auf Basis eigener Fotos'], hint: 'Eigene Fotos: «Foto» oder leer. Mit KI bearbeitete Fotos: «Visualisierung auf Basis eigener Fotos».' }),
+              /* Runde 38: Ausschnitt im Fotokopf (Vollbild-Auftritt, vbKopf() in unterseiten.js) */
+              txt(it, 'fokus', 'Bildausschnitt', { ph: '50% 50%', hint: 'Nur mit dem Vollbild-Auftritt: welcher Teil des Fotos sichtbar bleibt, z.B. «30% 50%» (links und rechts, oben und unten). Leer: der Ausschnitt der Karte im Angebot oder die Mitte.' })]),
             grp('Knopf', 'Der Knopf oben führt zum Kontaktformular auf dieser Seite. Daneben steht immer die Telefonnummer.', [
               txt(kn, 'text', 'Text auf dem Knopf', { ph: 'Anfrage stellen', on: knAn }),
               pick(kn, 'art', 'Art der Anfrage im Formular', US_ARTEN, { on: knAn, hint: 'So kommt die Anfrage mit der richtigen Art an (z.B. Störung oder Interessent).' }),
