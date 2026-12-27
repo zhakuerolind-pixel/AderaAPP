@@ -191,12 +191,19 @@ main.vb-ht > section.hs.vb-bad + section.sec.rg { padding-top: clamp(72px, 8vw, 
 .vb-jobs__innen { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 36px clamp(40px, 6vw, 120px); align-items: start; }
 /* am PC links Titel, Satz und Knöpfe, rechts die Lehrberufe (die Reihenfolge im Code bleibt) */
 @media (min-width: 901px) {
-  .vb-jobs__innen { grid-template-areas: "kopf berufe" "knoepfe berufe" ". weitere"; grid-template-rows: auto 1fr auto; row-gap: 0; }
+  .vb-jobs__innen { grid-template-areas: "kopf liste" "knoepfe liste"; grid-template-rows: auto 1fr; row-gap: 0; }
   .vb-jobs__teil { display: contents; }
   .vb-jobs__kopf { grid-area: kopf; }
-  .vb-jobs__berufe { grid-area: berufe; margin: 0; }
+  .vb-jobs__liste { grid-area: liste; }
   .vb-jobs__teil > .btns { grid-area: knoepfe; align-self: start; margin-top: clamp(28px, 3vw, 40px); }
-  .vb-jobs__weitere { grid-area: weitere; }
+}
+/* Handy und Tablet: Lehrberufe, Knöpfe, dann die Spontanbewerbung (die Liste gibt ihre Teile frei) */
+@media (max-width: 900px) {
+  .vb-jobs__teil { display: flex; flex-direction: column; }
+  .vb-jobs__liste { display: contents; }
+  .vb-jobs__berufe { order: 1; }
+  .vb-jobs__teil > .btns { order: 2; }
+  .vb-jobs__weitere { order: 3; }
 }
 .vb-jobs h2 { margin: 0; max-width: 12ch; font-size: clamp(36px, 4.6vw, 84px); }
 .vb-jobs__kopf p { margin: clamp(16px, 2vw, 24px) 0 0; max-width: 34ch; font: 400 clamp(17px, 1.35vw, 21px)/1.45 var(--font); color: var(--muted); }
@@ -213,9 +220,9 @@ main.vb-ht > section.hs.vb-bad + section.sec.rg { padding-top: clamp(72px, 8vw, 
 .vb-jobs__weitere .arrow-link { font-size: 16px; }
 
 /* ---------- Kontakt: Formular auf einer hellen Fläche über einem Foto ---------- */
-.vb-ht .vb-kontakt .kicker, .vb-ht .vb-kontakt :is(.kf__kopf, .kf__leitung, .kf__stempel) { display: none !important; }
-.vb-ht .vb-kontakt .kf__blatt { padding-top: var(--kf-pad); border: 0; border-radius: 6px; background: #fff; box-shadow: 0 30px 80px -30px rgba(12, 16, 18, .5); }
-.vb-ht .vb-kontakt .kf__blatt :is(.kf__themen) { margin-top: 0; }
+:is(.vb-ht, .us--vb-ht) .vb-kontakt .kicker, :is(.vb-ht, .us--vb-ht) .vb-kontakt :is(.kf__kopf, .kf__leitung, .kf__stempel) { display: none !important; }
+:is(.vb-ht, .us--vb-ht) .vb-kontakt .kf__blatt { padding-top: var(--kf-pad); border: 0; border-radius: 6px; background: #fff; box-shadow: 0 30px 80px -30px rgba(12, 16, 18, .5); }
+:is(.vb-ht, .us--vb-ht) .vb-kontakt .kf__blatt :is(.kf__themen) { margin-top: 0; }
 .vb-kontakt__bild { position: relative; overflow: hidden; background: #34393d; }
 .vb-kontakt__bild :is(picture, img) { display: block; width: 100%; height: 100%; }
 .vb-kontakt__bild img { object-fit: cover; object-position: var(--vb-fokus, 50% 55%); }
@@ -338,4 +345,88 @@ main.vb-ht > section.hs.vb-bad + section.sec.rg { padding-top: clamp(72px, 8vw, 
   .vb-start__bild::after, .vb-team__bild::after, .vb-kachel__bild::after, .vb-bad .hs__fig::before, .vb-bad .hs__fig::after, .vb-bad .hs__sticky::before { display: none; }
   .vb-start__bild img { animation: none !important; transform: none !important; }
   .vb-ht .vb-par { inset: 0; transform: none !important; }
+}
+
+/* ==========================================================================
+   Runde 39 Haustechnik: Feinschliff der Fotoseite und ihre Unterseiten (main.us--vb-ht, unterseite() in site.js)
+   ========================================================================== */
+/* Störungsdienst ohne Foto: links Marke, Titel und Satz, rechts die Nummer und die Wege, unten bündig */
+.vb-band:not(.vb-band--bild) { display: block; min-height: 0; }
+.vb-band:not(.vb-band--bild) .vb-band__text { display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "marke marke" "titel nr" "sofort wege";
+  column-gap: clamp(40px, 6vw, 120px); align-items: end; width: 100%; max-width: var(--container); margin: 0 auto; padding: clamp(88px, 9.5vw, 160px) var(--gutter); }
+.vb-band:not(.vb-band--bild) .vb-marke { grid-area: marke; }
+.vb-band:not(.vb-band--bild) h2 { grid-area: titel; max-width: 12ch; font-size: clamp(38px, 4.6vw, 84px); }
+.vb-band:not(.vb-band--bild) .vb-band__nr { grid-area: nr; margin: 0; justify-self: end; }
+.vb-band:not(.vb-band--bild) .vb-band__tel { font-size: clamp(44px, 5.4vw, 96px); }
+.vb-band:not(.vb-band--bild) .vb-band__sofort { grid-area: sofort; margin-top: clamp(20px, 2vw, 28px); }
+.vb-band:not(.vb-band--bild) .vb-band__wege { grid-area: wege; justify-self: end; justify-content: flex-end; margin-top: clamp(20px, 2vw, 28px); }
+@media (max-width: 1100px) {
+  .vb-band:not(.vb-band--bild) .vb-band__text { grid-template-columns: minmax(0, 1fr); grid-template-areas: "marke" "titel" "nr" "sofort" "wege"; }
+  .vb-band:not(.vb-band--bild) .vb-band__nr { justify-self: start; margin-top: clamp(22px, 3vw, 36px); }
+  .vb-band:not(.vb-band--bild) .vb-band__wege { justify-self: start; justify-content: flex-start; }
+}
+@media (max-width: 760px) {
+  .vb-band:not(.vb-band--bild) .vb-band__text { padding: 64px var(--gutter); }
+  .vb-band:not(.vb-band--bild) .vb-band__tel { font-size: clamp(30px, 10.4vw, 60px); }
+  .vb-band:not(.vb-band--bild) .vb-band__wege { justify-self: stretch; }
+}
+
+/* Unternehmen mit dem Foto neben dem Text (team.format «seite»): hell, am PC Text links und Foto rechts (4:5) */
+/* Abstand innen statt am Abschnitt: so steht zwischen dem dunklen Flug und dem hellen Abschnitt eine scharfe Kante */
+.vb-team.vb-team--seite { display: block; min-height: 0; overflow: visible; isolation: auto; color: var(--ink); background: none; padding: 0; }
+.vb-team--seite > .vb-team__innen { padding-top: clamp(88px, 9.5vw, 160px); padding-bottom: clamp(72px, 8vw, 128px); }
+.vb-team__innen { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, .86fr); gap: clamp(40px, 7vw, 140px); align-items: center; }
+.vb-team.vb-team--seite .vb-team__text { container-type: inline-size; max-width: none; margin: 0; padding: 0; }
+/* so gross wie die anderen Titel, aber «in Spreitenbach.» bleibt auf einer Zeile (cqi = Breite der Textspalte) */
+.vb-team.vb-team--seite h2 { max-width: none; font-size: min(clamp(38px, 4.6vw, 84px), 11cqi); color: var(--ink); }
+.vb-team.vb-team--seite .vb-team__text > p { margin: clamp(18px, 2vw, 26px) 0 0; max-width: 36ch; font: 400 clamp(17px, 1.35vw, 21px)/1.5 var(--font); color: var(--muted); }
+.vb-team__foto { position: relative; margin: 0; aspect-ratio: 4 / 5; max-height: calc(100svh - var(--header-h) - 48px); overflow: hidden; border-radius: 4px; background: #dfe3e4; }
+.vb-team__foto :is(picture, img) { display: block; width: 100%; height: 100%; }
+.vb-team__foto img { object-fit: cover; object-position: var(--vb-fokus, 50% 50%); }
+.vb-team__zeichen { display: flex; flex-wrap: wrap; gap: 18px clamp(32px, 4vw, 56px); margin: clamp(36px, 4.4vw, 60px) 0 0; padding: clamp(22px, 2.4vw, 30px) 0 0; list-style: none;
+  border-top: 1px solid var(--line-2); }
+.vb-team__zeichen li { display: grid; grid-template-rows: 44px auto; align-items: center; justify-items: start; row-gap: 8px; }
+.vb-team__zeichen img { display: block; width: auto; height: 26px; }
+.vb-team__zeichen img[src*="vignette"] { height: 44px; }
+.vb-team__zeichen span { font: 500 13.5px/1.35 var(--font); color: var(--muted); }
+@media (max-width: 900px) {
+  .vb-team__innen { grid-template-columns: minmax(0, 1fr); }
+  .vb-team__foto { max-height: none; }
+}
+@media (max-width: 760px) {
+  .vb-team--seite > .vb-team__innen { padding-top: 64px; padding-bottom: 56px; }
+  .vb-team.vb-team--seite h2 { font-size: clamp(34px, 10vw, 46px); }
+  .vb-team__foto { margin: 0 calc(-1 * var(--gutter)); border-radius: 0; }
+  .vb-team__foto .vb-tag { right: var(--gutter); }
+}
+
+/* Stellen: neben dem Knopf ein schlichter Link für die Bewerbung per E-Mail; die Spontanbewerbung wie eine Zeile der Liste */
+.vb-jobs .btns { align-items: center; gap: 12px 28px; }
+.vb-jobs__mail { display: inline-flex; align-items: center; gap: 10px; min-height: 44px; font: 600 16px/1.2 var(--font); color: var(--ink); }
+.vb-jobs__mail .i { width: 20px; height: 20px; color: var(--brand-ink); }
+.vb-jobs__mail:hover { color: var(--brand-ink); text-decoration: underline; text-underline-offset: .22em; }
+.vb-jobs__weitere { margin: 0; padding: 0; list-style: none; }
+@media (max-width: 900px) { .vb-jobs__weitere { margin-top: 30px; } }
+.vb-jobs__weitere li { padding: 14px 0; border-top: 1px solid var(--line-2); border-bottom: 1px solid var(--line-2); }
+.vb-jobs__weitere small { margin-bottom: 4px; }
+.vb-jobs__weitere .arrow-link { display: inline-flex; align-items: center; min-height: 40px; font: 650 clamp(17px, 1.3vw, 20px)/1.25 var(--font); font-stretch: 106%; color: var(--ink);
+  text-decoration: none; }
+.vb-jobs__weitere .arrow-link:hover { color: var(--brand-ink); text-decoration: underline; text-underline-offset: .22em; }
+/* Unternehmen und Stellen gehören zusammen: eine feine Linie statt eines zweiten grossen Abstands */
+.vb-team--seite + .vb-jobs { padding-top: 0; }
+/* die Linie in der Flucht des Inhalts (wie .wrap, aber ohne den Rand innen) */
+.vb-team--seite + .vb-jobs > .wrap { width: calc(100% - 2 * var(--gutter)); max-width: calc(var(--container) - 2 * var(--gutter)); padding: clamp(64px, 7vw, 112px) 0 0;
+  border-top: 1px solid var(--line-2); }
+@media (max-width: 760px) { .vb-jobs__mail { justify-content: center; } }
+
+/* Angebot: ein gezeichneter Plan als Kachel (angebot.ersatzPlan) dunkel wie im CAD am Bildschirm, die Linien bleiben in den Planfarben */
+.vb-kachel--plan .vb-kachel__bild { background: #262626; }
+.vb-kachel--plan .vb-kachel__bild img { filter: invert(.86) hue-rotate(180deg) saturate(1.6) contrast(1.1); }
+
+/* Unterseiten der Fotoseite: keine Kicker (wie auf der Firmenseite), Knöpfe im Fotokopf nebeneinander */
+.us--vb-ht .kicker { display: none; }
+.us--ohne-hinweis .us-kopf__hinweis { display: none; }   /* der Störungsdienst steht schon im Kopf der Seite (vollbild.start.dienst) */
+@media (min-width: 901px) {
+  .us--vb-ht .us-kopf--vb .btns { flex-wrap: wrap; }
+  .us--vb-ht .us-kopf--vb .btns .btn { flex: 0 0 auto; }
 }

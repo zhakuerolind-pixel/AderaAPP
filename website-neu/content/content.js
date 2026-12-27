@@ -484,7 +484,8 @@ window.ADERA_CONTENT = {
         "text": "Planung, Installation und Service aus Spreitenbach.",
         "hinweis": "Foto",
         "fokus": "50% 62%",
-        "fokusHandy": "50% 55%"
+        "fokusHandy": "50% 55%",
+        "dienst": false
       },
       "boden": {
         "aktiv": true,
@@ -493,21 +494,25 @@ window.ADERA_CONTENT = {
       },
       "angebot": {
         "zeilen": "Ersatz von Öl- und Gasheizungen, ganze Heizungen im Neubau.\nKomfortlüftungen für Wohnungen und Einfamilienhäuser.\nTrinkwasser- und Abwasserleitungen, WC, Lavabo und Dusche.\nSanitärarbeiten, auf Wunsch koordinieren wir den ganzen Umbau.\nAusführungspläne, Schemas und Kanalisationspläne.\nWartung, Störungen und Reparaturen.",
-        "ersatzBild": "assets/img/rohbau-decke-linien-900.jpg",
-        "ersatzAlt": "Blaue Leitungen in parallelen Bögen zwischen den Armierungseisen einer Decke"
+        "ersatzBild": "assets/rundgang/plan-start.webp",
+        "ersatzAlt": "Prinzipschema Lüftung im Stil der eigenen Pläne: Komfortlüftungsgerät mit Wärmerückgewinnung, Zuluft und Abluft der Räume",
+        "ersatzHinweis": "Beispielprojekt",
+        "ersatzPlan": true
       },
       "band": {
-        "bild": "assets/img/heizraum-v3-1200.jpg",
-        "alt": "Heizungsraum mit zwei Speichern, blauem Ausdehnungsgefäss und gedämmten Leitungen"
+        "bild": "",
+        "alt": ""
       },
       "flug": {
         "text": "Dasselbe Bad in vier Phasen.",
         "nurTitel": true
       },
       "team": {
-        "bild": "assets/img/rohbau-decke-fruehling-1200.jpg",
-        "bildGross": "assets/img/rohbau-decke-fruehling-1600.jpg",
-        "alt": "Decke vor dem Betonieren mit Armierung und vielen blauen Leitungen, dahinter eine Wiese mit blühenden Bäumen",
+        "format": "seite",
+        "bild": "assets/img/heizraum-v3-1200.jpg",
+        "bildGross": "",
+        "alt": "Heizungsraum mit Wassererwärmer mit dem Schild von Adera Partner, Pufferspeicher, blauem Ausdehnungsgefäss und gedämmten Leitungen",
+        "fokus": "50% 60%",
         "text": "Die Brüder Erolind und Tosum Zhaku haben die Firma im Januar 2022 gegründet."
       },
       "jobs": {
@@ -536,7 +541,7 @@ window.ADERA_CONTENT = {
       "text": "Sie können Heizung, Lüftung und Sanitär zusammen bei uns in Auftrag geben. Die Arbeiten stimmen wir aufeinander ab.",
       "liste": [
         { "icon": "heizung", "titel": "Heizung und Wärmepumpen", "text": "Bevor wir eine Öl- oder Gasheizung durch eine Wärmepumpe ersetzen, bestimmen wir die nötige Heizleistung. In Neubauten installieren wir die ganze Heizung.", "thema": "Heizung oder Wärmepumpe", "bild": "assets/img/karte-heizung-waermepumpen-900.jpg", "alt": "Zwei Wärmepumpen-Aussengeräte auf einem Betonsockel vor der Hausfassade", "bildtext": "Wärmepumpen vor dem Haus", "fokus": "0% 50%", "hinweis": "" },
-        { "icon": "lueftung", "titel": "Lüftung", "text": "Wir installieren Komfortlüftungen in Wohnungen und Einfamilienhäusern und planen Lüftungsanlagen für Gewerbebauten. Bestehende Anlagen warten wir ebenfalls.", "thema": "Lüftung", "bild": "assets/img/rohbau-lueftung-verteiler-900.jpg", "alt": "Zwei Lüftungsverteiler aus Blech mit blauen Lüftungsleitungen auf der Schalung, vor dem Betonieren", "bildtext": "Lüftungsverteiler im Rohbau", "hinweis": "" },
+        { "icon": "lueftung", "titel": "Lüftung", "text": "Wir installieren Komfortlüftungen in Wohnungen und Einfamilienhäusern und planen Lüftungsanlagen für Gewerbebauten. Bestehende Anlagen warten wir ebenfalls.", "thema": "Lüftung", "bild": "assets/img/karte-lueftung-gitter-900.jpg", "alt": "Weisses Lüftungsgitter mit runden Löchern an einer hellen Wand", "bildtext": "Lüftungsgitter", "hinweis": "" },
         { "icon": "sanitaer", "titel": "Sanitär", "text": "Wir verlegen im Neubau Trinkwasser- und Abwasserleitungen und montieren WC, Lavabo und Dusche. Alte Leitungen ersetzen wir auch in bewohnten Häusern.", "thema": "Sanitär", "bild": "assets/img/karte-sanitaer-wc-900.jpg", "alt": "Schwarzes Dusch-WC vor einer Wand in Travertinoptik, darüber eine schwarze Betätigungsplatte", "bildtext": "Dusch-WC in Schwarz", "hinweis": "" },
         { "icon": "bad", "titel": "Badumbau", "text": "Wir übernehmen die Sanitärarbeiten beim Umbau Ihres Bads. Auf Wunsch koordinieren wir den ganzen Umbau mit Plattenleger, Elektriker und Maler.", "thema": "Badumbau", "bild": "assets/img/karte-badumbau-eiche-900.jpg", "alt": "Helles Bad mit bodenebener Dusche, Wand-WC und Waschtisch aus hellem Holz", "bildtext": "Bad mit bodenebener Dusche", "hinweis": "" },
         { "icon": "planung", "titel": "Planung", "text": "Wir planen Heizung, Lüftung und Sanitär für Neu- und Umbauten: Ausführungspläne, Schemas, Kanalisationspläne und das Sanitärschema für die Bewilligung. Die Arbeiten können wir danach selbst ausführen.", "thema": "Planung", "bild": "", "alt": "", "bildtext": "", "hinweis": "Beispielprojekt" },
@@ -555,7 +560,8 @@ window.ADERA_CONTENT = {
       "melden": "Störung melden",
       "meldenText": "Kein Notfall? Melden Sie die Störung mit Fotos.",
       "wartung": "Wartung anmelden",
-      "menu": "Service"
+      "menu": "Service",
+      "imMenu": false
     },
     "check": {
       "aktiv": true,
@@ -662,7 +668,7 @@ window.ADERA_CONTENT = {
       "kicker": "Projekte",
       "titel": "Bäder und Küchen.",
       "text": "Fotos aus unseren eigenen Projekten. Die Filme sind Visualisierungen auf Basis dieser Fotos.",
-      "menu": "Ausführung",
+      "menu": "Projekte",
       "liste": [
         { "bild": "assets/img/waschtisch-blau-led-v2-900.jpg", "titel": "Waschtisch mit Lichtband", "film": "assets/clips/bad-waschtisch-blau-licht.mp4", "filmHinweis": "Visualisierung auf Basis eigener Fotos", "filmBild": "assets/clips/bad-waschtisch-blau-licht-start.webp" },
         { "bild": "assets/img/dusche-armatur-bronze-v2-900.jpg", "titel": "Duscharmatur in Bronze", "film": "assets/clips/dusche-armatur-bronze-v2-licht.mp4", "filmHinweis": "Visualisierung auf Basis eigener Fotos", "filmBild": "assets/clips/dusche-armatur-bronze-v2-licht-start.webp" },
@@ -1284,8 +1290,8 @@ window.ADERA_CONTENT = {
         "titel": "Planung",
         "untertitel": "Heizung, Lüftung und Sanitär für Neu- und Umbauten, vom Vorprojekt bis zur Inbetriebnahme.",
         "kurz": "Haustechnikplanung für Neu- und Umbauten: Ausführungspläne, Schemas, Kanalisationsplan und Sanitärschema für die Bewilligung. Heizung, Lüftung, Sanitär.",
-        "bild": "assets/img/rohbau-decke-verteiler-900.jpg",
-        "alt": "Decke vor dem Betonieren mit Armierung, zwei Lüftungsverteilern aus Blech und vielen blauen Lüftungsleitungen",
+        "bild": "assets/img/rohbau-decke-linien-900.jpg",
+        "alt": "Blaue Leitungen in parallelen Bögen zwischen den Armierungseisen einer Decke, verlegt nach Plan",
         "hinweis": "Foto",
         "abschnitte": [
           {
@@ -1510,6 +1516,7 @@ window.ADERA_CONTENT = {
         "typ": "leistung",
         "aktiv": true,
         "titel": "Heizung ausgefallen oder Wasserschaden – was tun?",
+        "kurztitel": "Störungsdienst",
         "untertitel": "Was Sie sofort selbst tun können und wie es danach weitergeht.",
         "kurz": "Störungsdienst rund um die Uhr unter 056 402 10 00. Was Sie bei ausgefallener Heizung oder Wasser im Haus sofort selbst tun können.",
         "bild": "assets/img/heizraum-v3-900.jpg",

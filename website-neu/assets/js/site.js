@@ -474,7 +474,7 @@
        «Service» führt zum Störungsdienst (Band), «Ausführung» (projekte.menu) zu den Fotos «Bäder und Küchen». */
     if (key === 'haustechnik') {
       var h = [{ href: '#angebot', t: 'Angebot' }];
-      if (co.band && co.band.aktiv) h.push({ href: '#band', t: String(co.band.menu || '').trim() || 'Service' });
+      if (co.band && co.band.aktiv && co.band.imMenu !== false) h.push({ href: '#band', t: String(co.band.menu || '').trim() || 'Service' });   /* Runde 39: imMenu */
       if (co.projekte && co.projekte.aktiv && list(co.projekte.liste).length) h.push({ href: '#projekte', t: String(co.projekte.menu || '').trim() || 'Ausführung' });
       if (htOf(co, 'check').aktiv && aufStart(htOf(co, 'check'))) h.push({ href: '#heizungsersatz', t: String(htOf(co, 'check').menu || '').trim() || 'Heizungsersatz' });
       if (co.team && co.team.aktiv) h.push({ href: '#unternehmen', t: 'Unternehmen' });
@@ -5160,6 +5160,8 @@
     var fk = vbFokus(o && o.fokus), fh = vbFokus(o && o.fokusHandy);
     return (fk ? '--vb-fokus:' + fk + ';' : '') + (fh ? '--vb-fokus-handy:' + fh + ';' : '');
   }
+  /* Runde 39: Zahl und Einheit bleiben auf einer Zeile («10 bis 15 cm», «35 °C», «70 mm») */
+  function vbEinheit(html) { return String(html).replace(/(\d) (mm|cm|m|m²|m³|°C|kW|l\/s|l|h|%)(?![\wäöü])/g, '$1\u00a0$2'); }
   /* Titel mit Kommas (z.B. «Heizung, Lüftung, Sanitär.») steht Teil für Teil auf einer eigenen Zeile */
   function vbZeilen(t) {
     var teile = String(t || '').split(/,\s+/);
@@ -5167,10 +5169,11 @@
   }
 
   /* Start: eigenes Foto über die ganze Breite unter der Kopfzeile, langsame Fahrt (Ken Burns, nur solange zu sehen),
-     unten links Titel, eine Zeile, die Knöpfe, der Störungsdienst (firma.hinweis) und der Link zum Heizungsersatz-Check. */
+     unten links Titel, eine Zeile, die Knöpfe und der Link zum Heizungsersatz-Check. Runde 39: Die Zeile «Störungsdienst»
+     (firma.hinweis) nur mit start.dienst: true, sonst stünde er dreimal im ersten Bildschirm (Kopf, Telefon-Knopf, Zeile). */
   function vbHtStart(co, V) {
     var h = co.hero || {}, f = co.firma || {}, S = V.start || {}, b = String(S.bild || '').trim();
-    var dienst = String(f.hinweis || '').trim(), band = htOf(co, 'band');
+    var dienst = S.dienst === true ? String(f.hinweis || '').trim() : '', band = htOf(co, 'band');
     var dienstZiel = band.aktiv && band.ziel === 'telefon' ? '#band' : telHref(f.telefon);
     return '<section class="vb-start" id="start" aria-labelledby="vb-start-t" data-vb-bewegung data-ruhig>' +
       (b ? '<div class="vb-start__bild">' + vbHtBild(b, S.alt, '100vw', { gross: S.bildGross, handy: S.bildHandy, eager: true, stil: vbFokusStil(S) }) + '</div>' : '') +
@@ -5216,7 +5219,7 @@
     }).join('').replace(/ data-schnitt(-klein)?="/g, ' data-vb-schnitt$1="');
     var leg = L.map(function (x, i) {
       return '<li class="sch__marke"><b>' + pad(i + 1) + '</b><span><strong>' + esc(x.titel || '') + '</strong>' +
-        (String(x.text || '').trim() ? '<em>' + esc(x.text) + '</em>' : '') + '</span></li>';
+        (String(x.text || '').trim() ? '<em>' + vbEinheit(esc(x.text)) + '</em>' : '') + '</span></li>';
     }).join('');
     return '<section class="sch vb-boden' + (echt ? ' sch--echt' : '') + '" id="bodenaufbau" aria-labelledby="vb-boden-t" data-sch data-ton="anthrazit" data-ruhig data-vb-nah>' +
       '<div class="sch__buehne">' +
@@ -5238,11 +5241,12 @@
     if (!items.length) return '';
     var zeilen = String(A.zeilen || '').split(/\r?\n/).map(function (x) { return x.trim(); }), ersatz = String(A.ersatzBild || '').trim();
     var kacheln = items.map(function (x, i) {
-      var bild = String(x.bild || '').trim(), alt = x.alt || '', tag = bild ? String(x.hinweis || '').trim() || 'Foto' : 'Foto';
-      if (!bild && ersatz) { bild = ersatz; alt = String(A.ersatzAlt || '').trim(); }
+      var bild = String(x.bild || '').trim(), alt = x.alt || '', tag = bild ? String(x.hinweis || '').trim() || 'Foto' : 'Foto', plan = false;
+      /* Runde 39: Hinweis zum Ersatzbild; ein gezeichneter Plan steht dunkel wie im CAD am Bildschirm (ersatzPlan) */
+      if (!bild && ersatz) { bild = ersatz; alt = String(A.ersatzAlt || '').trim(); tag = String(A.ersatzHinweis || '').trim() || 'Foto'; plan = A.ersatzPlan === true; }
       var s = seiteZuKarte(co, x), href = seiteAn(s) ? seiteHref('haustechnik', s.slug) : '';
       var zeile = zeilen[i] || satzTeile(x.text)[0], t = esc(x.titel);
-      return '<li class="vb-kachel' + (bild ? '' : ' vb-kachel--ohne') + '">' +
+      return '<li class="vb-kachel' + (bild ? '' : ' vb-kachel--ohne') + (plan ? ' vb-kachel--plan' : '') + '">' +
         (bild ? '<div class="vb-kachel__bild">' + vbHtBild(bild, alt, '(max-width: 760px) 100vw, (max-width: 1100px) 50vw, 34vw', { stil: vbFokusStil(x) }) +
           '<span class="vb-tag">' + esc(tag) + '</span></div>' : '') +
         '<div class="vb-kachel__text"><h3>' + (href ? '<a class="vb-kachel__link" href="' + esc(href) + '" data-us-seite="' + esc(s.slug) + '">' + t + icon('arrow') + '</a>' : t) + '</h3>' +
@@ -5312,11 +5316,22 @@
     return rundgang(co, R2, 'kameraflug-bad');
   }
 
-  /* Unternehmen: eigenes Foto über die ganze Breite, darauf der Titel, ein Satz und die Zeichen suissetec und Lehrbetrieb */
+  /* Unternehmen: eigenes Foto über die ganze Breite, darauf der Titel, ein Satz und die Zeichen suissetec und Lehrbetrieb.
+     Runde 39: mit team.format «seite» steht das Foto (auch hochkant) neben dem Text auf hellem Grund, am Handy darüber;
+     die Zeichen stehen dann ohne Kasten mit einer kurzen Zeile darunter. */
   function vbHtTeam(co, V) {
     var T = co.team || {}, B = V.team || {};
     if (!T.aktiv) return '';
     var bild = String(B.bild || '').trim(), text = String(B.text || '').trim() || String(T.text || '').trim();
+    if (bild && B.format === 'seite') {
+      var zeichen = co.logos ? '<ul class="vb-team__zeichen" role="list">' +
+        '<li><img src="assets/img/logo-suissetec.svg" alt="" width="200" height="30"><span>Mitglied bei suissetec</span></li>' +
+        '<li><img src="assets/img/vignette-lehrbetrieb.svg" alt="" width="54" height="54"><span>Lehrbetrieb</span></li></ul>' : '';
+      return '<section class="vb-team vb-team--seite" id="unternehmen" aria-labelledby="vb-team-t" data-ruhig data-vb-nah><div class="wrap vb-team__innen">' +
+        '<div class="vb-team__text"><h2 id="vb-team-t">' + esc(T.titel) + '</h2>' + (text ? '<p>' + esc(text) + '</p>' : '') + zeichen + '</div>' +
+        '<figure class="vb-team__foto">' + vbHtBild(bild, B.alt, '(max-width: 760px) 100vw, 44vw', { gross: B.bildGross, stil: vbFokusStil(B) }) +
+          '<span class="vb-tag">' + esc(vbHinweis(B)) + '</span></figure></div></section>';
+    }
     var logos = co.logos ? '<p class="vb-team__logos"><img src="assets/img/logo-suissetec.svg" alt="Mitglied bei suissetec" width="200" height="30">' +   /* Seitenverhältnis wie das SVG (6.67 : 1) */
       '<img src="assets/img/vignette-lehrbetrieb.svg" alt="Lehrbetrieb" width="54" height="54"></p>' : '';
     return '<section class="vb-team' + (bild ? ' vb-team--bild' : '') + '" id="unternehmen" aria-labelledby="vb-team-t" data-ruhig data-vb-nah>' +
@@ -5335,16 +5350,16 @@
     var knopf = String(J.schnupper || '').trim() || 'Schnupperlehre anfragen', text = String(B.text || '').trim();
     return '<section class="vb-jobs" id="jobs" aria-labelledby="vb-jobs-t" data-ruhig><div class="wrap vb-jobs__innen">' +
       '<div class="vb-jobs__kopf"><h2 id="vb-jobs-t">' + nummerZusammen(esc(J.titel)) + '</h2>' + (text ? '<p>' + nummerZusammen(esc(text)) + '</p>' : '') + '</div>' +
-      '<div class="vb-jobs__teil">' +
+      '<div class="vb-jobs__teil"><div class="vb-jobs__liste">' +   /* Runde 39: Lehrberufe und Spontanbewerbung untereinander */
         (berufe.length ? '<ul class="vb-jobs__berufe" aria-label="Lehrberufe">' + berufe.map(function (b) {
           return '<li><button type="button" class="vb-jobs__beruf" data-ht-formular="schnupperlehre" data-beruf="' + esc(b) + '"><span class="sr">Schnupperlehre anfragen: </span>' +
             '<span>' + esc(b) + '</span>' + icon('arrow') + '</button></li>';
         }).join('') + '</ul>' : '') +
-        '<div class="btns"><button class="btn" type="button" data-ht-formular="schnupperlehre">' + esc(knopf) + icon('arrow') + '</button>' +
-          '<a class="btn btn--ghost" href="' + esc(mailHref(f.email, 'Bewerbung: ' + (lehre ? lehre.titel : 'Lehrstelle'))) + '">' + icon('mail') + 'Bewerbung per E-Mail</a></div>' +
         (rest.length ? '<ul class="vb-jobs__weitere">' + rest.map(function (x) {
           return '<li>' + (x.art ? '<small>' + esc(x.art) + '</small>' : '') + '<a class="arrow-link" href="' + esc(mailHref(f.email, 'Bewerbung: ' + x.titel)) + '">' + esc(x.titel) + icon('arrow') + '</a></li>';
-        }).join('') + '</ul>' : '') +
+        }).join('') + '</ul>' : '') + '</div>' +
+        '<div class="btns"><button class="btn" type="button" data-ht-formular="schnupperlehre">' + esc(knopf) + icon('arrow') + '</button>' +
+          '<a class="vb-jobs__mail" href="' + esc(mailHref(f.email, 'Bewerbung: ' + (lehre ? lehre.titel : 'Lehrstelle'))) + '">' + icon('mail') + 'Bewerbung per E-Mail</a></div>' +   /* Runde 39: Link statt zweitem Knopf */
       '</div></div></section>';
   }
 
@@ -5386,7 +5401,7 @@
   /* Bewegung und spätes Laden der Fotoseite. Ruhig (Bewegung reduzieren, Datensparen, Vorschau im Admin): keine Fahrt,
      keine Parallaxe (Klasse vb-ruhig an <html>). Die Fahrt im Start läuft nur, solange er zu sehen ist (vb-an). */
   function initVbHt() {
-    var main = D.querySelector('main.vb-ht');
+    var main = D.querySelector('main.vb-ht, main.us--vb-ht');   /* Runde 39: auch Unterseiten (Kopf hell, Zeiger des Browsers) */
     if (!main) return;
     var ROOT = D.documentElement, nc = navigator.connection;
     var ruhig = REDUCED || PREVIEW || !!(RUHIG && RUHIG.matches) || !!(nc && nc.saveData);
@@ -10321,7 +10336,7 @@
     if (PAGE !== 'haustechnik') return;
     var main = D.getElementById('inhalt');
     if (!main) return;
-    if (main.classList.contains('vb-ht')) return;   /* Runde 38: auf der Fotoseite keine Leitung und keine Nummern */
+    if (main.classList.contains('vb-ht') || main.classList.contains('us--vb-ht')) return;   /* Runde 38: auf der Fotoseite keine Leitung und keine Nummern; Runde 39: auch nicht auf ihren Unterseiten */
     var A = abschnitte(main), eb = main.querySelector('[data-eb]') || main.querySelector('[data-sch]'), startK = eb ? null : main.querySelector('#start .kicker');
     /* Runde 35: Planpositionen wie vor Runde 34, die Kicker der Abschnitte bekommen ihre Nummer (seite-haustechnik.css).
        Auch in der Vorschau im Admin; die Leitungen nicht. */
@@ -10762,7 +10777,7 @@
     return [['leistung', 'Angebot'], ['referenz', 'Referenzen'], ['projekt', 'Im Verkauf'], ['gebiet', 'Gebiete']].map(function (g) {
       var l = an.filter(function (s) { return (s.typ || 'leistung') === g[0]; });
       var links = '<ul class="ftr__links">' + l.map(function (s) {
-        return '<li><a href="' + esc(seiteHref(key, s.slug)) + '" data-us-seite="' + esc(s.slug) + '">' + esc(s.titel || s.slug) + '</a></li>';
+        return '<li><a href="' + esc(seiteHref(key, s.slug)) + '" data-us-seite="' + esc(s.slug) + '">' + esc(String(s.kurztitel || '').trim() || s.titel || s.slug) + '</a></li>';   /* Runde 39: kurztitel */
       }).join('') + '</ul>';
       if (!l.length) return '';
       return auf ? '<details class="ftr__seiten fh__auf' + (zelle ? ' ' + zelle : '') + '" open><summary class="ftr__titel">' + g[1] + '</summary>' + links + '</details>'
@@ -10792,7 +10807,7 @@
     if (!an.length) return '';
     var key = keyVon(co);
     return '<div class="mnav__seiten" style="--i:' + i + '"><p class="mnav__seiten-k">Mehr dazu</p><ul>' + an.map(function (s) {
-      return '<li><a href="' + esc(seiteHref(key, s.slug)) + '" data-us-seite="' + esc(s.slug) + '"><span>' + esc(s.titel || s.slug) + '</span></a></li>';
+      return '<li><a href="' + esc(seiteHref(key, s.slug)) + '" data-us-seite="' + esc(s.slug) + '"><span>' + esc(String(s.kurztitel || '').trim() || s.titel || s.slug) + '</span></a></li>';   /* Runde 39: kurztitel */
     }).join('') + '</ul></div>';
   }
   /* Darstellung laden: Läuft site.js noch im Parser, kommt unterseiten.js direkt dahinter (vor feinschliff.js).
@@ -10817,29 +10832,47 @@
     D.head.appendChild(s);
   }
   /* Unterseite bauen: false = unterseiten.js lädt noch (es ruft render() danach selbst), null = keine Unterseite */
+  /* Runde 39: Mit der Fotoseite (haustechnik.vollbild.aktiv) sehen die Unterseiten aus wie die Firmenseite: Kontakt ohne
+     Plankopf und Stempel, Fuss ohne Planzellen, Kameraflug im dunklen Ton der Seite, nur helle Töne, keine Leitung, keine
+     Kicker, Zeiger des Browsers (main.us--vb-ht, vollbild-haustechnik.css). */
+  var VB_TON_US = { ueberblick: 'papier', schritte: 'beton', fotos: 'papier', mehr: 'papier', heizungsersatz: 'beton', fragen: 'papier', kontakt: 'papier' };
+  function vbUsFlug(c, R, id, o) {
+    var R2 = {}, k;
+    for (k in R) if (Object.prototype.hasOwnProperty.call(R, k)) R2[k] = R[k];
+    R2.kicker = '';
+    R2.ton = 'anthrazit';
+    return rundgang(c, R2, id, o);
+  }
   function unterseite(key, co) {
     var U = W.AderaUnterseiten;
     if (!U) { if (usStand.fehler) return null; usLaden(); return false; }
-    return U.seite({
+    var vbUs = key === 'haustechnik' && vbHtAn(co);
+    var html = U.seite({
       C: C, key: key, co: co, slug: SEITE, PREVIEW: PREVIEW, DEMO: DEMO, REDUCED: REDUCED, LIVE: LIVE,
       esc: esc, icon: icon, pic: pic, bigSrc: bigSrc, pad: pad, list: list, kicker: kicker, telHref: telHref, mailHref: mailHref, telIntl: telIntl,
       header: header, themen: themen,
       /* nach dem Zusammenführen: Kontakt und Fuss wie auf der Firmenseite */
       contact: function (k, c) {
-        if (k !== 'immobilien') return kontaktHaustechnik(k, c);
+        if (k !== 'immobilien') return vbUs ? vbHtKontakt(k, c, {}) : kontaktHaustechnik(k, c);
         var s = seiteFinden(c, SEITE), art = s && s.knopf && typeof s.knopf === 'object' ? s.knopf.art : '';
         if (s && s.typ === 'projekt') art = 'interessent';   /* R35: Projekt im Verkauf, immer die Interessentenliste */
         return kontaktImmobilien(k, c, { grundstueck: 'verkaufen', bewertung: 'bewertung', interessent: 'interessent', anfrage: 'anfrage' }[art] || '');
       },
-      footer: function (k, c) { return k === 'immobilien' ? footerImmobilien(k, c) : fussHaustechnik(k, c); }, pageOf: pageOf, lightbox: lightbox, on: on, offs: offs, LOGO_MASS: LOGO_MASS,
+      footer: function (k, c) { return k === 'immobilien' ? footerImmobilien(k, c) : vbUs ? vbHtFuss(k, c) : fussHaustechnik(k, c); }, pageOf: pageOf, lightbox: lightbox, on: on, offs: offs, LOGO_MASS: LOGO_MASS,
       seiteHref: seiteHref, seitenVon: seitenVon, seiteFinden: seiteFinden, seiteAn: seiteAn, seiteZuKarte: seiteZuKarte,
       seiteZuProjekt: seiteZuProjekt, slugVon: slugVon, keyVon: keyVon,
       vergleich: vergleich,   /* Runde 34: Vorher – nachher der Firma, auf Wunsch auch auf der Unterseite (Feld «vergleich») */
-      rundgang: rundgang, FLUEGE: FLUEGE,   /* Runde 36: Kameraflug der Firma auf der Unterseite (Feld «flug») */
+      rundgang: vbUs ? vbUsFlug : rundgang, FLUEGE: FLUEGE,   /* Runde 36: Kameraflug der Firma auf der Unterseite (Feld «flug») */
       check: function (c) { return key === 'haustechnik' ? checkHaustechnik(c) : ''; },   /* Runde 37: Heizungsersatz-Check auf der Unterseite (Feld «check») */
-      toene: function (h) { return key === 'haustechnik' ? htToene(h) : h; },   /* Runde 36: Töne der Abschnitte (Haustechnik) */
+      toene: function (h) { return key === 'haustechnik' ? htToene(h, vbUs ? VB_TON_US : null) : h; },   /* Runde 36: Töne der Abschnitte (Haustechnik) */
       grundriss: grundriss    /* R35 Immobilien: Beispielwohnung auf der Unterseite «verkauf» (Feld «grundriss») */
     });
+    /* Runde 39: Die Zeile «Störungsdienst …» im Kopf nur mit vollbild.start.dienst (sonst steht er schon im Kopf der Seite) */
+    var VS = (co.vollbild && co.vollbild.start) || {}, ohneHw = VS.dienst === true ? '' : 'us--ohne-hinweis ';
+    var mk = function (h) { return h.replace('<main id="inhalt" class="us ', '<main id="inhalt" class="us us--vb-ht ' + ohneHw); };
+    if (vbUs && html && typeof html === 'object' && typeof html.html === 'string') html.html = mk(html.html);
+    else if (vbUs && typeof html === 'string') html = mk(html);
+    return html;
   }
   /* Übergang zur Unterseite (View Transitions, nur wo der Browser es kann, ohne «Bewegung reduzieren», unterseiten.css):
      Das Foto der angeklickten Karte wird zum grossen Foto der Unterseite. Nur zu Seiten aus seite.php (live «/» und
