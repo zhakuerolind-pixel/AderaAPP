@@ -116,6 +116,7 @@
     if (ht && dht) {
       /* Runde 35: Kurzantworten (fragen) neu, im Startbereich der Link zum Check (hero.checkLink) */
       ['check', 'formulare', 'fragen'].forEach(function (n) { if (ht[n] === undefined && dht[n]) ht[n] = clone(dht[n]); });
+      if (ht.vollbild === undefined && dht.vollbild) ht.vollbild = clone(dht.vollbild);   /* Runde 38: Fotoseite */
       [['band', ['jetzt', 'sofort', 'melden', 'meldenText', 'wartung']], ['jobs', ['berufe', 'schnupper']], ['firma', ['profilPdf']], ['hero', ['checkLink']]].forEach(function (x) {
         var o = ht[x[0]], d = dht[x[0]];
         if (o && d) x[1].forEach(function (n) { if (o[n] === undefined && d[n] !== undefined) o[n] = clone(d[n]); });
@@ -640,6 +641,7 @@
       def(k + '-firma', g, 'Firma & Farben', k, 'fuss', function () { return buildFirma(k); });
       def(k + '-oben', g, 'Startbereich', k, 'top', function () { return buildHero(k); });
       if (k === 'immobilien') def(k + '-vollbild', g, 'Grosse Fotos (Vollbild)', k, 'top', function () { return buildImVollbild(k); }, { flag: 'vollbild' });   /* Runde 38 */
+      if (k === 'haustechnik') def(k + '-vollbild', g, 'Fotoseite', k, 'top', function () { return buildHtVollbild(k); }, { flag: 'vollbild' });   /* Runde 38 */
       def(k + '-ablauf', g, 'Bauablauf', k, 'ablauf', function () { return buildStory(k); }, { flag: 'story' });
       if (k === 'haustechnik') def(k + '-rohbau', g, 'Rohbau-Fotos', k, 'rohbau', function () { return buildRohbau(k); }, { flag: 'rohbau' });
       def(k + '-zahlen', g, 'Zahlen', k, 'zahlen', function () { return buildZahlen(k); }, { flag: 'zahlen' });
@@ -1743,6 +1745,43 @@
         area(K, 'quelle', 'Quelle', { rows: 2 }),
         txt(K, 'quelleLink', 'Link zur Quelle', { type: 'url', spell: false, ph: 'https://www.ag.ch/…' }),
         txt(K, 'stand', 'Stand', { ph: 'z.B. Dezember 2026', hint: 'Steht auch im Plankopf.' })])];
+  }
+  /* Runde 38: Fotoseite (haustechnik.vollbild, site.js vbHtSeite). Eigene Fotos über die ganze Breite, wenig Text. Titel,
+     Knöpfe, Leistungen, Projektfotos, Flug und Formular kommen aus ihren Bereichen; hier stehen nur die Fotos und die kurzen
+     Zeilen der Fotoseite. Ausgeschaltet: die Firmenseite wie in Runde 37. */
+  function buildHtVollbild(k) {
+    var V = obj(S.c[k], 'vollbild'), St = obj(V, 'start'), B = obj(V, 'boden'), A = obj(V, 'angebot'), Ba = obj(V, 'band'), F = obj(V, 'flug');
+    var T = obj(V, 'team'), J = obj(V, 'jobs'), K = obj(V, 'kontakt');
+    var FOTO = 'Eigenes Foto aus assets/img (600, 900 und 1200 px breit). Keine Gesichter, keine Kennzeichen, keine fremden Marken.';
+    var HW = { ph: 'Foto', hint: 'Eigenes Foto: «Foto». Mit KI bearbeitet: «Visualisierung auf Basis eigener Fotos».' };
+    var AUS = function (ph) { return { ph: ph, spell: false, hint: 'Bildausschnitt waagrecht und senkrecht in Prozent, z.B. ' + ph + '. Leer: Mitte.' }; };
+    return [aktiv(V, 'Eingeschaltet: Die Firmenseite zeigt eigene Fotos über die ganze Breite mit wenig Text. Ausgeschaltet: die Seite wie bisher (Runde 37).'),
+      grp('Start', 'Foto über die ganze Breite unter der Kopfzeile, darauf der Titel aus «Startbereich», eine Zeile, die Knöpfe und der Störungsdienst.', [
+        media(St, 'bild', 'Foto (PC)', 'image', { path: true, hint: FOTO }),
+        media(St, 'bildGross', 'Dasselbe Foto in 1600 px (optional)', 'image', { path: true, hint: 'Für grosse Bildschirme. Nur, wenn es dasselbe Foto auch in 1600 px gibt.' }),
+        media(St, 'bildHandy', 'Foto am Handy (hochkant, optional)', 'image', { path: true, hint: 'Leer: am Handy das Foto für den PC.' }),
+        txt(St, 'alt', 'Bildbeschreibung', { hint: 'Für Screenreader und Google.' }),
+        area(St, 'text', 'Zeile unter dem Titel', { rows: 2, ph: 'Planung, Installation und Service aus Spreitenbach.' }),
+        txt(St, 'hinweis', 'Hinweis im Foto', HW), txt(St, 'fokus', 'Bildausschnitt PC', AUS('50% 62%')), txt(St, 'fokusHandy', 'Bildausschnitt Handy', AUS('50% 55%'))]),
+      grp('Bodenaufbau', 'Steht nach den Zahlen auf dunklem Grund und öffnet sich beim Scrollen. Schichten und Hinweis kommen aus «Startbereich».', [
+        sw(B, 'aktiv', 'Bodenaufbau zeigen', { def: true }), txt(B, 'titel', 'Titel', { ph: 'Was unter dem Belag liegt.' }), area(B, 'text', 'Text (optional)', { rows: 2 })]),
+      grp('Angebot', 'Sechs Fotos, am PC drei nebeneinander, am Handy untereinander. Titel, Fotos, «Anfrage» und die Unterseiten kommen aus «Angebot».', [
+        area(A, 'zeilen', 'Eine Zeile pro Leistung', { rows: 6, hint: 'In der Reihenfolge des Angebots, eine Zeile pro Leistung. Leer: der erste Satz aus «Angebot».' }),
+        media(A, 'ersatzBild', 'Foto für eine Leistung ohne Foto (Planung)', 'image', { path: true, hint: FOTO }),
+        txt(A, 'ersatzAlt', 'Bildbeschreibung dazu')]),
+      grp('Störungsdienst', 'Die Nummer gross, daneben ein Foto. Texte und Knöpfe aus «Störungsdienst».', [
+        media(Ba, 'bild', 'Foto', 'image', { path: true, hint: FOTO }), txt(Ba, 'alt', 'Bildbeschreibung'), txt(Ba, 'hinweis', 'Hinweis im Foto', HW), txt(Ba, 'fokus', 'Bildausschnitt', AUS('50% 50%'))]),
+      grp('Kameraflug Bad', 'Film und Schritte aus «Kameraflug Bad».', [
+        area(F, 'text', 'Zeile unter dem Titel', { rows: 2, hint: 'Leer: keine Zeile.' }),
+        sw(F, 'nurTitel', 'Bei den Schritten nur die Titel', { def: true })]),
+      grp('Unternehmen', 'Foto über die ganze Breite, darauf der Titel aus «Unternehmen», ein Satz und die Zeichen suissetec und Lehrbetrieb.', [
+        media(T, 'bild', 'Foto', 'image', { path: true, hint: FOTO }),
+        media(T, 'bildGross', 'Dasselbe Foto in 1600 px (optional)', 'image', { path: true, hint: 'Für grosse Bildschirme. Nur, wenn es dasselbe Foto auch in 1600 px gibt.' }),
+        txt(T, 'alt', 'Bildbeschreibung'), area(T, 'text', 'Satz', { rows: 2, hint: 'Nur, was stimmt. Leer: der Text aus «Unternehmen».' }),
+        txt(T, 'hinweis', 'Hinweis im Foto', HW), txt(T, 'fokus', 'Bildausschnitt', AUS('50% 50%'))]),
+      grp('Stellen', 'Titel, Lehrberufe und Knöpfe aus «Lehre und Stellen».', [area(J, 'text', 'Satz', { rows: 2, ph: 'Komm zuerst bei uns schnuppern.' })]),
+      grp('Kontakt', 'Das Formular steht auf einer hellen Fläche über diesem Foto (am Handy darunter).', [
+        media(K, 'bild', 'Foto', 'image', { path: true, hint: FOTO }), txt(K, 'alt', 'Bildbeschreibung'), txt(K, 'hinweis', 'Hinweis im Foto', HW), txt(K, 'fokus', 'Bildausschnitt', AUS('50% 55%'))])];
   }
   function buildHtMelden(k) {
     var B = obj(S.c[k], 'band'), F = obj(S.c[k], 'formulare'), St = obj(F, 'stoerung'), Wa = obj(F, 'wartung');
