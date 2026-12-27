@@ -165,27 +165,8 @@
 /* Kicker im Band wie alle Kicker (die Regel für den Text im Band traf auch ihn: 18.7 statt 12.5 px) */
 .band__box p.kicker { font-size: 12.5px; max-width: none; margin-bottom: 18px; }
 
-/* ---------- Kopf: Störungsdienst (Runde 35) ----------
-   Am PC steht im Telefon-Knopf über der Nummer «Störungsdienst 24 h» (aus firma.hinweis, site.js htStoerKurz). Schmal ist
-   der Knopf ein Kreis mit dem Telefon (site.css), daran ein kleines «24 h». */
-.hdr__call--sd { position: relative; min-height: 48px; padding-right: 20px; }
-.hdr__sd { display: flex; flex-direction: column; align-items: flex-start; gap: 3px; line-height: 1.05; }
-.hdr__sd small { font: 500 10px/1 var(--mono); letter-spacing: .1em; text-transform: uppercase; color: rgba(255, 255, 255, .86); }
-.hdr__24 { display: none; }
+/* Kopf mit «Störungsdienst 24 h» (Runde 35): steht in auftritt.css, weil Impressum und Datenschutz diese Datei nicht laden. */
 .nav a { white-space: nowrap; }
-/* Mit «Service» und «Störungsdienst 24 h» braucht das Menü am PC mehr Platz: bis 1279 px gilt das Handy-Menü (wie in
-   site.css bis 1080 px). Ab 1280 px passt alles in eine Zeile. */
-@media (min-width: 1081px) and (max-width: 1279px) {
-  .nav { display: none; } .burger { display: block; }
-  .hdr__call { width: 44px; margin-left: auto; padding: 0; justify-content: center; }
-  .hdr__call span { display: none; }
-  .hdr__call .i { width: 20px; height: 20px; }
-}
-@media (max-width: 1279px) {
-  .hdr__call--sd { min-height: 44px; padding: 0; }
-  .hdr__24 { display: block; position: absolute; top: -5px; right: -7px; padding: 3px 4px 2px; border: 1px solid var(--brand-ink); border-radius: 999px;
-    background: #fff; color: var(--brand-ink); font: 700 9px/1 var(--mono); letter-spacing: .02em; white-space: nowrap; pointer-events: none; }
-}
 
 /* ---------- Planpositionen und Abstände (Runde 36) ----------
    Der Kicker ist eine Positionsnummer wie auf unseren Plänen: die Nummer (data-nr, setzt initStrang) im Kreis, daneben der

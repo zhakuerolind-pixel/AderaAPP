@@ -245,6 +245,9 @@
 [data-page="immobilien"] .gr__blick:hover .gr__feld { fill-opacity: .36; }
 [data-page="immobilien"] .gr__blick.is-an .gr__feld { fill: var(--brand-ink); fill-opacity: .5; }
 [data-page="immobilien"] .gr__blick.is-an .gr__kante { stroke-width: 1.7; }
+/* Name des gewählten Raums etwas dunkler als das Markenblau: auf der hellblauen Fläche hätte er nur 4.4:1, beim Aufleuchten 3.8:1 */
+[data-page="immobilien"] .gr__marke.is-an span { color: color-mix(in srgb, var(--brand-ink) 84%, #000); }
+[data-page="immobilien"] [data-ton-dunkel] .gr__marke.is-an span { color: var(--brand-ink); }
 [data-page="immobilien"] .gr__blick:focus-visible { outline: 2px solid var(--brand-ink); outline-offset: 1px; }
 [data-page="immobilien"] .gr__ansicht { margin: 0; }
 [data-page="immobilien"] .gr__fenster { position: relative; overflow: hidden; aspect-ratio: 3 / 2; border-radius: var(--im-r-bild); background: var(--soft); }

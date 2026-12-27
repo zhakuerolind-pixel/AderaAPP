@@ -137,6 +137,8 @@
 html[data-firma="haustechnik"] body:is([data-page="impressum"], [data-page="datenschutz"]) { --soft: #eef1f2; }
 html[data-firma="immobilien"] body:is([data-page="impressum"], [data-page="datenschutz"]) { --soft: #eeedea; }
 html:not([data-firma]) body:is([data-page="impressum"], [data-page="datenschutz"]) { --bg: #eff1f0; --soft: #e6e9e8; }
+/* Links im grauen Kasten: #00729b hätte auf #e6e9e8 nur 4.4:1 */
+html:not([data-firma]) body:is([data-page="impressum"], [data-page="datenschutz"]) .legal__box { --brand-ink: #006890; }
 .ton-hell { --ink: var(--ton-hell-fg, #1b2125); --text: var(--ton-hell-fg, #1b2125); --muted: var(--ton-hell-muted, #535b60);
   --line: var(--ton-hell-line, #d6dcdf); --line-2: var(--ton-hell-line-2, #b9c2c6); --line-3: var(--ton-hell-line-3, #7d878c);
   --brand-ink: var(--ton-hell-akzent, #00709a); --knopf: var(--ton-hell-knopf, #00709a); --knopf-fg: var(--ton-hell-knopf-fg, #fff);
@@ -813,6 +815,10 @@ b, strong { font-weight: 600; }
   .door[data-firma="immobilien"] .door__body h2 { font-size: clamp(44px, 12.4vw, 72px); }
   .door[data-firma="haustechnik"] { background: var(--ton-papier-soft); }
   .door[data-firma="immobilien"] { background: var(--ton-putz-soft); }
+  /* Link und Pfeil im Ton der Fläche (#00729b hätte auf --ton-putz-soft nur 4.1:1). Am .door__body, weil die Tür
+     --brand-ink im style-Attribut trägt (site.js startPage). */
+  .door[data-firma="haustechnik"] .door__body { --brand-ink: var(--ton-papier-akzent); }
+  .door[data-firma="immobilien"] .door__body { --brand-ink: var(--ton-putz-akzent); }
 }
 /* Kontakt der zwei Firmen: zwei Spalten mit Linie statt Karten */
 .twin { gap: 0 clamp(28px, 5vw, 80px); }
