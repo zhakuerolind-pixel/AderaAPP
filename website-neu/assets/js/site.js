@@ -116,7 +116,8 @@
       }
     })();
     /* Runde 40 (gleich wie im Admin, technikraumHandy): die Flüge Technikraum und Heizung auf der Fotoseite, solange sie dort
-       noch nie gespeichert wurden; der verworfene Film fürs Handy Technikraum fällt weg (dann am Handy der Film für den
+       noch nie gespeichert wurden; der verworfene Film fürs Handy Technikraum fällt weg. Runde 41: statt seiner oder statt
+       des leeren Felds aus Runde 40 der neue Film technikraum-handy.mp4 aus content.js (ohne ihn am Handy der Film für den
        Computer im Rahmen 4:5) */
     (function () {
       var h = c.haustechnik, dh = def && def.haustechnik;
@@ -124,10 +125,14 @@
       if (h.vollbild && dh.vollbild) ['flugTechnikraum', 'flugHeizung'].forEach(function (n) {
         if (h.vollbild[n] === undefined && dh.vollbild[n]) h.vollbild[n] = JSON.parse(JSON.stringify(dh.vollbild[n]));
       });
-      var R = h.flug;
-      if (R && R.filmHandy === 'assets/rundgang/technikraum.mp4') {
-        R.filmHandy = ''; R.bildHandy = ''; R.bildEndeHandy = '';
-        if (!String(R.fokusHandy || '').trim() && dh.flug && dh.flug.fokusHandy) R.fokusHandy = dh.flug.fokusHandy;
+      var R = h.flug, D = dh.flug;
+      if (!R) return;
+      var neu = D && String(D.filmHandy || '').trim() && D.filmHandy !== 'assets/rundgang/technikraum.mp4' ? D : null;
+      var alt = R.filmHandy === 'assets/rundgang/technikraum.mp4';
+      var leer = !String(R.filmHandy || '').trim() && !String(R.bildHandy || '').trim() && neu && R.film === neu.film;
+      if (alt || leer) {
+        R.filmHandy = neu ? neu.filmHandy : ''; R.bildHandy = neu ? neu.bildHandy || '' : ''; R.bildEndeHandy = neu ? neu.bildEndeHandy || '' : '';
+        if (!String(R.fokusHandy || '').trim() && D && D.fokusHandy) R.fokusHandy = D.fokusHandy;
       }
     })();
     immoRunde34(c, def);
@@ -5254,9 +5259,11 @@
   /* Runde 39: Zahl und Einheit bleiben auf einer Zeile («10 bis 15 cm», «35 °C», «70 mm») */
   function vbEinheit(html) { return String(html).replace(/(\d) (mm|cm|m|m²|m³|°C|kW|l\/s|l|h|%)(?![\wäöü])/g, '$1\u00a0$2'); }
   /* Titel mit Kommas (z.B. «Heizung, Lüftung, Sanitär.») steht Teil für Teil auf einer eigenen Zeile */
+  /* Runde 41: jede Zeile in einer eigenen Maske (vb-z, innen vb-zi), für den Auftritt beim Laden (initVbHt, vbAuftritt) */
   function vbZeilen(t) {
     var teile = String(t || '').split(/,\s+/);
-    return teile.length > 1 ? teile.map(function (x, i) { return '<span>' + esc(x) + (i < teile.length - 1 ? ',' : '') + '</span>'; }).join(' ') : esc(t);
+    var z = function (x) { return '<span class="vb-z"><span class="vb-zi">' + x + '</span></span>'; };
+    return teile.length > 1 ? teile.map(function (x, i) { return z(esc(x) + (i < teile.length - 1 ? ',' : '')); }).join(' ') : z(esc(t));
   }
 
   /* Start: eigenes Foto über die ganze Breite unter der Kopfzeile, langsame Fahrt (Ken Burns, nur solange zu sehen),
@@ -5531,6 +5538,34 @@
 
   /* Bewegung und spätes Laden der Fotoseite. Ruhig (Bewegung reduzieren, Datensparen, Vorschau im Admin): keine Fahrt,
      keine Parallaxe (Klasse vb-ruhig an <html>). Die Fahrt im Start läuft nur, solange er zu sehen ist (vb-an). */
+  /* Runde 41: Auftritt des Starts, nur beim ersten Aufbau der Seite. Die Zeilen des Titels steigen nacheinander aus ihrer
+     Maske, danach Text und Knöpfe (vollbild-haustechnik.css, vb-start--auf und is-los). Ob das Intro läuft (feinschliff.js,
+     html.fs-intro-an), steht erst nach dem Laden der Skripte fest (DOMContentLoaded): mit Intro beginnt es, während das
+     Planblatt weggeht, sonst gleich. Danach fallen die Klassen weg, der Titel steht wie ohne Auftritt. Der Hinweis im Foto
+     bleibt immer stehen. Nicht bei «Bewegung reduzieren», Datensparen und im Admin (ruhig in initVbHt). */
+  var vbAuftrittGewesen = false;
+  function vbAuftritt(main) {
+    var st = main.querySelector('.vb-start');
+    if (vbAuftrittGewesen || !st || !st.querySelector('.vb-z') || W.scrollY > 40) return;
+    vbAuftrittGewesen = true;
+    st.classList.add('vb-start--auf');
+    var t0 = 0, t1 = 0, t2 = 0, lief = false;
+    function los() {
+      if (lief) return;
+      lief = true;
+      clearTimeout(t0);
+      t1 = setTimeout(function () {
+        st.classList.add('is-los');
+        t2 = setTimeout(function () { st.classList.remove('vb-start--auf', 'is-los'); }, 2200);
+      }, D.documentElement.classList.contains('fs-intro-an') ? 760 : 90);
+    }
+    if (D.readyState === 'loading' || D.readyState === 'interactive') {
+      D.addEventListener('DOMContentLoaded', los, { once: true });
+      t0 = setTimeout(los, 3000);   /* Sicherheitsnetz: der Titel kommt auch, wenn DOMContentLoaded schon vorbei war */
+    } else los();
+    offs.push(function () { clearTimeout(t0); clearTimeout(t1); clearTimeout(t2); D.removeEventListener('DOMContentLoaded', los); st.classList.remove('vb-start--auf', 'is-los'); });
+  }
+
   function initVbHt() {
     var main = D.querySelector('main.vb-ht, main.us--vb-ht');   /* Runde 39: auch Unterseiten (Kopf hell, Zeiger des Browsers) */
     if (!main) return;
@@ -5556,6 +5591,7 @@
       }
     }
     if (!ruhig) [].forEach.call(main.querySelectorAll('[data-vb-film]'), vbFilm);   /* Runde 39: Startfilm */
+    if (!ruhig) vbAuftritt(main);   /* Runde 41: Auftritt des Titels */
     var bew = [].slice.call(main.querySelectorAll('[data-vb-bewegung]'));
     if (!ruhig && bew.length && 'IntersectionObserver' in W) {
       var io = new IntersectionObserver(function (en) { en.forEach(function (e) { e.target.classList.toggle('vb-an', e.isIntersecting); }); });
