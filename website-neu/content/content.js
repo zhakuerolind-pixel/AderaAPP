@@ -301,7 +301,7 @@ window.ADERA_CONTENT = {
         { "titel": "Das fertige Bad", "text": "Waschtisch, Wand-WC und bodenebene Dusche.", "bei": 0 },
         { "titel": "Hinter der Wand", "text": "Vorwand mit WC-Element, Kalt- und Warmwasser und Abwasser.", "bei": 15 },
         { "titel": "Im Schacht", "text": "Die Leitungen laufen senkrecht durch die Geschosse nach unten.", "bei": 55 },
-        { "titel": "Im Technikraum", "text": "Speicher, Ausdehnungsgefäss und die gedämmte Verteilung.", "bei": 76 }
+        { "titel": "Im Technikraum", "text": "Speicher, Ausdehnungsgefäss und die gedämmte Verteilung.", "bei": 78 }
       ]
     },
     "flugPlan": {
