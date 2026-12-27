@@ -34,7 +34,7 @@ const US_HINWEIS_VIS = 'Bilder mit dem Hinweis «Visualisierung» sind auf Basis
 const US_GR_KOPF = '(max-width: 900px) 92vw, 46vw';
 const US_GR_REF = '(max-width: 900px) 100vw, 1200px';
 // Runde 38: Fotokopf im Vollbild-Auftritt (co.vollbild.aktiv, GR_VB in unterseiten.js)
-const US_GR_VB = '(max-width: 900px) 100vw, 56vw';
+const US_GR_VB = '(max-width: 900px) 150vw, 64vw';   // R40: wie GR_VB in unterseiten.js (Foto 3:2 im Rahmen 5:4 bzw. im Quadrat)
 
 $US = [
     'firma' => is_string($_GET['firma'] ?? null) ? $_GET['firma'] : '',
@@ -640,7 +640,7 @@ function us_text_seite(array $co, string $key, array $s, string $root): string
     $f = $co['firma'];
     $knopf = is_array($s['knopf'] ?? null) ? $s['knopf'] : [];
     $h = '<nav aria-label="Brotkrumen"><ol><li><a href="' . us_h($root) . '">' . us_h(us_t($f['name'] ?? '')) . '</a></li><li aria-current="page">'
-        . us_h(us_t($s['titel'] ?? '') ?: us_t($s['slug'])) . '</li></ol></nav>';
+        . us_h(us_t($s['kurztitel'] ?? '') ?: (us_t($s['titel'] ?? '') ?: us_t($s['slug']))) . '</li></ol></nav>';   // R40: Kurztitel wie pfad() in unterseiten.js
     $h .= '<section id="start"><p>' . US_TYP_KICKER[$typ] . '</p>'
         . '<h1>' . us_h(us_t($s['titel'] ?? '')) . '</h1>'
         . (us_t($s['untertitel'] ?? '') !== '' ? '<p>' . us_h(us_t($s['untertitel'])) . '</p>' : '')
@@ -1031,7 +1031,7 @@ function us_text_projekt(array $co, array $s, string $root): string
     $W = us_pj_wohnungen($s);
     $knopf = is_array($s['knopf'] ?? null) ? $s['knopf'] : [];
     $h = '<nav aria-label="Brotkrumen"><ol><li><a href="' . us_h($root) . '">' . us_h(us_t($f['name'] ?? '')) . '</a></li><li aria-current="page">'
-        . us_h(us_t($s['titel'] ?? '') ?: us_t($s['slug'])) . '</li></ol></nav>';
+        . us_h(us_t($s['kurztitel'] ?? '') ?: (us_t($s['titel'] ?? '') ?: us_t($s['slug']))) . '</li></ol></nav>';   // R40: Kurztitel wie pfad() in unterseiten.js
     // Kopf mit Eckdaten
     $h .= '<section id="start"><p>' . US_TYP_KICKER['projekt'] . '</p><h1>' . us_h(us_t($s['titel'] ?? '')) . '</h1>'
         . (us_t($s['untertitel'] ?? '') !== '' ? '<p>' . us_h(us_t($s['untertitel'])) . '</p>' : '')
