@@ -748,7 +748,7 @@ a.pj-ul__a:hover > .i:last-child { transform: translateX(4px); }
    ========================================================================== */
 .us-kopf--vb { padding: 0 0 clamp(40px, 5vw, 84px); }
 .us-vb { display: grid; grid-template-columns: minmax(0, 1fr); }
-.us-vb__foto { position: relative; order: -1; margin: 0; min-width: 0; }
+.us-vb__foto { position: relative; z-index: 4; order: -1; margin: 0; min-width: 0; }   /* über der Leitung (.strang, z-index 3) */
 .us-vb__bild { position: relative; height: clamp(280px, 100vw, 62svh); overflow: hidden; background: var(--soft); }
 .us-vb__bild picture { display: contents; }
 .us-vb__bild img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: var(--fokus, 50% 50%); }
