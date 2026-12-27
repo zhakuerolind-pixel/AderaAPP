@@ -289,14 +289,14 @@ window.ADERA_CONTENT = {
       "hinweis": "Visualisierung auf Basis eigener Fotos",
       "format": "quer",
       "film": "assets/rundgang/technikraum-pc.mp4",
-      "filmHandy": "assets/rundgang/technikraum.mp4",
+      "filmHandy": "",
       "handyRahmen": false,
       "bild": "assets/rundgang/technikraum-pc-start.webp",
-      "bildHandy": "assets/rundgang/technikraum-start.webp",
+      "bildHandy": "",
       "bildEnde": "assets/rundgang/technikraum-pc-ende.webp",
-      "bildEndeHandy": "assets/rundgang/technikraum-ende.webp",
+      "bildEndeHandy": "",
       "laenge": 5,
-      "fokusHandy": "",
+      "fokusHandy": "58% 50%",
       "schritte": [
         { "titel": "Das fertige Bad", "text": "Waschtisch, Wand-WC und bodenebene Dusche.", "bei": 0 },
         { "titel": "Hinter der Wand", "text": "Vorwand mit WC-Element, Kalt- und Warmwasser und Abwasser.", "bei": 15 },
@@ -348,7 +348,7 @@ window.ADERA_CONTENT = {
       "schritte": [
         { "titel": "Die Wärmepumpe", "text": "Die Luft-Wasser-Wärmepumpe vor dem Haus holt die Wärme aus der Aussenluft, auch im Winter.", "bei": 0 },
         { "titel": "Im Technikraum", "text": "Speicher, Ausdehnungsgefäss und gedämmte Leitungen. Von hier geht die Wärme in die Heizkreise.", "bei": 25 },
-        { "titel": "Die Bodenheizung", "text": "Vor dem Unterlagsboden liegen die Heizrohre in Schlaufen auf der Dämmung.", "bei": 63 },
+        { "titel": "Die Bodenheizung", "text": "Vor dem Unterlagsboden liegen die Heizrohre in Schlaufen auf der Dämmung.", "bei": 60 },
         { "titel": "Fertig", "text": "Unter dem Bodenbelag gibt die Bodenheizung die Wärme gleichmässig an den Raum ab.", "bei": 84 }
       ]
     },
@@ -509,7 +509,18 @@ window.ADERA_CONTENT = {
         "alt": ""
       },
       "flug": {
+        "zeigen": true,
         "text": "Dasselbe Bad in vier Phasen.",
+        "nurTitel": true
+      },
+      "flugTechnikraum": {
+        "zeigen": true,
+        "text": "Vom fertigen Bad durch den Schacht bis in den Technikraum.",
+        "nurTitel": true
+      },
+      "flugHeizung": {
+        "zeigen": true,
+        "text": "Von der Wärmepumpe vor dem Haus bis in den Boden der Wohnung.",
         "nurTitel": true
       },
       "team": {

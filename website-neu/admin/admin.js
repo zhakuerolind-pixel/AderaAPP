@@ -108,6 +108,15 @@
   var FLUEGE = ['flug', 'rundgang', 'flugPlan', 'flugHeizung', 'flugLueftung', 'flugBad', 'flugWohnung', 'flugModell', 'flugInnen'];
   var FLUG_NAMEN = { haustechnik: { flug: 'Vom Bad in den Technikraum', flugPlan: 'Vom Plan in die Decke', flugHeizung: 'Kameraflug Heizung', flugLueftung: 'Kameraflug Lüftung', flugBad: 'Kameraflug Bad' },
     immobilien: { flug: 'Kameraflug Würenlingen', rundgang: 'Rundgang Klingnau', flugWohnung: 'Kameraflug Wohnung', flugModell: 'Kameraflug Modell', flugInnen: 'Kameraflug Klingnau innen' } };
+  /* Runde 40: Der Film fürs Handy «Vom Bad in den Technikraum» (technikraum.mp4) ist verworfen und gelöscht (Nebel und
+     unmögliche Leitungen im Schacht). Steht er noch im gespeicherten Inhalt, läuft am Handy wie in content.js der Film für
+     den Computer im Rahmen 4:5 (gleich in site.js). */
+  function technikraumHandy(ht, dht) {
+    var R = ht && ht.flug, D = dht && dht.flug;
+    if (!R || R.filmHandy !== 'assets/rundgang/technikraum.mp4') return;
+    R.filmHandy = ''; R.bildHandy = ''; R.bildEndeHandy = '';
+    if (!String(R.fokusHandy || '').trim() && D && D.fokusHandy) R.fokusHandy = D.fokusHandy;
+  }
   function upgrade(c) {
     var def = W.ADERA_CONTENT;
     if (!c) return c;
@@ -117,6 +126,9 @@
       /* Runde 35: Kurzantworten (fragen) neu, im Startbereich der Link zum Check (hero.checkLink) */
       ['check', 'formulare', 'fragen'].forEach(function (n) { if (ht[n] === undefined && dht[n]) ht[n] = clone(dht[n]); });
       if (ht.vollbild === undefined && dht.vollbild) ht.vollbild = clone(dht.vollbild);   /* Runde 38: Fotoseite */
+      /* Runde 40: die Flüge Technikraum und Heizung auf der Fotoseite, solange sie dort noch nie gespeichert wurden */
+      if (ht.vollbild && dht.vollbild) ['flugTechnikraum', 'flugHeizung'].forEach(function (n) { if (ht.vollbild[n] === undefined && dht.vollbild[n]) ht.vollbild[n] = clone(dht.vollbild[n]); });
+      technikraumHandy(ht, dht);
       [['band', ['jetzt', 'sofort', 'melden', 'meldenText', 'wartung']], ['jobs', ['berufe', 'schnupper']], ['firma', ['profilPdf']], ['hero', ['checkLink']]].forEach(function (x) {
         var o = ht[x[0]], d = dht[x[0]];
         if (o && d) x[1].forEach(function (n) { if (o[n] === undefined && d[n] !== undefined) o[n] = clone(d[n]); });
@@ -1533,7 +1545,8 @@
     arr(R, 'schritte');
     return [aktiv(R, 'Ohne Film erscheint der Abschnitt nicht. Ausgeschaltet bleibt alles gespeichert.'),
       /* Runde 36: nur auf einer Unterseite zeigen (dort im Feld «Kameraflug» wählen) */
-      sw(R, 'aufStart', 'Auf der Startseite zeigen', { def: true, hint: 'Aus: Der Flug erscheint nur auf der Unterseite, die ihn unter «Kameraflug» gewählt hat. Auf der Startseite höchstens vier Flüge.' }),
+      sw(R, 'aufStart', 'Auf der Startseite zeigen', { def: true, hint: 'Aus: Der Flug erscheint nur auf der Unterseite, die ihn unter «Kameraflug» gewählt hat. Auf der Startseite höchstens vier Flüge.' +
+        (k === 'haustechnik' && ['flug', 'flugBad', 'flugHeizung'].indexOf(feld) > -1 ? ' Ist die Fotoseite eingeschaltet, gilt dort der Schalter «Auf der Fotoseite zeigen» unter «Fotoseite».' : '') }),   /* Runde 40 */
       grp('Text', info, [
         txt(R, 'kicker', 'Kleine Zeile'), area(R, 'titel', 'Titel', { rows: 2 }), area(R, 'text', 'Text'),
         txt(R, 'alt', 'Beschreibung des Films', { hint: 'Was im Film zu sehen ist. Für Suchmaschinen und Screenreader.' }),
@@ -1758,6 +1771,16 @@
   function buildHtVollbild(k) {
     var V = obj(S.c[k], 'vollbild'), St = obj(V, 'start'), B = obj(V, 'boden'), A = obj(V, 'angebot'), Ba = obj(V, 'band'), F = obj(V, 'flug');
     var T = obj(V, 'team'), J = obj(V, 'jobs'), K = obj(V, 'kontakt');
+    /* Runde 40: die Flüge Technikraum und Heizung auch auf der Fotoseite (site.js vbHtFlug, VB_FLUEGE). «Auf der Fotoseite
+       zeigen» gilt nur hier; fehlt es, gilt wie bisher «Auf der Startseite zeigen» des Flugs (darum dieser Standard). */
+    var Ft = obj(V, 'flugTechnikraum'), Fh = obj(V, 'flugHeizung');
+    var flugAn = function (f) { var R = S.c[k] && S.c[k][f]; return !(R && R.aufStart === false); };
+    var flugGrp = function (X, f, name, wo) {
+      return grp(name, 'Film und Schritte aus «' + FLUG_NAMEN.haustechnik[f] + '». Steht ' + wo + ', dunkel, ohne kleine Zeile.', [
+        sw(X, 'zeigen', 'Auf der Fotoseite zeigen', { def: flugAn(f), hint: 'Gilt nur für die Fotoseite. Auf der Unterseite steht der Flug, solange er eingeschaltet ist. Nie zwei klebende Bereiche direkt hintereinander: Ist der Abschnitt davor oder danach aus, fällt der Flug weg.' }),
+        area(X, 'text', 'Zeile unter dem Titel', { rows: 2, hint: 'Leer: keine Zeile.' }),
+        sw(X, 'nurTitel', 'Bei den Schritten nur die Titel', { def: true })]);
+    };
     var FOTO = 'Eigenes Foto aus assets/img (600, 900 und 1200 px breit). Keine Gesichter, keine Kennzeichen, keine fremden Marken.';
     var HW = { ph: 'Foto', hint: 'Eigenes Foto: «Foto». Mit KI bearbeitet: «Visualisierung auf Basis eigener Fotos».' };
     var AUS = function (ph) { return { ph: ph, spell: false, hint: 'Bildausschnitt waagrecht und senkrecht in Prozent, z.B. ' + ph + '. Leer: Mitte.' }; };
@@ -1783,11 +1806,10 @@
         txt(A, 'ersatzAlt', 'Bildbeschreibung dazu'),
         txt(A, 'ersatzHinweis', 'Hinweis im Bild dazu', { ph: 'Foto', hint: 'Eigenes Foto: «Foto». Gezeichneter Plan: «Beispielprojekt».' }),
         sw(A, 'ersatzPlan', 'Das Bild ist ein gezeichneter Plan: dunkel zeigen wie im CAD', { def: false, hint: 'Weisse Fläche wird dunkel, die Linien bleiben farbig. Nur für Zeichnungen, nie für Fotos.' })]),
+      flugGrp(Ft, 'flug', 'Kameraflug Technikraum', 'nach dem Angebot'),
       grp('Störungsdienst', 'Die Nummer gross, daneben ein Foto (ohne Foto: Text und Nummer nebeneinander auf dunklem Grund). Texte und Knöpfe aus «Störungsdienst».', [
         media(Ba, 'bild', 'Foto', 'image', { path: true, hint: FOTO }), txt(Ba, 'alt', 'Bildbeschreibung'), txt(Ba, 'hinweis', 'Hinweis im Foto', HW), txt(Ba, 'fokus', 'Bildausschnitt', AUS('50% 50%'))]),
-      grp('Kameraflug Bad', 'Film und Schritte aus «Kameraflug Bad».', [
-        area(F, 'text', 'Zeile unter dem Titel', { rows: 2, hint: 'Leer: keine Zeile.' }),
-        sw(F, 'nurTitel', 'Bei den Schritten nur die Titel', { def: true })]),
+      flugGrp(F, 'flugBad', 'Kameraflug Bad', 'nach «Bäder und Küchen»'),
       grp('Unternehmen', 'Titel aus «Unternehmen», ein Satz, die Zeichen suissetec und Lehrbetrieb und ein eigenes Foto.', [
         pick(T, 'format', 'Anordnung', [['', 'Foto über die ganze Breite, Text darauf'], ['seite', 'Foto neben dem Text (auch hochkant)']], { redo: true }),
         media(T, 'bild', 'Foto', 'image', { path: true, hint: FOTO }),
@@ -1795,6 +1817,7 @@
         txt(T, 'alt', 'Bildbeschreibung'), area(T, 'text', 'Satz', { rows: 2, hint: 'Nur, was stimmt. Leer: der Text aus «Unternehmen».' }),
         txt(T, 'hinweis', 'Hinweis im Foto', HW), txt(T, 'fokus', 'Bildausschnitt', AUS('50% 50%'))]),
       grp('Stellen', 'Titel, Lehrberufe und Knöpfe aus «Lehre und Stellen».', [area(J, 'text', 'Satz', { rows: 2, ph: 'Komm zuerst bei uns schnuppern.' })]),
+      flugGrp(Fh, 'flugHeizung', 'Kameraflug Heizung', 'nach «Stellen», vor dem Kontakt'),
       grp('Kontakt', 'Das Formular steht auf einer hellen Fläche über diesem Foto (am Handy darunter).', [
         media(K, 'bild', 'Foto', 'image', { path: true, hint: FOTO }), txt(K, 'alt', 'Bildbeschreibung'), txt(K, 'hinweis', 'Hinweis im Foto', HW), txt(K, 'fokus', 'Bildausschnitt', AUS('50% 55%'))])];
   }

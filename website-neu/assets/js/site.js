@@ -115,6 +115,21 @@
         h.hero.titel = dh.hero.titel; h.hero.titelZusatz = dh.hero.titelZusatz;
       }
     })();
+    /* Runde 40 (gleich wie im Admin, technikraumHandy): die Flüge Technikraum und Heizung auf der Fotoseite, solange sie dort
+       noch nie gespeichert wurden; der verworfene Film fürs Handy Technikraum fällt weg (dann am Handy der Film für den
+       Computer im Rahmen 4:5) */
+    (function () {
+      var h = c.haustechnik, dh = def && def.haustechnik;
+      if (!h || !dh) return;
+      if (h.vollbild && dh.vollbild) ['flugTechnikraum', 'flugHeizung'].forEach(function (n) {
+        if (h.vollbild[n] === undefined && dh.vollbild[n]) h.vollbild[n] = JSON.parse(JSON.stringify(dh.vollbild[n]));
+      });
+      var R = h.flug;
+      if (R && R.filmHandy === 'assets/rundgang/technikraum.mp4') {
+        R.filmHandy = ''; R.bildHandy = ''; R.bildEndeHandy = '';
+        if (!String(R.fokusHandy || '').trim() && dh.flug && dh.flug.fokusHandy) R.fokusHandy = dh.flug.fokusHandy;
+      }
+    })();
     immoRunde34(c, def);
     immoRunde35(c, def);
     immoRunde36(c, def);
@@ -5125,6 +5140,8 @@
      filmBild, filmHandy, filmBildHandy, filmHinweis: vbFilmDaten, vbFilm), boden (aktiv,
      titel, text), angebot (zeilen: eine pro Leistung, ersatzBild, ersatzAlt), band, team, kontakt (bild, alt, hinweis;
      team auch bildGross und text), flug (text, nurTitel), jobs (text). Admin: buildHtVollbild().
+     Runde 40: dazu die Flüge Technikraum und Heizung (vollbild.flugTechnikraum, vollbild.flugHeizung; Felder zeigen, text,
+     nurTitel, auch vollbild.flug hat zeigen), Reihenfolge in vbHtSeite().
      ====================================================================== */
   var VB_HANDY = '(max-width: 760px) and (orientation: portrait)';
   function vbHtAn(co) { return htOf(co, 'vollbild').aktiv === true; }
@@ -5285,6 +5302,10 @@
   /* Bodenaufbau als eigener Abschnitt (gleiche Teile wie heroSchichten, initSchichten macht die Bewegung): ohne Planrahmen,
      Zonen, Plankopf und «Scrollen», auf dunklem Grund. Die Lagen laden erst in der Nähe (spaet), die echten Schnitte
      ebenso (data-vb-schnitt, initVbHt). Der Hinweis steht beim Titel. */
+  /* Runde 40: Auf der Fotoseite ist der Boden grösser als im Startbereich (SCH_SIZES): gemessen erscheint die Schicht am
+     Handy und Tablet bis 78vw, am PC bis 37vw breit. So nimmt ein Handy mit doppelter Dichte die 600er-Fassung (vorher die
+     400er für 600 Bildpunkte). */
+  var VB_SCH_SIZES = '(max-width: 1099px) 74vw, 36vw';
   function vbHtBoden(co, V) {
     var h = co.hero || {}, S = schichtenOf(h), B = V.boden || {};
     if (!S || B.aktiv === false) return '';
@@ -5294,7 +5315,7 @@
       var a = schichtArt(x);
       return '<div class="sch__lage" data-art="' + a + '"><div class="sch__f sch__oben">' + schichtBild(String(x.bild).trim()) + '</div>' +
         schnittFlaeche(a, echt, true, '<i class="sch__anker"></i>') + schnittFlaeche(a, echt, false, '') + '</div>';
-    }).join('').replace(/ data-schnitt(-klein)?="/g, ' data-vb-schnitt$1="');
+    }).join('').replace(/ data-schnitt(-klein)?="/g, ' data-vb-schnitt$1="').split('sizes="' + SCH_SIZES + '"').join('sizes="' + VB_SCH_SIZES + '"');
     var leg = L.map(function (x, i) {
       return '<li class="sch__marke"><b>' + pad(i + 1) + '</b><span><strong>' + esc(x.titel || '') + '</strong>' +
         (String(x.text || '').trim() ? '<em>' + vbEinheit(esc(x.text)) + '</em>' : '') + '</span></li>';
@@ -5313,6 +5334,10 @@
   /* Angebot: sechs Fotos randlos (PC 3 × 2, Handy untereinander), je Titel, eine Zeile (vollbild.angebot.zeilen, sonst der
      erste Satz), Link zur Unterseite (ganze Fläche) und «Anfrage» (wählt im Kontakt das Thema). Ohne Foto (Planung):
      angebot.ersatzBild. «Foto» nur bei Fotos (sonst der Hinweis der Leistung). */
+  /* Runde 40: Die Kachel ist am Handy höher (5:6) und am Tablet fast quadratisch, die Fotos sind 3:2 und füllen sie
+     (object-fit: cover): Das Foto erscheint dort 1.8- und 1.4-mal so breit wie die Kachel. Ohne das nahm ein Handy die
+     900er-Fassung für 1400 Bildpunkte (unscharf). */
+  var VB_KACHEL_SIZES = '(max-width: 760px) 180vw, (max-width: 1100px) 70vw, 34vw';
   function vbHtAngebot(co, V) {
     var L = co.leistungen || {}, A = V.angebot || {};
     var items = list(L.liste).filter(function (x) { return String(x.titel || '').trim(); });
@@ -5325,7 +5350,7 @@
       var s = seiteZuKarte(co, x), href = seiteAn(s) ? seiteHref('haustechnik', s.slug) : '';
       var zeile = zeilen[i] || satzTeile(x.text)[0], t = esc(x.titel);
       return '<li class="vb-kachel' + (bild ? '' : ' vb-kachel--ohne') + (plan ? ' vb-kachel--plan' : '') + '">' +
-        (bild ? '<div class="vb-kachel__bild">' + vbHtBild(bild, alt, '(max-width: 760px) 100vw, (max-width: 1100px) 50vw, 34vw', { stil: vbFokusStil(x) }) +
+        (bild ? '<div class="vb-kachel__bild">' + vbHtBild(bild, alt, VB_KACHEL_SIZES, { stil: vbFokusStil(x) }) +
           '<span class="vb-tag">' + esc(tag) + '</span></div>' : '') +
         '<div class="vb-kachel__text"><h3>' + (href ? '<a class="vb-kachel__link" href="' + esc(href) + '" data-us-seite="' + esc(s.slug) + '">' + t + icon('arrow') + '</a>' : t) + '</h3>' +
           (zeile ? '<p>' + esc(zeile) + '</p>' : '') +
@@ -5380,18 +5405,25 @@
       '</div></section>';
   }
 
-  /* Kameraflug Bad wie bisher (rundgang), Texte kürzer: eine Zeile unter dem Titel (vollbild.flug.text) und bei
-     nurTitel nur die Titel der Schritte. Ohne Kicker. */
-  function vbHtFlug(co, V) {
-    var R = co.flugBad, F = V.flug || {};
-    if (!R) return '';
+  /* Kameraflüge der Fotoseite wie bisher (rundgang), Texte kürzer: eine Zeile unter dem Titel (F.text) und bei nurTitel
+     nur die Titel der Schritte. Ohne Kicker. R: der Flug aus dem Inhalt, F: seine Einstellungen auf der Fotoseite, id: der
+     Abschnitt (wie im Admin). Runde 40: drei Flüge (VB_FLUEGE): Bad (flugBad, vollbild.flug), Technikraum (flug,
+     vollbild.flugTechnikraum) und Heizung (flugHeizung, vollbild.flugHeizung). F.zeigen sagt, ob der Flug auf der Fotoseite
+     steht; fehlt das Feld, gilt wie bisher «aufStart» des Flugs. «aufStart: false» gilt so nur für die Seite ohne Fotoseite
+     (Runde 37), auf den Unterseiten steht der Flug ohnehin (seiten[i].flug). */
+  var VB_FLUEGE = { bad: ['flugBad', 'flug', 'kameraflug-bad'], technikraum: ['flug', 'flugTechnikraum', 'technikraum'], heizung: ['flugHeizung', 'flugHeizung', 'kameraflug-heizung'] };
+  function vbHtFlug(co, V, wer) {
+    var w = VB_FLUEGE[wer], R = w && co[w[0]], F = (w && V[w[1]]) || {};
+    if (!R || typeof R !== 'object') return '';
+    if (F.zeigen !== undefined ? F.zeigen !== true : !aufStart(R)) return '';
     var R2 = {}, k;
     for (k in R) if (Object.prototype.hasOwnProperty.call(R, k)) R2[k] = R[k];
     R2.kicker = '';
     R2.ton = 'anthrazit';   /* wie Bodenaufbau, Störungsdienst und Fotos: ein dunkler Ton auf der ganzen Seite */
+    R2.aufStart = true;     /* hier entscheidet F.zeigen (oben) */
     if (F.text !== undefined) R2.text = String(F.text || '').trim();
     if (F.nurTitel !== false) R2.schritte = list(R.schritte).map(function (s) { return { titel: s.titel, bei: s.bei }; });
-    return rundgang(co, R2, 'kameraflug-bad');
+    return rundgang(co, R2, w[2]);
   }
 
   /* Unternehmen: eigenes Foto über die ganze Breite, darauf der Titel, ein Satz und die Zeichen suissetec und Lehrbetrieb.
@@ -5447,7 +5479,8 @@
   function vbHtKontakt(key, co, V) {
     var B = V.kontakt || {}, bild = String(B.bild || '').trim(), html = kontaktHaustechnik(key, co);
     if (html.indexOf(VB_KONTAKT) !== 0) return html;
-    var fig = bild ? '<div class="vb-kontakt__bild">' + spaet(vbHtBild(bild, B.alt, '(max-width: 760px) 100vw, 60vw', { stil: vbFokusStil(B) })) +
+    /* Runde 40: am PC liegt das Foto über die ganze Breite (60vw nahm dort die 900er-Fassung) */
+    var fig = bild ? '<div class="vb-kontakt__bild">' + spaet(vbHtBild(bild, B.alt, '100vw', { stil: vbFokusStil(B) })) +
       '<span class="vb-tag vb-tag--oben">' + esc(vbHinweis(B)) + '</span></div>' : '';
     return '<section class="sec sec--soft vb-kontakt' + (bild ? ' vb-kontakt--bild' : '') + '" id="kontakt" data-ruhig' + (bild ? ' data-vb-nah' : '') + '>' + fig + html.slice(VB_KONTAKT.length);
   }
@@ -5469,10 +5502,30 @@
   /* Töne (data-ton): hell (papier), dunkel (anthrazit) für Bodenaufbau und Störungsdienst (im Markup), die Fotos «Bäder und
      Küchen» und den Flug (vbHtFlug). Unter den Fotos (Start, Unternehmen, Kontakt) bleibt der helle Ton. */
   var VB_TON = { start: 'papier', zahlen: 'papier', angebot: 'papier', projekte: 'anthrazit', unternehmen: 'papier', jobs: 'papier', kontakt: 'papier' };
+  /* Runde 40: Reihenfolge Start, Zahlen, Bodenaufbau (klebt), Angebot, Flug Technikraum, Störungsdienst, Bäder und Küchen,
+     Flug Bad, Unternehmen, Stellen, Flug Heizung, Kontakt. Der Flug Technikraum endet im Technikraum mit dem Schild von
+     Adera, darum danach der Störungsdienst und nicht «Unternehmen» (dasselbe Foto); der Flug Heizung steht nicht gleich
+     nach dem Angebot (sein Technikraum ist das Foto «Service und Wartung») und endet in einer fertigen Wohnung vor dem
+     Kontakt. Wie bei Immobilien (immoSeite): Ein Flug, der an eine andere klebende Bühne stösst (Bodenaufbau oder ein
+     Flug, z.B. wenn ein Abschnitt dazwischen ausgeschaltet ist), fällt weg, ebenso jeder nach dem vierten. */
   function vbHtSeite(key, co) {
     var V = htOf(co, 'vollbild');
-    return htToene(header(key, co) + '<main id="inhalt" class="vb-ht">' + vbHtStart(co, V) + vbHtZahlen(co) + vbHtBoden(co, V) + vbHtAngebot(co, V) +
-      vbHtBand(co, V) + vbHtProjekte(co) + vbHtFlug(co, V) + vbHtTeam(co, V) + vbHtJobs(co, V) + vbHtKontakt(key, co, V) + '</main>' +
+    var flug = function (wer) { return { h: vbHtFlug(co, V, wer), flug: true, klebt: true }; };
+    var T = [{ h: vbHtStart(co, V) }, { h: vbHtZahlen(co) }, { h: vbHtBoden(co, V), klebt: true }, { h: vbHtAngebot(co, V) },
+      flug('technikraum'), { h: vbHtBand(co, V) }, { h: vbHtProjekte(co) }, flug('bad'), { h: vbHtTeam(co, V) }, { h: vbHtJobs(co, V) },
+      flug('heizung'), { h: vbHtKontakt(key, co, V) }].filter(function (t) { return t.h; });
+    var raus = [], letzte = null, n = 0;
+    T.forEach(function (t, i) {
+      if (t.flug) {
+        var j = i + 1;
+        while (T[j] && T[j].flug) j++;
+        if ((letzte && letzte.klebt) || (T[j] && T[j].klebt) || n >= 4) return;
+        n++;
+      }
+      raus.push(t);
+      letzte = t;
+    });
+    return htToene(header(key, co) + '<main id="inhalt" class="vb-ht">' + raus.map(function (t) { return t.h; }).join('') + '</main>' +
       vbHtFuss(key, co), VB_TON);
   }
 
