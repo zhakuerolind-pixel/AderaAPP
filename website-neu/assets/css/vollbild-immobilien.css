@@ -341,3 +341,29 @@ body:has(#inhalt.vbim) .fs-fort { display: none; }
    ein Foto derselben Terrasse, die Karte steht auf dem Ton. Mit Film bleibt das Foto: der Film landet dort. */
 #inhalt.vbim > .rg.rg--ruhig + .sec.vbk--bild .vbk__bild { display: none; }
 #inhalt.vbim > .rg.rg--ruhig + .sec.vbk--bild, #inhalt.vbim > .rg.rg--ruhig + .sec.vbk--bild[data-ton] { padding-top: clamp(56px, 12vh, 150px); }
+
+/* ---------- Runde 40 Immobilien: Feinschliff der Fotoseite ---------- */
+/* Kameraflug und Rundgang: der Hinweis liegt über dem Verlauf hinter dem Titel (sonst wirkt die Pille grau) */
+#inhalt.vbim .vbf .rg__hinweis { z-index: 5; }
+/* Zahlen: eigene Fläche mit klaren Kanten zu den Filmen davor und danach statt eines Farbverlaufs im Abstand */
+#inhalt.vbim > .sec.vbn, #inhalt.vbim > .sec.vbn[data-ton] { background-color: var(--ton-bg); }
+/* Eckdaten (vbImFakten): jede Angabe bleibt zusammen, der Punkt steht nur zwischen zwei Angaben derselben Zeile.
+   Er gehört zur folgenden Angabe; am Anfang einer Zeile liegt er links neben der Kante und ist abgeschnitten. */
+#inhalt.vbim .vbr__fakten { -webkit-clip-path: inset(-1em -1em -1em -.2em); clip-path: inset(-1em -1em -1em -.2em); }
+#inhalt.vbim .vbr__fz { display: block; margin-left: -.8em; }
+#inhalt.vbim .vbr__f { white-space: nowrap; }
+#inhalt.vbim .vbr__f:first-child { padding-left: .8em; }
+#inhalt.vbim .vbr__f--lang { white-space: normal; }
+#inhalt.vbim .vbr__t { display: inline-block; width: .8em; text-align: center; white-space: pre; }
+/* Angebot in Spalten: Platz für zwei Zeilen unter dem Titel, so stehen die Titel einer Reihe auf einer Linie */
+@media (min-width: 761px), (orientation: landscape) { #inhalt.vbim .vba__zeile { min-height: 2.84em; } }
+/* Kontakt am PC: «Foto» steht im Rand rechts neben dem Formular (bündig mit dem Kopf, im schmalen Rand in der Mitte)
+   und nie halb darunter. Ein langer Hinweis passt nicht in den Rand: Er steht bündig mit dem Formular und
+   verschwindet ganz darunter, sobald es nach oben kommt. */
+@media (min-width: 1241px) {
+  #inhalt.vbim .vbk__halt .vb-tag { right: clamp(6px, calc((100% - 1120px) / 4 - 22px), var(--gutter)); }
+  #inhalt.vbim .vbk__halt .vb-tag--lang { right: calc((100% - 1120px) / 2 + 16px); }
+}
+/* Handy hoch: alle Fotos der Reihe gleich hoch (das letzte ist breiter, damit es am Schluss die Breite füllt);
+   sonst ist die Reihe so hoch wie das letzte und unter den ersten bleibt ein heller Streifen */
+@media (max-width: 760px) and (orientation: portrait) { #inhalt.vbim .vbr__reihe .vbr__klein { height: 52vw; aspect-ratio: auto; } }
