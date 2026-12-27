@@ -1386,7 +1386,8 @@
     return [aktiv(b), grp(null, k === 'haustechnik' ? 'Auffälliger Streifen mit der Telefonnummer für Störungen.' : 'Auffälliger Streifen mit einem Hinweis und einem Button.', [
       txt(b, 'kicker', 'Kleine Zeile'), area(b, 'titel', 'Titel', { rows: 2 }), area(b, 'text', 'Text'), txt(b, 'button', 'Button'),
       pick(b, 'ziel', 'Der Button', [['telefon', 'ruft an (Telefonnummer der Firma)'], ['kontakt', 'führt zum Kontaktformular']])
-    ].concat(k === 'haustechnik' ? [txt(b, 'menu', 'Name im Menü', { ph: 'Service', hint: 'Führt am Computer im Menü oben zu diesem Streifen. Leer: «Service».' })] : [pick(b, 'thema', 'Thema im Formular', [['', '(kein Thema)']].concat(lines(S.c[k].kontakt && S.c[k].kontakt.themen).map(function (t) { return [t, t]; })),
+    ].concat(k === 'haustechnik' ? [sw(b, 'imMenu', 'Im Menü oben zeigen', { def: true, hint: 'Der Störungsdienst steht schon rechts im Kopf. Ausgeschaltet fehlt der Punkt im Menü, der Streifen bleibt.' }),
+      txt(b, 'menu', 'Name im Menü', { ph: 'Service', hint: 'Führt am Computer im Menü oben zu diesem Streifen. Leer: «Service».' })] : [pick(b, 'thema', 'Thema im Formular', [['', '(kein Thema)']].concat(lines(S.c[k].kontakt && S.c[k].kontakt.themen).map(function (t) { return [t, t]; })),
       { hint: 'Führt der Button zum Kontaktformular, ist dort dieses Thema schon gewählt.' }),
       pick(b, 'zeichnung', 'Zeichnung', [['', 'keine'], ['situationsplan', 'Situationsplan (Beispiel), zeichnet sich beim Scrollen']], { redo: true })]))];
   }
@@ -1756,25 +1757,29 @@
     var HW = { ph: 'Foto', hint: 'Eigenes Foto: «Foto». Mit KI bearbeitet: «Visualisierung auf Basis eigener Fotos».' };
     var AUS = function (ph) { return { ph: ph, spell: false, hint: 'Bildausschnitt waagrecht und senkrecht in Prozent, z.B. ' + ph + '. Leer: Mitte.' }; };
     return [aktiv(V, 'Eingeschaltet: Die Firmenseite zeigt eigene Fotos über die ganze Breite mit wenig Text. Ausgeschaltet: die Seite wie bisher (Runde 37).'),
-      grp('Start', 'Foto über die ganze Breite unter der Kopfzeile, darauf der Titel aus «Startbereich», eine Zeile, die Knöpfe und der Störungsdienst.', [
+      grp('Start', 'Foto über die ganze Breite unter der Kopfzeile, darauf der Titel aus «Startbereich», eine Zeile und die Knöpfe.', [
         media(St, 'bild', 'Foto (PC)', 'image', { path: true, hint: FOTO }),
         media(St, 'bildGross', 'Dasselbe Foto in 1600 px (optional)', 'image', { path: true, hint: 'Für grosse Bildschirme. Nur, wenn es dasselbe Foto auch in 1600 px gibt.' }),
         media(St, 'bildHandy', 'Foto am Handy (hochkant, optional)', 'image', { path: true, hint: 'Leer: am Handy das Foto für den PC.' }),
         txt(St, 'alt', 'Bildbeschreibung', { hint: 'Für Screenreader und Google.' }),
         area(St, 'text', 'Zeile unter dem Titel', { rows: 2, ph: 'Planung, Installation und Service aus Spreitenbach.' }),
-        txt(St, 'hinweis', 'Hinweis im Foto', HW), txt(St, 'fokus', 'Bildausschnitt PC', AUS('50% 62%')), txt(St, 'fokusHandy', 'Bildausschnitt Handy', AUS('50% 55%'))]),
+        txt(St, 'hinweis', 'Hinweis im Foto', HW), txt(St, 'fokus', 'Bildausschnitt PC', AUS('50% 62%')), txt(St, 'fokusHandy', 'Bildausschnitt Handy', AUS('50% 55%')),
+        sw(St, 'dienst', 'Zeile «Störungsdienst» unter den Knöpfen (Start und Unterseiten)', { def: false, hint: 'Der Störungsdienst steht schon rechts im Kopf (am Handy «24 h»). Eingeschaltet steht er im ersten Bildschirm ein zweites Mal.' })]),
       grp('Bodenaufbau', 'Steht nach den Zahlen auf dunklem Grund und öffnet sich beim Scrollen. Schichten und Hinweis kommen aus «Startbereich».', [
         sw(B, 'aktiv', 'Bodenaufbau zeigen', { def: true }), txt(B, 'titel', 'Titel', { ph: 'Was unter dem Belag liegt.' }), area(B, 'text', 'Text (optional)', { rows: 2 })]),
       grp('Angebot', 'Sechs Fotos, am PC drei nebeneinander, am Handy untereinander. Titel, Fotos, «Anfrage» und die Unterseiten kommen aus «Angebot».', [
         area(A, 'zeilen', 'Eine Zeile pro Leistung', { rows: 6, hint: 'In der Reihenfolge des Angebots, eine Zeile pro Leistung. Leer: der erste Satz aus «Angebot».' }),
-        media(A, 'ersatzBild', 'Foto für eine Leistung ohne Foto (Planung)', 'image', { path: true, hint: FOTO }),
-        txt(A, 'ersatzAlt', 'Bildbeschreibung dazu')]),
-      grp('Störungsdienst', 'Die Nummer gross, daneben ein Foto. Texte und Knöpfe aus «Störungsdienst».', [
+        media(A, 'ersatzBild', 'Bild für eine Leistung ohne Foto (Planung)', 'image', { path: true, hint: 'Eigenes Foto aus assets/img oder ein gezeichneter Plan, z.B. assets/rundgang/plan-start.webp (Planblatt Lüftung).' }),
+        txt(A, 'ersatzAlt', 'Bildbeschreibung dazu'),
+        txt(A, 'ersatzHinweis', 'Hinweis im Bild dazu', { ph: 'Foto', hint: 'Eigenes Foto: «Foto». Gezeichneter Plan: «Beispielprojekt».' }),
+        sw(A, 'ersatzPlan', 'Das Bild ist ein gezeichneter Plan: dunkel zeigen wie im CAD', { def: false, hint: 'Weisse Fläche wird dunkel, die Linien bleiben farbig. Nur für Zeichnungen, nie für Fotos.' })]),
+      grp('Störungsdienst', 'Die Nummer gross, daneben ein Foto (ohne Foto: Text und Nummer nebeneinander auf dunklem Grund). Texte und Knöpfe aus «Störungsdienst».', [
         media(Ba, 'bild', 'Foto', 'image', { path: true, hint: FOTO }), txt(Ba, 'alt', 'Bildbeschreibung'), txt(Ba, 'hinweis', 'Hinweis im Foto', HW), txt(Ba, 'fokus', 'Bildausschnitt', AUS('50% 50%'))]),
       grp('Kameraflug Bad', 'Film und Schritte aus «Kameraflug Bad».', [
         area(F, 'text', 'Zeile unter dem Titel', { rows: 2, hint: 'Leer: keine Zeile.' }),
         sw(F, 'nurTitel', 'Bei den Schritten nur die Titel', { def: true })]),
-      grp('Unternehmen', 'Foto über die ganze Breite, darauf der Titel aus «Unternehmen», ein Satz und die Zeichen suissetec und Lehrbetrieb.', [
+      grp('Unternehmen', 'Titel aus «Unternehmen», ein Satz, die Zeichen suissetec und Lehrbetrieb und ein eigenes Foto.', [
+        pick(T, 'format', 'Anordnung', [['', 'Foto über die ganze Breite, Text darauf'], ['seite', 'Foto neben dem Text (auch hochkant)']], { redo: true }),
         media(T, 'bild', 'Foto', 'image', { path: true, hint: FOTO }),
         media(T, 'bildGross', 'Dasselbe Foto in 1600 px (optional)', 'image', { path: true, hint: 'Für grosse Bildschirme. Nur, wenn es dasselbe Foto auch in 1600 px gibt.' }),
         txt(T, 'alt', 'Bildbeschreibung'), area(T, 'text', 'Satz', { rows: 2, hint: 'Nur, was stimmt. Leer: der Text aus «Unternehmen».' }),
@@ -2094,6 +2099,7 @@
             grp('Oben auf der Seite', null, [
               txt(it, 'titel', 'Titel', { req: true, max: 60, hint: 'Steht gross oben und als Titel bei Google (dazu kommt der Firmenname).' }),
               txt(it, 'untertitel', 'Untertitel', { hint: 'Eine kurze Zeile unter dem Titel.' }),
+              txt(it, 'kurztitel', 'Kurzer Titel für Menü und Fuss', { max: 30, hint: 'Leer: der Titel. Für lange Titel, z.B. «Störungsdienst» statt einer ganzen Frage.' }),
               area(it, 'kurz', 'Kurztext', { max: 155, rows: 3, hint: 'Ein bis zwei Sätze. Steht unter dem Titel und bei Google unter dem Link. Höchstens 155 Zeichen.' }),
               usBild(it, 'bild', 'Grosses Foto', re, 'Nur eigene Fotos. Am besten im Querformat 3:2. Ohne Foto steht das Symbol der Leistung.'),
               txt(it, 'alt', 'Bildbeschrieb', { hint: 'Was auf dem Foto zu sehen ist. Für Suchmaschinen und Screenreader.' }),

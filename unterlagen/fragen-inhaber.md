@@ -56,3 +56,9 @@ Kurz beantworten genügt (ja, nein oder ein paar Wörter). Bis zur Antwort bleib
 35. Bis wann melden wir uns nach einer Anfrage (zum Beispiel innert 2 Arbeitstagen)? Das Feld im Band ist leer.
 36. Gibt es eigene Fotos für die Karten Ankauf und Bewertung? Sonst bleiben dort Zeichnungen.
 37. Baukamera Klingnau: Auf den Bildern von Juli, August und November 2025 sind weit weg kleine Arbeiter zu sehen, ohne erkennbare Gesichter. In Ordnung, oder entfernen?
+
+## Runde 39 Haustechnik (27.12.2026)
+
+38. Unternehmen: Gibt es ein eigenes Foto vom Team bei der Arbeit (ohne Gesichter, zum Beispiel von hinten oder nur die Hände), von einem Firmenfahrzeug (das Kennzeichen wird unkenntlich gemacht) oder von Werkstatt und Lager, falls es sie gibt? Bis dahin steht dort das Foto des Technikraums mit dem Adera-Schild am Wassererwärmer.
+39. Planung: Auf der Startseite zeigt die Kachel «Planung» einen Ausschnitt aus dem gezeichneten Prinzipschema Lüftung (Beispielprojekt, dunkel wie im CAD am Bildschirm). In Ordnung, oder lieber ein eigenes Foto, zum Beispiel ein Plan auf dem Tisch ohne Namen und Adressen?
+40. Grosse Bildschirme: Die Fotos der Fotoseite gibt es nur bis 1200 oder 1600 px Breite, auf Bildschirmen mit 1920 px wirken sie etwas weich. Gibt es die Originale in voller Grösse (Decke vor dem Betonieren, Bäder, Technikraum), zum Beispiel im OneDrive-Ordner «Website Fotos»?
