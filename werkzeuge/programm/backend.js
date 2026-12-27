@@ -16,6 +16,11 @@
   var A = W.AderaSpeicher;
   var BASIS = W.ADERA_CONTENT;                /* mitgelieferte Inhalte (content/content.js) */
   var FOTOS = W.ADERA_PROGRAMM_FOTOS || [];   /* mitgelieferte Fotos, vom Bauskript (programm/fotos.js) */
+  var DABEI = null;                           /* alle Dateien unter assets/ im Programm (programm/fotos.js) */
+  if (Array.isArray(W.ADERA_PROGRAMM_DATEIEN)) {
+    DABEI = {};
+    W.ADERA_PROGRAMM_DATEIEN.forEach(function (p) { DABEI[p] = 1; });
+  }
   var SICH = 'sicherungen', DATEIEN = 'dateien', FOLGEN = 'bildfolgen';
   var MAX_SICH = 30;
   var MAX_DOC = 250 * 1024;                   /* ein Dokument darf höchstens 256 KiB haben */
@@ -389,6 +394,13 @@
     api: api,
     send: senden,
     dateiname: function (u) { return namen[u] || ''; },
+    /* Liegt die Datei im Programm? Nur für Pfade unter assets/ (Liste vom Bauskript, programm/fotos.js); hochgeladene
+       Dateien (/_blob/…) und alles andere gelten als vorhanden. Der Admin lädt Vorschaubilder nur, wenn true. */
+    hatDatei: function (u) {
+      u = String(u || '');
+      if (!DABEI || !/^assets\//.test(u)) return true;
+      return DABEI.hasOwnProperty(u);
+    },
     /* oben rechts: Installieren, Kommentare (Antworten von Claude auf Aufträge) und Teilen.
        Kommentare und Teilen zeichnet Claude selbst, nur wo es angeboten wird. */
     knopf: function (o) {

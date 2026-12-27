@@ -11,6 +11,9 @@
   var VORSCHAU = /[?&]vorschau=1/.test(location.search);
   var BASIS = W.ADERA_CONTENT;
   var lief = false;
+  /* Skript, das erst nach site.js laufen darf (bauen.py: feinschliff.js für Töne, Fuss und Bewegung; es prüft beim
+     Laden, ob site.js schon lief, und tut sonst nichts) */
+  var DANACH = (D.currentScript && D.currentScript.getAttribute('data-danach')) || '';
   W.ADERA_PROGRAMM = true;   /* site.js: keine Inhalte aus dem Browser-Speicher (localStorage) */
 
   function starten() {
@@ -18,6 +21,11 @@
     lief = true;
     var s = D.createElement('script');
     s.src = 'assets/js/site.js';
+    if (DANACH) s.onload = function () {
+      var f = D.createElement('script');
+      f.src = DANACH;
+      D.body.appendChild(f);
+    };
     D.body.appendChild(s);
   }
   if (VORSCHAU || !A) { starten(); return; }
