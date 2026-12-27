@@ -54,11 +54,17 @@ html.vb-par-an .vb-ht .vb-par { will-change: transform; }
 .vb-start .sch__check { margin: 0; }
 .vb-start .sch__check .arrow-link { min-height: 44px; font-size: 15.5px; font-weight: 600; color: #fff; }
 .vb-start .vb-tag--oben { right: var(--gutter); }
-/* langsame Fahrt (Ken Burns), nur solange der Start zu sehen ist (vb-an) */
+/* langsame Fahrt (Ken Burns), nur solange der Start zu sehen ist (vb-an); nicht mit Film */
 @media (prefers-reduced-motion: no-preference) {
-  html:not(.vb-ruhig) .vb-start__bild img { animation: vbFahrt 28s ease-in-out infinite alternate both; animation-play-state: paused; will-change: transform; }
-  html:not(.vb-ruhig) .vb-start.vb-an .vb-start__bild img { animation-play-state: running; }
+  html:not(.vb-ruhig) .vb-start:not(.vb-start--film) .vb-start__bild img { animation: vbFahrt 28s ease-in-out infinite alternate both; animation-play-state: paused; will-change: transform; }
+  html:not(.vb-ruhig) .vb-start.vb-an:not(.vb-start--film) .vb-start__bild img { animation-play-state: running; }
 }
+/* Runde 39: Startfilm (vbFilm in site.js). Das Standbild ist das erste Bild des Films: beide mittig, ohne Fahrt und ohne
+   Bildausschnitt, damit sie genau übereinander liegen. Der Film wird sichtbar, sobald er läuft (is-an). */
+.vb-start--film .vb-start__bild img { object-position: 50% 50%; transform: none; }
+.vb-start__bild .vb-film { position: absolute; inset: 0; display: block; width: 100%; height: 100%; object-fit: cover; object-position: 50% 50%;
+  opacity: 0; transition: opacity .6s ease; pointer-events: none; }
+.vb-start__bild .vb-film.is-an { opacity: 1; }
 @keyframes vbFahrt { from { transform: scale(1.02); } to { transform: scale(1.12) translate3d(-1.4%, -1.2%, 0); } }
 
 /* ---------- Zahlen: gross und ruhig ---------- */
@@ -339,11 +345,13 @@ main.vb-ht > section.hs.vb-bad + section.sec.rg { padding-top: clamp(72px, 8vw, 
 /* ---------- Ruhig und Druck ---------- */
 @media (prefers-reduced-motion: reduce) {
   .vb-start__bild img, .vb-kachel__bild img { animation: none !important; transition: none !important; }
+  .vb-start__bild .vb-film { display: none; }
 }
 @media print {
   .vb-start, .vb-team { min-height: 0; color: #000; }
   .vb-start__bild::after, .vb-team__bild::after, .vb-kachel__bild::after, .vb-bad .hs__fig::before, .vb-bad .hs__fig::after, .vb-bad .hs__sticky::before { display: none; }
   .vb-start__bild img { animation: none !important; transform: none !important; }
+  .vb-start__bild .vb-film { display: none; }
   .vb-ht .vb-par { inset: 0; transform: none !important; }
 }
 

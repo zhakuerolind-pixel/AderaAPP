@@ -1589,7 +1589,7 @@
     return [sw(V, 'aktiv', 'Variante «Vollbild» zeigen', { main: true, def: false, hint: 'Ein: Die Startseite zeigt grosse eigene Fotos über die ganze Breite und wenig Text. Aus: die bisherige Startseite. Die Unterseiten bleiben gleich.' }),
       grp('Start', 'Der Abendfilm über die ganze Fläche. Titel und Knöpfe stehen unter «Startbereich».', [
         txt(St, 'text', 'Zeile unter dem Titel', { max: 70, ph: 'Ankauf, Neubau, Sanierung, Verkauf und Vermietung.', hint: 'Ein kurzer Satz. Leer: kein Text unter dem Titel.' })]),
-      grp('Referenzen', 'Pro Projekt ein grosses Foto, darauf der Ort, die Eckdaten und «Mehr zu …». Die übrigen Fotos des Projekts (unter «Referenzen», Titel beginnt mit dem Ort) stehen als Reihe darunter.', [
+      grp('Referenzen', 'Pro Projekt ein grosses Foto, darauf der Ort, die Eckdaten und «Mehr zu …». Die übrigen Fotos des Projekts (unter «Referenzen», Titel beginnt mit dem Ort) stehen als Reihe darunter. Ein grosses Foto kann einen Film haben, der in Schleife läuft.', [
         txt(R, 'titel', 'Titel', { ph: val(P.titel) || 'Gebaut und verkauft.', hint: 'Leer: der Titel unter «Referenzen».' }),
         listEd(R, 'bilder', 'Grosse Fotos', {
           item: 'Foto', max: 8, thumb: function (it) { return it.bild; }, title: function (it) { return val(it.name).trim(); },
@@ -1601,7 +1601,12 @@
               txt(it, 'alt', 'Bildbeschrieb', { hint: 'Leer: der Beschrieb des gleichen Fotos unter «Referenzen».' }),
               txt(it, 'hinweis', 'Hinweis im Bild', { list: HW, ph: 'Foto' }),
               txt(it, 'fokus', 'Ausschnitt am Computer', { ph: '50% 50%', hint: fokusHint }),
-              txt(it, 'fokusHandy', 'Ausschnitt am Handy', { ph: '50% 50%', hint: 'Am Handy steht das Foto hochkant: welcher Teil sichtbar bleibt.' })];
+              txt(it, 'fokusHandy', 'Ausschnitt am Handy', { ph: '50% 50%', hint: 'Am Handy steht das Foto hochkant: welcher Teil sichtbar bleibt.' }),
+              media(it, 'film', 'Film (Computer, optional)', 'video', { maxMb: 30, path: true, none: 'Kein Film, es steht das Foto', hint: 'MP4 (H.264), 16:9, ohne Ton. Läuft in Schleife, solange das Foto zu sehen ist (am besten hin und zurück, ohne Schnitt). Nur zusammen mit «Erstes Bild des Films». Bei «Bewegung reduzieren» und «Datensparen» steht das Foto.' }),
+              media(it, 'filmBild', 'Erstes Bild des Films (Computer)', 'image', { path: true, hint: 'Genau das erste Bild des Films, gleich gross und gleicher Ausschnitt. Es steht da, bis der Film läuft.' }),
+              media(it, 'filmHandy', 'Film am Handy (hochkant, optional)', 'video', { maxMb: 30, path: true, none: 'Kein eigener Film fürs Handy, dort läuft der Film für den Computer (mittig zugeschnitten)', hint: '2:3, ohne Ton. Nur zusammen mit «Erstes Bild des Films (Handy)».' }),
+              media(it, 'filmBildHandy', 'Erstes Bild des Films (Handy)', 'image', { path: true }),
+              txt(it, 'filmHinweis', 'Hinweis im Bild zum Film', { list: HW, ph: 'Visualisierung auf Basis eigener Fotos', hint: 'Steht schon auf dem ersten Bild des Films. Leer: «Visualisierung auf Basis eigener Fotos».' })];
           }
         })]),
       grp('Zahlen', 'Die Zahlen und der Satz zur Familie stehen unter «Zahlen». Der Stand (kleine Zeile dort) steht vor dem Satz.', [
@@ -1757,14 +1762,19 @@
     var HW = { ph: 'Foto', hint: 'Eigenes Foto: «Foto». Mit KI bearbeitet: «Visualisierung auf Basis eigener Fotos».' };
     var AUS = function (ph) { return { ph: ph, spell: false, hint: 'Bildausschnitt waagrecht und senkrecht in Prozent, z.B. ' + ph + '. Leer: Mitte.' }; };
     return [aktiv(V, 'Eingeschaltet: Die Firmenseite zeigt eigene Fotos über die ganze Breite mit wenig Text. Ausgeschaltet: die Seite wie bisher (Runde 37).'),
-      grp('Start', 'Foto über die ganze Breite unter der Kopfzeile, darauf der Titel aus «Startbereich», eine Zeile und die Knöpfe.', [
+      grp('Start', 'Foto über die ganze Breite unter der Kopfzeile, darauf der Titel aus «Startbereich», eine Zeile und die Knöpfe. Mit Startfilm steht zuerst sein erstes Bild, dann läuft der Film einmal.', [
         media(St, 'bild', 'Foto (PC)', 'image', { path: true, hint: FOTO }),
         media(St, 'bildGross', 'Dasselbe Foto in 1600 px (optional)', 'image', { path: true, hint: 'Für grosse Bildschirme. Nur, wenn es dasselbe Foto auch in 1600 px gibt.' }),
         media(St, 'bildHandy', 'Foto am Handy (hochkant, optional)', 'image', { path: true, hint: 'Leer: am Handy das Foto für den PC.' }),
         txt(St, 'alt', 'Bildbeschreibung', { hint: 'Für Screenreader und Google.' }),
         area(St, 'text', 'Zeile unter dem Titel', { rows: 2, ph: 'Planung, Installation und Service aus Spreitenbach.' }),
         txt(St, 'hinweis', 'Hinweis im Foto', HW), txt(St, 'fokus', 'Bildausschnitt PC', AUS('50% 62%')), txt(St, 'fokusHandy', 'Bildausschnitt Handy', AUS('50% 55%')),
-        sw(St, 'dienst', 'Zeile «Störungsdienst» unter den Knöpfen (Start und Unterseiten)', { def: false, hint: 'Der Störungsdienst steht schon rechts im Kopf (am Handy «24 h»). Eingeschaltet steht er im ersten Bildschirm ein zweites Mal.' })]),
+        sw(St, 'dienst', 'Zeile «Störungsdienst» unter den Knöpfen (Start und Unterseiten)', { def: false, hint: 'Der Störungsdienst steht schon rechts im Kopf (am Handy «24 h»). Eingeschaltet steht er im ersten Bildschirm ein zweites Mal.' }),
+        media(St, 'film', 'Startfilm (PC, optional)', 'video', { maxMb: 30, path: true, none: 'Kein Film, es steht das Foto mit der langsamen Fahrt', hint: 'MP4 (H.264), 16:9, ohne Ton, 5 bis 8 Sekunden. Läuft einmal, dann bleibt das letzte Bild stehen. Nur zusammen mit «Erstes Bild des Films». Bei «Bewegung reduzieren» und «Datensparen» steht das Foto.' }),
+        media(St, 'filmBild', 'Erstes Bild des Films (PC)', 'image', { path: true, hint: 'Genau das erste Bild des Films, gleich gross und gleicher Ausschnitt. Es steht da, bis der Film läuft, so springt nichts.' }),
+        media(St, 'filmHandy', 'Startfilm am Handy (hochkant, optional)', 'video', { maxMb: 30, path: true, none: 'Kein eigener Film fürs Handy, dort läuft der Film für den PC (mittig zugeschnitten)', hint: '9:16, ohne Ton. Nur zusammen mit «Erstes Bild des Films (Handy)».' }),
+        media(St, 'filmBildHandy', 'Erstes Bild des Films (Handy)', 'image', { path: true }),
+        txt(St, 'filmHinweis', 'Hinweis im Bild zum Film', { ph: 'Visualisierung auf Basis eigener Fotos', hint: 'Steht schon auf dem ersten Bild des Films. Leer: «Visualisierung auf Basis eigener Fotos». Was mit KI entstanden ist, trägt immer «Visualisierung».' })]),
       grp('Bodenaufbau', 'Steht nach den Zahlen auf dunklem Grund und öffnet sich beim Scrollen. Schichten und Hinweis kommen aus «Startbereich».', [
         sw(B, 'aktiv', 'Bodenaufbau zeigen', { def: true }), txt(B, 'titel', 'Titel', { ph: 'Was unter dem Belag liegt.' }), area(B, 'text', 'Text (optional)', { rows: 2 })]),
       grp('Angebot', 'Sechs Fotos, am PC drei nebeneinander, am Handy untereinander. Titel, Fotos, «Anfrage» und die Unterseiten kommen aus «Angebot».', [

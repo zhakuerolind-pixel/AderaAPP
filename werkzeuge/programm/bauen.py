@@ -75,7 +75,9 @@ console.log(JSON.stringify(out));
 
 def flug_handy(repo, site_js):
     """Kameraflüge (Liste FLUEGE in site.js): die Felder für das Handy (filmHandy, bildHandy, bildEndeHandy) jener Flüge,
-    die einen Film für den Computer haben. Zurück: (Pfade dieser Felder, alle übrigen Zeichenfolgen im Inhalt)."""
+    die einen Film für den Computer haben. Ebenso die Filme der Fotoseiten (<firma>.vollbild, vbFilmDaten in site.js):
+    filmHandy und filmBildHandy, wo film und filmBild stehen. Zurück: (Pfade dieser Felder, alle übrigen Zeichenfolgen
+    im Inhalt)."""
     m = re.search(r"var FLUEGE = \[([^\]]*)\];", site_js)
     if not m:
         fehler('FLUEGE in site.js nicht gefunden')
@@ -86,6 +88,10 @@ const k = JSON.parse(JSON.stringify(window.ADERA_CONTENT)), handy = [], sonst = 
 for (const firma of Object.keys(k)) { const o = k[firma]; if (!o || typeof o !== 'object') continue;
   for (const f of F) { const R = o[f]; if (!R || typeof R !== 'object' || !String(R.film || '').trim()) continue;
     for (const x of ['filmHandy', 'bildHandy', 'bildEndeHandy']) { if (typeof R[x] === 'string' && R[x].trim()) handy.push(R[x].trim()); delete R[x]; } } }
+(function vb(v) { if (!v || typeof v !== 'object') return;
+  if (!Array.isArray(v) && String(v.film || '').trim() && String(v.filmBild || '').trim())
+    for (const x of ['filmHandy', 'filmBildHandy']) { if (typeof v[x] === 'string' && v[x].trim()) handy.push(v[x].trim()); delete v[x]; }
+  for (const key in v) vb(v[key]); })(Object.keys(k).map(f => k[f] && k[f].vollbild));
 (function walk(v) { if (typeof v === 'string') sonst.push(v.trim()); else if (v && typeof v === 'object') for (const key in v) walk(v[key]); })(k);
 console.log(JSON.stringify({ handy, sonst }));
 '''
@@ -157,12 +163,16 @@ def main():
     for p in [q for q in noetig if re.match(r'^assets/vergleich/.+-\d{3,4}\.webp$', q)]:
         b0 = re.sub(r'-\d{3,4}\.webp$', '', os.path.basename(p)); d0 = os.path.dirname(p)
         noetig |= {d0 + '/' + f for f in os.listdir(os.path.join(repo, d0)) if re.match(re.escape(b0) + r'-\d{3,4}\.webp$', f)}
+    # Grosse Fotos (Vollbild, vbImBild in site.js): zu assets/img/<name>-1920.webp gehören -600/-900/-1200.jpg im srcset
+    for p in [q for q in noetig if re.match(r'^assets/img/.+-1920\.webp$', q)]:
+        noetig |= {q for q in (p[:-10] + '-%s.jpg' % g for g in (600, 900, 1200)) if os.path.isfile(os.path.join(repo, q))}
     # Filme: im Programm nur die PC-Bilder (d/). Ohne «m» in film.json nimmt site.js auch am Handy d/. Grenze 512 Dateien.
     filme = sorted({m.group(1) for q in noetig for m in [re.match(r'^(assets/filme/[^/]+)/film\.json$', q)] if m})
     for f in filme:
         noetig = {q for q in noetig if not q.startswith(f + '/m/')}
     # Kameraflüge: im Programm nur die Fassung für den Computer (film, bild, bildEnde). site.js lässt dort die Felder für das
     # Handy weg (W.ADERA_PROGRAMM, siehe unten), am Handy steht dann der Film für den Computer im Rahmen 4:5. Grenze 512 Dateien.
+    # Ebenso die Filme der Fotoseiten (vollbild): am Handy der Film für den Computer, mittig zugeschnitten.
     handy, sonst = flug_handy(repo, site_js)
     handy = {q for q in handy if q not in sonst and q not in site_js and not any(q in t for t in seiten_html.values())}
     noetig -= handy
@@ -217,6 +227,9 @@ def main():
                  "      var R0 = R; R = {}; for (var k0 in R0) R[k0] = R0[k0];\n"
                  "      R.filmHandy = R.bildHandy = R.bildEndeHandy = '';\n"
                  "    }\n", 'site.js')
+    s = ersetzen(s, "    if (!qh || !bh) qh = bh = '';",
+                 "    if (W.ADERA_PROGRAMM) qh = bh = '';   /* Programm: ohne die Handy-Fassungen (Grenze 512 Dateien) */\n"
+                 "    if (!qh || !bh) qh = bh = '';", 'site.js')
     schreiben('assets/js/site.js', s)
     noetig.add('assets/js/site.js')
     # admin.js: fehlt ein Bild im Programm (z.B. die Handy-Fassung eines Flugs), steht das Symbol statt eines kaputten Bilds
