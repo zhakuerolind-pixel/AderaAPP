@@ -109,12 +109,17 @@
   var FLUG_NAMEN = { haustechnik: { flug: 'Vom Bad in den Technikraum', flugPlan: 'Vom Plan in die Decke', flugHeizung: 'Kameraflug Heizung', flugLueftung: 'Kameraflug Lüftung', flugBad: 'Kameraflug Bad' },
     immobilien: { flug: 'Kameraflug Würenlingen', rundgang: 'Rundgang Klingnau', flugWohnung: 'Kameraflug Wohnung', flugModell: 'Kameraflug Modell', flugInnen: 'Kameraflug Klingnau innen' } };
   /* Runde 40: Der Film fürs Handy «Vom Bad in den Technikraum» (technikraum.mp4) ist verworfen und gelöscht (Nebel und
-     unmögliche Leitungen im Schacht). Steht er noch im gespeicherten Inhalt, läuft am Handy wie in content.js der Film für
-     den Computer im Rahmen 4:5 (gleich in site.js). */
+     unmögliche Leitungen im Schacht). Runde 41: Neu ist technikraum-handy.mp4 (9:16). Steht im gespeicherten Inhalt noch
+     der alte Film oder ist der Handy-Film leer wie in Runde 40 (Film für den Computer unverändert), kommt der neue aus
+     content.js; ohne ihn dort läuft am Handy der Film für den Computer im Rahmen 4:5 (fokusHandy). Gleich in site.js. */
   function technikraumHandy(ht, dht) {
     var R = ht && ht.flug, D = dht && dht.flug;
-    if (!R || R.filmHandy !== 'assets/rundgang/technikraum.mp4') return;
-    R.filmHandy = ''; R.bildHandy = ''; R.bildEndeHandy = '';
+    if (!R) return;
+    var neu = D && String(D.filmHandy || '').trim() && D.filmHandy !== 'assets/rundgang/technikraum.mp4' ? D : null;
+    var alt = R.filmHandy === 'assets/rundgang/technikraum.mp4';
+    var leer = !String(R.filmHandy || '').trim() && !String(R.bildHandy || '').trim() && neu && R.film === neu.film;
+    if (!alt && !leer) return;
+    R.filmHandy = neu ? neu.filmHandy : ''; R.bildHandy = neu ? neu.bildHandy || '' : ''; R.bildEndeHandy = neu ? neu.bildEndeHandy || '' : '';
     if (!String(R.fokusHandy || '').trim() && D && D.fokusHandy) R.fokusHandy = D.fokusHandy;
   }
   function upgrade(c) {

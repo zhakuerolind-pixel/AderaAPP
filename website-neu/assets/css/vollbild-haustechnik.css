@@ -54,6 +54,24 @@ html.vb-par-an .vb-ht .vb-par { will-change: transform; }
 .vb-start .sch__check { margin: 0; }
 .vb-start .sch__check .arrow-link { min-height: 44px; font-size: 15.5px; font-weight: 600; color: #fff; }
 .vb-start .vb-tag--oben { right: var(--gutter); }
+/* Runde 41: Auftritt beim Laden (vbAuftritt in site.js). Jede Zeile des Titels steigt nacheinander aus ihrer Maske (gleiche
+   Maske wie die Titel in feinschliff.css: oben Platz für Umlaute, unten für Unterlängen), danach Text, Knöpfe und der Link
+   zum Check. Der Hinweis im Foto steht immer. Ohne die Klassen (fertig, ruhig, ohne JavaScript) steht alles wie vorher. */
+.vb-start h1 .vb-zi { display: block; }
+@media (prefers-reduced-motion: no-preference) {
+  .vb-start--auf h1 .vb-z { clip-path: inset(-.26em -.5em -.3em -.5em); }
+  .vb-start--auf h1 .vb-zi { transform: translate3d(0, 150%, 0); }
+  .vb-start--auf :is(.vb-start__lead, .btns, .vb-start__dienst, .sch__check) { opacity: 0; transform: translate3d(0, 18px, 0); }
+  .vb-start--auf.is-los h1 .vb-zi { transform: none; transition: transform 1.05s var(--ease-aus); }
+  .vb-start--auf.is-los h1 .vb-z:nth-child(2) .vb-zi { transition-delay: .09s; }
+  .vb-start--auf.is-los h1 .vb-z:nth-child(3) .vb-zi { transition-delay: .18s; }
+  .vb-start--auf.is-los h1 .vb-z:nth-child(n+4) .vb-zi { transition-delay: .27s; }
+  .vb-start--auf.is-los :is(.vb-start__lead, .btns, .vb-start__dienst, .sch__check) { opacity: 1; transform: none;
+    transition: opacity .7s ease, transform .9s var(--ease-aus); }
+  .vb-start--auf.is-los .vb-start__lead { transition-delay: .36s; }
+  .vb-start--auf.is-los .btns { transition-delay: .46s; }
+  .vb-start--auf.is-los :is(.vb-start__dienst, .sch__check) { transition-delay: .56s; }
+}
 /* langsame Fahrt (Ken Burns), nur solange der Start zu sehen ist (vb-an); nicht mit Film */
 @media (prefers-reduced-motion: no-preference) {
   html:not(.vb-ruhig) .vb-start:not(.vb-start--film) .vb-start__bild img { animation: vbFahrt 28s ease-in-out infinite alternate both; animation-play-state: paused; will-change: transform; }
@@ -76,6 +94,8 @@ main.vb-ht > #zahlen.vb-zahlen { padding: 0; }
 .vb-zahl { min-width: 0; }
 .vb-zahl__wert { margin: 0 0 clamp(14px, 1.6vw, 22px); font-size: clamp(64px, min(7.6vw, 112px), 112px); font-stretch: 125%; font-weight: 780; line-height: .8; letter-spacing: -.055em;
   color: var(--ink); font-variant-numeric: tabular-nums; white-space: nowrap; }
+/* Runde 41: beim Hochzählen behält die Zahl ihre Breite (die min-width aus initZahlen wirkt nur mit inline-block), sonst rücken die Spalten nach */
+.vb-zahl__wert [data-zahl] { display: inline-block; }
 .vb-zahl__titel { margin: 0; font: 650 17px/1.3 var(--font); color: var(--ink); }
 .vb-zahl__text { margin: 4px 0 0; max-width: 28ch; font: 400 14.5px/1.45 var(--font); color: var(--muted); }
 .vb-zahlen__fuss { margin: clamp(40px, 5vw, 72px) 0 0; font: 400 14px/1.45 var(--font); color: var(--muted); }

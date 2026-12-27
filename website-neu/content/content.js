@@ -289,12 +289,12 @@ window.ADERA_CONTENT = {
       "hinweis": "Visualisierung auf Basis eigener Fotos",
       "format": "quer",
       "film": "assets/rundgang/technikraum-pc.mp4",
-      "filmHandy": "",
+      "filmHandy": "assets/rundgang/technikraum-handy.mp4",
       "handyRahmen": false,
       "bild": "assets/rundgang/technikraum-pc-start.webp",
-      "bildHandy": "",
+      "bildHandy": "assets/rundgang/technikraum-handy-start.webp",
       "bildEnde": "assets/rundgang/technikraum-pc-ende.webp",
-      "bildEndeHandy": "",
+      "bildEndeHandy": "assets/rundgang/technikraum-handy-ende.webp",
       "laenge": 5,
       "fokusHandy": "58% 50%",
       "schritte": [
@@ -690,7 +690,7 @@ window.ADERA_CONTENT = {
         { "bild": "assets/img/dusche-armatur-bronze-v2-900.jpg", "titel": "Duscharmatur in Bronze", "film": "assets/clips/dusche-armatur-bronze-v2-licht.mp4", "filmHinweis": "Visualisierung auf Basis eigener Fotos", "filmBild": "assets/clips/dusche-armatur-bronze-v2-licht-start.webp" },
         { "bild": "assets/img/kueche-spuele-v2-900.jpg", "titel": "Spüle aus Chromstahl" },
         { "bild": "assets/img/doppellavabo-rundspiegel-v2-900.jpg", "titel": "Doppelwaschtisch mit Lichtspiegeln", "film": "assets/clips/bad-doppellavabo-licht.mp4", "filmHinweis": "Visualisierung auf Basis eigener Fotos", "filmBild": "assets/clips/bad-doppellavabo-licht-start.webp" },
-        { "bild": "assets/img/kueche-armatur-schwarz-v2-900.jpg", "titel": "Küchenarmaturen in Schwarz" },
+        { "bild": "assets/img/kueche-armatur-schwarz-v2-900.jpg", "titel": "Küchenarmaturen in Schwarz", "film": "assets/clips/kueche-armatur-schwarz-v2-wind.mp4", "filmHinweis": "Visualisierung auf Basis eigener Fotos", "filmBild": "assets/clips/kueche-armatur-schwarz-v2-wind-start.webp" },
         { "bild": "assets/img/wanne-marmor-v2-900.jpg", "titel": "Wanne vor Platten in Marmoroptik" },
         { "bild": "assets/img/wanne-armatur-schwarz-900.jpg", "titel": "Freistehende Wanne mit Standarmatur", "film": "assets/clips/wanne-armatur-schwarz-wasser.mp4", "filmHinweis": "Visualisierung auf Basis eigener Fotos", "filmBild": "assets/clips/wanne-armatur-schwarz-wasser-start.webp" }
       ]
