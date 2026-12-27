@@ -14,6 +14,10 @@ H.264 ohne B-Frames, alle 6 Bilder ein Schlüsselbild, ohne Ton, ohne Metadaten,
       Schreibt daneben <aus>-start.webp und <aus>-ende.webp (erstes und letztes Bild).
       --zuschnitt 4:5 schneidet jedes Teil vorher mittig auf dieses Seitenverhältnis (Handy im Rahmen 4:5).
       --gop 8 setzt den Abstand der Schlüsselbilder (Standard 6; grösser = kleinere Datei, Spulen etwas träger).
+  python3 -I filme.py fahrt <bild> <aus.mp4> --von x,y,b,h --bis x,y,b,h [--sek 3] [--groesse 1920x1080]
+      Klassische Kamerafahrt in einem eigenen Foto, ohne KI: Der Ausschnitt geht weich von «von» nach «bis»
+      (Pixel im Foto, Seitenverhältnis wie --groesse). Wird er kleiner, fährt die Kamera auf einen festen Punkt zu.
+      Für den Rest eines Flugs nach einem KI-Teil, der genau auf demselben Foto endet (dann «von» = dieses Bild).
   python3 -I filme.py entsaettigen <ein.mp4> <aus.mp4> --von 34 --bis 108 [--farbton 12-42]
       Nimmt in den Bildern von..bis die Farbe aus einem Farbton-Bereich (Grad) und lässt die Helligkeit.
       Für Kupfer, das die KI erfunden hat, wo Edelstahl hingehört (Adera baut Pressfitting-Systeme aus Edelstahl).
@@ -106,6 +110,32 @@ def kette(aus, teile, breite=1600, blende=0.25, ende=None, crf=23, zuschnitt=Non
     print(aus, '%.2f s' % dauer(aus), '%d KB' % (os.path.getsize(aus) // 1024))
 
 
+def fahrt(bild, aus, von, bis, sek=3.0, groesse=(1920, 1080)):
+    import math
+    from PIL import Image
+    A = Image.open(bild).convert('RGB')
+    W, H = groesse
+    n = max(2, int(round(sek * FPS)))
+    (x0, y0, b0, h0), (x1, y1, b1, h1) = von, bis
+    c0 = (x0 + b0 / 2, y0 + h0 / 2); c1 = (x1 + b1 / 2, y1 + h1 / 2)
+    zoomt = abs(math.log(b1 / b0)) > 0.15
+    def glatt(t): return t * t * (3 - 2 * t)
+    tmp = tempfile.mkdtemp()
+    for i in range(n):
+        k = glatt(i / (n - 1))
+        b = math.exp(math.log(b0) + (math.log(b1) - math.log(b0)) * k)
+        # Beim Zoomen bleibt ein Punkt fest (wie eine Fahrt auf ihn zu), sonst gleichmässig seitwärts.
+        f = (b0 - b) / (b0 - b1) if zoomt else k
+        cx = c0[0] + (c1[0] - c0[0]) * f; cy = c0[1] + (c1[1] - c0[1]) * f
+        b = min(b, A.width); h = min(b * H / W, A.height)
+        l = max(0.0, min(cx - b / 2, A.width - b)); o = max(0.0, min(cy - h / 2, A.height - h))
+        A.resize((W, H), Image.LANCZOS, box=(l, o, l + b, o + h)).save(os.path.join(tmp, '%04d.png' % i))
+    subprocess.run(['ffmpeg', '-v', 'error', '-y', '-framerate', str(FPS), '-i', os.path.join(tmp, '%04d.png'),
+                    '-c:v', 'libx264', '-crf', '12', '-preset', 'medium', '-pix_fmt', 'yuv420p', aus], check=True)
+    shutil.rmtree(tmp)
+    print(aus, n, 'Bilder')
+
+
 def entsaettigen(ein, aus, von, bis, farbton=(12.0, 42.0)):
     import numpy as np
     from PIL import Image, ImageFilter
@@ -157,6 +187,10 @@ if __name__ == '__main__':
         breite = opt(a, '--breite', 1600, int); blende = opt(a, '--blende', 0.25, float)
         ende = opt(a, '--ende', None); crf = opt(a, '--crf', 23, int); zu = opt(a, '--zuschnitt', None); gop = opt(a, '--gop', 6, int)
         kette(a[0], a[1:], breite, blende, ende, crf, zu, gop)
+    elif was == 'fahrt':
+        sek = opt(a, '--sek', 3.0, float); gr = opt(a, '--groesse', '1920x1080')
+        von = [float(v) for v in opt(a, '--von', '').split(',')]; bis = [float(v) for v in opt(a, '--bis', '').split(',')]
+        fahrt(a[0], a[1], von, bis, sek, tuple(int(v) for v in gr.split('x')))
     elif was == 'entsaettigen':
         von = opt(a, '--von', 0, int); bis = opt(a, '--bis', 10 ** 6, int)
         ft = opt(a, '--farbton', '12-42'); lo, hi = [float(x) for x in ft.split('-')]

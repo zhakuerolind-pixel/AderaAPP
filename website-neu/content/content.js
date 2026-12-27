@@ -2112,13 +2112,13 @@ window.ADERA_CONTENT = {
       ]
     },
     "flugInnen": {
-      "aktiv": false,
+      "aktiv": true,
       "aufStart": false,
       "kicker": "Klingnau, fertig 2026",
-      "titel": "Innen, bis ins Bad.",
-      "text": "",
-      "alt": "",
-      "hinweis": "",
+      "titel": "Ins Bad.",
+      "text": "Ein Bad in Klingnau, leer vor der Übergabe. Beim Scrollen geht es vom Waschtisch bis in die Dusche.",
+      "alt": "Kamerafahrt durch ein leeres Bad in Klingnau: Waschtisch mit beleuchtetem Spiegelschrank, Platten in Steinoptik, Wand-WC und bodenebene Dusche mit Glaswand, Regen- und Handbrause.",
+      "hinweis": "Visualisierung auf Basis eigener Fotos",
       "format": "quer",
       "film": "assets/rundgang/klingnau-innen.mp4",
       "filmHandy": "assets/rundgang/klingnau-innen-handy.mp4",
@@ -2127,9 +2127,25 @@ window.ADERA_CONTENT = {
       "bildHandy": "assets/rundgang/klingnau-innen-handy-start.webp",
       "bildEnde": "assets/rundgang/klingnau-innen-ende.webp",
       "bildEndeHandy": "assets/rundgang/klingnau-innen-handy-ende.webp",
-      "laenge": 6,
+      "laenge": 4,
       "fokusHandy": "",
-      "schritte": []
+      "schritte": [
+        {
+          "titel": "Waschtisch",
+          "text": "Waschtisch mit Schubladen, darüber ein beleuchteter Spiegelschrank.",
+          "bei": 0
+        },
+        {
+          "titel": "Platten",
+          "text": "Platten in Steinoptik am Boden und an den Wänden, in der Dusche bis an die Decke.",
+          "bei": 40
+        },
+        {
+          "titel": "Dusche",
+          "text": "Bodenebene Dusche mit Glaswand, Regenbrause und Handbrause.",
+          "bei": 75
+        }
+      ]
     },
     "objekte": {
       "aktiv": true,
