@@ -327,3 +327,9 @@ body:has(#inhalt.vbim) .fs-fort { display: none; }
 #inhalt.us--immobilien:has(> .us-kopf--vb) .us-karte__text { margin: 0 0 12px; max-width: 46ch; color: var(--muted); }
 #inhalt.us--immobilien:has(> .us-kopf--vb) .us-karte__mehr { margin: auto 0 0; font-weight: 500; color: var(--ink); }
 @media (prefers-reduced-motion: reduce) { #inhalt.us--immobilien:has(> .us-kopf--vb) .us-karte__bild img { transition: none; } }
+
+/* Runde 39 Immobilien: Steht der Rundgang Klingnau ohne Film (Bewegung reduzieren, Datensparen, langsames Netz,
+   Handy quer), zeigt er sein Schlussbild, die Dachterrasse. Der Kontakt direkt danach zeigt dann nicht noch einmal
+   ein Foto derselben Terrasse, die Karte steht auf dem Ton. Mit Film bleibt das Foto: der Film landet dort. */
+#inhalt.vbim > .rg.rg--ruhig + .sec.vbk--bild .vbk__bild { display: none; }
+#inhalt.vbim > .rg.rg--ruhig + .sec.vbk--bild, #inhalt.vbim > .rg.rg--ruhig + .sec.vbk--bild[data-ton] { padding-top: clamp(56px, 12vh, 150px); }
