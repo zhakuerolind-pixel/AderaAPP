@@ -1988,7 +1988,7 @@ window.ADERA_CONTENT = {
       "schritte": [
         { "titel": "Am Abend", "text": "Das Haus von der Strasse aus. In den Wohnungen brennt Licht.", "bei": 0 },
         { "titel": "Durchs Fenster", "text": "Die Kamera fährt durch eines der grossen Fenster.", "bei": 45 },
-        { "titel": "Küche", "text": "Kochinsel und Küchenzeile mit dunklen Fronten, darüber Oberschränke in Holz, Parkett am Boden.", "bei": 69 }
+        { "titel": "Küche", "text": "Kochinsel und Küchenzeile mit dunklen Fronten, darüber Oberschränke in Holz, Parkett am Boden.", "bei": 66 }
       ]
     },
     "vermarktung": {
@@ -2129,8 +2129,8 @@ window.ADERA_CONTENT = {
       "schritte": [
         { "titel": "Eingang", "text": "Gedeckter Eingang mit dunkler Haustüre und langem Stossgriff.", "bei": 0 },
         { "titel": "Küche", "text": "Weisse Küche mit Kochinsel und schwarzer Abdeckung, Eichenparkett.", "bei": 27 },
-        { "titel": "Treppe", "text": "Stufen aus Eiche, Geländer aus dunklen Stäben.", "bei": 50 },
-        { "titel": "Zimmer", "text": "Eichenparkett, im Fenster der Kirchturm.", "bei": 76 },
+        { "titel": "Treppe", "text": "Stufen aus Eiche, Geländer aus dunklen Stäben.", "bei": 48 },
+        { "titel": "Zimmer", "text": "Eichenparkett, im Fenster der Kirchturm.", "bei": 73 },
         { "titel": "Dachterrasse", "text": "Grosse Platten, Blick über das Dorf auf die Hügel.", "bei": 89 }
       ]
     },
@@ -2154,7 +2154,7 @@ window.ADERA_CONTENT = {
       "fokusHandy": "",
       "schritte": [
         { "titel": "Modell", "text": "Das Haus als weisses Modell.", "bei": 0 },
-        { "titel": "Fertig", "text": "Mehrfamilienhaus in Würenlingen, fertig 2024 und verkauft.", "bei": 85 }
+        { "titel": "Fertig", "text": "Mehrfamilienhaus in Würenlingen, fertig 2024 und verkauft.", "bei": 72 }
       ]
     },
     "flugWohnung": {
@@ -2720,8 +2720,8 @@ window.ADERA_CONTENT = {
         "titel": "Verkauf",
         "untertitel": "Kauf ab Plan oder nach Fertigstellung.",
         "kurz": "Wir verkaufen Wohnungen und Häuser im Aargau, mit vollständigen Unterlagen zu jedem Objekt. Was beim Kauf ab Plan und bei der Finanzierung wichtig ist.",
-        "bild": "assets/img/wuerenlingen-kueche-900.jpg",
-        "alt": "Küche mit dunkelgrauen Fronten, Oberschränken in Eiche, Kochinsel mit Natursteinabdeckung und Eichenparkett, Mehrfamilienhaus Würenlingen",
+        "bild": "assets/img/wuerenlingen-wohnung-hell-900.jpg",
+        "alt": "Wohnküche mit Kochinsel, hellen Fronten und Eichenparkett in einer neuen Wohnung in Würenlingen",
         "hinweis": "Foto",
         "abschnitte": [
           {
