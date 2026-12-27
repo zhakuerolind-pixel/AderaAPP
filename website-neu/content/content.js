@@ -286,17 +286,21 @@ window.ADERA_CONTENT = {
       "text": "Hinter jedem Bad steckt eine Anlage. Beim Scrollen geht es vom fertigen Bad hinter die Wand, durch den Schacht bis in den Technikraum.",
       "alt": "Kamerafahrt: fertiges Bad mit rundem Spiegel, dasselbe Bad im Rohbau mit offener Vorwand, dann durch den Installationsschacht nach unten bis in den Technikraum mit Speichern und gedämmten Leitungen.",
       "hinweis": "Visualisierung auf Basis eigener Fotos",
-      "format": "hoch",
-      "film": "assets/rundgang/technikraum.mp4",
+      "format": "quer",
+      "film": "assets/rundgang/technikraum-pc.mp4",
       "filmHandy": "assets/rundgang/technikraum.mp4",
-      "bild": "assets/rundgang/technikraum-start.webp",
-      "bildEnde": "assets/rundgang/technikraum-ende.webp",
+      "handyRahmen": false,
+      "bild": "assets/rundgang/technikraum-pc-start.webp",
+      "bildHandy": "assets/rundgang/technikraum-start.webp",
+      "bildEnde": "assets/rundgang/technikraum-pc-ende.webp",
+      "bildEndeHandy": "assets/rundgang/technikraum-ende.webp",
       "laenge": 5,
+      "fokusHandy": "",
       "schritte": [
         { "titel": "Das fertige Bad", "text": "Waschtisch, Wand-WC und bodenebene Dusche.", "bei": 0 },
         { "titel": "Hinter der Wand", "text": "Vorwand mit WC-Element, Kalt- und Warmwasser und Abwasser.", "bei": 15 },
-        { "titel": "Im Schacht", "text": "Die Leitungen laufen senkrecht durch die Geschosse nach unten.", "bei": 50 },
-        { "titel": "Im Technikraum", "text": "Speicher, Ausdehnungsgefäss und die gedämmte Verteilung.", "bei": 78 }
+        { "titel": "Im Schacht", "text": "Die Leitungen laufen senkrecht durch die Geschosse nach unten.", "bei": 55 },
+        { "titel": "Im Technikraum", "text": "Speicher, Ausdehnungsgefäss und die gedämmte Verteilung.", "bei": 80 }
       ]
     },
     "flugPlan": {
@@ -323,22 +327,29 @@ window.ADERA_CONTENT = {
       ]
     },
     "flugHeizung": {
-      "aktiv": false,
+      "aktiv": true,
       "aufStart": true,
       "kicker": "Heizung",
       "titel": "Der Weg der Wärme.",
-      "text": "",
-      "alt": "Kamerafahrt zur Heizung.",
+      "text": "Beim Scrollen geht es von der Wärmepumpe vor dem Haus in den Technikraum und von dort in den Boden der Wohnung.",
+      "alt": "Kamerafahrt: zwei Aussengeräte einer Luft-Wasser-Wärmepumpe vor einem Neubau, dann der Technikraum mit Speicher, Ausdehnungsgefäss und gedämmten Leitungen, dann ein Raum im Rohbau mit verlegter Bodenheizung, am Schluss derselbe Raum fertig mit Holzboden.",
       "hinweis": "Visualisierung auf Basis eigener Fotos",
       "format": "quer",
       "film": "assets/rundgang/heizung.mp4",
       "filmHandy": "assets/rundgang/heizung-handy.mp4",
+      "handyRahmen": false,
       "bild": "assets/rundgang/heizung-start.webp",
       "bildHandy": "assets/rundgang/heizung-handy-start.webp",
       "bildEnde": "assets/rundgang/heizung-ende.webp",
       "bildEndeHandy": "assets/rundgang/heizung-handy-ende.webp",
       "laenge": 5,
-      "schritte": []
+      "fokusHandy": "",
+      "schritte": [
+        { "titel": "Die Wärmepumpe", "text": "Die Luft-Wasser-Wärmepumpe vor dem Haus holt die Wärme aus der Aussenluft, auch im Winter.", "bei": 0 },
+        { "titel": "Im Technikraum", "text": "Speicher, Ausdehnungsgefäss und gedämmte Leitungen. Von hier geht die Wärme in die Heizkreise.", "bei": 25 },
+        { "titel": "Die Bodenheizung", "text": "Vor dem Unterlagsboden liegen die Heizrohre in Schlaufen auf der Dämmung.", "bei": 63 },
+        { "titel": "Fertig", "text": "Unter dem Bodenbelag gibt die Bodenheizung die Wärme gleichmässig an den Raum ab.", "bei": 84 }
+      ]
     },
     "flugLueftung": {
       "aktiv": true,
