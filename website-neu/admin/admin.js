@@ -1595,6 +1595,7 @@
   function buildImmoVerkaufen(k) {
     var V = obj(S.c[k], 'verkaufen');
     return [aktiv(V, 'Ausgeschaltet: kein Reiter «Verkaufen» im Kontakt, kein «Verkaufen» im Menü, das Band zeigt den einfachen Hinweis.'),
+      sw(V, 'plan', 'Situationsplan neben dem Formular', { def: false, hint: 'Ein: Neben dem Formular zeichnet sich aus den Angaben ein Situationsplan. Aus (Standard seit Runde 37): nur das Formular.' }),
       grp('Text', 'Formular «Grundstück oder Liegenschaft anbieten». Die Angaben gehen mit bis zu 3 Fotos per E-Mail an ' + MAIL[k] + '. Auf der Website wird nichts gespeichert.', [
         area(V, 'titel', 'Titel', { rows: 2 }), area(V, 'text', 'Text'),
         txt(V, 'frage', 'Frage zur Objektart', { ph: 'Was möchten Sie verkaufen?' }),
@@ -1665,7 +1666,7 @@
     ['foerderung', 'Nur wer heute mit Öl, Gas oder elektrisch heizt (Förderung)']];
   function buildHtCheck(k) {
     var K = obj(S.c[k], 'check');
-    return [aktiv(K),
+    return [aktiv(K), sw(K, 'aufStart', 'Auf der Startseite zeigen', { def: true, hint: 'Aus: Der Check steht nur auf der Unterseite, die ihn eingeschaltet hat (Unterseiten, Feld «Heizungsersatz-Check»), z.B. Heizung und Wärmepumpen.' }),
       grp('Text', 'Sechs Fragen auf einem Planblatt, danach das Ergebnis mit Prinzipschema. Die Fragen, die Rechnung der Heizleistung (Methode EnergieSchweiz) und die Schemas sind fest im Programm.', [
         txt(K, 'menu', 'Name im Menü', { ph: 'Heizungsersatz', hint: 'Leer: Der Check steht nicht im Menü.' }),
         txt(K, 'kicker', 'Kleine Zeile'), area(K, 'titel', 'Titel', { rows: 2 }), area(K, 'text', 'Text'),
@@ -2017,6 +2018,7 @@
                 var R = S.c[k][f], n = (FLUG_NAMEN[k] && FLUG_NAMEN[k][f]) || val(R.kicker).trim() || f;
                 return [f, n + (R.aktiv ? '' : ' (noch aus)')];
               })))]),
+            k === 'haustechnik' ? sw(it, 'check', 'Heizungsersatz-Check auf dieser Seite', { def: false, hint: 'Zeigt den Check nach dem Ablauf. Am besten nur auf der Unterseite Heizung und Wärmepumpen.' }) : null,
             r35.oben,
             usListe(it, 'fakten', 'Eckdaten', {
               item: 'Angabe', open: true, hint: 'Kurze Angaben oben auf der Seite, z.B. «Gebiet: Limmattal und Kanton Aargau». Nur, was sicher stimmt.',

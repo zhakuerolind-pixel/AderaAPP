@@ -458,7 +458,11 @@
       if (co.projekte && co.projekte.aktiv && list(co.projekte.liste).length) m.push({ href: '#projekte', t: 'Projekte' });
       if (co.objekt3d && co.objekt3d.aktiv && list(co.objekt3d.wohnungen).length) m.push({ href: '#wohnungen', t: 'Wohnungen' });
       if (hatObjekte(co)) m.push({ href: '#objekte', t: 'Objekte' });
-      if (co.band && co.band.aktiv && co.band.ziel !== 'telefon' && (immoTeil(co, 'verkaufen') || {}).aktiv) m.push({ href: '#band', t: 'Verkaufen' });   /* R33 Immobilien */
+      if (list((co.leistungen || {}).liste).length) m.push({ href: '#angebot', t: 'Angebot' });   /* Runde 37 */
+      if ((immoTeil(co, 'verkaufen') || {}).aktiv) {
+        if (co.band && co.band.aktiv && co.band.ziel !== 'telefon') m.push({ href: '#band', t: 'Verkaufen' });   /* R33 Immobilien */
+        else if (co.kontakt) m.push({ href: '#verkaufen', t: 'Verkaufen' });   /* Runde 37: Band aus, direkt zum Reiter im Kontakt */
+      }
       if (I && I.aktiv && co.kontakt) m.push({ href: '#interessent', t: 'Kaufen und mieten' });
       if (co.werte && co.werte.aktiv && list(co.werte.liste).length) m.push({ href: '#werte', t: 'So arbeiten wir' });
       if (co.team && co.team.aktiv) m.push({ href: '#unternehmen', t: 'Unternehmen' });
@@ -472,7 +476,7 @@
       var h = [{ href: '#angebot', t: 'Angebot' }];
       if (co.band && co.band.aktiv) h.push({ href: '#band', t: String(co.band.menu || '').trim() || 'Service' });
       if (co.projekte && co.projekte.aktiv && list(co.projekte.liste).length) h.push({ href: '#projekte', t: String(co.projekte.menu || '').trim() || 'Ausführung' });
-      if (htOf(co, 'check').aktiv) h.push({ href: '#heizungsersatz', t: String(htOf(co, 'check').menu || '').trim() || 'Heizungsersatz' });
+      if (htOf(co, 'check').aktiv && aufStart(htOf(co, 'check'))) h.push({ href: '#heizungsersatz', t: String(htOf(co, 'check').menu || '').trim() || 'Heizungsersatz' });
       if (co.team && co.team.aktiv) h.push({ href: '#unternehmen', t: 'Unternehmen' });
       if (co.jobs && co.jobs.aktiv) h.push({ href: '#jobs', t: 'Stellen' });
       h.push({ href: '#kontakt', t: 'Kontakt' });
@@ -531,6 +535,8 @@
       if (!i) L.push({ name: 'Art', wert: x });
       else if ((m = /^fertig\s+(.+)$/i.exec(x))) L.push({ name: 'Fertig', wert: m[1] });
       else if ((m = /^bauzeit\s+(.+)$/i.exec(x))) L.push({ name: 'Bauzeit', wert: m[1] });
+      else if ((m = /^grundstück\s+(.+)$/i.exec(x))) L.push({ name: 'Grundstück', wert: m[1] });   /* Runde 37 */
+      else if (/^\d+\s+(wohnungen|häuser|reihenhäuser|einfamilienhäuser)\b/i.test(x)) L.push({ name: 'Umfang', wert: x });
       else rest.push(x);
     });
     rest.forEach(function (x, i) { L.push({ name: i === rest.length - 1 ? 'Stand' : '', wert: x }); });
@@ -963,7 +969,15 @@
   function heroCheckLink(co, h) {
     var t = h.checkLink !== undefined ? h.checkLink : htStd('hero').checkLink;
     t = String(t || '').trim();
-    return t && htOf(co, 'check').aktiv ? '<p class="sch__check"><a class="arrow-link" href="#heizungsersatz">' + esc(t) + icon('arrow') + '</a></p>' : '';
+    var K = htOf(co, 'check'), ziel = '';
+    if (t && K.aktiv) {
+      if (aufStart(K)) ziel = '#heizungsersatz';
+      else {   /* Runde 37: Check nur auf einer Unterseite (seiten[i].check) */
+        var s = list(co.seiten).filter(function (x) { return x && x.check === true && seiteAn(x); })[0];
+        if (s) ziel = seiteHref('haustechnik', s.slug) + '#heizungsersatz';
+      }
+    }
+    return ziel ? '<p class="sch__check"><a class="arrow-link" href="' + esc(ziel) + '">' + esc(t) + icon('arrow') + '</a></p>' : '';
   }
   function heroSchichten(co) {
     var h = co.hero || {}, f = co.firma, S = schichtenOf(h), L = S.liste, V = vorspannOf(S), echt = S.s.echt === true;
@@ -5123,7 +5137,7 @@
     return htToene(header(key, co) + '<main id="inhalt">' + hero(key, co) + ticker(co) + zahlen(co) + durchblick(co) + services(co) +
       rundgang(co, co.flugPlan, 'vom-plan-in-die-decke') + bandHaustechnik(co) +
       rohbau(co) + vergleich(co) + projects(co) + flugBad + wand(co) + rundgang(co, co.flug, 'technikraum') +
-      checkHaustechnik(co) + rundgang(co, co.flugHeizung, 'kameraflug-heizung') + values(co) + rundgang(co, co.flugLueftung, 'kameraflug-lueftung') +
+      (aufStart(htOf(co, 'check')) ? checkHaustechnik(co) : '') + rundgang(co, co.flugHeizung, 'kameraflug-heizung') + values(co) + rundgang(co, co.flugLueftung, 'kameraflug-lueftung') +
       team(co) + jobsHaustechnik(co) + fragenHaustechnik(co) +
       kontaktHaustechnik(key, co) + '</main>' + fussHaustechnik(key, co), flugBad ? { wand: 'beton' } : null);
   }
@@ -7697,12 +7711,12 @@
       { h: mitTon(vermarktung(co), 'putz') },
       { h: mitTon(planhaus(co), 'stein'), klebt: true },
       { h: mitTon(zahlenImmo(co), 'stein') },
+      { h: zeitrafferImmo(co), klebt: true },   /* Runde 37: Klingnau im Bau gleich nach den Zahlen */
+      { h: zeitrafferKapitel(co) ? '' : mitTon(story('immobilien', co), 'stein') },
       { flug: 'flugModell', ton: 'putz' },
       { h: mitTon(services(co), 'putz') },
       { h: mitTon(objekt3d(co), 'putz') },
       { h: mitTon(objects(co), 'putz') },
-      { h: zeitrafferImmo(co), klebt: true },
-      { h: zeitrafferKapitel(co) ? '' : mitTon(story('immobilien', co), 'stein') },
       { h: aufStart(co.zeitlinse) ? mitTon(zeitlinse(co), 'stein') : '' },
       { h: aufStart(co.vergleich) ? mitTon(vergleich(co), 'stein') : '' },
       { h: aufStart(co.bauablauf) ? mitTon(bauschritte(co), 'stein') : '' },
@@ -10284,6 +10298,7 @@
       seiteZuProjekt: seiteZuProjekt, slugVon: slugVon, keyVon: keyVon,
       vergleich: vergleich,   /* Runde 34: Vorher – nachher der Firma, auf Wunsch auch auf der Unterseite (Feld «vergleich») */
       rundgang: rundgang, FLUEGE: FLUEGE,   /* Runde 36: Kameraflug der Firma auf der Unterseite (Feld «flug») */
+      check: function (c) { return key === 'haustechnik' ? checkHaustechnik(c) : ''; },   /* Runde 37: Heizungsersatz-Check auf der Unterseite (Feld «check») */
       toene: function (h) { return key === 'haustechnik' ? htToene(h) : h; },   /* Runde 36: Töne der Abschnitte (Haustechnik) */
       grundriss: grundriss    /* R35 Immobilien: Beispielwohnung auf der Unterseite «verkauf» (Feld «grundriss») */
     });

@@ -219,7 +219,7 @@ window.ADERA_CONTENT = {
       ]
     },
     "rohbau": {
-      "aktiv": true,
+      "aktiv": false,
       "kicker": "Rohbau",
       "titel": "Was später niemand mehr sieht.",
       "text": "Leitungen in Decken und Wänden verschwinden im Beton. Darum legen wir sie nach Plan und kontrollieren sie, bevor betoniert wird. Alle Fotos stammen von unseren Baustellen.",
@@ -267,7 +267,7 @@ window.ADERA_CONTENT = {
       ]
     },
     "wand": {
-      "aktiv": true,
+      "aktiv": false,
       "kicker": "Hinter der Wand",
       "titel": "Was in der Wand steckt.",
       "text": "Ein fertiges Bad aus einem unserer Projekte. Unter der Lupe sehen Sie, was hinter den Platten liegt: die Vorwand mit dem WC-Element, Kalt- und Warmwasser und das Abwasser. Das planen und montieren wir.",
@@ -281,6 +281,7 @@ window.ADERA_CONTENT = {
     },
     "flug": {
       "aktiv": true,
+      "aufStart": false,
       "kicker": "Vom Bad in den Technikraum",
       "titel": "Wohin die Leitungen führen.",
       "text": "Hinter jedem Bad steckt eine Anlage. Beim Scrollen geht es vom fertigen Bad hinter die Wand, durch den Schacht bis in den Technikraum.",
@@ -305,7 +306,7 @@ window.ADERA_CONTENT = {
     },
     "flugPlan": {
       "aktiv": true,
-      "aufStart": true,
+      "aufStart": false,
       "kicker": "Vom Plan in die Decke",
       "titel": "Was wir zeichnen, bauen wir.",
       "text": "Beim Scrollen geht es vom Prinzipschema Lüftung über den Plan für die Decke in die Decke vor dem Betonieren und weiter bis zur Steigzone.",
@@ -328,7 +329,7 @@ window.ADERA_CONTENT = {
     },
     "flugHeizung": {
       "aktiv": true,
-      "aufStart": true,
+      "aufStart": false,
       "kicker": "Heizung",
       "titel": "Der Weg der Wärme.",
       "text": "Beim Scrollen geht es von der Wärmepumpe vor dem Haus in den Technikraum und von dort in den Boden der Wohnung.",
@@ -440,7 +441,7 @@ window.ADERA_CONTENT = {
       ]
     },
     "durchblick": {
-      "aktiv": true,
+      "aktiv": false,
       "kicker": "Haus in 3D",
       "titel": "Ein Haus, durchleuchtet.",
       "text": "Ein Mehrfamilienhaus als Modell, Schritt für Schritt: zuerst das Haus, dann Heizung, Lüftung und Sanitär.",
@@ -514,6 +515,7 @@ window.ADERA_CONTENT = {
     },
     "check": {
       "aktiv": true,
+      "aufStart": false,
       "menu": "Heizungsersatz",
       "kicker": "Heizungsersatz",
       "titel": "Öl- oder Gasheizung ersetzen?",
@@ -628,7 +630,7 @@ window.ADERA_CONTENT = {
       ]
     },
     "werte": {
-      "aktiv": true,
+      "aktiv": false,
       "kicker": "Arbeitsweise",
       "titel": "So arbeiten wir.",
       "darstellung": "protokoll",
@@ -676,7 +678,7 @@ window.ADERA_CONTENT = {
       "schnupper": "Schnupperlehre anfragen"
     },
     "fragen": {
-      "aktiv": true,
+      "aktiv": false,
       "kicker": "Kurzantworten",
       "titel": "Häufige Fragen.",
       "liste": [
@@ -727,6 +729,7 @@ window.ADERA_CONTENT = {
     "seiten": [
       {
         "slug": "heizung-waermepumpen",
+        "check": true,
         "flug": "flugHeizung",
         "typ": "leistung",
         "aktiv": true,
@@ -1881,12 +1884,12 @@ window.ADERA_CONTENT = {
       "aktiv": true,
       "kicker": "Referenzen",
       "titel": "Gebaut und verkauft.",
-      "text": "Würenlingen · Mehrfamilienhaus · fertig 2024 · verkauft\nKlingnau · Reihenhäuser · fertig 2026 · verkauft\nOthmarsingen · 8 Wohnungen · bewilligt und verkauft",
+      "text": "Würenlingen · Mehrfamilienhaus mit 4 Wohnungen · fertig 2024 · verkauft\nKlingnau · 3 Reihenhäuser · fertig 2026 · verkauft\nOthmarsingen · 8 Wohnungen · bewilligt und verkauft",
       "hinweis": "Eigene Fotos.",
       "format": "quer",
       "gruppen": [
-        { "name": "Würenlingen", "fakten": "Mehrfamilienhaus · Bauzeit 12 Monate ab Bodenplatte · fertig 2024 · verkauft" },
-        { "name": "Klingnau", "fakten": "Reihenhäuser · fertig 2026 · verkauft" },
+        { "name": "Würenlingen", "fakten": "Mehrfamilienhaus · 4 Wohnungen · Grundstück ca. 800 m² · Bauzeit 12 Monate ab Bodenplatte · fertig 2024 · verkauft" },
+        { "name": "Klingnau", "fakten": "Reihenhäuser · 3 Häuser mit je 5½ Zimmern · fertig 2026 · verkauft" },
         { "name": "Othmarsingen", "fakten": "Projekt mit 8 Wohnungen · bewilligt und verkauft" }
       ],
       "liste": [
@@ -1929,7 +1932,7 @@ window.ADERA_CONTENT = {
       "seiten": []
     },
     "planhaus": {
-      "aktiv": true,
+      "aktiv": false,
       "kicker": "Vom Plan zum Haus",
       "titel": "Vom Grundstück bis zum Verkauf.",
       "text": "Was wir bei eigenen Bauprojekten tun, gezeigt an einem Modell. Am Schluss das fertige Haus in Würenlingen.",
@@ -2032,16 +2035,16 @@ window.ADERA_CONTENT = {
       ],
       "modell": { "bild": "assets/wohnung/grundriss-3d-1600.webp", "alt": "Die Beispielwohnung als Modell von schräg oben: Wohnen und Essen mit Sofa und Esstisch, daneben die Küche, zwei Zimmer, Bad und Korridor. Visualisierung.", "hinweis": "Visualisierung", "text": "Dieselbe Wohnung als Modell" },
       "liste": [
-        { "icon": "grundstueck", "titel": "Ankauf", "text": "Wir kaufen Grundstücke, Einfamilienhäuser und Mehrfamilienhäuser, auch mit Sanierungsbedarf. Wir prüfen jedes Angebot.", "thema": "Grundstück oder Liegenschaft verkaufen", "gruppe": "Für Eigentümer", "zeichnung": "parzelle", "seite": "ankauf" },
+        { "icon": "grundstueck", "titel": "Ankauf", "text": "Wir kaufen Grundstücke, Einfamilienhäuser und Mehrfamilienhäuser, auch mit Sanierungsbedarf. Wir prüfen jedes Angebot.", "thema": "Grundstück oder Liegenschaft verkaufen", "gruppe": "Für Eigentümer", "bild": "assets/wuerenlingen-bau/01-aushub.webp", "klein": "assets/wuerenlingen-bau/01-aushub-600.webp", "bildtext": "Würenlingen, Aushub", "hinweis": "Foto", "seite": "ankauf" },
         { "icon": "planung", "titel": "Projektentwicklung", "text": "Wir klären, was auf einem Grundstück gebaut werden darf, und rechnen durch, ob sich ein Projekt lohnt.", "thema": "Grundstück oder Liegenschaft verkaufen", "gruppe": "Eigene Projekte", "bild": "assets/wuerenlingen-bau/02-fundamente.webp", "klein": "assets/wuerenlingen-bau/02-fundamente-600.webp", "alt": "Eigene Baustelle in Würenlingen: Baugrube mit betonierten Fundamenten, darauf Armierungseisen und Schalungsbretter.", "bildtext": "Würenlingen, Fundamente", "hinweis": "Foto", "fokus": "50% 62%", "seite": "projektentwicklung" },
-        { "icon": "umbau", "titel": "Umbau und Sanierung", "text": "Wir bauen ältere Häuser und Wohnungen um, von der einzelnen Wohnung bis zum ganzen Mehrfamilienhaus.", "thema": "Umbau oder Sanierung", "gruppe": "Für Eigentümer", "zeichnung": "umbau", "seite": "umbau-sanierung" },
+        { "icon": "umbau", "titel": "Umbau und Sanierung", "text": "Wir bauen ältere Häuser und Wohnungen um, von der einzelnen Wohnung bis zum ganzen Mehrfamilienhaus.", "thema": "Umbau oder Sanierung", "gruppe": "Für Eigentümer", "bild": "assets/wuerenlingen-bau/06-innenausbau.webp", "klein": "assets/wuerenlingen-bau/06-innenausbau-600.webp", "bildtext": "Würenlingen, Innenausbau", "hinweis": "Foto", "seite": "umbau-sanierung" },
         { "icon": "verkauf", "titel": "Verkauf", "text": "Wir verkaufen Wohnungen und Häuser. Sie erhalten zu jedem Objekt vollständige Unterlagen.", "thema": "Wohnung oder Haus kaufen", "gruppe": "Für Käufer und Mieter", "bild": "assets/img/klingnau-zimmer-900.jpg", "alt": "Leeres Zimmer in einem der Reihenhäuser in Klingnau mit Eichenparkett und weissen Wänden, im Fenster der Kirchturm.", "bildtext": "Klingnau, Zimmer", "hinweis": "Foto", "fokus": "50% 50%", "seite": "verkauf" },
-        { "icon": "vermietung", "titel": "Vermietung", "text": "Wir übernehmen die Erstvermietung von Neubauten und vermieten bestehende Wohnungen.", "thema": "Wohnung mieten", "gruppe": "Für Käufer und Mieter", "bild": "assets/wuerenlingen-bau/06-innenausbau.webp", "klein": "assets/wuerenlingen-bau/06-innenausbau-600.webp", "alt": "Neubau in Würenlingen kurz vor dem Bezug: heller Wohnraum mit grosser Schiebetür zum Balkon, in der Decke Aussparungen für Leuchten.", "bildtext": "Würenlingen, Innenausbau", "hinweis": "Foto", "fokus": "55% 50%", "seite": "vermietung" },
-        { "icon": "bewertung", "titel": "Bewertung", "text": "Wir schätzen ein, was Ihre Liegenschaft wert ist, und zeigen Ihnen, wie wir darauf kommen.", "thema": "Bewertung", "gruppe": "Für Eigentümer", "zeichnung": "bewertung", "seite": "bewertung" }
+        { "icon": "vermietung", "titel": "Vermietung", "text": "Wir übernehmen die Erstvermietung von Neubauten und vermieten bestehende Wohnungen.", "thema": "Wohnung mieten", "gruppe": "Für Käufer und Mieter", "bild": "assets/img/wuerenlingen-wohnen-900.jpg", "alt": "Heller Wohn- und Essraum mit grossen Platten am Boden und raumhohen Fenstern zum Garten. Vorne rechts die Abdeckung der Küche.", "bildtext": "Würenlingen, Wohnen und Essen", "hinweis": "Foto", "fokus": "55% 50%", "seite": "vermietung" },
+        { "icon": "bewertung", "titel": "Bewertung", "text": "Wir schätzen ein, was Ihre Liegenschaft wert ist, und zeigen Ihnen, wie wir darauf kommen.", "thema": "Bewertung", "gruppe": "Für Eigentümer", "bild": "assets/img/klingnau-dachterrasse-900.jpg", "bildtext": "Klingnau, Dachterrasse", "hinweis": "Foto", "seite": "bewertung" }
       ]
     },
     "rundgang": {
-      "aktiv": true,
+      "aktiv": false,
       "kicker": "Klingnau, fertig 2026",
       "titel": "Einmal durchs Haus.",
       "text": "Ein Reihenhaus, das wir gebaut und verkauft haben. Beim Scrollen geht es von der Gartenseite durch Küche, Treppe und Zimmer bis auf die Dachterrasse.",
@@ -2066,7 +2069,7 @@ window.ADERA_CONTENT = {
     },
     "flugModell": {
       "aktiv": true,
-      "aufStart": true,
+      "aufStart": false,
       "kicker": "Würenlingen, fertig 2024",
       "titel": "Vom Modell zum Haus.",
       "text": "Beim Scrollen wird aus dem weissen Modell das fertige Mehrfamilienhaus in Würenlingen, aus demselben Blickwinkel.",
@@ -2089,7 +2092,7 @@ window.ADERA_CONTENT = {
     },
     "flugWohnung": {
       "aktiv": true,
-      "aufStart": true,
+      "aufStart": false,
       "kicker": "Würenlingen, fertig 2024",
       "titel": "Durch die Wohnung.",
       "text": "Eine Wohnung im Mehrfamilienhaus, leer vor der Übergabe. Beim Scrollen geht es vom Wohnraum zur Küche, um die Kochinsel und bis an die Fenster.",
@@ -2157,7 +2160,7 @@ window.ADERA_CONTENT = {
       "liste": []
     },
     "band": {
-      "aktiv": true,
+      "aktiv": false,
       "kicker": "Ankauf",
       "titel": "Sie möchten verkaufen?",
       "text": "Grundstück, Einfamilienhaus oder Mehrfamilienhaus, auch mit Sanierungsbedarf: Wir prüfen jedes Angebot. Möglich sind Verkauf, Zusammenarbeit oder Neubau.",
@@ -2167,7 +2170,7 @@ window.ADERA_CONTENT = {
       "zeichnung": "situationsplan"
     },
     "werte": {
-      "aktiv": true,
+      "aktiv": false,
       "kicker": "Arbeitsweise",
       "titel": "So arbeiten wir.",
       "liste": [

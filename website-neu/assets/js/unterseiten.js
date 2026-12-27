@@ -1170,6 +1170,9 @@
     var flugKey = t(s.flug), flugHtml = '';
     if (flugKey && T.rundgang && (T.FLUEGE || []).indexOf(flugKey) > -1 && co[flugKey] && typeof co[flugKey] === 'object') flugHtml = T.rundgang(co, co[flugKey], 'kameraflug', { unterseite: true });
     if (flugHtml) teile.splice(Math.min(1, teile.length), 0, flugHtml);
+    /* Runde 37: Heizungsersatz-Check (Haustechnik, seiten[i].check), nach dem Ablauf */
+    var checkHtml = s.check === true && T.check ? T.check(co) : '';
+    if (checkHtml) teile.splice(Math.min(flugHtml ? 3 : 2, teile.length), 0, checkHtml);
     /* Weiss und Hellgrau abwechselnd, der Abschnitt vor dem Kontakt (hellgrau) ist weiss */
     teile = teile.map(function (h, i) { return (teile.length - 1 - i) % 2 ? h.replace('class="sec ', 'class="sec sec--soft ') : h; });
     /* R35: Projekt im Verkauf mit Namen und Gemeinde am <main> (für die Vorwahl im Kontakt), danach der Vorbehalt */

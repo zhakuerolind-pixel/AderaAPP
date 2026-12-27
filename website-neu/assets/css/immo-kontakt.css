@@ -92,11 +92,12 @@
 
 /* ---------- Verkaufen: Formular links, Situationsplan rechts (klebt) ---------- */
 @media (min-width: 1001px) {
-  [data-page="immobilien"] .ikf--v { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, .92fr); column-gap: clamp(40px, 5vw, 88px); align-items: start; }
-  [data-page="immobilien"] .ikf--v > * { grid-column: 1; }
-  [data-page="immobilien"] .ikf--v > .ikp { grid-column: 2; grid-row: 1 / span 40; position: sticky; top: calc(var(--header-h) + 20px); }
+  [data-page="immobilien"] .ikf--v.ikf--plan { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, .92fr); column-gap: clamp(40px, 5vw, 88px); align-items: start; }
+  [data-page="immobilien"] .ikf--v.ikf--plan > * { grid-column: 1; }
+  [data-page="immobilien"] .ikf--v.ikf--plan > .ikp { grid-column: 2; grid-row: 1 / span 40; position: sticky; top: calc(var(--header-h) + 20px); }
 }
 [data-page="immobilien"] .ikp { margin: 0 0 clamp(30px, 3.4vw, 44px); --ikp-zone: transparent; }
+[data-page="immobilien"] .ikp--aus { display: none !important; }   /* Runde 37: ohne Situationsplan (verkaufen.plan) */
 [data-page="immobilien"] .ikp__blatt { position: relative; border: 1px solid var(--ink); background: #fff; }
 [data-page="immobilien"] .ikp__zeichnung { aspect-ratio: 1; }
 [data-page="immobilien"] .ikp__svg { display: block; width: 100%; height: 100%; overflow: hidden; }

@@ -306,10 +306,11 @@
     var arten = L(V.objektarten), zonen = L(V.zonen), zustand = L(V.zustand), zeit = L(V.zeitrahmen);
     if (!arten.length) arten = ['Bauland', 'Einfamilienhaus', 'Mehrfamilienhaus', 'Gewerbe oder gemischt'];
     var thema = L(V.themen)[0] || 'Grundstück oder Liegenschaft verkaufen';
+    var mitPlan = V.plan === true;   /* Runde 37: Situationsplan neben dem Formular nur auf Wunsch (Admin «Situationsplan») */
     var kopf = [['objekt', 'Objekt'], ['ort', 'Gemeinde'], ['parzelle', 'Parzelle'], ['flaeche', 'Fläche'], ['zone', 'Zone'], ['zustand', 'Zustand'], ['zeit', 'Zeitrahmen'], ['fotos', 'Fotos'], ['massstab', 'Massstab']];
     blatt.innerHTML = '<div class="ikv">' +
       '<header class="ikb__kopf"><h3 id="' + p + '-titel">' + X.esc(V.titel || 'Grundstück oder Liegenschaft anbieten') + '</h3>' + (V.text ? '<p>' + X.esc(V.text) + '</p>' : '') + '</header>' +
-      '<form class="ikf ikf--v" novalidate data-immo-form="grundstueck" aria-labelledby="' + p + '-titel">' +
+      '<form class="ikf ikf--v' + (mitPlan ? ' ikf--plan' : '') + '" novalidate data-immo-form="grundstueck" aria-labelledby="' + p + '-titel">' +
         schritt(X, 1, 'Objekt', '', chips(X, p + '-art', 'objektart', V.frage || 'Was möchten Sie verkaufen?', arten, { pflicht: 'Bitte wählen Sie, was Sie verkaufen möchten.' }) +
           (zustand.length ? feld(X, p + '-zustand', 'zustand', 'Zustand', { liste: zustand, voll: true }) : '') +
           (zeit.length ? chips(X, p + '-zeit', 'zeitrahmen', 'Wann möchten Sie verkaufen?', zeit) : '')) +
@@ -319,7 +320,7 @@
           feld(X, p + '-parzelle', 'parzelle', 'Parzellen-Nr.', { auto: 'off', max: 30 }) +
           feld(X, p + '-flaeche', 'flaeche', 'Fläche', { modus: 'decimal', auto: 'off', max: 12, einheit: 'm²', ph: 'z. B. 850' }) +
           (zonen.length ? chips(X, p + '-zone', 'zone', 'Bauzone', zonen.concat(['Weiss ich nicht']), { farben: true }) : ''), 'ikf__zwei') +
-        '<figure class="ikp" aria-hidden="true"><div class="ikp__blatt"><div class="ikp__zeichnung"></div><span class="ikp__stempel">Eingegangen<small>' + heute() + '</small></span></div>' +
+        '<figure class="ikp' + (mitPlan ? '' : ' ikp--aus') + '" aria-hidden="true"' + (mitPlan ? '' : ' hidden') + '><div class="ikp__blatt"><div class="ikp__zeichnung"></div><span class="ikp__stempel">Eingegangen<small>' + heute() + '</small></span></div>' +
           '<dl class="ikp__kopf">' + kopf.map(function (k) { return '<div data-k="' + k[0] + '"><dt>' + k[1] + '</dt><dd>–</dd></div>'; }).join('') +
           '<div class="ikp__status"><dt>Status</dt><dd>' + X.schloss + 'Vertraulich</dd></div></dl>' +
           '<p class="ikp__hinweis">Zeichnung aus Ihren Angaben, nicht massstäblich genau.</p></figure>' +
