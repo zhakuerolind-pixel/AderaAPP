@@ -2025,12 +2025,12 @@ window.ADERA_CONTENT = {
       "hinweis": "Visualisierung auf Basis eigener Fotos",
       "format": "quer",
       "film": "assets/rundgang/klingnau.mp4",
-      "filmHandy": "assets/rundgang/klingnau-handy.mp4",
-      "handyRahmen": true,
+      "filmHandy": "assets/rundgang/klingnau-handy-hoch.mp4",
+      "handyRahmen": false,
       "bild": "assets/rundgang/klingnau-start.webp",
-      "bildHandy": "assets/rundgang/klingnau-handy-start.webp",
+      "bildHandy": "assets/rundgang/klingnau-handy-hoch-start.webp",
       "bildEnde": "assets/rundgang/klingnau-ende.webp",
-      "bildEndeHandy": "assets/rundgang/klingnau-handy-ende.webp",
+      "bildEndeHandy": "assets/rundgang/klingnau-handy-hoch-ende.webp",
       "laenge": 8,
       "schritte": [
         { "titel": "Gartenseite", "text": "Sitzplätze aus Platten, grosse Fenster und Sichtschutz zwischen den Häusern.", "bei": 0 },
@@ -2061,13 +2061,13 @@ window.ADERA_CONTENT = {
       "schritte": []
     },
     "flugWohnung": {
-      "aktiv": false,
+      "aktiv": true,
       "aufStart": true,
-      "kicker": "Beispielwohnung",
-      "titel": "Einmal durch die Wohnung.",
-      "text": "",
-      "alt": "",
-      "hinweis": "",
+      "kicker": "Würenlingen, fertig 2024",
+      "titel": "Durch die Wohnung.",
+      "text": "Eine Wohnung im Mehrfamilienhaus, leer vor der Übergabe. Beim Scrollen geht es vom Wohnraum zur Küche, um die Kochinsel und bis an die Fenster.",
+      "alt": "Kamerafahrt durch eine leere Wohnung in Würenlingen: offener Wohnraum mit hellem Holzboden, Küche mit Kochinsel, dunklen Fronten und Oberschränken mit Holzmaserung, am Schluss Fenster mit Blick ins Grüne.",
+      "hinweis": "Visualisierung auf Basis eigener Fotos",
       "format": "quer",
       "film": "assets/rundgang/wohnung.mp4",
       "filmHandy": "assets/rundgang/wohnung-handy.mp4",
@@ -2076,9 +2076,13 @@ window.ADERA_CONTENT = {
       "bildHandy": "assets/rundgang/wohnung-handy-start.webp",
       "bildEnde": "assets/rundgang/wohnung-ende.webp",
       "bildEndeHandy": "assets/rundgang/wohnung-handy-ende.webp",
-      "laenge": 6,
+      "laenge": 4,
       "fokusHandy": "",
-      "schritte": []
+      "schritte": [
+        { "titel": "Wohnen", "text": "Wohnen, Essen und Kochen in einem offenen Raum.", "bei": 0 },
+        { "titel": "Küche", "text": "Kochinsel und Küchenzeile mit dunklen Fronten, darüber Oberschränke mit Holzmaserung.", "bei": 30 },
+        { "titel": "Aussicht", "text": "Vom Wohnraum aus Blick ins Grüne.", "bei": 70 }
+      ]
     },
     "flugInnen": {
       "aktiv": false,
