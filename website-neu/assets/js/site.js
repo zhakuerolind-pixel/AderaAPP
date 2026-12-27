@@ -5121,7 +5121,8 @@
      Wischen, Filme wie bisher), Kameraflug Bad (klebt), Unternehmen, Stellen, Kontakt, Fuss. Nie zwei klebende Bühnen
      hintereinander. Ohne vollbild.aktiv steht die Seite wie in Runde 37 (companyPage). Stil: assets/css/vollbild-
      haustechnik.css (alles unter main.vb-ht), Bewegung und spätes Laden: initVbHt(). Felder in content.js
-     (haustechnik.vollbild): start (bild, bildGross, bildHandy, alt, text, hinweis, fokus, fokusHandy), boden (aktiv,
+     (haustechnik.vollbild): start (bild, bildGross, bildHandy, alt, text, hinweis, fokus, fokusHandy; Runde 39 film,
+     filmBild, filmHandy, filmBildHandy, filmHinweis: vbFilmDaten, vbFilm), boden (aktiv,
      titel, text), angebot (zeilen: eine pro Leistung, ersatzBild, ersatzAlt), band, team, kontakt (bild, alt, hinweis;
      team auch bildGross und text), flug (text, nurTitel), jobs (text). Admin: buildHtVollbild().
      ====================================================================== */
@@ -5160,6 +5161,79 @@
     var fk = vbFokus(o && o.fokus), fh = vbFokus(o && o.fokusHandy);
     return (fk ? '--vb-fokus:' + fk + ';' : '') + (fh ? '--vb-fokus-handy:' + fh + ';' : '');
   }
+  /* Runde 39: Film über einem Standbild (Fotoseite Haustechnik: Start, vollbild.start; Immobilien Vollbild: das grosse
+     Foto eines Projekts bei den Referenzen, vollbild.referenzen.bilder[i]). Felder: film (Computer, 16:9), filmBild (sein
+     erstes Bild), filmHandy und filmBildHandy (am Handy hochkant, nur zusammen), filmHinweis (leer: «Visualisierung auf
+     Basis eigener Fotos»). Mit Film steht statt des Fotos das erste Bild des Films, schon mit dem Hinweis des Films; der
+     Film liegt darüber und erscheint erst, wenn er läuft (vbFilm): nichts springt. Ohne Film (Bewegung reduzieren,
+     Datensparen, langsames Netz, Admin, kein MP4) steht das Foto mit seinem eigenen Hinweis. */
+  function vbFilmDaten(o) {
+    var q = String(o && o.film || '').trim(), b = String(o && o.filmBild || '').trim();
+    if (!q || !b || PREVIEW || !filmeErlaubt()) return null;
+    var qh = String(o.filmHandy || '').trim(), bh = String(o.filmBildHandy || '').trim();
+    if (!qh || !bh) qh = bh = '';   /* ohne beides am Handy der Film für den Computer, mittig zugeschnitten */
+    return { film: q, bild: b, filmHandy: qh, bildHandy: bh, hinweis: String(o.filmHinweis || '').trim() || 'Visualisierung auf Basis eigener Fotos' };
+  }
+  function vbFilmAttr(F, schleife) {
+    return ' data-vb-film="' + esc(F.film) + '"' + (F.filmHandy ? ' data-vb-film-handy="' + esc(F.filmHandy) + '"' : '') + (schleife ? ' data-vb-schleife' : '');
+  }
+  /* Lädt erst nach dem Laden der Seite und wenn er höchstens einen Bildschirm entfernt ist, läuft nur, solange er zu sehen
+     ist: mit data-vb-schleife immer wieder (die Fahrt hin und zurück, ohne Schnitt), sonst einmal, dann bleibt sein letztes
+     Bild. Am Handy hochkant (VB_HANDY) der Film fürs Handy; dreht man das Gerät, kommt der andere Film (darunter steht
+     schon sein erstes Bild). Lehnt der Browser das Abspielen ab, fehlt die Datei oder schaltet man «Bewegung reduzieren»
+     ein, bleibt das Standbild. Läuft noch das Intro (feinschliff.js, Klasse fs-intro-an an <html>, höchstens 1.25 s),
+     wartet der Film, bis es weg ist: Er lädt schon, beginnt aber erst, wenn man ihn sieht. */
+  function vbFilm(box) {
+    var quer = box.getAttribute('data-vb-film') || '', hoch = box.getAttribute('data-vb-film-handy') || quer;
+    if (!quer || box._vbFilm) return;
+    box._vbFilm = true;
+    var mq = W.matchMedia ? W.matchMedia(VB_HANDY) : null, schleife = box.hasAttribute('data-vb-schleife');
+    var io = 'IntersectionObserver' in W, nah = !io, sichtbar = !io, geladen = D.readyState === 'complete', aus = false, v = null;
+    var warten = false;
+    function quelle() { return mq && mq.matches ? hoch : quer; }
+    function aufgeben() { aus = true; filmWeg(v); v = null; }
+    function intro() {
+      var R = D.documentElement;
+      if (!R.classList.contains('fs-intro-an') || !W.MutationObserver) return false;
+      if (!warten) {
+        warten = true;
+        var mo = new MutationObserver(function () { if (!R.classList.contains('fs-intro-an')) { mo.disconnect(); warten = false; pruefen(); } });
+        mo.observe(R, { attributes: true, attributeFilter: ['class'] });
+        offs.push(function () { mo.disconnect(); });
+      }
+      return true;
+    }
+    function laden() {
+      var el = v = filmEl('vb-film', quelle(), '', schleife, 'auto');
+      on(el, 'playing', function () { nachBild(el, function () { if (el === v) el.classList.add('is-an'); }); });
+      on(el, 'error', function () { if (el === v) aufgeben(); });
+      box.appendChild(el);
+    }
+    function pruefen() {
+      if (aus || !geladen || !(nah || sichtbar)) return;
+      if (!v) laden();
+      if (sichtbar) { if (v.paused && !v.ended && !intro()) abspielen(v, aufgeben); }
+      else if (!v.paused) v.pause();
+    }
+    if (io) {
+      var ioNah = new IntersectionObserver(function (en) { nah = en[en.length - 1].isIntersecting; pruefen(); }, { rootMargin: '100% 0px' });
+      var ioDa = new IntersectionObserver(function (en) { sichtbar = en[en.length - 1].isIntersecting; pruefen(); });
+      ioNah.observe(box);
+      ioDa.observe(box);
+      offs.push(function () { ioNah.disconnect(); ioDa.disconnect(); });
+    }
+    if (!geladen) on(W, 'load', function () { geladen = true; pruefen(); });
+    if (mq && mq.addEventListener) on(mq, 'change', function () {
+      if (aus || !v || quelle() === v.getAttribute('src')) return;
+      v.classList.remove('is-an');
+      v.src = quelle();
+      v.load();
+      pruefen();
+    });
+    ruhigAn(aufgeben);
+    offs.push(aufgeben);
+    pruefen();
+  }
   /* Runde 39: Zahl und Einheit bleiben auf einer Zeile («10 bis 15 cm», «35 °C», «70 mm») */
   function vbEinheit(html) { return String(html).replace(/(\d) (mm|cm|m|m²|m³|°C|kW|l\/s|l|h|%)(?![\wäöü])/g, '$1\u00a0$2'); }
   /* Titel mit Kommas (z.B. «Heizung, Lüftung, Sanitär.») steht Teil für Teil auf einer eigenen Zeile */
@@ -5170,13 +5244,17 @@
 
   /* Start: eigenes Foto über die ganze Breite unter der Kopfzeile, langsame Fahrt (Ken Burns, nur solange zu sehen),
      unten links Titel, eine Zeile, die Knöpfe und der Link zum Heizungsersatz-Check. Runde 39: Die Zeile «Störungsdienst»
-     (firma.hinweis) nur mit start.dienst: true, sonst stünde er dreimal im ersten Bildschirm (Kopf, Telefon-Knopf, Zeile). */
+     (firma.hinweis) nur mit start.dienst: true, sonst stünde er dreimal im ersten Bildschirm (Kopf, Telefon-Knopf, Zeile).
+     Runde 39: mit start.film statt der Fahrt der Film über der Armierung (vbFilmDaten, vbFilm): einmal, dann bleibt sein
+     letztes Bild. Standbild und Film liegen mittig (kein Bildausschnitt), damit sie genau übereinander passen. */
   function vbHtStart(co, V) {
-    var h = co.hero || {}, f = co.firma || {}, S = V.start || {}, b = String(S.bild || '').trim();
+    var h = co.hero || {}, f = co.firma || {}, S = V.start || {}, b = String(S.bild || '').trim(), F = b ? vbFilmDaten(S) : null;
     var dienst = S.dienst === true ? String(f.hinweis || '').trim() : '', band = htOf(co, 'band');
     var dienstZiel = band.aktiv && band.ziel === 'telefon' ? '#band' : telHref(f.telefon);
-    return '<section class="vb-start" id="start" aria-labelledby="vb-start-t" data-vb-bewegung data-ruhig>' +
-      (b ? '<div class="vb-start__bild">' + vbHtBild(b, S.alt, '100vw', { gross: S.bildGross, handy: S.bildHandy, eager: true, stil: vbFokusStil(S) }) + '</div>' : '') +
+    var bild = !b ? '' : F ? '<div class="vb-start__bild"' + vbFilmAttr(F, false) + '>' + vbHtBild(F.bild, S.alt, '100vw', { handy: F.bildHandy, eager: true }) + '</div>'
+      : '<div class="vb-start__bild">' + vbHtBild(b, S.alt, '100vw', { gross: S.bildGross, handy: S.bildHandy, eager: true, stil: vbFokusStil(S) }) + '</div>';
+    return '<section class="vb-start' + (F ? ' vb-start--film' : '') + '" id="start" aria-labelledby="vb-start-t" data-vb-bewegung data-ruhig>' +
+      bild +
       '<div class="vb-start__text">' +
         '<h1 id="vb-start-t">' + vbZeilen(h.titel) + '</h1>' +
         (String(S.text || '').trim() ? '<p class="vb-start__lead">' + esc(S.text) + '</p>' : '') +
@@ -5184,7 +5262,7 @@
         (dienst ? '<p class="vb-start__dienst"><a href="' + esc(dienstZiel) + '"><span class="pulse" aria-hidden="true"></span>' + esc(dienst) + '</a></p>' : '') +
         heroCheckLink(co, h) +
       '</div>' +
-      (b ? '<span class="vb-tag vb-tag--oben">' + esc(vbHinweis(S)) + '</span>' : '') +
+      (b ? '<span class="vb-tag vb-tag--oben">' + esc(F ? F.hinweis : vbHinweis(S)) + '</span>' : '') +
     '</section>';
   }
 
@@ -5424,6 +5502,7 @@
         offs.push(function () { io0.disconnect(); });
       }
     }
+    if (!ruhig) [].forEach.call(main.querySelectorAll('[data-vb-film]'), vbFilm);   /* Runde 39: Startfilm */
     var bew = [].slice.call(main.querySelectorAll('[data-vb-bewegung]'));
     if (!ruhig && bew.length && 'IntersectionObserver' in W) {
       var io = new IntersectionObserver(function (en) { en.forEach(function (e) { e.target.classList.toggle('vb-an', e.isIntersecting); }); });
@@ -8051,7 +8130,8 @@
      vbImInit setzt die Klasse, sobald immoSeite gezeichnet ist. Ist der Schalter aus, bleibt die Seite wie Runde 37.
      Felder (alle frei, leer gilt der bisherige Inhalt): start.text (eine Zeile unter dem Titel); referenzen.titel und
      referenzen.bilder (pro Projekt ein grosses Foto: name wie projekte.gruppen, bild, alt, hinweis, fokus, fokusHandy;
-     ohne Eintrag das erste Foto des Projekts); zahlen.titel; zeitraffer.text; angebot.titel und angebot.liste (nach
+     ohne Eintrag das erste Foto des Projekts; Runde 39 dazu film, filmBild, filmHandy, filmBildHandy, filmHinweis: ein Film
+     in Schleife über dem Foto, vbFilmDaten und vbFilm in der Fotoseite Haustechnik); zahlen.titel; zeitraffer.text; angebot.titel und angebot.liste (nach
      Position wie leistungen.liste: zeile, bild, alt, fokus, hinweis); kontakt (bild, alt, hinweis, fokus, text).
      Ein Foto gehört wie bisher zu einem Projekt, wenn sein Titel mit dem Namen beginnt («Klingnau · Eingang»): Neue Fotos
      in projekte.liste erscheinen ohne Änderung am Code in der Reihe unter dem grossen Foto und in der Grossansicht.
@@ -8078,6 +8158,11 @@
     if (/^assets\/img\/.+-(600|900|1200)\.jpg$/.test(b)) return pic(b, x.alt || '', sizes, eager, true);
     var k = kleinFassung(x);
     return '<img src="' + esc(b) + '"' + (k ? ' srcset="' + esc(k) + ' 600w, ' + esc(b) + ' 1200w" sizes="' + sizes + '"' : '') + a + '>';
+  }
+  /* Runde 39: Standbild unter dem Film (vbFilmDaten): erstes Bild des Films, am Handy hochkant das des Handy-Films */
+  function vbImStill(F, alt) {
+    return '<picture>' + (F.bildHandy ? '<source media="' + VB_HANDY + '" srcset="' + esc(F.bildHandy) + '">' : '') +
+      '<img src="' + esc(F.bild) + '" alt="' + esc(alt || '') + '" loading="lazy" decoding="async"></picture>';
   }
   /* Start: der Abendfilm wie bisher (immoStart), mit einer kurzen Zeile statt des Textes */
   function vbImStart(co, V) {
@@ -8121,17 +8206,19 @@
     var bilder = list(R.bilder);
     var html = tafeln.filter(function (t) { return t.idx.length; }).map(function (t) {
       var B = bilder.filter(function (b) { return b && String(b.name || '').trim() === t.n && String(b.bild || '').trim(); })[0];
+      var F = B ? vbFilmDaten(B) : null;   /* Runde 39: Film über dem grossen Foto (Schleife), das Standbild ist sein erstes Bild */
       var gross = B || items[t.idx[0]], basis = vbImBasis(gross.bild), haupt = -1;
-      t.idx.forEach(function (i) { if (haupt < 0 && vbImBasis(items[i].bild) === basis) haupt = i; });
+      t.idx.forEach(function (i) { if (haupt < 0 && !F && vbImBasis(items[i].bild) === basis) haupt = i; });   /* mit Film: alle Fotos in der Reihe */
       var hx = haupt >= 0 ? items[haupt] : {}, rest = t.idx.filter(function (i) { return i !== haupt; });
-      var x = { bild: gross.bild, klein: B ? '' : gross.klein, alt: String((B && B.alt) || hx.alt || '').trim(), hinweis: String((B && B.hinweis) || hx.hinweis || '').trim() };
-      var id = 'vbr-' + slugVon(t.n), fakten = vbImNb(faktenText(t.g.fakten)), bild = vbImBild(x, VB_VOLL, false);
-      var foto = haupt >= 0 ? '<button type="button" class="vbr__foto" data-lb="' + haupt + '">' + bild + '<span class="sr">' + esc(t.n + ': Foto vergrössern') + '</span></button>'
+      var x = { bild: gross.bild, klein: B ? '' : gross.klein, alt: String((B && B.alt) || hx.alt || '').trim(), hinweis: F ? F.hinweis : String((B && B.hinweis) || hx.hinweis || '').trim() };
+      var id = 'vbr-' + slugVon(t.n), fakten = vbImNb(faktenText(t.g.fakten)), bild = F ? vbImStill(F, x.alt) : vbImBild(x, VB_VOLL, false);
+      var foto = F ? '<div class="vbr__foto vbr__foto--film"' + vbFilmAttr(F, true) + '>' + bild + '</div>'
+        : haupt >= 0 ? '<button type="button" class="vbr__foto" data-lb="' + haupt + '">' + bild + '<span class="sr">' + esc(t.n + ': Foto vergrössern') + '</span></button>'
         : '<div class="vbr__foto">' + bild + '</div>';
       /* Reihe: bis 5 Fotos nebeneinander, mehr in Reihen zu 3 oder 4 (ein weiteres Foto braucht keinen Code) */
       var n = rest.length, sp = n <= 5 ? Math.max(1, n) : n % 3 === 0 ? 3 : 4, sizes = '(max-width: 760px) 78vw, ' + Math.ceil(100 / sp) + 'vw';
       return '<article class="vbr__projekt" aria-labelledby="' + id + '">' +
-        '<div class="vbr__buehne"' + vbImStil(vbImFokus(B && B.fokus), vbImFokus(B && B.fokusHandy)) + '><div class="vbr__bild"><div class="vbr__par" data-vb-par>' + foto + '</div></div>' + tag(x) +
+        '<div class="vbr__buehne"' + (F ? '' : vbImStil(vbImFokus(B && B.fokus), vbImFokus(B && B.fokusHandy))) + '><div class="vbr__bild"><div class="vbr__par" data-vb-par>' + foto + '</div></div>' + tag(x) +
           '<div class="vbr__text"><h3 class="vbr__ort" id="' + id + '">' + esc(t.n) + '</h3>' + (fakten ? '<p class="vbr__fakten">' + esc(fakten) + '</p>' : '') + mehrProjekt(co, t.n) + '</div></div>' +
         (n ? '<ul class="vbr__reihe" style="--n:' + sp + '" aria-label="' + esc('Weitere Fotos: ' + t.n) + '">' + rest.map(function (i) {
           var y = items[i], tt = ohneOrt(y.titel, t.n);
@@ -8236,6 +8323,7 @@
         offs.push(function () { io.disconnect(); });
       }
     }
+    if (!still) [].forEach.call(main.querySelectorAll('[data-vb-film]'), vbFilm);   /* Runde 39: Drohnenfilm bei den Referenzen */
     if (!par.length || still) return;
     var raf = 0;
     function takt() {
@@ -8260,8 +8348,11 @@
     var T = [
       { h: (VB && vbImStart(co, VB)) || immoStart(co) || hero('immobilien', co) },
       { h: VB ? '' : ticker(co) },
-      { flug: 'flug', ton: 'abend' },
+      VB ? { h: '' } : { flug: 'flug', ton: 'abend' },
       { h: (VB && mitTon(vbImReferenzen(co, VB), 'putz')) || mitTon(referenzenImmo(co) || projects(co), 'putz') },
+      /* Runde 39 Vollbild: Start am Abend, dann die Referenzen (Würenlingen von oben am Tag, Klingnau), erst danach der
+         Kameraflug am Abend von der Strasse ins Wohnzimmer; so folgen nicht zwei fast gleiche Abendbilder aufeinander */
+      VB ? { flug: 'flug', ton: 'abend' } : { h: '' },
       { h: mitTon(vermarktung(co), 'putz') },
       { h: mitTon(planhaus(co), 'stein'), klebt: true },
       { h: (VB && mitTon(vbImZahlen(co, VB), 'stein')) || mitTon(zahlenImmo(co), 'stein') },

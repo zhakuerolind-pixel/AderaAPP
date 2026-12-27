@@ -485,7 +485,12 @@ window.ADERA_CONTENT = {
         "hinweis": "Foto",
         "fokus": "50% 62%",
         "fokusHandy": "50% 55%",
-        "dienst": false
+        "dienst": false,
+        "film": "assets/clips/haustechnik-verteiler-pc.mp4",
+        "filmBild": "assets/clips/haustechnik-verteiler-pc-start.webp",
+        "filmHandy": "assets/clips/haustechnik-verteiler-handy.mp4",
+        "filmBildHandy": "assets/clips/haustechnik-verteiler-handy-start.webp",
+        "filmHinweis": ""
       },
       "boden": {
         "aktiv": true,
@@ -2322,7 +2327,7 @@ window.ADERA_CONTENT = {
       "referenzen": {
         "titel": "",
         "bilder": [
-          { "name": "Würenlingen", "bild": "assets/img/wuerenlingen-glasfront-1200.jpg", "alt": "Seitenfassade des Mehrfamilienhauses in Würenlingen mit dem verglasten Treppenhaus über alle Geschosse.", "hinweis": "Foto", "fokus": "50% 45%", "fokusHandy": "68% 50%" },
+          { "name": "Würenlingen", "bild": "assets/img/wuerenlingen-drohne-1920.webp", "alt": "Mehrfamilienhaus in Würenlingen von oben, mit Garten und Hecke, dahinter das Dorf", "hinweis": "Visualisierung auf Basis eigener Fotos", "fokus": "57% 60%", "fokusHandy": "61% 60%", "film": "assets/clips/wuerenlingen-drohne-pc.mp4", "filmBild": "assets/clips/wuerenlingen-drohne-pc-start.webp", "filmHandy": "assets/clips/wuerenlingen-drohne-handy.mp4", "filmBildHandy": "assets/clips/wuerenlingen-drohne-handy-start.webp", "filmHinweis": "" },
           { "name": "Klingnau", "bild": "assets/img/klingnau-gartenseite-1920.webp", "alt": "", "hinweis": "Foto", "fokus": "50% 60%", "fokusHandy": "62% 60%" }
         ]
       },

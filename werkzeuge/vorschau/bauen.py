@@ -122,6 +122,9 @@ def bauen(key, firma, seite):
     for p in [q for q in noetig if re.match(r'^assets/vergleich/.+-\d{3,4}\.webp$', q)]:
         b0 = re.sub(r'(-hoch)?-\d{3,4}\.webp$', '', os.path.basename(p)); d0 = os.path.dirname(p)
         noetig |= {d0 + '/' + f for f in os.listdir(os.path.join(REPO, d0)) if re.match(re.escape(b0) + r'(-hoch)?-\d{3,4}\.webp$', f)}
+    # Grosse Fotos (Vollbild, vbImBild in site.js): zu assets/img/<name>-1920.webp gehören -600/-900/-1200.jpg im srcset
+    for p in [q for q in noetig if re.match(r'^assets/img/.+-1920\.webp$', q)]:
+        noetig |= {q for q in (p[:-10] + '-%s.jpg' % g for g in (600, 900, 1200)) if os.path.isfile(os.path.join(REPO, q))}
     h = open(os.path.join(REPO, seite), encoding='utf-8').read()
     for s in re.findall(r'<script src="([^"]+)"', h):
         noetig.add(s)

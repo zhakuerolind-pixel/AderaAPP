@@ -78,6 +78,14 @@ body:has(#inhalt.vbim) .fs-fort { display: none; }
 #inhalt.vbim .vbr__par { position: absolute; left: 0; right: 0; top: -5%; bottom: -5%; will-change: transform; }
 #inhalt.vbim .vbr__foto { display: block; width: 100%; height: 100%; margin: 0; padding: 0; border: 0; border-radius: 0; background: none; cursor: zoom-in; }
 #inhalt.vbim .vbr__foto:focus-visible { outline: 3px solid #fff; outline-offset: -8px; }
+/* Runde 39: Film über dem grossen Foto (vbFilm in site.js). Das Standbild ist sein erstes Bild, beide mittig ohne
+   Bildausschnitt; der Film wird sichtbar, sobald er läuft (is-an), und läuft in Schleife, solange er zu sehen ist. */
+#inhalt.vbim .vbr__foto--film { position: relative; cursor: default; }
+#inhalt.vbim .vbr__foto--film .vb-film { position: absolute; inset: 0; display: block; width: 100%; height: 100%; object-fit: cover; object-position: 50% 50%;
+  opacity: 0; transition: opacity .6s ease; pointer-events: none; }
+#inhalt.vbim .vbr__foto--film .vb-film.is-an { opacity: 1; }
+@media (prefers-reduced-motion: reduce) { #inhalt.vbim .vbr__foto--film .vb-film { display: none; } }
+@media print { #inhalt.vbim .vbr__foto--film .vb-film { display: none; } }
 #inhalt.vbim .vbr__buehne > .vb-tag { top: 16px; right: var(--rand); }
 #inhalt.vbim .vbr__text { position: absolute; z-index: 2; left: var(--rand); right: var(--rand); bottom: clamp(26px, 6.5vh, 76px); color: #fff; pointer-events: none; }
 #inhalt.vbim .vbr__ort { margin: 0; font-size: clamp(64px, 10.4vw, 192px); font-weight: 300; line-height: .88; letter-spacing: -.055em; color: #fff;
