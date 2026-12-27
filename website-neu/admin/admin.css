@@ -125,7 +125,7 @@ select.in { appearance: none; -webkit-appearance: none; padding-right: 32px; bac
 .swatch { display: inline-block; padding: 4px 10px; border-radius: 6px; font-size: 12px; font-weight: 700; }
 
 /* Schalter */
-.sw { display: flex; align-items: center; gap: 10px; cursor: pointer; margin-bottom: 14px; user-select: none; }
+.sw { position: relative; display: flex; align-items: center; gap: 10px; cursor: pointer; margin-bottom: 14px; user-select: none; }   /* relative: das unsichtbare Kästchen (.sw__in) bleibt im Bereich, sonst wird die ganze Seite höher und rutscht beim Springen in der Vorschau nach oben */
 .sw__in { position: absolute; opacity: 0; width: 1px; height: 1px; }
 .sw__ui { width: 40px; height: 23px; border-radius: 99px; background: #c6cfd7; position: relative; flex: none; transition: background .15s; }
 .sw__ui::after { content: ""; position: absolute; top: 3px; left: 3px; width: 17px; height: 17px; border-radius: 50%; background: #fff; box-shadow: 0 1px 2px rgba(0, 0, 0, .25); transition: transform .15s; }
@@ -136,6 +136,11 @@ select.in { appearance: none; -webkit-appearance: none; padding-right: 32px; bac
 .sw--main { padding: 12px 14px; background: var(--panel); border: 1px solid var(--line); border-radius: var(--r); margin-bottom: 16px; }
 .sw__t small { display: block; margin-top: 2px; font-weight: 400; color: var(--muted); }
 .is-off .grp, .is-off .lst { opacity: .55; }
+/* Wo der Bereich zu sehen ist (admin.js stand(), standBox()) */
+.stand { margin: 0 0 16px; padding: 10px 14px; border: 1px solid #f2dcb0; border-left: 4px solid #d99a2b; border-radius: var(--r); background: var(--warn-bg); color: #5c3b00; font-size: 13px; }
+.stand p { margin: 0; }
+.stand p + p { margin-top: 6px; }
+.stand--unterseite, .stand--start { border-color: #bfe3f2; border-left-color: var(--brand); background: var(--brand-tint); color: #08485f; }
 
 /* Bilder, Videos, PDF */
 .med { display: flex; gap: 12px; align-items: center; padding: 8px; border: 1px solid var(--line); border-radius: 8px; background: #fbfcfd; }
@@ -143,6 +148,7 @@ select.in { appearance: none; -webkit-appearance: none; padding-right: 32px; bac
 .med__img .ic { width: 26px; height: 26px; }
 .med__info { flex: 1; display: grid; gap: 7px; }
 .med__name { font-size: 12.5px; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.med__fehlt { font-size: 12px; color: var(--warn); }
 .med__btns { display: flex; flex-wrap: wrap; gap: 6px; }
 .med__path { margin-top: 8px; font-family: Menlo, Consolas, monospace; font-size: 12px; min-height: 32px; padding: 5px 8px; }
 
@@ -220,6 +226,8 @@ select.in { appearance: none; -webkit-appearance: none; padding-right: 32px; bac
 .pv__frame { position: absolute; top: 0; left: 0; border: 0; background: #fff; transform-origin: 0 0; }
 .pv--handy .pv__frame { box-shadow: 0 10px 40px rgba(29, 35, 39, .18); border-radius: 18px; }
 .pv__load { position: absolute; inset: 0; display: grid; place-items: center; color: var(--muted); pointer-events: none; }
+.pv__note { position: absolute; left: 50%; bottom: 14px; transform: translateX(-50%); width: max-content; max-width: min(92%, 520px); margin: 0; padding: 9px 13px; border: 1px solid #f2dcb0; border-radius: 8px; background: rgba(255, 243, 220, .97); color: #5c3b00; font-size: 13px; line-height: 1.4; box-shadow: 0 6px 24px rgba(29, 35, 39, .16); pointer-events: none; z-index: 2; }
+.pv__note[hidden] { display: none; }
 
 /* Dialoge, Meldungen */
 .dlg { position: fixed; inset: 0; z-index: 100; display: grid; place-items: center; padding: 16px; background: rgba(29, 35, 39, .42); }
@@ -301,6 +309,7 @@ select.in { appearance: none; -webkit-appearance: none; padding-right: 32px; bac
 .such__t b { font-size: 13px; }
 .such__t span { font-size: 12px; color: var(--muted); }
 .such__t small { font-size: 12px; color: #33414a; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.such__t--b { border-left: 3px solid var(--brand); border-radius: 0 7px 7px 0; }
 .side__nav { padding-top: 2px; }
 .is-ziel { outline: 3px solid var(--brand); outline-offset: 4px; border-radius: 8px; }
 
