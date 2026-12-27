@@ -300,13 +300,13 @@ window.ADERA_CONTENT = {
       ]
     },
     "flugPlan": {
-      "aktiv": false,
+      "aktiv": true,
       "aufStart": true,
       "kicker": "Vom Plan in die Decke",
-      "titel": "Aus dem Plan wird die Leitung.",
-      "text": "Beim Scrollen geht es vom eigenen Planblatt in die Decke vor dem Betonieren und über die Decke bis zur Steigzone.",
-      "alt": "Kamerafahrt: ein Planblatt mit farbigen Leitungen, die gezeichneten Leitungen werden zu den Rohren auf der Armierung einer Decke vor dem Betonieren, dann über die Decke bis zur Steigzone.",
-      "hinweis": "Visualisierung auf Basis eigener Fotos",
+      "titel": "Was wir zeichnen, bauen wir.",
+      "text": "Beim Scrollen geht es vom Prinzipschema Lüftung über den Plan für die Decke in die Decke vor dem Betonieren und weiter bis zur Steigzone.",
+      "alt": "Kamerafahrt: Prinzipschema Lüftung eines Beispielprojekts. Die Kamera fährt auf den Verteilkasten Zuluft zu, die gezeichneten Zuluftleitungen legen sich auf die blauen Lüftungsrohre einer Decke vor dem Betonieren. Danach geht es tief über die Armierung und in die Steigzone, wo die Rohre senkrecht nach oben führen.",
+      "hinweis": "Visualisierung auf Basis eigener Fotos und Pläne",
       "format": "quer",
       "film": "assets/rundgang/plan.mp4",
       "filmHandy": "assets/rundgang/plan-handy.mp4",
@@ -314,11 +314,12 @@ window.ADERA_CONTENT = {
       "bildHandy": "assets/rundgang/plan-handy-start.webp",
       "bildEnde": "assets/rundgang/plan-ende.webp",
       "bildEndeHandy": "assets/rundgang/plan-handy-ende.webp",
-      "laenge": 5,
+      "laenge": 7,
       "schritte": [
-        { "titel": "Das Planblatt", "text": "Die Leitungen sind gezeichnet, in den Farben unserer Pläne.", "bei": 0 },
-        { "titel": "In der Decke", "text": "Vor dem Betonieren liegen die Rohre auf der Armierung.", "bei": 35 },
-        { "titel": "Zur Steigzone", "text": "Über die Decke laufen die Leitungen bis zur Steigzone.", "bei": 70 }
+        { "titel": "Das Schema", "text": "Im Prinzipschema ist jede Lüftungsleitung gezeichnet, vom Gerät bis in die Räume.", "bei": 0 },
+        { "titel": "Der Plan für die Decke", "text": "Daraus wird der Plan für die Decke: wo der Verteilkasten liegt und wie die Leitungen laufen.", "bei": 18 },
+        { "titel": "Vor dem Betonieren", "text": "Verteilkasten und Lüftungsleitungen liegen auf der Armierung, bevor der Beton kommt.", "bei": 37 },
+        { "titel": "In der Steigzone", "text": "Hier gehen die Leitungen von Geschoss zu Geschoss.", "bei": 73 }
       ]
     },
     "flugHeizung": {
@@ -590,16 +591,16 @@ window.ADERA_CONTENT = {
       "aktiv": true,
       "kicker": "Projekte",
       "titel": "Bäder und Küchen.",
-      "text": "Fotos aus unseren eigenen Projekten. Die zwei Filme sind Visualisierungen auf Basis dieser Fotos.",
+      "text": "Fotos aus unseren eigenen Projekten. Die Filme sind Visualisierungen auf Basis dieser Fotos.",
       "menu": "Ausführung",
       "liste": [
         { "bild": "assets/img/waschtisch-blau-led-v2-900.jpg", "titel": "Waschtisch mit Lichtband", "film": "assets/clips/bad-waschtisch-blau-licht.mp4", "filmHinweis": "Visualisierung auf Basis eigener Fotos", "filmBild": "assets/clips/bad-waschtisch-blau-licht-start.webp" },
-        { "bild": "assets/img/dusche-armatur-bronze-v2-900.jpg", "titel": "Duscharmatur in Bronze" },
+        { "bild": "assets/img/dusche-armatur-bronze-v2-900.jpg", "titel": "Duscharmatur in Bronze", "film": "assets/clips/dusche-armatur-bronze-v2-licht.mp4", "filmHinweis": "Visualisierung auf Basis eigener Fotos", "filmBild": "assets/clips/dusche-armatur-bronze-v2-licht-start.webp" },
         { "bild": "assets/img/kueche-spuele-v2-900.jpg", "titel": "Spüle aus Chromstahl" },
         { "bild": "assets/img/doppellavabo-rundspiegel-v2-900.jpg", "titel": "Doppelwaschtisch mit Lichtspiegeln", "film": "assets/clips/bad-doppellavabo-licht.mp4", "filmHinweis": "Visualisierung auf Basis eigener Fotos", "filmBild": "assets/clips/bad-doppellavabo-licht-start.webp" },
         { "bild": "assets/img/kueche-armatur-schwarz-v2-900.jpg", "titel": "Küchenarmaturen in Schwarz" },
         { "bild": "assets/img/wanne-marmor-v2-900.jpg", "titel": "Wanne vor Platten in Marmoroptik" },
-        { "bild": "assets/img/wanne-armatur-schwarz-900.jpg", "titel": "Freistehende Wanne mit Standarmatur" }
+        { "bild": "assets/img/wanne-armatur-schwarz-900.jpg", "titel": "Freistehende Wanne mit Standarmatur", "film": "assets/clips/wanne-armatur-schwarz-wasser.mp4", "filmHinweis": "Visualisierung auf Basis eigener Fotos", "filmBild": "assets/clips/wanne-armatur-schwarz-wasser-start.webp" }
       ]
     },
     "werte": {
