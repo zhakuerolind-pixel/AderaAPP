@@ -981,6 +981,11 @@
         (String(x.text || '').trim() ? '<em>' + esc(x.text) + '</em>' : '') + '</span></li>';
     }).join('');
     var zonen = function (z) { return z.split('').map(function (c) { return '<span>' + c + '</span>'; }).join(''); };
+    /* Zweite Zeile nicht doppelt: Ein vor Runde 36 gespeicherter Titel endet schon auf den Ort («… aus Spreitenbach.»),
+       und auf dem Server legt api/inhalte.php titelZusatz aus standard.js dazu (upgrade() greift dort nicht). */
+    var ohneZeichen = function (t) { return String(t || '').toLowerCase().replace(/\s+/g, ' ').replace(/[\s.,;:!?–-]+$/, '').trim(); };
+    var zusatz = String(h.titelZusatz || '').trim(), zk = ohneZeichen(zusatz), tk = ohneZeichen(h.titel);
+    if (zk && tk.length > zk.length && tk.slice(-zk.length) === zk) zusatz = '';
     return '<section class="hero sch' + (V ? ' sch--vor' : '') + (echt ? ' sch--echt' : '') + '" id="start" aria-labelledby="sch-titel" data-sch>' +
       '<div class="sch__buehne">' +
         '<div class="sch__raster" aria-hidden="true"><div class="sch__zonen sch__zonen--o">' + zonen('ABCDEFGH') + '</div>' +
@@ -988,7 +993,7 @@
         '<svg class="sch__quelle" aria-hidden="true" focusable="false"></svg>' +
         '<div class="sch__text">' + (hw ? '<p class="sch__hinweis">' + esc(hw) + '</p>' : '') + '<div class="sch__box">' + (V ? '' : kicker(h.kicker)) +
           /* Runde 36: Titel gross und breit wie eine Planbeschriftung, darunter kleiner der Ort (hero.titelZusatz, gehört zum h1) */
-          '<h1 id="sch-titel"><span class="sch__h1">' + esc(h.titel) + '</span>' + (String(h.titelZusatz || '').trim() ? ' <span class="sch__zusatz">' + esc(h.titelZusatz) + '</span>' : '') + '</h1>' +
+          '<h1 id="sch-titel"><span class="sch__h1">' + esc(h.titel) + '</span>' + (zusatz ? ' <span class="sch__zusatz">' + esc(zusatz) + '</span>' : '') + '</h1>' +
           (h.text ? '<p class="lead">' + esc(h.text) + '</p>' : '') + heroBtns(h, f) + heroCheckLink(co, h) +
           (pts.length ? '<ul class="sch__punkte">' + pts.map(function (p) { return '<li>' + esc(p) + '</li>'; }).join('') + '</ul>' : '') +
         '</div></div>' +
@@ -7673,7 +7678,7 @@
      hintereinander: Ein Flug, der an eine andere klebende Bühne stösst, fällt auf der Startseite weg, ebenso jeder Flug
      nach dem vierten und jeder mit aufStart: false.
      ====================================================================== */
-  var TON_DUNKEL = { abend: 1, anthrazit: 1 };
+  /* TON_DUNKEL steht oben bei htToene() und gilt für beide Firmen (ein zweites var hier hat blaupause überschrieben). */
   function kommaRoh(t) { return String(t || '').split(/\s+·\s+/).map(function (x) { return x.trim(); }).filter(Boolean).join(', '); }
   function mitTon(html, ton) {
     html = String(html || '');

@@ -161,6 +161,8 @@ def bauen(key, firma, seite):
 for key, firma, seite in (('h', 'haustechnik', 'haustechnik.html'), ('i', 'immobilien', 'immobilien.html')):
     liste = bauen(key, firma, seite)
     alt_d = json.load(open(H_LISTE if key == 'h' else I_LISTE, encoding='utf-8'))
+    if isinstance(alt_d, list):   # nur die Dateiliste (z.B. [] für einen ganz neuen Stand)
+        alt_d = {'files': alt_d}
     assert alt_d.get('slug') in (None, SLUG[key]), 'Liste gehört nicht zu ' + key
     alt = {f['path']: f.get('sha256') for f in alt_d['files']}
     neu = [x for x in liste if alt.get(x['as']) != x['sha256']]
