@@ -301,7 +301,7 @@ window.ADERA_CONTENT = {
         { "titel": "Das fertige Bad", "text": "Waschtisch, Wand-WC und bodenebene Dusche.", "bei": 0 },
         { "titel": "Hinter der Wand", "text": "Vorwand mit WC-Element, Kalt- und Warmwasser und Abwasser.", "bei": 15 },
         { "titel": "Im Schacht", "text": "Die Leitungen laufen senkrecht durch die Geschosse nach unten.", "bei": 55 },
-        { "titel": "Im Technikraum", "text": "Speicher, Ausdehnungsgefäss und die gedämmte Verteilung.", "bei": 80 }
+        { "titel": "Im Technikraum", "text": "Speicher, Ausdehnungsgefäss und die gedämmte Verteilung.", "bei": 76 }
       ]
     },
     "flugPlan": {
@@ -323,8 +323,8 @@ window.ADERA_CONTENT = {
       "schritte": [
         { "titel": "Das Schema", "text": "Im Prinzipschema ist jede Lüftungsleitung gezeichnet, vom Gerät bis in die Räume.", "bei": 0 },
         { "titel": "Der Plan für die Decke", "text": "Daraus wird der Plan für die Decke: wo der Verteilkasten liegt und wie die Leitungen laufen.", "bei": 18 },
-        { "titel": "Vor dem Betonieren", "text": "Verteilkasten und Lüftungsleitungen liegen auf der Armierung, bevor der Beton kommt.", "bei": 37 },
-        { "titel": "In der Steigzone", "text": "Hier gehen die Leitungen von Geschoss zu Geschoss.", "bei": 73 }
+        { "titel": "Vor dem Betonieren", "text": "Verteilkasten und Lüftungsleitungen liegen auf der Armierung, bevor der Beton kommt.", "bei": 38 },
+        { "titel": "In der Steigzone", "text": "Hier gehen die Leitungen von Geschoss zu Geschoss.", "bei": 75 }
       ]
     },
     "flugHeizung": {
@@ -347,8 +347,8 @@ window.ADERA_CONTENT = {
       "fokusHandy": "",
       "schritte": [
         { "titel": "Die Wärmepumpe", "text": "Die Luft-Wasser-Wärmepumpe vor dem Haus holt die Wärme aus der Aussenluft, auch im Winter.", "bei": 0 },
-        { "titel": "Im Technikraum", "text": "Speicher, Ausdehnungsgefäss und gedämmte Leitungen. Von hier geht die Wärme in die Heizkreise.", "bei": 25 },
-        { "titel": "Die Bodenheizung", "text": "Vor dem Unterlagsboden liegen die Heizrohre in Schlaufen auf der Dämmung.", "bei": 60 },
+        { "titel": "Im Technikraum", "text": "Speicher, Ausdehnungsgefäss und gedämmte Leitungen. Von hier geht die Wärme in die Heizkreise.", "bei": 23 },
+        { "titel": "Die Bodenheizung", "text": "Vor dem Unterlagsboden liegen die Heizrohre in Schlaufen auf der Dämmung.", "bei": 62 },
         { "titel": "Fertig", "text": "Unter dem Bodenbelag gibt die Bodenheizung die Wärme gleichmässig an den Raum ab.", "bei": 84 }
       ]
     },
@@ -372,8 +372,8 @@ window.ADERA_CONTENT = {
       "fokusHandy": "",
       "schritte": [
         { "titel": "Das Lüftungsgerät", "text": "Es holt Aussenluft, filtert sie und gewinnt die Wärme aus der Abluft zurück.", "bei": 0 },
-        { "titel": "In der Decke", "text": "Vor dem Betonieren liegen Verteilkästen und Lüftungsrohre auf der Schalung. Später sieht man davon nichts mehr.", "bei": 30 },
-        { "titel": "Im Zimmer", "text": "Über Ventile und Gitter kommt frische Luft in die Zimmer. Abgesaugt wird in Küche und Bad.", "bei": 86 }
+        { "titel": "In der Decke", "text": "Vor dem Betonieren liegen Verteilkästen und Lüftungsrohre auf der Schalung. Später sieht man davon nichts mehr.", "bei": 32 },
+        { "titel": "Im Zimmer", "text": "Über Ventile und Gitter kommt frische Luft in die Zimmer. Abgesaugt wird in Küche und Bad.", "bei": 88 }
       ]
     },
     "flugBad": {
@@ -396,9 +396,9 @@ window.ADERA_CONTENT = {
       "fokusHandy": "",
       "schritte": [
         { "titel": "Rohbau", "text": "Vorwand mit Montageelementen und Leitungen, links der Unterputzkörper der Dusche.", "bei": 0 },
-        { "titel": "Beplankt und abgedichtet", "text": "Die Vorwand ist beplankt, Wand und Boden sind abgedichtet, mit Dichtband in den Ecken und der Duschrinne im Boden.", "bei": 22 },
-        { "titel": "Platten", "text": "Grossformatige Platten an Wand und Boden. Die Anschlüsse bleiben frei.", "bei": 47 },
-        { "titel": "Fertig montiert", "text": "Wand-WC mit Betätigungsplatte, Unterputz-Thermostat mit Brausestange.", "bei": 71 }
+        { "titel": "Beplankt und abgedichtet", "text": "Die Vorwand ist beplankt, Wand und Boden sind abgedichtet, mit Dichtband in den Ecken und der Duschrinne im Boden.", "bei": 27 },
+        { "titel": "Platten", "text": "Grossformatige Platten an Wand und Boden. Die Anschlüsse bleiben frei.", "bei": 56 },
+        { "titel": "Fertig montiert", "text": "Wand-WC mit Betätigungsplatte, Unterputz-Thermostat mit Brausestange.", "bei": 75 }
       ]
     },
     "vergleich": {
@@ -818,7 +818,7 @@ window.ADERA_CONTENT = {
           },
           {
             "titel": "Luft oder Erdwärme",
-            "text": "Eine Luft/Wasser-Wärmepumpe nimmt die Wärme aus der Aussenluft. Sie braucht wenig Platz und keine Bohrung. Für das Aussengerät suchen wir einen Platz mit genug Abstand zu Schlafzimmern und Nachbarn; im Aargau braucht es dafür einen Lärmschutznachweis. Eine Erdwärmesonde holt die Wärme aus dem Boden und braucht eine Bewilligung des Kantons. Ob an Ihrem Standort gebohrt werden darf, zeigt die Eignungskarte Erdwärme des Kantons Aargau.",
+            "text": "Eine Luft-Wasser-Wärmepumpe nimmt die Wärme aus der Aussenluft. Sie braucht wenig Platz und keine Bohrung. Für das Aussengerät suchen wir einen Platz mit genug Abstand zu Schlafzimmern und Nachbarn; im Aargau braucht es dafür einen Lärmschutznachweis. Eine Erdwärmesonde holt die Wärme aus dem Boden und braucht eine Bewilligung des Kantons. Ob an Ihrem Standort gebohrt werden darf, zeigt die Eignungskarte Erdwärme des Kantons Aargau.",
             "liste": []
           },
           {
@@ -900,7 +900,7 @@ window.ADERA_CONTENT = {
           },
           {
             "frage": "Braucht es eine Bewilligung?",
-            "antwort": "Der Heizungsersatz muss vor Baubeginn der Gemeinde gemeldet werden. Für eine Luft/Wasser-Wärmepumpe innerhalb der Bauzone genügt im Aargau ein Meldeverfahren, wenn kein Schutzstatus besteht. Dazu braucht es einen Lärmschutznachweis, und die Abstände müssen eingehalten sein. Für eine Erdwärmesonde braucht es eine Bewilligung des Kantons. In allen anderen Fällen klären wir das Verfahren vorher mit der Gemeinde."
+            "antwort": "Der Heizungsersatz muss vor Baubeginn der Gemeinde gemeldet werden. Für eine Luft-Wasser-Wärmepumpe innerhalb der Bauzone genügt im Aargau ein Meldeverfahren, wenn kein Schutzstatus besteht. Dazu braucht es einen Lärmschutznachweis, und die Abstände müssen eingehalten sein. Für eine Erdwärmesonde braucht es eine Bewilligung des Kantons. In allen anderen Fällen klären wir das Verfahren vorher mit der Gemeinde."
           },
           {
             "frage": "Gibt es Förderbeiträge?",
@@ -1155,7 +1155,7 @@ window.ADERA_CONTENT = {
           },
           {
             "frage": "Was tun bei einem Wasserschaden?",
-            "antwort": "Schliessen Sie das Hauptabsperrventil, meist beim Wasserzähler. Schalten Sie in nassen Räumen den Strom aus. Dann rufen Sie uns an: Der Störungsdienst ist rund um die Uhr erreichbar, Telefon 056 402 10 00. Informieren Sie auch Ihre Versicherung."
+            "antwort": "Schliessen Sie den Hauptwasserhahn, meist beim Wasserzähler. Schalten Sie die Sicherung für nasse Räume aus, wenn Sie den Sicherungskasten gefahrlos erreichen. Dann rufen Sie uns an: Der Störungsdienst ist rund um die Uhr erreichbar, Telefon 056 402 10 00. Informieren Sie auch Ihre Versicherung."
           }
         ],
         "verwandt": [

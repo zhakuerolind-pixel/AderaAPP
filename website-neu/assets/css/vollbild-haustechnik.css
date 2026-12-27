@@ -133,7 +133,7 @@ main.vb-ht > #zahlen.vb-zahlen { padding: 0; }
 .vb-kachel__link .i { display: inline-block; width: .62em; height: .62em; margin-left: .22em; vertical-align: .02em; transition: transform .3s var(--ease-aus, ease); }
 .vb-kachel__link:hover { text-decoration: none; }
 .vb-kachel__link:focus-visible { outline: none; }
-.vb-kachel__link:focus-visible::after { outline: 3px solid #fff; outline-offset: -7px; }
+.vb-kachel__link:focus-visible::after { outline: 3px solid #fff; outline-offset: -7px; box-shadow: inset 0 0 0 4px rgba(12, 16, 18, .55); } /* dunkler Rand: Fokus auch auf hellen Fotos sichtbar */
 .vb-kachel p { margin: 8px 0 0; max-width: 38ch; font: 400 15.5px/1.45 var(--font); color: rgba(255, 255, 255, .9); }
 .vb-kachel__anfrage { position: relative; z-index: 2; display: inline-flex; align-items: center; min-height: 44px; margin-top: 14px; padding: 0 18px; border: 1.5px solid rgba(255, 255, 255, .7);
   border-radius: 999px; background: rgba(12, 16, 18, .22); color: #fff; font: 600 15px/1 var(--font); font-stretch: 106%; transition: background-color .2s, border-color .2s, color .2s; }
@@ -357,6 +357,12 @@ main.vb-ht > section.sec.rg:has(+ section.vb-kontakt--bild) { padding-bottom: cl
 @media (max-width: 960px) and (max-height: 500px) and (orientation: landscape) {
   .vb-start .btns, .vb-band__wege, .vb-jobs .btns { display: flex; flex-wrap: wrap; }
   .vb-start .btn, .vb-band__wege .btn, .vb-jobs .btn { width: auto; }
+  /* Runde 42: Titel, Text, Knöpfe und der Link zum Check passen ganz in den ersten Bildschirm (z.B. 844 × 390) */
+  .vb-start { padding-top: 52px; }
+  .vb-start__text { padding-bottom: 14px; }
+  .vb-start h1 { font-size: clamp(28px, 9svh, 46px); }
+  .vb-start__lead { max-width: none; margin-top: 10px; }
+  .vb-start .btns { margin-top: 12px; }
   .vb-kacheln { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .vb-kachel { aspect-ratio: auto; max-height: none; height: max(240px, calc(100svh - var(--header-h) - 24px)); }
   .vb-kachel h3 { font-size: 24px; }
