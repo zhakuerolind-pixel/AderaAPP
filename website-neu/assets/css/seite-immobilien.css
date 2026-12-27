@@ -940,7 +940,8 @@
 }
 
 /* ---------- Leiste am Handy (Runde 35, site.js immoLeiste und initImmoLeiste) ----------
-   Unten fest, bis 760 px Breite. Kommt nach dem Start, geht bei Band, Kontakt, Fuss, offenem Menü und Tastatur weg.
+   Unten fest, bis 760 px Breite. Kommt nach dem Start, geht bei Band, Kontakt, Fuss, offenem Menü und Tastatur weg,
+   auch über Kameraflügen, dem Zeitraffer und (Runde 40) den grossen Fotos der Referenzen auf der Fotoseite.
    Knöpfe mindestens 48 px hoch, unten der sichere Rand des Geräts. Ausgeblendet ohne Fokus (visibility). */
 [data-page="immobilien"] .iml { display: none; }
 @media (max-width: 760px) {

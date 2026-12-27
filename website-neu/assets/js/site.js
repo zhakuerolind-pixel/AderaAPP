@@ -9044,7 +9044,8 @@
   /* Leiste am Handy (Immobilien, Runde 35, kontakt.leiste: aktiv, knoepfe mit text und ziel): unten fest, höchstens drei
      Knöpfe. Ziel «telefon» oder ein Weg im Kontakt (verkaufen, bewertung, interessent, anfrage), den es gibt. Erscheint
      erst nach dem Start und verschwindet, solange Band, Kontakt oder Fuss zu sehen sind, das Menü offen ist oder die
-     Tastatur steht (initImmoLeiste). Nur bis 760 px Breite. */
+     Tastatur steht (initImmoLeiste). Runde 40: auch über den grossen Fotos und dem Drohnenfilm der Referenzen auf der
+     Fotoseite (.vbr__buehne), damit sie Film, Ort, Eckdaten und «Mehr zu …» nie verdeckt. Nur bis 760 px Breite. */
   function immoLeiste(co) {
     var Lz = (co.kontakt || {}).leiste || {}, f = co.firma || {};
     if (!Lz.aktiv) return '';
@@ -9068,7 +9069,8 @@
     /* Runde 36: auch nicht über dem Zeitraffer, solange er klebt (unten stehen Monate und Zeitleiste) */
     var ziele = ['start', 'vom-plan-zum-haus', 'band', 'kontakt', 'fuss'].map(function (id) { return D.getElementById(id); })
       .concat([].slice.call(D.querySelectorAll('.imz--film[id]'))).filter(Boolean)
-      .concat([].slice.call(D.querySelectorAll('[data-rundgang]')).filter(function (el) { return !!el.id; }));   /* Kameraflüge (Runde 36: auch im Rahmen am Handy) */
+      .concat([].slice.call(D.querySelectorAll('[data-rundgang]')).filter(function (el) { return !!el.id; }))   /* Kameraflüge (Runde 36: auch im Rahmen am Handy) */
+      .concat([].slice.call(D.querySelectorAll('.vbr__buehne')));   /* Runde 40: grosse Fotos und Drohnenfilm der Referenzen (Fotoseite) */
     function setze() {
       var zu = !mq.matches || tast || BODY.classList.contains('nav-open') || Object.keys(sperre).some(function (k) { return sperre[k]; });
       bar.classList.toggle('is-da', !zu);
@@ -9083,11 +9085,12 @@
     if (mq.addEventListener) mq.addEventListener('change', setze);
     if (W.MutationObserver) { var mo = new MutationObserver(setze); mo.observe(BODY, { attributes: true, attributeFilter: ['class'] }); offs.push(function () { mo.disconnect(); }); }
     if (!('IntersectionObserver' in W)) { setze(); return; }
+    /* Schlüssel pro Ziel statt der id: die Bühnen der Referenzen haben keine */
     var io = new IntersectionObserver(function (en) {
-      en.forEach(function (e) { sperre[e.target.id] = e.isIntersecting; });
+      en.forEach(function (e) { sperre[e.target._imlZiel] = e.isIntersecting; });
       setze();
     });
-    ziele.forEach(function (z) { sperre[z.id] = true; io.observe(z); });
+    ziele.forEach(function (z, i) { z._imlZiel = 'z' + i; sperre[z._imlZiel] = true; io.observe(z); });
     offs.push(function () { io.disconnect(); });
   }
 
