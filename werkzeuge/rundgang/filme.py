@@ -22,6 +22,17 @@ H.264 ohne B-Frames, alle 6 Bilder ein Schlüsselbild, ohne Ton, ohne Metadaten,
       Nimmt in den Bildern von..bis die Farbe aus einem Farbton-Bereich (Grad) und lässt die Helligkeit.
       Für Kupfer, das die KI erfunden hat, wo Edelstahl hingehört (Adera baut Pressfitting-Systeme aus Edelstahl).
       Rote Etiketten (unter 12 Grad) und gelbe Schutzkappen (über 48 Grad) bleiben.
+  python3 -I filme.py rand <ein.mp4> <aus.mp4> --rechts 116 --bis 78 --zurueck 118 [--groesse 1920x1080]
+      Lässt am Anfang einen Streifen am Rand weg (--rechts oder --links, Pixel im Teil): Der Ausschnitt behält das
+      Seitenverhältnis und liegt senkrecht in der Mitte. Bis Bild «bis» fest, bis «zurueck» weich zurück auf das ganze
+      Bild, danach das ganze Bild (so stimmt die Naht zum nächsten Teil). Für etwas, das die KI am Rand erfunden hat
+      und das es vor Ort nicht gibt. Ohne KI. Mit «--bis 99999 --zurueck 100000» bleibt der Ausschnitt fest: dann alle
+      Teile des Films gleich beschneiden, so stimmen die Nähte und es gibt keinen Zoom beim Zurückgehen.
+  python3 -I filme.py zoom <ein.mp4> <aus.mp4> --punkte 81:1,108:1.05:0.0037:0,168:1 [--mitte 0.5,0.5]
+      Digitaler Zoom, Bild für Bild (Ausschnitt um --mitte, gleiche Grösse wie vorher). Punkte «Bild:Massstab» oder
+      «Bild:Massstab:Steigung» oder «Bild:Massstab:Steigung vorher:Steigung nachher» (Steigung pro Bild, sonst 0),
+      dazwischen glatt (kubisch). Für einen Teil, in dem die KI die Brennweite ruckartig ändert: Der Zoom gleicht den
+      Knick aus. Am Schluss Massstab 1, damit die Naht zum nächsten Teil stimmt. Ohne KI.
 """
 import subprocess, sys, os, json, shutil, tempfile
 
@@ -170,6 +181,61 @@ def entsaettigen(ein, aus, von, bis, farbton=(12.0, 42.0)):
     print(aus, n, 'Bilder')
 
 
+def rand(ein, aus, seite, weg, bis, zurueck, ziel=(1920, 1080)):
+    from PIL import Image
+    W, H = groesse(ein)
+    Wa, Ha = ziel
+    lies = subprocess.Popen(['ffmpeg', '-v', 'error', '-i', ein, '-f', 'rawvideo', '-pix_fmt', 'rgb24', '-'], stdout=subprocess.PIPE)
+    schreib = subprocess.Popen(['ffmpeg', '-v', 'error', '-y', '-f', 'rawvideo', '-pix_fmt', 'rgb24', '-s', '%dx%d' % (Wa, Ha),
+                                '-framerate', str(FPS), '-i', '-', '-c:v', 'libx264', '-crf', '12', '-preset', 'medium',
+                                '-pix_fmt', 'yuv420p', aus], stdin=subprocess.PIPE)
+    def glatt(t): t = min(1.0, max(0.0, t)); return t * t * (3 - 2 * t)
+    n = 0
+    while True:
+        roh = lies.stdout.read(W * H * 3)
+        if len(roh) < W * H * 3: break
+        k = 1.0 if n <= bis else 1.0 - glatt((n - bis) / float(max(1, zurueck - bis)))
+        b = W - weg * k; h = b * H / W
+        l = 0.0 if seite == 'rechts' else W - b
+        o = (H - h) / 2
+        bild = Image.frombytes('RGB', (W, H), roh).resize((Wa, Ha), Image.LANCZOS, box=(l, o, l + b, o + h))
+        schreib.stdin.write(bild.tobytes())
+        n += 1
+    schreib.stdin.close(); schreib.wait(); lies.wait()
+    print(aus, n, 'Bilder')
+
+
+def zoom(ein, aus, punkte, mitte=(0.5, 0.5)):
+    from PIL import Image
+    W, H = groesse(ein)
+    pk = sorted(punkte)
+    def massstab(n):
+        if n <= pk[0][0]: return pk[0][1]
+        if n >= pk[-1][0]: return pk[-1][1]
+        for (n0, s0, _, m0), (n1, s1, m1, _) in zip(pk, pk[1:]):
+            if n0 <= n <= n1:
+                h = float(n1 - n0); t = (n - n0) / h
+                return ((2 * t ** 3 - 3 * t ** 2 + 1) * s0 + (t ** 3 - 2 * t ** 2 + t) * h * m0
+                        + (-2 * t ** 3 + 3 * t ** 2) * s1 + (t ** 3 - t ** 2) * h * m1)
+    lies = subprocess.Popen(['ffmpeg', '-v', 'error', '-i', ein, '-f', 'rawvideo', '-pix_fmt', 'rgb24', '-'], stdout=subprocess.PIPE)
+    schreib = subprocess.Popen(['ffmpeg', '-v', 'error', '-y', '-f', 'rawvideo', '-pix_fmt', 'rgb24', '-s', '%dx%d' % (W, H),
+                                '-framerate', str(FPS), '-i', '-', '-c:v', 'libx264', '-crf', '12', '-preset', 'medium',
+                                '-pix_fmt', 'yuv420p', aus], stdin=subprocess.PIPE)
+    n = 0; smax = 1.0
+    while True:
+        roh = lies.stdout.read(W * H * 3)
+        if len(roh) < W * H * 3: break
+        s = max(1.0, massstab(n)); smax = max(smax, s)
+        b, h = W / s, H / s
+        l = min(max(mitte[0] * W - b / 2, 0.0), W - b); o = min(max(mitte[1] * H - h / 2, 0.0), H - h)
+        bild = Image.frombytes('RGB', (W, H), roh)
+        if s > 1.0: bild = bild.resize((W, H), Image.LANCZOS, box=(l, o, l + b, o + h))
+        schreib.stdin.write(bild.tobytes())
+        n += 1
+    schreib.stdin.close(); schreib.wait(); lies.wait()
+    print(aus, n, 'Bilder, groesster Zoom %.3f' % smax)
+
+
 def opt(a, name, std, typ=str):
     if name in a:
         i = a.index(name); v = typ(a[i + 1]); del a[i:i + 2]; return v
@@ -195,5 +261,18 @@ if __name__ == '__main__':
         von = opt(a, '--von', 0, int); bis = opt(a, '--bis', 10 ** 6, int)
         ft = opt(a, '--farbton', '12-42'); lo, hi = [float(x) for x in ft.split('-')]
         entsaettigen(a[0], a[1], von, bis, (lo, hi))
+    elif was == 'rand':
+        rechts = opt(a, '--rechts', 0, int); links = opt(a, '--links', 0, int)
+        bis = opt(a, '--bis', 0, int); zurueck = opt(a, '--zurueck', 0, int); gr = opt(a, '--groesse', '1920x1080')
+        if bool(rechts) == bool(links) or zurueck <= bis: print(__doc__); sys.exit(1)
+        rand(a[0], a[1], 'rechts' if rechts else 'links', rechts or links, bis, zurueck, tuple(int(v) for v in gr.split('x')))
+    elif was == 'zoom':
+        pt = opt(a, '--punkte', ''); mi = opt(a, '--mitte', '0.5,0.5')
+        punkte = []
+        for t in [x for x in pt.split(',') if x]:
+            w = t.split(':'); m_in = float(w[2]) if len(w) > 2 else 0.0; m_out = float(w[3]) if len(w) > 3 else m_in
+            punkte.append((int(w[0]), float(w[1]), m_in, m_out))
+        if len(punkte) < 2 or len(a) != 2: print(__doc__); sys.exit(1)
+        zoom(a[0], a[1], punkte, tuple(float(v) for v in mi.split(',')))
     else:
         print(__doc__); sys.exit(1)
