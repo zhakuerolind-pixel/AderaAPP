@@ -2041,13 +2041,13 @@ window.ADERA_CONTENT = {
       ]
     },
     "flugModell": {
-      "aktiv": false,
+      "aktiv": true,
       "aufStart": true,
-      "kicker": "Projektentwicklung",
-      "titel": "Das Modell von allen Seiten.",
-      "text": "",
-      "alt": "",
-      "hinweis": "",
+      "kicker": "Würenlingen, fertig 2024",
+      "titel": "Vom Modell zum Haus.",
+      "text": "Beim Scrollen wird aus dem weissen Modell das fertige Mehrfamilienhaus in Würenlingen, aus demselben Blickwinkel.",
+      "alt": "Ein weisses Modell eines Mehrfamilienhauses wird von unten nach oben zum fertigen Haus mit hellem Verputz und verglastem Treppenhaus, darüber blauer Himmel.",
+      "hinweis": "Visualisierung auf Basis eigener Fotos",
       "format": "quer",
       "film": "assets/rundgang/modell.mp4",
       "filmHandy": "assets/rundgang/modell-handy.mp4",
@@ -2056,9 +2056,12 @@ window.ADERA_CONTENT = {
       "bildHandy": "assets/rundgang/modell-handy-start.webp",
       "bildEnde": "assets/rundgang/modell-ende.webp",
       "bildEndeHandy": "assets/rundgang/modell-handy-ende.webp",
-      "laenge": 6,
+      "laenge": 3,
       "fokusHandy": "",
-      "schritte": []
+      "schritte": [
+        { "titel": "Modell", "text": "Das Haus als weisses Modell.", "bei": 0 },
+        { "titel": "Fertig", "text": "Mehrfamilienhaus in Würenlingen, fertig 2024 und verkauft.", "bei": 85 }
+      ]
     },
     "flugWohnung": {
       "aktiv": true,
