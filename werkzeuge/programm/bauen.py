@@ -73,6 +73,26 @@ console.log(JSON.stringify(out));
     return json.loads(subprocess.check_output(['node', '-e', js, os.path.join(repo, 'content', 'content.js')]))
 
 
+def flug_handy(repo, site_js):
+    """Kameraflüge (Liste FLUEGE in site.js): die Felder für das Handy (filmHandy, bildHandy, bildEndeHandy) jener Flüge,
+    die einen Film für den Computer haben. Zurück: (Pfade dieser Felder, alle übrigen Zeichenfolgen im Inhalt)."""
+    m = re.search(r"var FLUEGE = \[([^\]]*)\];", site_js)
+    if not m:
+        fehler('FLUEGE in site.js nicht gefunden')
+    fluege = re.findall(r"'([A-Za-z]+)'", m.group(1))
+    js = r'''
+global.window = {}; require(process.argv[1]); const F = JSON.parse(process.argv[2]);
+const k = JSON.parse(JSON.stringify(window.ADERA_CONTENT)), handy = [], sonst = [];
+for (const firma of Object.keys(k)) { const o = k[firma]; if (!o || typeof o !== 'object') continue;
+  for (const f of F) { const R = o[f]; if (!R || typeof R !== 'object' || !String(R.film || '').trim()) continue;
+    for (const x of ['filmHandy', 'bildHandy', 'bildEndeHandy']) { if (typeof R[x] === 'string' && R[x].trim()) handy.push(R[x].trim()); delete R[x]; } } }
+(function walk(v) { if (typeof v === 'string') sonst.push(v.trim()); else if (v && typeof v === 'object') for (const key in v) walk(v[key]); })(k);
+console.log(JSON.stringify({ handy, sonst }));
+'''
+    r = json.loads(subprocess.check_output(['node', '-e', js, os.path.join(repo, 'content', 'content.js'), json.dumps(fluege)]))
+    return set(r['handy']), set(r['sonst'])
+
+
 def main():
     if len(sys.argv) != 3:
         fehler('Aufruf: bauen.py <website-neu> <ziel>')
@@ -141,6 +161,12 @@ def main():
     filme = sorted({m.group(1) for q in noetig for m in [re.match(r'^(assets/filme/[^/]+)/film\.json$', q)] if m})
     for f in filme:
         noetig = {q for q in noetig if not q.startswith(f + '/m/')}
+    # Kameraflüge: im Programm nur die Fassung für den Computer (film, bild, bildEnde). site.js lässt dort die Felder für das
+    # Handy weg (W.ADERA_PROGRAMM, siehe unten), am Handy steht dann der Film für den Computer im Rahmen 4:5. Grenze 512 Dateien.
+    handy, sonst = flug_handy(repo, site_js)
+    handy = {q for q in handy if q not in sonst and q not in site_js and not any(q in t for t in seiten_html.values())}
+    noetig -= handy
+    fehlt -= handy
     for p in ('content/content.js', 'assets/css/site.css', 'admin/admin.js', 'admin/admin.css', 'favicon.ico'):
         noetig.add(p)
     for h in seiten_html.values():
@@ -159,7 +185,7 @@ def main():
         open(d, 'w', encoding='utf-8').write(text)
 
     for p in sorted(noetig):
-        if p in ('assets/js/site.js',):
+        if p in ('assets/js/site.js', 'admin/admin.js'):
             continue
         d = os.path.join(ziel, p)
         os.makedirs(os.path.dirname(d), exist_ok=True)
@@ -172,8 +198,21 @@ def main():
     # site.js: Startseite heisst startseite.html; im Programm keine Inhalte aus dem Browser-Speicher
     s = ersetzen(site_js, "(LIVE.home ? './' : 'index.html')", "(LIVE.home ? './' : 'startseite.html')", 'site.js')
     s = ersetzen(s, 'if (DEMO && !PREVIEW) {', 'if (DEMO && !PREVIEW && !W.ADERA_PROGRAMM) {', 'site.js')
+    s = ersetzen(s, "  function rundgang(co, R, id, o) {\n    o = o || {};\n",
+                 "  function rundgang(co, R, id, o) {\n    o = o || {};\n"
+                 "    /* Programm: Die Handy-Fassungen der Flüge fehlen dort (Grenze 512 Dateien), am Handy gilt die Fassung für den Computer */\n"
+                 "    if (W.ADERA_PROGRAMM && R && typeof R === 'object' && String(R.film || '').trim()) {\n"
+                 "      var R0 = R; R = {}; for (var k0 in R0) R[k0] = R0[k0];\n"
+                 "      R.filmHandy = R.bildHandy = R.bildEndeHandy = '';\n"
+                 "    }\n", 'site.js')
     schreiben('assets/js/site.js', s)
     noetig.add('assets/js/site.js')
+    # admin.js: fehlt ein Bild im Programm (z.B. die Handy-Fassung eines Flugs), steht das Symbol statt eines kaputten Bilds
+    a = ersetzen(admin_js, "alt: '', style: /\\.svg$/i.test(v) ? 'object-fit:contain;padding:8px;background:#fff' : null });",
+                 "alt: '', style: /\\.svg$/i.test(v) ? 'object-fit:contain;padding:8px;background:#fff' : null, "
+                 "onerror: function () { if (this.parentNode) this.parentNode.replaceChild(h('div', { class: 'med__img', html: ic('image'), "
+                 "title: 'Vorschau im Programm nicht verfügbar' }), this); } });", 'admin.js')
+    schreiben('admin/admin.js', a)
 
     # Seiten: Vorschau-Modus (DEMO), site.js erst nach den gespeicherten Inhalten
     for quelle, name in SEITEN:
