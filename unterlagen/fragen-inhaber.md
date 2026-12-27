@@ -62,3 +62,10 @@ Kurz beantworten genügt (ja, nein oder ein paar Wörter). Bis zur Antwort bleib
 38. Unternehmen: Gibt es ein eigenes Foto vom Team bei der Arbeit (ohne Gesichter, zum Beispiel von hinten oder nur die Hände), von einem Firmenfahrzeug (das Kennzeichen wird unkenntlich gemacht) oder von Werkstatt und Lager, falls es sie gibt? Bis dahin steht dort das Foto des Technikraums mit dem Adera-Schild am Wassererwärmer.
 39. Planung: Auf der Startseite zeigt die Kachel «Planung» einen Ausschnitt aus dem gezeichneten Prinzipschema Lüftung (Beispielprojekt, dunkel wie im CAD am Bildschirm). In Ordnung, oder lieber ein eigenes Foto, zum Beispiel ein Plan auf dem Tisch ohne Namen und Adressen?
 40. Grosse Bildschirme: Die Fotos der Fotoseite gibt es nur bis 1200 oder 1600 px Breite, auf Bildschirmen mit 1920 px wirken sie etwas weich. Gibt es die Originale in voller Grösse (Decke vor dem Betonieren, Bäder, Technikraum), zum Beispiel im OneDrive-Ordner «Website Fotos»?
+
+## Runde 39 Immobilien (27.12.2026)
+
+41. Othmarsingen: Gibt es eigene Fotos, die wir zeigen dürfen (Baustelle oder fertig)? Bis dahin steht bei den Referenzen nur der Ort mit «Projekt mit 8 Wohnungen · bewilligt und verkauft».
+42. Zeitraffer Klingnau: Solange 2025 das Gerüst steht, sind die Gerüsttafel und ein Schild verpixelt (zum Beispiel im Bild vom September). Gibt es die Originalbilder der Baukamera noch? Dann lassen sich die Tafeln sauber leeren, statt sie zu verpixeln.
+43. Klingnau: Gibt es Fotos der Gartenseite mit Rasen und Bepflanzung? Das grosse Foto bei den Referenzen zeigt die Gärten noch als Erde.
+44. Angebot «Vermietung»: Die Kachel zeigt den Eingang in Klingnau, der Eingang ist gerechnet («Visualisierung»). Gibt es ein eigenes Foto des fertigen Eingangs? Dann steht dort «Foto».

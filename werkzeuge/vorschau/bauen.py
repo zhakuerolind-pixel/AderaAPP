@@ -29,11 +29,21 @@ def aus(p):
     return False
 
 
-js = r'''global.window = {}; require(process.argv[1]); const C = window.ADERA_CONTENT, out = {};
+js = r'''global.window = {}; require(process.argv[1]); const C = window.ADERA_CONTENT, out = {}, ohne = {};
 function walk(v, a) { if (typeof v === 'string') a.push(v); else if (v && typeof v === 'object') for (const k in v) walk(v[k], a); }
 for (const k of Object.keys(C)) { out[k] = []; walk(C[k], out[k]); }
-console.log(JSON.stringify(out));'''
-TEILE = json.loads(subprocess.check_output(['node', '-e', js, os.path.join(REPO, 'content', 'content.js')]))
+/* Runde 39: Steht der Zeitraffer (story.zeitraffer, wie zeitrafferKapitel() in site.js), zeichnet site.js story() nicht,
+   dann braucht die Vorschau die Bildfolgen der Kapitel (story.kapitel[i].film, je über 150 Bilder) nicht */
+for (const k of Object.keys(C)) {
+  const s = C[k] && C[k].story, Z = (s && s.zeitraffer) || {};
+  if (!s || !s.aktiv || !Z.aktiv || !(String(Z.film || '').trim() || String(Z.filmHandy || '').trim())) continue;
+  const K = (s.kapitel || []).filter(x => x && x.aktiv !== false && (x.phasen || []).filter(p => p && p.bild).length > 1), n = String(Z.kapitel || '').trim();
+  if (!K.some(x => (n && String(x.name || '').trim() === n) || /zeitraffer/i.test(String(x.hinweis || '') + ' ' + String(x.film || '')))) continue;
+  ohne[k] = (s.kapitel || []).map(x => String((x && x.film) || '').trim().replace(/\/+$/, '')).filter(Boolean);
+}
+console.log(JSON.stringify({ teile: out, ohneStory: ohne }));'''
+_D = json.loads(subprocess.check_output(['node', '-e', js, os.path.join(REPO, 'content', 'content.js')]))
+TEILE, OHNE_STORY = _D['teile'], _D['ohneStory']
 SITE = open(os.path.join(REPO, 'assets', 'js', 'site.js'), encoding='utf-8').read()
 BANNER = ('<div style="background:#fff3b0;color:#5c4400;font:14px/1.4 Arial,sans-serif;padding:9px 16px;text-align:center">'
           '<b>Vorschau, noch nicht online.</b> Das Formular sendet hier nichts. Admin: <a href="admin/index.html" style="color:#5c4400">admin/</a></div>\n')
@@ -81,6 +91,8 @@ def bauen(key, firma, seite):
     for k in kand:
         k = k.split('#')[0].split('?')[0].rstrip('/')
         if any(f in k for f in FREMD[key]):
+            continue
+        if any(k == f or k.startswith(f + '/') for f in OHNE_STORY.get(firma, [])):   # Bildfolgen von story(), siehe oben
             continue
         m = IMG.match(k)
         for p in ([m.group(1) + '-%s.jpg' % g for g in (600, 900, 1200)] if m else [k]):

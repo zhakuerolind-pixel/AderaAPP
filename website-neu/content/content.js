@@ -2330,7 +2330,7 @@ window.ADERA_CONTENT = {
         "titel": ""
       },
       "zeitraffer": {
-        "text": "Von der Baugrube bis zum fertigen Haus."
+        "text": "Dezember 2024 bis März 2026."
       },
       "angebot": {
         "titel": "",
@@ -2339,8 +2339,8 @@ window.ADERA_CONTENT = {
           { "zeile": "Was gebaut werden darf und ob es sich lohnt." },
           { "zeile": "Von der Wohnung bis zum ganzen Mehrfamilienhaus." },
           { "zeile": "Wohnungen und Häuser, mit vollständigen Unterlagen." },
-          { "zeile": "Erstvermietung und bestehende Wohnungen." },
-          { "zeile": "Was Ihre Liegenschaft wert ist und warum.", "bild": "assets/wuerenlingen-bau/07-fertig.webp", "alt": "", "hinweis": "Foto", "fokus": "50% 35%" }
+          { "zeile": "Erstvermietung und bestehende Wohnungen.", "bild": "assets/img/klingnau-eingang-900.jpg", "alt": "Gedeckter Hauseingang in Klingnau mit anthrazitfarbener Haustüre und Stangengriff, davor ein Weg aus grauen Betonsteinen", "hinweis": "Visualisierung", "fokus": "48% 55%" },
+          { "zeile": "Was Ihre Liegenschaft wert ist und warum.", "bild": "assets/img/wuerenlingen-glasfront-900.jpg", "alt": "Seitenfassade des Mehrfamilienhauses in Würenlingen mit dem verglasten Treppenhaus über alle Geschosse", "hinweis": "Foto", "fokus": "50% 40%" }
         ]
       },
       "kontakt": {

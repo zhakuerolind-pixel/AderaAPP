@@ -267,3 +267,69 @@ body:has(#inhalt.vbim) .fs-fort { display: none; }
   #inhalt.vbim ~ .fim .fim__kopf > .fim__zelle { padding: 8px 0; border: 0; }
   #inhalt.vbim ~ .fim .fim__zelle--firma { padding: 4px 0 14px; }
 }
+
+/* ==========================================================================
+   Runde 39 Immobilien: Feinschliff der Startseite (Vollbild) und der Unterseiten mit Fotokopf
+   ========================================================================== */
+/* Projekt ohne Fotos (Othmarsingen): gleiche Typografie wie die Projekte mit Foto, der Ort gross links,
+   die Eckdaten rechts auf der Grundlinie; eine feine Linie trennt es von den Fotos darüber */
+#inhalt.vbim .vbr__weitere { padding-top: 0; padding-bottom: 0; }
+#inhalt.vbim .vbr__zeile { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 36ch); align-items: end; gap: 22px clamp(32px, 5vw, 96px);
+  padding: clamp(80px, 15vh, 180px) 0 clamp(72px, 13vh, 160px); }
+#inhalt.vbim .vbr__zeile + .vbr__zeile { border-top: 1px solid rgba(23, 28, 32, .14); }
+#inhalt.vbim .vbr__zeile h3 { font-size: clamp(56px, 8.4vw, 124px); font-weight: 300; line-height: .88; letter-spacing: -.055em; overflow-wrap: normal;
+  -webkit-hyphens: manual; hyphens: manual; }   /* Ortsnamen nie trennen */
+#inhalt.vbim .vbr__zeile-text { min-width: 0; padding-bottom: .4em; }
+#inhalt.vbim .vbr__zeile-text p { margin: 0; font: 450 clamp(15px, 1.1vw, 18px)/1.45 var(--font); color: var(--ink); }
+#inhalt.vbim .vbr__zeile-text .us-mehr { margin-top: 10px; }
+@media (max-width: 1100px) { #inhalt.vbim .vbr__zeile { grid-template-columns: minmax(0, 1fr); gap: 16px; } #inhalt.vbim .vbr__zeile-text { padding-bottom: 0; } }
+@media (max-width: 760px) {
+  #inhalt.vbim .vbr__zeile { grid-template-columns: minmax(0, 1fr); gap: 14px; padding: 64px 0 56px; }
+  #inhalt.vbim .vbr__zeile h3 { font-size: clamp(44px, 13vw, 76px); }
+  #inhalt.vbim .vbr__zeile-text { padding-bottom: 0; }
+  #inhalt.vbim .vbr__zeile-text p { font-size: 15px; }
+}
+
+/* Klingnau im Bau: die Monate lesbar (grösser, heller), der aktuelle unterstrichen */
+#inhalt.vbim .vbz .imz__monat { font-size: 15px; letter-spacing: -.005em; }
+#inhalt.vbim .vbz .imz__phase button { color: rgba(255, 255, 255, .8); }
+#inhalt.vbim .vbz .imz__phase.is-an .imz__monat { text-decoration: underline; text-decoration-thickness: 1.5px; text-underline-offset: 7px; }
+#inhalt.vbim .vbz.imz--ruhig .imz__phase button { color: var(--muted); }
+
+/* Fuss: die Kontaktspalte doppelt den Kontakt direkt darüber (Telefon, E-Mail, Firmenprofil) und entfällt hier;
+   die Adresse steht bei der Firma, die grosse Nummer bleibt der Schluss */
+:is(#inhalt.vbim, #inhalt.us--immobilien:has(> .us-kopf--vb)) ~ .fim .fim__kopf > .fim__zelle:nth-child(2) { display: none; }
+#inhalt.vbim ~ .fim .fim__kopf { grid-template-columns: minmax(0, 1.4fr) repeat(3, minmax(0, 1fr)); }
+
+/* Unterseiten mit Fotokopf: Fuss wie auf der Startseite (ohne Wege, die schon im Kontakt stehen, und ohne Rahmen) */
+#inhalt.us--immobilien:has(> .us-kopf--vb) ~ .fim .fim__wege { display: none; }
+#inhalt.us--immobilien:has(> .us-kopf--vb) ~ .fim .fim__kopf { grid-template-columns: minmax(0, 1.4fr) repeat(3, minmax(0, 1fr)); gap: 32px clamp(24px, 3vw, 48px); border: 0; background: none; }
+#inhalt.us--immobilien:has(> .us-kopf--vb) ~ .fim .fim__kopf > .fim__zelle { grid-column: auto; padding: 0; border: 0; }
+#inhalt.us--immobilien:has(> .us-kopf--vb) ~ .fim .fim__inhalt { columns: 1; }
+@media (max-width: 1100px) {
+  :is(#inhalt.vbim, #inhalt.us--immobilien:has(> .us-kopf--vb)) ~ .fim .fim__kopf { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  #inhalt.us--immobilien:has(> .us-kopf--vb) ~ .fim .fim__zelle--firma { grid-column: 1 / -1; border: 0; }
+}
+@media (max-width: 760px) {
+  :is(#inhalt.vbim, #inhalt.us--immobilien:has(> .us-kopf--vb)) ~ .fim .fim__kopf { grid-template-columns: minmax(0, 1fr); gap: 0; }
+  #inhalt.us--immobilien:has(> .us-kopf--vb) ~ .fim .fim__kopf > .fim__zelle { padding: 8px 0; border: 0; }
+  #inhalt.us--immobilien:has(> .us-kopf--vb) ~ .fim .fim__zelle--firma { padding: 4px 0 14px; }
+}
+
+/* Unterseiten mit Fotokopf: «Weitere Leistungen» als Fotos ohne Kasten, wie das Angebot auf der Startseite */
+#inhalt.us--immobilien:has(> .us-kopf--vb) .us-karten { gap: clamp(36px, 4vh, 56px) clamp(20px, 2.2vw, 36px); }
+#inhalt.us--immobilien:has(> .us-kopf--vb) .us-karte { border: 0; border-radius: 0; background: none; box-shadow: none; }
+#inhalt.us--immobilien:has(> .us-kopf--vb) .us-karte:hover { box-shadow: none; transform: none; }
+#inhalt.us--immobilien:has(> .us-kopf--vb) .us-karte__bild { aspect-ratio: 4 / 3; border-radius: 0; }
+#inhalt.us--immobilien:has(> .us-kopf--vb) .us-karte:hover .us-karte__bild img { transform: scale(1.03); }
+#inhalt.us--immobilien:has(> .us-kopf--vb) .us-karte__titel { margin: 18px 0 6px; font-size: clamp(24px, 2vw, 32px); font-weight: 400; letter-spacing: -.03em; }
+#inhalt.us--immobilien:has(> .us-kopf--vb) .us-karte__link::after { border-radius: 0; }
+#inhalt.us--immobilien:has(> .us-kopf--vb) .us-karte__text { margin: 0 0 12px; max-width: 46ch; color: var(--muted); }
+#inhalt.us--immobilien:has(> .us-kopf--vb) .us-karte__mehr { margin: auto 0 0; font-weight: 500; color: var(--ink); }
+@media (prefers-reduced-motion: reduce) { #inhalt.us--immobilien:has(> .us-kopf--vb) .us-karte__bild img { transition: none; } }
+
+/* Runde 39 Immobilien: Steht der Rundgang Klingnau ohne Film (Bewegung reduzieren, Datensparen, langsames Netz,
+   Handy quer), zeigt er sein Schlussbild, die Dachterrasse. Der Kontakt direkt danach zeigt dann nicht noch einmal
+   ein Foto derselben Terrasse, die Karte steht auf dem Ton. Mit Film bleibt das Foto: der Film landet dort. */
+#inhalt.vbim > .rg.rg--ruhig + .sec.vbk--bild .vbk__bild { display: none; }
+#inhalt.vbim > .rg.rg--ruhig + .sec.vbk--bild, #inhalt.vbim > .rg.rg--ruhig + .sec.vbk--bild[data-ton] { padding-top: clamp(56px, 12vh, 150px); }

@@ -237,3 +237,21 @@
   @keyframes ikp-stempel { from { opacity: 0; scale: 1.5; } to { opacity: 1; scale: 1; } }
   [data-page="immobilien"] .ikf__chip span i, [data-page="immobilien"] .ikp__kopf dd, [data-page="immobilien"] .iki__profil dd, [data-page="immobilien"] .ikw__angaben dd { transition: color .3s ease, background-color .2s ease; }
 }
+
+/* ---------- Runde 39 Immobilien: freiwillige Angaben zugeklappt (immo-kontakt.js, <details class="ikf__mehr">) ---------- */
+[data-page="immobilien"] .ikf__mehr { margin: 0 0 clamp(30px, 3.4vw, 44px); }
+[data-page="immobilien"] .ikf__mehr-zu { position: relative; min-height: 44px; margin: 0; padding-right: 40px; cursor: pointer; list-style: none; }
+[data-page="immobilien"] .ikf__mehr-zu::-webkit-details-marker { display: none; }
+[data-page="immobilien"] .ikf__mehr-zu small { margin-left: 0; }
+[data-page="immobilien"] .ikf__mehr-zu::before, [data-page="immobilien"] .ikf__mehr-zu::after { content: ""; position: absolute; right: 6px; top: calc(50% - 7px); width: 14px; height: 1.5px;
+  background: var(--ink); transition: transform .25s var(--ease-aus, ease); }
+[data-page="immobilien"] .ikf__mehr-zu::after { transform: rotate(90deg); }
+[data-page="immobilien"] .ikf__mehr[open] > .ikf__mehr-zu::after { transform: rotate(0deg); }
+[data-page="immobilien"] .ikf__mehr-zu:hover { color: var(--brand-ink); }
+[data-page="immobilien"] .ikf__mehr-zu:focus-visible { outline: 2px solid var(--brand-ink); outline-offset: 4px; }
+[data-page="immobilien"] .ikf__mehr[open] > .ikf__mehr-zu { margin-bottom: clamp(22px, 2.6vw, 32px); }
+/* innen: die beiden Teile ohne eigene Nummer, die Linie leiser */
+[data-page="immobilien"] .ikf__mehr .ikf__schritt .ikf__nr { display: none; }
+[data-page="immobilien"] .ikf__mehr .ikf__schritt .ikf__titel { border-bottom-color: rgba(23, 28, 32, .18); font-size: 17px; }
+[data-page="immobilien"] .ikf__mehr .ikf__schritt:last-of-type { margin-bottom: 0; }
+@media (prefers-reduced-motion: reduce) { [data-page="immobilien"] .ikf__mehr-zu::before, [data-page="immobilien"] .ikf__mehr-zu::after { transition: none; } }
