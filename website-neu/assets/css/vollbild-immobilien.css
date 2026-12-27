@@ -1,0 +1,269 @@
+/* ======================================================================
+   Runde 38 (Immobilien): Variante «Vollbild» (immobilien.vollbild)
+   Eigene Fotos über die ganze Breite, wenig Text. Bausteine in site.js (vbIm…, direkt über immoSeite). Alles hier gilt
+   nur unter <main id="inhalt" class="vbim"> (vbImInit setzt die Klasse); Kopf und Fuss über #inhalt.vbim. Ist die
+   Variante aus, wirkt diese Datei nicht. Lädt nach rundgang.css (immobilien.html).
+   Text im Bild: weiss auf weichem Verlauf. Hinweise im Bild («Foto», «Visualisierung …»): helle Pille oben rechts.
+   ====================================================================== */
+
+/* ---------- Kopf: hell und deckend, ohne Fortschrittslinie ---------- */
+body:has(#inhalt.vbim) .hdr { background: var(--firma-ton, #edece8); -webkit-backdrop-filter: none; backdrop-filter: none; }
+body:has(#inhalt.vbim) .fs-fort { display: none; }
+
+/* ---------- Gemeinsam ---------- */
+#inhalt.vbim .vb-tag { position: absolute; z-index: 4; top: 14px; right: 14px; margin: 0; padding: 4px 9px; border-radius: 999px;
+  background: rgba(255, 255, 255, .9); box-shadow: 0 1px 6px rgba(20, 24, 28, .16); color: #2b3034;
+  font: 600 12px/1.2 var(--font); letter-spacing: .01em; pointer-events: none; }
+#inhalt.vbim :is(.vbr__foto, .vbr__klein, .vbk__halt, .vba__bild) :is(picture, img) { display: block; width: 100%; height: 100%; }
+#inhalt.vbim :is(.vbr__foto, .vbr__klein, .vbk__halt, .vba__bild) img { object-fit: cover; object-position: var(--vb-fokus, 50% 50%); }
+
+/* ---------- Start: Abendfilm über die ganze Fläche, Titel unten links ---------- */
+#inhalt.vbim .vbs .ims__ort::before { display: none; }
+#inhalt.vbim .vbs:has(+ #kameraflug) .ims__ort { display: none; }   /* der Flug darunter nennt Ort und Jahr */
+@media (min-width: 1025px), (orientation: landscape) {
+  #inhalt.vbim .vbs .ims__bild::after {
+    background: linear-gradient(0deg, rgba(10, 16, 26, .7) 0%, rgba(10, 16, 26, .38) 30%, rgba(10, 16, 26, 0) 58%),
+      linear-gradient(90deg, rgba(10, 16, 26, .34) 0%, rgba(10, 16, 26, 0) 52%); }
+  #inhalt.vbim .vbs .ims__text { display: block; padding-top: 30vh; padding-bottom: clamp(36px, 8vh, 88px); }
+  #inhalt.vbim .vbs h1 { max-width: 9em; font-size: clamp(44px, min(5.6vw, 10.5svh), 108px); color: #fff; overflow-wrap: normal; }
+  #inhalt.vbim .vbs .ims__unten { padding: 0; margin-top: clamp(18px, 3vh, 30px); }
+  #inhalt.vbim .vbs .ims__lead { max-width: 46ch; color: rgba(255, 255, 255, .92); opacity: 1; text-shadow: 0 1px 14px rgba(10, 16, 26, .4); }
+  #inhalt.vbim .vbs .ims__tun { margin-top: clamp(20px, 3.2vh, 32px); }
+  #inhalt.vbim .vbs .ims__frage a { color: #fff; text-decoration-color: rgba(255, 255, 255, .55); }
+}
+/* Hoch (Handy, Tablet): ebenfalls über die ganze Fläche unter dem Kopf, der Titel steht unten im Bild */
+@media (max-width: 1024px) and (orientation: portrait) {
+  #inhalt.vbim .vbs { min-height: calc(100vh - var(--header-h)); min-height: calc(100svh - var(--header-h)); align-items: end; }
+  #inhalt.vbim .vbs .ims__bild { position: absolute; inset: 0; z-index: -1; aspect-ratio: auto; max-height: none; }
+  #inhalt.vbim .vbs .ims__bild::after { inset: 0; height: auto;
+    background: linear-gradient(0deg, rgba(10, 16, 26, .82) 0%, rgba(10, 16, 26, .52) 34%, rgba(10, 16, 26, 0) 64%); }
+  #inhalt.vbim .vbs .ims__text { margin-top: 0; padding-top: 40svh; padding-bottom: max(26px, 4.5svh); }
+  #inhalt.vbim .vbs h1 { font-size: clamp(38px, 11.5vw, 84px); color: #fff; }
+  #inhalt.vbim .vbs .ims__unten { margin-top: 14px; }
+  #inhalt.vbim .vbs .ims__lead { color: rgba(255, 255, 255, .92); font-size: 17px; }
+  #inhalt.vbim .vbs .ims__tun { margin-top: 18px; }
+  #inhalt.vbim .vbs .ims__frage a { color: #fff; text-decoration-color: rgba(255, 255, 255, .55); }
+  #inhalt.vbim .vbs .ims__ort { display: none; }
+}
+
+/* ---------- Kameraflug: Titel im Film, Schritte nur mit Titel ---------- */
+#inhalt.vbim > .sec.vbf { padding-top: 0; }
+#inhalt.vbim .vbf .rg__nr, #inhalt.vbim .vbf .rg__linie { display: none; }
+#inhalt.vbim .vbf__kopf { position: absolute; z-index: 4; left: 0; right: 0; top: 0; padding: calc(var(--header-h) + clamp(22px, 6vh, 64px)) var(--rand) clamp(70px, 14vh, 160px);
+  background: linear-gradient(180deg, rgba(10, 16, 26, .5), rgba(10, 16, 26, 0)); color: #fff; pointer-events: none;
+  opacity: clamp(0, calc(1 - var(--rg-p, 0) * 6), 1); }
+#inhalt.vbim .vbf__kopf h2 { margin: 0; max-width: 14ch; color: #fff; font-size: clamp(40px, min(5.6vw, 10.5svh), 108px); text-shadow: 0 2px 32px rgba(0, 0, 0, .22); }
+#inhalt.vbim .vbf__kopf p { margin: 16px 0 0; font: 500 15px/1.4 var(--font); color: rgba(255, 255, 255, .88); }
+#inhalt.vbim .vbf .rg__text h3 { font-size: clamp(26px, 3.2vw, 54px); font-weight: 400; letter-spacing: -.035em; }
+#inhalt.vbim .vbf.rg--ruhig .vbf__kopf { opacity: 1; }
+@media (max-width: 760px) {
+  #inhalt.vbim .vbf__kopf { padding-top: calc(var(--header-h) + 54px); }
+  #inhalt.vbim .vbf__kopf h2 { font-size: clamp(34px, 10vw, 52px); }
+  #inhalt.vbim .vbf__kopf p { font-size: 14px; }
+  #inhalt.vbim .vbf .rg__text h3 { font-size: clamp(24px, 7vw, 34px); }
+}
+
+/* ---------- Referenzen: ein Foto pro Projekt über die ganze Fläche ---------- */
+/* Abstände setzt die Variante selber (gegen «#inhalt > .sec[data-ton]» in seite-immobilien.css) */
+#inhalt.vbim > .sec.vbr, #inhalt.vbim > .sec.vbr[data-ton] { padding: 0; overflow-x: clip; }
+#inhalt.vbim .vbr__kopf { padding-top: clamp(72px, 13vh, 168px); padding-bottom: clamp(28px, 5vh, 64px); }
+#inhalt.vbim .vbr__kopf h2 { margin: 0; }
+#inhalt.vbim .vbr__projekt + .vbr__projekt { margin-top: 2px; }
+#inhalt.vbim .vbr__buehne { position: relative; height: calc(100vh - var(--header-h)); height: calc(100svh - var(--header-h)); min-height: 480px; overflow: hidden;
+  background: #24272a; isolation: isolate; }
+#inhalt.vbim .vbr__bild { position: absolute; inset: 0; overflow: hidden; }
+#inhalt.vbim .vbr__bild::after { content: ""; position: absolute; z-index: 1; inset: 0; pointer-events: none;
+  background: linear-gradient(0deg, rgba(10, 14, 18, .68) 0%, rgba(10, 14, 18, .3) 30%, rgba(10, 14, 18, 0) 56%),
+    linear-gradient(90deg, rgba(10, 14, 18, .26) 0%, rgba(10, 14, 18, 0) 50%); }
+#inhalt.vbim .vbr__par { position: absolute; left: 0; right: 0; top: -5%; bottom: -5%; will-change: transform; }
+#inhalt.vbim .vbr__foto { display: block; width: 100%; height: 100%; margin: 0; padding: 0; border: 0; border-radius: 0; background: none; cursor: zoom-in; }
+#inhalt.vbim .vbr__foto:focus-visible { outline: 3px solid #fff; outline-offset: -8px; }
+#inhalt.vbim .vbr__buehne > .vb-tag { top: 16px; right: var(--rand); }
+#inhalt.vbim .vbr__text { position: absolute; z-index: 2; left: var(--rand); right: var(--rand); bottom: clamp(26px, 6.5vh, 76px); color: #fff; pointer-events: none; }
+#inhalt.vbim .vbr__ort { margin: 0; font-size: clamp(64px, 10.4vw, 192px); font-weight: 300; line-height: .88; letter-spacing: -.055em; color: #fff;
+  text-shadow: 0 2px 40px rgba(0, 0, 0, .22); overflow-wrap: anywhere; }
+#inhalt.vbim .vbr__fakten { max-width: 76ch; margin: clamp(14px, 2.2vh, 24px) 0 0; font: 450 clamp(15px, 1.1vw, 18px)/1.45 var(--font); color: rgba(255, 255, 255, .92);
+  text-shadow: 0 1px 12px rgba(0, 0, 0, .35); }
+#inhalt.vbim .vbr__text .us-mehr { margin-top: 10px; color: #fff; font-weight: 600; pointer-events: auto; text-shadow: 0 1px 12px rgba(0, 0, 0, .35); }
+#inhalt.vbim .vbr__text .us-mehr .i { color: #fff; }
+#inhalt.vbim .vbr__text .us-mehr:focus-visible { outline: 2px solid #fff; outline-offset: 4px; }
+/* weitere Fotos des Projekts: eine Reihe Kante an Kante */
+#inhalt.vbim .vbr__reihe { display: grid; grid-template-columns: repeat(var(--n, 3), minmax(0, 1fr)); gap: 2px; margin: 2px 0 0; padding: 0; list-style: none; }
+#inhalt.vbim .vbr__reihe li { min-width: 0; }
+#inhalt.vbim .vbr__klein { position: relative; display: block; width: 100%; aspect-ratio: 3 / 2; margin: 0; padding: 0; border: 0; border-radius: 0; overflow: hidden;
+  background: #d9d7d2; cursor: zoom-in; }
+#inhalt.vbim .vbr__klein img { transition: transform 1.4s var(--ease-aus, ease); }
+#inhalt.vbim .vbr__klein::after { content: ""; position: absolute; z-index: 1; left: 0; right: 0; bottom: 0; height: 46%; pointer-events: none;
+  background: linear-gradient(0deg, rgba(10, 14, 18, .55), rgba(10, 14, 18, 0)); }
+#inhalt.vbim .vbr__klein-t { position: absolute; z-index: 2; left: clamp(14px, 1.6vw, 24px); bottom: clamp(12px, 1.4vw, 20px); color: #fff;
+  font: 500 clamp(14px, 1.05vw, 17px)/1.3 var(--font); text-shadow: 0 1px 10px rgba(0, 0, 0, .35); }
+#inhalt.vbim .vbr__klein .vb-tag { top: 10px; right: 10px; font-size: 11.5px; }
+#inhalt.vbim .vbr__klein:focus-visible { outline: 3px solid var(--ink); outline-offset: -3px; }
+@media (hover: hover) { #inhalt.vbim .vbr__klein:hover img { transform: scale(1.035); } }
+/* Projekte ohne Foto: eine Zeile */
+#inhalt.vbim .vbr__weitere { padding-top: clamp(40px, 7vh, 80px); padding-bottom: clamp(24px, 4vh, 48px); }
+#inhalt.vbim .vbr__zeile { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 28px; }
+#inhalt.vbim .vbr__zeile h3 { margin: 0; font-size: clamp(30px, 3.4vw, 52px); font-weight: 300; line-height: 1; letter-spacing: -.045em; color: var(--ink); }
+#inhalt.vbim .vbr__zeile p { margin: 0; font: 400 16px/1.45 var(--font); color: var(--muted); }
+#inhalt.vbim .vbr__zeile .us-mehr { min-height: 44px; }
+@media (max-width: 760px) {
+  #inhalt.vbim .vbr__kopf { padding-top: 64px; padding-bottom: 24px; }
+  #inhalt.vbim .vbr__buehne { height: min(calc(100svh - var(--header-h)), 150vw); min-height: 0; }
+  #inhalt.vbim .vbr__foto img { object-position: var(--vb-fokus-handy, var(--vb-fokus, 50% 50%)); }
+  #inhalt.vbim .vbr__buehne > .vb-tag { top: 12px; right: var(--gutter); }
+  #inhalt.vbim .vbr__text { left: var(--gutter); right: var(--gutter); bottom: 20px; }
+  #inhalt.vbim .vbr__ort { font-size: clamp(46px, 15vw, 76px); }
+  #inhalt.vbim .vbr__fakten { margin-top: 10px; font-size: 14.5px; line-height: 1.42; }
+  #inhalt.vbim .vbr__text .us-mehr { margin-top: 4px; }
+  #inhalt.vbim .vbr__reihe { display: flex; overflow-x: auto; overscroll-behavior-x: contain; scroll-snap-type: x mandatory; scrollbar-width: none; }
+  #inhalt.vbim .vbr__reihe::-webkit-scrollbar { display: none; }
+  #inhalt.vbim .vbr__reihe li { flex: 0 0 78vw; scroll-snap-align: start; }
+  #inhalt.vbim .vbr__reihe li:last-child { flex-basis: 100vw; }
+  #inhalt.vbim .vbr__reihe li:first-child:last-child { flex-basis: 100%; }
+  #inhalt.vbim .vbr__zeile { flex-direction: column; gap: 6px; }
+}
+/* Handy quer: die Fotos der Reihe passen in die Höhe (zwei nebeneinander, das dritte schaut hervor) */
+@media (max-width: 760px) and (orientation: landscape) {
+  #inhalt.vbim .vbr__reihe li, #inhalt.vbim .vbr__reihe li:last-child { flex-basis: 44vw; }
+  #inhalt.vbim .vbr__reihe li:first-child:last-child { flex-basis: 100%; }
+}
+
+/* ---------- Zahlen: gross und ruhig nebeneinander ---------- */
+#inhalt.vbim > .sec.vbn, #inhalt.vbim > .sec.vbn[data-ton] { padding: clamp(96px, 17vh, 220px) 0 clamp(88px, 15vh, 200px); }
+#inhalt.vbim .vbn__titel { max-width: 16ch; margin: 0 0 clamp(44px, 8vh, 112px); }
+#inhalt.vbim .vbn__liste { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 230px), 1fr)); gap: 44px clamp(32px, 5vw, 104px); margin: 0; padding: 0; list-style: none; }
+#inhalt.vbim .vbn__zahl { min-width: 0; transition: opacity .9s ease, transform 1.1s var(--ease-aus, ease); }
+#inhalt.vbim .vbn__zahl:nth-child(2) { transition-delay: .12s; }
+#inhalt.vbim .vbn__zahl:nth-child(3) { transition-delay: .24s; }
+#inhalt.vbim .vbn__zahl.is-wartet:not(.is-da) { opacity: 0; transform: translateY(22px); }
+#inhalt.vbim .vbn__wert { margin: 0; font-size: clamp(96px, 12.5vw, 232px); font-weight: 300; line-height: .84; letter-spacing: -.07em; font-variant-numeric: tabular-nums; color: var(--ink); }
+#inhalt.vbim .vbn__name { margin: clamp(16px, 2.4vh, 26px) 0 0; font: 500 clamp(17px, 1.35vw, 21px)/1.3 var(--font); letter-spacing: -.01em; color: var(--ink); }
+#inhalt.vbim .vbn__text { margin: 4px 0 0; font: 400 15px/1.45 var(--font); color: var(--muted); }
+#inhalt.vbim .vbn__hinweis { max-width: 64ch; margin: clamp(52px, 9vh, 112px) 0 0; font: 400 15px/1.55 var(--font); color: var(--muted); }
+@media (max-width: 760px) {
+  #inhalt.vbim > .sec.vbn, #inhalt.vbim > .sec.vbn[data-ton] { padding: 80px 0 72px; }
+  #inhalt.vbim .vbn__liste { gap: 40px; }
+  #inhalt.vbim .vbn__wert { font-size: clamp(96px, 32vw, 140px); }
+}
+@media (prefers-reduced-motion: reduce) { #inhalt.vbim .vbn__zahl { transition: none; } #inhalt.vbim .vbn__zahl.is-wartet:not(.is-da) { opacity: 1; transform: none; } }
+
+/* ---------- Klingnau im Bau: der Zeitraffer über die ganze Fläche ---------- */
+#inhalt.vbim > .sec.vbz, #inhalt.vbim > .sec.vbz[data-ton] { padding: 0; }
+#inhalt.vbim .vbz .imz__kopf { position: absolute; z-index: 4; left: var(--rand); right: var(--rand); top: calc(var(--header-h) + clamp(22px, 6vh, 64px)); color: #fff; pointer-events: none; }
+#inhalt.vbim .vbz .imz__kopf h2 { margin: 0; max-width: 14ch; color: #fff; font-size: clamp(40px, min(5.6vw, 10.5svh), 108px); text-shadow: 0 2px 32px rgba(0, 0, 0, .25); }
+#inhalt.vbim .vbz .imz__text { display: block; max-width: 36ch; margin: 16px 0 0; font: 400 clamp(16px, 1.2vw, 19px)/1.45 var(--font); color: rgba(255, 255, 255, .9);
+  text-shadow: 0 1px 12px rgba(0, 0, 0, .35); }
+#inhalt.vbim .vbz .imz__rahmen { width: 100%; max-width: none; margin: 0; border-radius: 0; background: #2b2f32; }
+#inhalt.vbim .vbz .imz__rahmen::after { content: ""; position: absolute; z-index: 2; inset: 0; pointer-events: none;
+  background: linear-gradient(180deg, rgba(10, 14, 18, .52) 0%, rgba(10, 14, 18, 0) 34%, rgba(10, 14, 18, 0) 70%, rgba(10, 14, 18, .5) 100%); }
+#inhalt.vbim .vbz .imz__hinweis { top: calc(var(--header-h) + 14px); right: var(--rand); }
+#inhalt.vbim .vbz .imz__datum { z-index: 4; left: var(--rand); bottom: clamp(22px, 5vh, 56px); padding: 0; border-radius: 0; background: none; color: #fff;
+  font: 400 clamp(22px, 2vw, 34px)/1.1 var(--font); letter-spacing: -.02em; text-shadow: 0 1px 14px rgba(0, 0, 0, .4); }
+#inhalt.vbim .vbz :is(.imz__satz, .imz__skala) { display: none; }
+#inhalt.vbim .vbz .imz__phasen { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 0 clamp(14px, 1.6vw, 26px); border: 0; }
+#inhalt.vbim .vbz .imz__phase { border: 0; }
+#inhalt.vbim .vbz .imz__phase:not(.is-an) { display: block; }
+#inhalt.vbim .vbz .imz__phase button { display: flex; align-items: center; min-height: 44px; padding: 0; color: rgba(255, 255, 255, .62); }
+#inhalt.vbim .vbz .imz__phase.is-an button, #inhalt.vbim .vbz .imz__phase button:hover { color: #fff; }
+#inhalt.vbim .vbz .imz__monat { font: 500 13.5px/1.2 var(--font); white-space: nowrap; text-shadow: 0 1px 10px rgba(0, 0, 0, .4); }
+#inhalt.vbim .vbz .imz__phase button:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+/* mit Film: die Bühne klebt über die ganze Höhe, der Film füllt sie */
+#inhalt.vbim .vbz.imz--film .imz__bahn { height: calc((var(--imz-l, 3) + 1) * 100vh); height: calc((var(--imz-l, 3) + 1) * 100svh); }
+#inhalt.vbim .vbz.imz--film .imz__buehne { display: block; top: 0; height: 100vh; height: 100svh; padding: 0; }
+#inhalt.vbim .vbz.imz--film .imz__rahmen { position: absolute; inset: 0; width: auto; height: auto; aspect-ratio: auto; justify-self: stretch; align-self: stretch; }
+#inhalt.vbim .vbz.imz--film .imz__phasen { position: absolute; z-index: 4; right: var(--rand); bottom: clamp(16px, 4.2vh, 48px); left: 40%; margin: 0; }
+/* ohne Film (Bewegung reduziert, Datensparen, Admin): das Bild des Monats über die ganze Breite, die Monate darunter */
+#inhalt.vbim .vbz.imz--ruhig .imz__buehne { display: block; position: relative; padding: 0; }
+#inhalt.vbim .vbz.imz--ruhig .imz__kopf { top: clamp(24px, 6vh, 64px); }
+#inhalt.vbim .vbz.imz--ruhig .imz__rahmen { aspect-ratio: 16 / 9; max-height: calc(100svh - var(--header-h)); }
+#inhalt.vbim .vbz.imz--ruhig .imz__hinweis { top: 16px; }
+#inhalt.vbim .vbz.imz--ruhig .imz__phasen { justify-content: flex-start; padding: 12px var(--rand) 28px; }
+#inhalt.vbim .vbz.imz--ruhig .imz__phase button { color: var(--muted); text-shadow: none; }
+#inhalt.vbim .vbz.imz--ruhig .imz__phase.is-an button, #inhalt.vbim .vbz.imz--ruhig .imz__phase button:hover { color: var(--ink); }
+#inhalt.vbim .vbz.imz--ruhig .imz__monat { text-shadow: none; }
+@media (max-width: 960px), (max-height: 560px) {
+  #inhalt.vbim .vbz .imz__rahmen { margin-top: 0; }
+  #inhalt.vbim .vbz.imz--film .imz__phasen { display: none; }
+  #inhalt.vbim .vbz.imz--ruhig .imz__phasen { margin-top: 0; }
+}
+@media (max-width: 760px) {
+  #inhalt.vbim .vbz .imz__kopf { left: var(--gutter); right: var(--gutter); top: calc(var(--header-h) + 54px); }
+  #inhalt.vbim .vbz .imz__kopf h2 { font-size: clamp(34px, 10vw, 52px); }
+  #inhalt.vbim .vbz .imz__text { font-size: 15.5px; }
+  #inhalt.vbim .vbz .imz__hinweis { right: var(--gutter); top: calc(var(--header-h) + 10px); }
+  #inhalt.vbim .vbz .imz__datum { left: var(--gutter); bottom: 22px; font-size: 24px; }
+  #inhalt.vbim .vbz.imz--ruhig .imz__kopf { top: 52px; }
+  #inhalt.vbim .vbz.imz--ruhig .imz__hinweis { top: 12px; }
+  #inhalt.vbim .vbz.imz--ruhig .imz__rahmen { aspect-ratio: 4 / 5; }
+  #inhalt.vbim .vbz.imz--ruhig .imz__phasen { padding: 8px var(--gutter) 24px; }
+}
+
+/* ---------- Angebot: sechs Fotos Kante an Kante ---------- */
+#inhalt.vbim > .sec.vba, #inhalt.vbim > .sec.vba[data-ton] { padding: 0; }
+#inhalt.vbim .vba__kopf { padding-top: clamp(72px, 13vh, 168px); padding-bottom: clamp(28px, 5vh, 64px); }
+#inhalt.vbim .vba__kopf h2 { max-width: 18ch; margin: 0; }
+#inhalt.vbim .vba__raster { display: grid; grid-template-columns: repeat(var(--spalten, 3), minmax(0, 1fr)); gap: 2px; margin: 0; padding: 0; list-style: none; }
+#inhalt.vbim .vba__kachel { min-width: 0; }
+#inhalt.vbim .vba__link { position: relative; display: block; aspect-ratio: 5 / 4; overflow: hidden; color: #fff; text-decoration: none; background: #2a2d30; isolation: isolate; }
+#inhalt.vbim .vba__bild { position: absolute; inset: 0; display: block; }
+#inhalt.vbim .vba__bild img { transition: transform 1.6s var(--ease-aus, ease); }
+#inhalt.vbim .vba__link::after { content: ""; position: absolute; z-index: 1; inset: 0; pointer-events: none;
+  background: linear-gradient(0deg, rgba(10, 14, 18, .72) 0%, rgba(10, 14, 18, .34) 34%, rgba(10, 14, 18, 0) 62%); }
+#inhalt.vbim .vba__text { position: absolute; z-index: 2; left: clamp(18px, 2.2vw, 36px); right: clamp(18px, 2.2vw, 36px); bottom: clamp(18px, 2.4vw, 36px); display: block; }
+#inhalt.vbim .vba__titel { margin: 0; color: #fff; font-size: clamp(26px, 2.5vw, 44px); font-weight: 400; line-height: 1.02;
+  letter-spacing: -.035em; text-shadow: 0 1px 18px rgba(0, 0, 0, .3); }
+#inhalt.vbim .vba__zeile { display: block; max-width: 40ch; margin-top: 10px; font: 400 clamp(15px, 1.05vw, 17px)/1.42 var(--font); color: rgba(255, 255, 255, .9);
+  text-shadow: 0 1px 12px rgba(0, 0, 0, .35); }
+#inhalt.vbim .vba__link:focus-visible { outline: 3px solid #fff; outline-offset: -6px; }
+@media (hover: hover) {
+  #inhalt.vbim a.vba__link:hover .vba__bild img { transform: scale(1.04); }
+}
+@media (max-width: 1100px) and (min-width: 761px) { #inhalt.vbim .vba__raster { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 760px) {
+  #inhalt.vbim .vba__kopf { padding-top: 64px; padding-bottom: 24px; }
+  #inhalt.vbim .vba__raster { grid-template-columns: minmax(0, 1fr); }
+  #inhalt.vbim .vba__link { aspect-ratio: 4 / 3; }
+  #inhalt.vbim .vba__text { left: var(--gutter); right: var(--gutter); bottom: 18px; }
+  #inhalt.vbim .vba__titel { font-size: clamp(26px, 8vw, 34px); }
+  #inhalt.vbim .vba__zeile { margin-top: 6px; font-size: 15px; }
+}
+@media (max-width: 760px) and (orientation: landscape) {
+  #inhalt.vbim .vba__raster { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  #inhalt.vbim .vba__link { aspect-ratio: 3 / 2; }
+  #inhalt.vbim .vba__titel { font-size: 26px; }
+  #inhalt.vbim .vba__zeile { font-size: 14px; }
+}
+@media (prefers-reduced-motion: reduce) { #inhalt.vbim :is(.vba__bild img, .vbr__klein img) { transition: none; } }
+
+/* ---------- Kontakt: eigenes Foto im Hintergrund, Formular auf einer hellen Fläche ---------- */
+#inhalt.vbim > .sec.vbk--bild, #inhalt.vbim > .sec.vbk--bild[data-ton] { position: relative; display: flow-root; padding: 36vh 0 clamp(56px, 12vh, 150px); padding-top: 36svh;
+  background: #2b2f32; isolation: isolate; }
+/* Das Foto liegt über die ganze Höhe hinter dem Kontakt (abgeschnitten am Abschnitt), darin klebt ein Bildschirm voll */
+#inhalt.vbim .vbk__bild { position: absolute; inset: 0; z-index: -1; -webkit-clip-path: inset(0); clip-path: inset(0); }
+#inhalt.vbim .vbk__halt { position: sticky; top: 0; display: block; height: 100vh; height: 100svh; overflow: hidden; }
+#inhalt.vbim .vbk__halt .vb-tag { top: calc(var(--header-h) + 14px); right: var(--rand); }
+#inhalt.vbim .vbk--bild > .wrap { position: relative; width: auto; max-width: 1120px; margin: 0 auto; padding: clamp(28px, 4vw, 64px) clamp(24px, 4vw, 64px) clamp(32px, 4vw, 56px);
+  background: rgb(244, 243, 239); border-radius: 2px; box-shadow: 0 30px 90px rgba(10, 14, 18, .28);
+  --bg: rgb(244, 243, 239); --soft: rgb(236, 235, 230); }
+#inhalt.vbim .vbk--bild > .wrap > .sec-head { margin-top: 0; }
+@media (max-width: 1240px) and (min-width: 761px) { #inhalt.vbim .vbk--bild > .wrap { margin-left: var(--gutter); margin-right: var(--gutter); } }
+@media (max-width: 760px) {
+  #inhalt.vbim > .sec.vbk--bild, #inhalt.vbim > .sec.vbk--bild[data-ton] { padding-top: 42vh; padding-top: 42svh; padding-bottom: 0; }
+  #inhalt.vbim .vbk__halt .vb-tag { top: calc(var(--header-h) + 10px); right: var(--gutter); }
+  #inhalt.vbim .vbk--bild > .wrap { margin: 0; padding: 28px var(--gutter) 40px; border-radius: 0; box-shadow: none; }
+}
+
+/* ---------- Fuss: nur die Firma, ohne Wege und Rahmen ---------- */
+#inhalt.vbim ~ .fim .fim__wege { display: none; }
+#inhalt.vbim ~ .fim .fim__kopf { grid-template-columns: minmax(0, 1.25fr) repeat(4, minmax(0, 1fr)); gap: 32px clamp(24px, 3vw, 48px); border: 0; background: none; }
+#inhalt.vbim ~ .fim .fim__kopf > .fim__zelle { grid-column: auto; padding: 0; border: 0; }
+#inhalt.vbim ~ .fim .fim__inhalt { columns: 1; }
+@media (max-width: 1100px) {
+  #inhalt.vbim ~ .fim .fim__kopf { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  #inhalt.vbim ~ .fim .fim__zelle--firma { grid-column: 1 / -1; border: 0; }
+}
+@media (max-width: 760px) {
+  #inhalt.vbim ~ .fim .fim__kopf { grid-template-columns: minmax(0, 1fr); gap: 0; }
+  #inhalt.vbim ~ .fim .fim__kopf > .fim__zelle { padding: 8px 0; border: 0; }
+  #inhalt.vbim ~ .fim .fim__zelle--firma { padding: 4px 0 14px; }
+}

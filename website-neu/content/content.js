@@ -2263,6 +2263,43 @@ window.ADERA_CONTENT = {
       "mwst": ""
     },
     "logos": false,
+    "vollbild": {
+      "aktiv": true,
+      "start": {
+        "text": "Ankauf, Neubau, Sanierung, Verkauf und Vermietung."
+      },
+      "referenzen": {
+        "titel": "",
+        "bilder": [
+          { "name": "Würenlingen", "bild": "assets/img/wuerenlingen-glasfront-1200.jpg", "alt": "Seitenfassade des Mehrfamilienhauses in Würenlingen mit dem verglasten Treppenhaus über alle Geschosse.", "hinweis": "Foto", "fokus": "50% 45%", "fokusHandy": "68% 50%" },
+          { "name": "Klingnau", "bild": "assets/img/klingnau-gartenseite-1920.webp", "alt": "", "hinweis": "Foto", "fokus": "50% 60%", "fokusHandy": "62% 60%" }
+        ]
+      },
+      "zahlen": {
+        "titel": ""
+      },
+      "zeitraffer": {
+        "text": "Von der Baugrube bis zum fertigen Haus."
+      },
+      "angebot": {
+        "titel": "",
+        "liste": [
+          { "zeile": "Grundstücke und Häuser, auch mit Sanierungsbedarf." },
+          { "zeile": "Was gebaut werden darf und ob es sich lohnt." },
+          { "zeile": "Von der Wohnung bis zum ganzen Mehrfamilienhaus." },
+          { "zeile": "Wohnungen und Häuser, mit vollständigen Unterlagen." },
+          { "zeile": "Erstvermietung und bestehende Wohnungen." },
+          { "zeile": "Was Ihre Liegenschaft wert ist und warum.", "bild": "assets/wuerenlingen-bau/07-fertig.webp", "alt": "", "hinweis": "Foto", "fokus": "50% 35%" }
+        ]
+      },
+      "kontakt": {
+        "bild": "assets/img/klingnau-dachterrasse-1920.webp",
+        "alt": "",
+        "hinweis": "Foto",
+        "fokus": "32% 50%",
+        "text": "Ein paar Angaben genügen."
+      }
+    },
     "seiten": [
       {
         "slug": "ankauf",
