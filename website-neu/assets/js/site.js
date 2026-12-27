@@ -7702,19 +7702,231 @@
   /* Kameraflüge der Startseite (Felder wie immobilien.flug, rundgang(); Schlüssel: flug, rundgang, flugModell,
      flugWohnung, flugInnen). aufStart: false = nur auf der Unterseite (seiten[i].flug). */
   var IM_FLUG_ID = { flug: 'kameraflug', rundgang: 'rundgang', flugModell: 'flug-modell', flugWohnung: 'flug-wohnung', flugInnen: 'flug-innen' };
+  /* ======================================================================
+     Runde 38 (Immobilien): Variante «Vollbild» (immobilien.vollbild, Schalter aktiv)
+     Eigene Fotos über die ganze Breite, wenig Text. Die Reihenfolge bleibt die von immoSeite(); für Start, Kameraflug,
+     Referenzen, Zahlen, Zeitraffer, Angebot und Kontakt gibt es eigene Bausteine (vbIm…). Haken, IDs und Attribute der
+     bisherigen Abschnitte bleiben (initStartfilm, initRundgang, initZeitraffer, Grossansicht über data-imr, Formulare
+     über data-ik, Anker #projekte, #angebot, #verkaufen, #interessent, #kontakt), darum laufen dieselben init-Funktionen.
+     Die Gestaltung steht in assets/css/vollbild-immobilien.css und gilt nur unter <main id="inhalt" class="vbim">;
+     vbImInit setzt die Klasse, sobald immoSeite gezeichnet ist. Ist der Schalter aus, bleibt die Seite wie Runde 37.
+     Felder (alle frei, leer gilt der bisherige Inhalt): start.text (eine Zeile unter dem Titel); referenzen.titel und
+     referenzen.bilder (pro Projekt ein grosses Foto: name wie projekte.gruppen, bild, alt, hinweis, fokus, fokusHandy;
+     ohne Eintrag das erste Foto des Projekts); zahlen.titel; zeitraffer.text; angebot.titel und angebot.liste (nach
+     Position wie leistungen.liste: zeile, bild, alt, fokus, hinweis); kontakt (bild, alt, hinweis, fokus, text).
+     Ein Foto gehört wie bisher zu einem Projekt, wenn sein Titel mit dem Namen beginnt («Klingnau · Eingang»): Neue Fotos
+     in projekte.liste erscheinen ohne Änderung am Code in der Reihe unter dem grossen Foto und in der Grossansicht.
+     Grosse Fassung: assets/img/<name>-1920.webp neben <name>-600/900/1200.jpg (werkzeuge: klassisch aus dem Master).
+     ====================================================================== */
+  function vbImAn(co) { var V = co && co.vollbild; return !!(V && typeof V === 'object' && V.aktiv); }
+  function vbImTeil(V, k) { var x = V && V[k]; return x && typeof x === 'object' && !Array.isArray(x) ? x : {}; }
+  function vbImFokus(f) { f = String(f || '').trim(); return /^-?\d{1,3}(\.\d+)?% -?\d{1,3}(\.\d+)?%$/.test(f) ? f : ''; }
+  function vbImBasis(b) { return String(b || '').trim().replace(/(-(600|900|1200|1600|1920|2x))?\.(jpe?g|webp|avif|png)$/i, ''); }
+  function vbImStil(f, fh) { var s = (f ? '--vb-fokus:' + f + ';' : '') + (fh ? '--vb-fokus-handy:' + fh + ';' : ''); return s ? ' style="' + s + '"' : ''; }
+  var VB_GROSS = /^(assets\/img\/.+)-1920\.webp$/;
+  var VB_VOLL = '(max-width: 760px) and (orientation: portrait) 190vw, 100vw';
+  function vbImBild(x, sizes, eager) {
+    var b = String(x.bild || '').trim();
+    if (!b) return '';
+    var a = ' alt="' + esc(x.alt || '') + '" loading="' + (eager ? 'eager' : 'lazy') + '" decoding="async"', m = VB_GROSS.exec(b);
+    if (m) {
+      var basis = esc(m[1]);
+      return '<img src="' + basis + '-1200.jpg" srcset="' + [600, 900, 1200].map(function (w) { return basis + '-' + w + '.jpg ' + w + 'w'; }).join(', ') +
+        ', ' + esc(b) + ' 1920w" sizes="' + sizes + '"' + a + '>';
+    }
+    if (/^assets\/img\/.+-(600|900|1200)\.jpg$/.test(b)) return pic(b, x.alt || '', sizes, eager, true);
+    var k = kleinFassung(x);
+    return '<img src="' + esc(b) + '"' + (k ? ' srcset="' + esc(k) + ' 600w, ' + esc(b) + ' 1200w" sizes="' + sizes + '"' : '') + a + '>';
+  }
+  /* Start: der Abendfilm wie bisher (immoStart), mit einer kurzen Zeile statt des Textes */
+  function vbImStart(co, V) {
+    var html = immoStart(co);
+    if (!html) return '';
+    var h = co.hero || {}, z = String(vbImTeil(V, 'start').text || '').trim(), neu = z ? '<p class="ims__lead">' + esc(z) + '</p>' : '';
+    var alt = h.text ? '<p class="ims__lead">' + esc(h.text) + '</p>' : '';
+    if (alt && html.indexOf(alt) >= 0) html = html.replace(alt, function () { return neu; });
+    else if (neu) html = html.replace('<div class="ims__unten">', function (m) { return m + neu; });
+    return html.replace('<section class="hero ims"', '<section data-vbim class="hero ims vbs"');
+  }
+  /* Kameraflug: der Titel steht im Film (kein Textblock davor), die Schritte nur mit Titel */
+  function vbImFlug(co, R, id) {
+    if (!R) return '';
+    var R2 = {};
+    Object.keys(R).forEach(function (k) { R2[k] = R[k]; });
+    R2.kicker = ''; R2.text = '';
+    R2.schritte = list(R.schritte).map(function (s) { return { titel: s.titel, text: '', bei: s.bei }; });
+    var html = rundgang(co, R2, id);
+    if (!html) return '';
+    var t = String(R.titel || '').trim(), z = String(R.kicker || '').trim(), tid = 'vbf-' + slugVon(id);
+    var kopf = t ? '<div class="vbf__kopf"><h2 id="' + tid + '">' + esc(t) + '</h2>' + (z ? '<p>' + esc(z) + '</p>' : '') + '</div>' : '';
+    html = html.replace(/<div class="wrap rg__kopf">[\s\S]*?<\/div><div class="rg__bahn"><div class="rg__buehne">/, function () { return '<div class="rg__bahn"><div class="rg__buehne">' + kopf; });
+    return html.replace('<section class="sec rg ', function () { return '<section data-vbim' + (t ? ' aria-labelledby="' + tid + '"' : '') + ' class="sec rg vbf '; });
+  }
+  /* Referenzen: pro Projekt ein Foto über die ganze Fläche, darauf der Ort, die Eckdaten als eine Zeile und «Mehr zu …»;
+     die übrigen Fotos des Projekts als Reihe darunter (Grossansicht wie bisher über data-imr und data-lb) */
+  function vbImReferenzen(co, V) {
+    var P = co.projekte || {}, R = vbImTeil(V, 'referenzen'), items = list(P.liste).filter(function (x) { return x && x.bild; });
+    if (!P.aktiv || !items.length || !list(P.gruppen).length) return '';
+    var G = list(P.gruppen).filter(function (g) { return g && String(g.name || '').trim(); });
+    var gehoert = function (x, n) { var t = String(x.titel || '').trim(); return t === n || t.indexOf(n + ' ') === 0; };
+    var vergeben = {};
+    var tafeln = G.map(function (g) {
+      var n = String(g.name).trim(), idx = [];
+      items.forEach(function (x, i) { if (!vergeben[i] && gehoert(x, n)) { idx.push(i); vergeben[i] = true; } });
+      return { g: g, n: n, idx: idx };
+    });
+    var ohneOrt = function (t, n) { var s = String(t || '').trim(); return n && s.indexOf(n) === 0 ? s.slice(n.length).replace(/^\s*[·,]\s*/, '') : kommaRoh(s); };
+    var tag = function (x) { return '<span class="vb-tag">' + esc(String(x.hinweis || '').trim() || 'Foto') + '</span>'; };
+    var bilder = list(R.bilder);
+    var html = tafeln.filter(function (t) { return t.idx.length; }).map(function (t) {
+      var B = bilder.filter(function (b) { return b && String(b.name || '').trim() === t.n && String(b.bild || '').trim(); })[0];
+      var gross = B || items[t.idx[0]], basis = vbImBasis(gross.bild), haupt = -1;
+      t.idx.forEach(function (i) { if (haupt < 0 && vbImBasis(items[i].bild) === basis) haupt = i; });
+      var hx = haupt >= 0 ? items[haupt] : {}, rest = t.idx.filter(function (i) { return i !== haupt; });
+      var x = { bild: gross.bild, klein: B ? '' : gross.klein, alt: String((B && B.alt) || hx.alt || '').trim(), hinweis: String((B && B.hinweis) || hx.hinweis || '').trim() };
+      var id = 'vbr-' + slugVon(t.n), fakten = faktenText(t.g.fakten), bild = vbImBild(x, VB_VOLL, false);
+      var foto = haupt >= 0 ? '<button type="button" class="vbr__foto" data-lb="' + haupt + '">' + bild + '<span class="sr">' + esc(t.n + ': Foto vergrössern') + '</span></button>'
+        : '<div class="vbr__foto">' + bild + '</div>';
+      /* Reihe: bis 5 Fotos nebeneinander, mehr in Reihen zu 3 oder 4 (ein weiteres Foto braucht keinen Code) */
+      var n = rest.length, sp = n <= 5 ? Math.max(1, n) : n % 3 === 0 ? 3 : 4, sizes = '(max-width: 760px) 78vw, ' + Math.ceil(100 / sp) + 'vw';
+      return '<article class="vbr__projekt" aria-labelledby="' + id + '">' +
+        '<div class="vbr__buehne"' + vbImStil(vbImFokus(B && B.fokus), vbImFokus(B && B.fokusHandy)) + '><div class="vbr__bild"><div class="vbr__par" data-vb-par>' + foto + '</div></div>' + tag(x) +
+          '<div class="vbr__text"><h3 class="vbr__ort" id="' + id + '">' + esc(t.n) + '</h3>' + (fakten ? '<p class="vbr__fakten">' + esc(fakten) + '</p>' : '') + mehrProjekt(co, t.n) + '</div></div>' +
+        (n ? '<ul class="vbr__reihe" style="--n:' + sp + '" aria-label="' + esc('Weitere Fotos: ' + t.n) + '">' + rest.map(function (i) {
+          var y = items[i], tt = ohneOrt(y.titel, t.n);
+          return '<li><button type="button" class="vbr__klein" data-lb="' + i + '">' + vbImBild({ bild: y.bild, klein: y.klein, alt: '' }, sizes, false) + tag(y) +
+            (tt ? '<span class="vbr__klein-t">' + esc(tt) + '</span>' : '') + '<span class="sr">' + esc((tt || 'Foto') + ' vergrössern') + '</span></button></li>';
+        }).join('') + '</ul>' : '') + '</article>';
+    }).join('');
+    var ohne = tafeln.filter(function (t) { return !t.idx.length; });
+    if (ohne.length) html += '<div class="vbr__weitere wrap">' + ohne.map(function (t) {
+      var fk = faktenText(t.g.fakten);
+      return '<article class="vbr__zeile" aria-labelledby="vbr-' + slugVon(t.n) + '"><h3 id="vbr-' + slugVon(t.n) + '">' + esc(t.n) + '</h3>' + (fk ? '<p>' + esc(fk) + '</p>' : '') + mehrProjekt(co, t.n) + '</article>';
+    }).join('') + '</div>';
+    var titel = String(R.titel || '').trim() || String(P.titel || '').trim();
+    return '<section data-vbim class="sec vbr" id="projekte" data-imr' + (titel ? ' aria-labelledby="vbr-titel"' : ' aria-label="Referenzen"') + '>' +
+      (titel ? '<div class="vbr__kopf wrap"><h2 id="vbr-titel">' + esc(titel) + '</h2></div>' : '') + html + '</section>';
+  }
+  /* Zahlen: ruhig und gross nebeneinander, darunter Stand und der Satz zur Familie */
+  function vbImZahlen(co, V) {
+    var Z = co.zahlen || {}, items = list(Z.liste).filter(function (x) { return String(x.wert || '').trim(); });
+    if (!Z.aktiv || !items.length) return '';
+    var t = String(vbImTeil(V, 'zahlen').titel || '').trim() || String(Z.titel || '').trim();
+    var stand = String(Z.kicker || '').trim(), hw = String(Z.hinweis || '').trim();
+    var unten = [stand ? stand.replace(/[.\s]*$/, '.') : '', hw].filter(Boolean).join(' ');
+    return '<section data-vbim class="sec vbn" id="zahlen" ' + (t ? 'aria-labelledby="vbn-titel"' : 'aria-label="Zahlen"') + '><div class="wrap">' +
+      (t ? '<h2 class="vbn__titel" id="vbn-titel">' + esc(t) + '</h2>' : '') +
+      '<ul class="vbn__liste">' + items.map(function (x) {
+        return '<li class="vbn__zahl"><p class="vbn__wert">' + esc(String(x.wert).trim()) + '</p>' + (x.titel ? '<p class="vbn__name">' + esc(x.titel) + '</p>' : '') +
+          (x.text ? '<p class="vbn__text">' + esc(x.text) + '</p>' : '') + '</li>';
+      }).join('') + '</ul>' + (unten ? '<p class="vbn__hinweis">' + esc(unten) + '</p>' : '') + '</div></section>';
+  }
+  /* Klingnau im Bau: der echte Zeitraffer über die ganze Fläche (zeitrafferImmo), Titel im Bild, ohne Kicker */
+  function vbImZeitraffer(co, V) {
+    var html = zeitrafferImmo(co);
+    if (!html) return '';
+    var z = String(vbImTeil(V, 'zeitraffer').text || '').trim(), neu = z ? '<p class="imz__text">' + esc(z) + '</p>' : '';
+    html = html.replace(/(<div class="imz__kopf">)<p class="kicker">[\s\S]*?<\/p>/, '$1');
+    if (/<p class="imz__text">/.test(html)) html = html.replace(/<p class="imz__text">[\s\S]*?<\/p>/, function () { return neu; });
+    else if (neu) html = html.replace(/<h2 id="imz-titel">[\s\S]*?<\/h2>/, function (m) { return m + neu; });
+    return html.replace('<section class="sec imz', '<section data-vbim class="sec vbz imz');
+  }
+  /* Angebot: sechs Fotos Kante an Kante (am PC 3 × 2, am Handy untereinander), Titel und eine Zeile, Links wie bisher */
+  function vbImAngebot(co, V) {
+    var L = co.leistungen || {}, A = vbImTeil(V, 'angebot'), items = list(L.liste).filter(function (x) { return x && String(x.titel || '').trim(); });
+    if (!items.length) return '';
+    var extra = list(A.liste), titel = String(A.titel || '').trim() || String(L.titel || '').trim();
+    /* anderes Foto: kleine Fassung und Beschrieb vom gleichen Foto unter «Referenzen», wenn es dort steht */
+    var gleich = function (p) { return list((co.projekte || {}).liste).filter(function (y) { return y && String(y.bild || '').trim() === p; })[0] || {}; };
+    var n = items.length, spalten = n % 3 === 0 || n > 4 ? 3 : n === 4 ? 2 : n;
+    var kacheln = items.map(function (x, i) {
+      var E = extra[i] && typeof extra[i] === 'object' ? extra[i] : {}, eb = String(E.bild || '').trim();
+      var gl = eb ? gleich(eb) : {};
+      var b = eb ? { bild: eb, klein: gl.klein, alt: E.alt || gl.alt || '', hinweis: E.hinweis || gl.hinweis } : { bild: String(x.bild || '').trim(), klein: x.klein, alt: x.alt || '', hinweis: x.hinweis };
+      var zeile = String(E.zeile || '').trim() || satzTeile(x.text)[0] || '', f = vbImFokus(E.fokus || (eb ? '' : x.fokus));
+      var s = (x.seite && seiteFinden(co, x.seite)) || seiteZuKarte(co, x);
+      var auf = seiteAn(s) ? '<a class="vba__link" href="' + esc(seiteHref('immobilien', s.slug)) + '" data-us-seite="' + esc(s.slug) + '">'
+        : x.thema ? '<a class="vba__link" href="#formular" data-thema="' + esc(x.thema) + '">' : '<div class="vba__link">';
+      var zu = /^<a/.test(auf) ? '</a>' : '</div>';
+      return '<li class="vba__kachel">' + auf + '<span class="vba__bild"' + (f ? ' style="--vb-fokus:' + f + '"' : '') + '>' +
+        (b.bild ? vbImBild(b, '(max-width: 760px) 100vw, ' + Math.ceil(100 / spalten) + 'vw', false) : '') + '</span>' +
+        (b.bild ? '<span class="vb-tag">' + esc(String(b.hinweis || '').trim() || 'Foto') + '</span>' : '') +
+        '<span class="vba__text"><h3 class="vba__titel">' + esc(x.titel) + '</h3>' + (zeile ? '<span class="vba__zeile">' + esc(zeile) + '</span>' : '') + '</span>' + zu + '</li>';
+    }).join('');
+    return '<section data-vbim class="sec vba" id="angebot"' + (titel ? ' aria-labelledby="vba-titel"' : ' aria-label="Angebot"') + '>' +
+      (titel ? '<div class="vba__kopf wrap"><h2 id="vba-titel">' + esc(titel) + '</h2></div>' : '') +
+      '<ul class="vba__raster" style="--spalten:' + spalten + '">' + kacheln + '</ul></section>';
+  }
+  /* Kontakt: das bisherige Formular mit den vier Wegen (kontaktImmobilien) auf einer hellen Fläche, dahinter ein eigenes Foto */
+  function vbImKontakt(co, V) {
+    var html = kontaktImmobilien('immobilien', co);
+    if (!html || html.indexOf('<section class="sec sec--soft ik"') !== 0) return html;
+    var K = vbImTeil(V, 'kontakt'), KK = co.kontakt || {}, b = String(K.bild || '').trim(), z = String(K.text || '').trim();
+    if (z && KK.text) html = html.replace('<p class="lead">' + esc(KK.text) + '</p>', function () { return '<p class="lead">' + esc(z) + '</p>'; });
+    html = html.replace(/(<div class="sec-head"><div>)<p class="kicker">[\s\S]*?<\/p>/, '$1');
+    var f = vbImFokus(K.fokus);
+    var bild = b ? '<div class="vbk__bild" aria-hidden="true"' + (f ? ' style="--vb-fokus:' + f + '"' : '') + '><div class="vbk__halt">' + vbImBild({ bild: b, alt: '' }, '100vw', false) +
+      '<span class="vb-tag">' + esc(String(K.hinweis || '').trim() || 'Foto') + '</span></div></div>' : '';
+    return html.replace(/^<section class="sec sec--soft ik"([^>]*)>/, function (m, a) { return '<section data-vbim class="sec sec--soft ik vbk' + (b ? ' vbk--bild' : '') + '"' + a + '>' + bild; });
+  }
+  /* Nach dem Zeichnen: Klasse am <main>, langsames Gleiten der grossen Fotos beim Scrollen (nicht bei «Bewegung
+     reduzieren», Datensparen und im Admin), Zahlen erscheinen einmal weich */
+  var vbImPlan = false;
+  function vbImPlanen() {
+    if (vbImPlan) return;
+    vbImPlan = true;
+    Promise.resolve().then(function () { vbImPlan = false; vbImInit(); });
+  }
+  function vbImInit() {
+    var main = D.getElementById('inhalt');
+    if (!main || !main.querySelector('[data-vbim]')) return;
+    main.classList.add('vbim');
+    var nc = navigator.connection, still = REDUCED || PREVIEW || !!(RUHIG && RUHIG.matches) || !!(nc && nc.saveData);
+    var par = [].slice.call(main.querySelectorAll('[data-vb-par]'));
+    var zahlen = [].slice.call(main.querySelectorAll('.vbn__zahl'));
+    if (zahlen.length) {
+      if (still || !('IntersectionObserver' in W)) zahlen.forEach(function (z) { z.classList.add('is-da'); });
+      else {
+        var io = new IntersectionObserver(function (en) {
+          en.forEach(function (e) { if (e.isIntersecting) { e.target.classList.add('is-da'); io.unobserve(e.target); } });
+        }, { threshold: 0.35 });
+        zahlen.forEach(function (z) { z.classList.add('is-wartet'); io.observe(z); });
+        offs.push(function () { io.disconnect(); });
+      }
+    }
+    if (!par.length || still) return;
+    var raf = 0;
+    function takt() {
+      raf = 0;
+      var vh = W.innerHeight;
+      par.forEach(function (el) {
+        var r = el.parentNode.getBoundingClientRect();
+        if (r.bottom < -vh * 0.2 || r.top > vh * 1.2) return;
+        var k = clamp((r.top + r.height / 2 - vh / 2) / (vh + r.height), -0.5, 0.5);
+        el.style.transform = 'translate3d(0,' + (k * 8).toFixed(2) + '%,0)';
+      });
+    }
+    function los() { if (!raf) raf = requestAnimationFrame(takt); }
+    on(W, 'scroll', los, { passive: true });
+    on(W, 'resize', los);
+    ruhigAn(function () { if (raf) cancelAnimationFrame(raf); raf = 0; par.forEach(function (el) { el.style.transform = ''; }); par = []; });
+    offs.push(function () { if (raf) cancelAnimationFrame(raf); raf = 0; });
+    takt();
+  }
   function immoSeite(co) {
+    var VB = vbImAn(co) ? co.vollbild : null;   /* Runde 38: Variante «Vollbild» (vbIm…), aus: wie Runde 37 */
     var T = [
-      { h: immoStart(co) || hero('immobilien', co) },
-      { h: ticker(co) },
+      { h: (VB && vbImStart(co, VB)) || immoStart(co) || hero('immobilien', co) },
+      { h: VB ? '' : ticker(co) },
       { flug: 'flug', ton: 'abend' },
-      { h: mitTon(referenzenImmo(co) || projects(co), 'putz') },
+      { h: (VB && mitTon(vbImReferenzen(co, VB), 'putz')) || mitTon(referenzenImmo(co) || projects(co), 'putz') },
       { h: mitTon(vermarktung(co), 'putz') },
       { h: mitTon(planhaus(co), 'stein'), klebt: true },
-      { h: mitTon(zahlenImmo(co), 'stein') },
-      { h: zeitrafferImmo(co), klebt: true },   /* Runde 37: Klingnau im Bau gleich nach den Zahlen */
+      { h: (VB && mitTon(vbImZahlen(co, VB), 'stein')) || mitTon(zahlenImmo(co), 'stein') },
+      { h: VB ? vbImZeitraffer(co, VB) : zeitrafferImmo(co), klebt: true },   /* Runde 37: Klingnau im Bau gleich nach den Zahlen */
       { h: zeitrafferKapitel(co) ? '' : mitTon(story('immobilien', co), 'stein') },
       { flug: 'flugModell', ton: 'putz' },
-      { h: mitTon(services(co), 'putz') },
+      { h: (VB && mitTon(vbImAngebot(co, VB), 'putz')) || mitTon(services(co), 'putz') },
       { h: mitTon(objekt3d(co), 'putz') },
       { h: mitTon(objects(co), 'putz') },
       { h: aufStart(co.zeitlinse) ? mitTon(zeitlinse(co), 'stein') : '' },
@@ -7727,12 +7939,12 @@
       { flug: 'flugInnen', ton: 'abend' },
       { h: mitTon(team(co), 'putz') },
       { h: mitTon(jobs(co), 'putz') },
-      { h: mitTon(kontaktImmobilien('immobilien', co), 'putz') }
+      { h: (VB && mitTon(vbImKontakt(co, VB), 'putz')) || mitTon(kontaktImmobilien('immobilien', co), 'putz') }
     ];
     T.forEach(function (t) {
       if (!t.flug) return;
       var R = co[t.flug];
-      t.h = R && R.aufStart !== false ? mitTon(rundgang(co, R, IM_FLUG_ID[t.flug]), t.ton) : '';
+      t.h = R && R.aufStart !== false ? mitTon(VB ? vbImFlug(co, R, IM_FLUG_ID[t.flug]) : rundgang(co, R, IM_FLUG_ID[t.flug]), t.ton) : '';
       t.klebt = true;
     });
     T = T.filter(function (t) { return t.h; });
@@ -7748,6 +7960,7 @@
       raus.push(t);
       letzte = t;
     });
+    if (VB) vbImPlanen();
     return raus.map(function (t) { return t.h; }).join('');
   }
 

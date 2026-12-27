@@ -639,6 +639,7 @@
       var g = KURZ[k];
       def(k + '-firma', g, 'Firma & Farben', k, 'fuss', function () { return buildFirma(k); });
       def(k + '-oben', g, 'Startbereich', k, 'top', function () { return buildHero(k); });
+      if (k === 'immobilien') def(k + '-vollbild', g, 'Grosse Fotos (Vollbild)', k, 'top', function () { return buildImVollbild(k); }, { flag: 'vollbild' });   /* Runde 38 */
       def(k + '-ablauf', g, 'Bauablauf', k, 'ablauf', function () { return buildStory(k); }, { flag: 'story' });
       if (k === 'haustechnik') def(k + '-rohbau', g, 'Rohbau-Fotos', k, 'rohbau', function () { return buildRohbau(k); }, { flag: 'rohbau' });
       def(k + '-zahlen', g, 'Zahlen', k, 'zahlen', function () { return buildZahlen(k); }, { flag: 'zahlen' });
@@ -1572,6 +1573,58 @@
         txt(P, 'fotoText', 'Zeile im Foto', { ph: 'Würenlingen · Mehrfamilienhaus · fertig 2024 · verkauft' }),
         txt(P, 'fotoHinweis', 'Hinweis im Foto', { list: ['Foto', 'Visualisierung auf Basis eigener Fotos'], hint: 'Eigene Fotos: «Foto». Mit KI bearbeitete Bilder: «Visualisierung auf Basis eigener Fotos».' }),
         txt(P, 'knopf', 'Knopf beim letzten Schritt', { ph: 'Kontakt aufnehmen' })])];
+  }
+  /* === Runde 38 Immobilien: Variante «Vollbild» (site.js vbIm…, assets/css/vollbild-immobilien.css) ===
+     Eigene Fotos über die ganze Breite, wenig Text. Leere Felder nehmen den bisherigen Inhalt. */
+  function buildImVollbild(k) {
+    var V = obj(S.c[k], 'vollbild'), St = obj(V, 'start'), R = obj(V, 'referenzen'), Z = obj(V, 'zahlen'), T = obj(V, 'zeitraffer'), A = obj(V, 'angebot'), K = obj(V, 'kontakt');
+    arr(R, 'bilder'); arr(A, 'liste');
+    var c = S.c[k], P = c.projekte || {}, Ls = (c.leistungen && Array.isArray(c.leistungen.liste)) ? c.leistungen.liste : [];
+    var orte = (Array.isArray(P.gruppen) ? P.gruppen : []).map(function (g) { return val(g && g.name).trim(); }).filter(Boolean);
+    var HW = ['Foto', 'Visualisierung auf Basis eigener Fotos'];
+    var fokusHint = 'Welcher Teil des Fotos sichtbar bleibt (waagrecht, senkrecht), z.B. 50% 40%. Leer: die Mitte.';
+    return [sw(V, 'aktiv', 'Variante «Vollbild» zeigen', { main: true, def: false, hint: 'Ein: Die Startseite zeigt grosse eigene Fotos über die ganze Breite und wenig Text. Aus: die bisherige Startseite. Die Unterseiten bleiben gleich.' }),
+      grp('Start', 'Der Abendfilm über die ganze Fläche. Titel und Knöpfe stehen unter «Startbereich».', [
+        txt(St, 'text', 'Zeile unter dem Titel', { max: 70, ph: 'Ankauf, Neubau, Sanierung, Verkauf und Vermietung.', hint: 'Ein kurzer Satz. Leer: kein Text unter dem Titel.' })]),
+      grp('Referenzen', 'Pro Projekt ein grosses Foto, darauf der Ort, die Eckdaten und «Mehr zu …». Die übrigen Fotos des Projekts (unter «Referenzen», Titel beginnt mit dem Ort) stehen als Reihe darunter.', [
+        txt(R, 'titel', 'Titel', { ph: val(P.titel) || 'Gebaut und verkauft.', hint: 'Leer: der Titel unter «Referenzen».' }),
+        listEd(R, 'bilder', 'Grosse Fotos', {
+          item: 'Foto', max: 8, thumb: function (it) { return it.bild; }, title: function (it) { return val(it.name).trim(); },
+          hint: 'Ohne Eintrag steht das erste Foto des Projekts. Nur eigene Fotos, keine Gesichter, keine Autokennzeichen, keine fremden Logos.',
+          make: function () { return { name: '', bild: '', alt: '', hinweis: 'Foto', fokus: '', fokusHandy: '' }; },
+          fields: function (it, i, re) {
+            return [txt(it, 'name', 'Projekt', { list: orte, ph: orte[0] || 'z.B. Würenlingen', hint: 'Genau wie der Name unter «Referenzen» → «Projekte».' }),
+              media(it, 'bild', 'Foto', 'image', { path: true, on: re, hint: 'Am besten 1920 Pixel breit.' }),
+              txt(it, 'alt', 'Bildbeschrieb', { hint: 'Leer: der Beschrieb des gleichen Fotos unter «Referenzen».' }),
+              txt(it, 'hinweis', 'Hinweis im Bild', { list: HW, ph: 'Foto' }),
+              txt(it, 'fokus', 'Ausschnitt am Computer', { ph: '50% 50%', hint: fokusHint }),
+              txt(it, 'fokusHandy', 'Ausschnitt am Handy', { ph: '50% 50%', hint: 'Am Handy steht das Foto hochkant: welcher Teil sichtbar bleibt.' })];
+          }
+        })]),
+      grp('Zahlen', 'Die Zahlen und der Satz zur Familie stehen unter «Zahlen». Der Stand (kleine Zeile dort) steht vor dem Satz.', [
+        txt(Z, 'titel', 'Titel', { ph: val(c.zahlen && c.zahlen.titel), hint: 'Leer: der Titel unter «Zahlen».' })]),
+      grp('Klingnau im Bau', 'Der Zeitraffer über die ganze Fläche, der Titel steht im Bild (Titel unter «Bauablauf»).', [
+        txt(T, 'text', 'Zeile unter dem Titel', { max: 70, ph: 'Von der Baugrube bis zum fertigen Haus.', hint: 'Ein kurzer Satz. Leer: nur der Titel.' })]),
+      grp('Angebot', 'Sechs Fotos Kante an Kante, je mit Titel und einer Zeile. Titel, Links und Fotos kommen aus «Angebot»; hier nur, was in dieser Variante anders sein soll.', [
+        txt(A, 'titel', 'Titel', { ph: val(c.leistungen && c.leistungen.titel), hint: 'Leer: der Titel unter «Angebot».' }),
+        listEd(A, 'liste', 'Kacheln', {
+          item: 'Kachel', num: true, max: Math.max(1, Ls.length), thumb: function (it) { return it.bild; },
+          hint: 'In der Reihenfolge der Leistungen unter «Angebot»: die erste Kachel gehört zur ersten Leistung.',
+          title: function (it, i) { var L = Ls[i]; return (L && val(L.titel).trim() ? val(L.titel).trim() : 'Kachel ' + (i + 1)) + (val(it.zeile).trim() ? ': ' + val(it.zeile).trim() : ''); },
+          make: function () { return { zeile: '', bild: '', alt: '', hinweis: '', fokus: '' }; },
+          fields: function (it, i, re) {
+            return [txt(it, 'zeile', 'Zeile', { max: 70, on: re, hint: 'Ein kurzer Satz. Leer: der erste Satz der Leistung.' }),
+              media(it, 'bild', 'Anderes Foto', 'image', { path: true, on: re, none: 'Kein anderes Foto, es steht das Foto der Leistung' }),
+              txt(it, 'alt', 'Bildbeschrieb', { hint: 'Nur mit anderem Foto.' }),
+              txt(it, 'hinweis', 'Hinweis im Bild', { list: HW, ph: 'Foto' }),
+              txt(it, 'fokus', 'Ausschnitt', { ph: '50% 50%', hint: fokusHint })];
+          }
+        })]),
+      grp('Kontakt', 'Die vier Wege und das Formular wie unter «Kontakt», auf einer hellen Fläche. Dahinter ein eigenes Foto.', [
+        media(K, 'bild', 'Foto im Hintergrund', 'image', { path: true, none: 'Kein Foto, der Kontakt steht auf hellem Grund' }),
+        txt(K, 'hinweis', 'Hinweis im Bild', { list: HW, ph: 'Foto' }),
+        txt(K, 'fokus', 'Ausschnitt', { ph: '50% 50%', hint: fokusHint }),
+        txt(K, 'text', 'Zeile unter dem Titel', { max: 70, ph: 'Ein paar Angaben genügen.', hint: 'Leer: der Text unter «Kontakt».' })])];
   }
   /* === R33 Immobilien: Verkaufen, Interessentenliste, drei Wege im Kontakt (site.js kontaktImmobilien, assets/js/immo-kontakt.js) === */
   function buildImmoWege(k) {
