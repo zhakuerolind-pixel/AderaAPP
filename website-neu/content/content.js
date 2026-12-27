@@ -525,10 +525,10 @@ window.ADERA_CONTENT = {
       },
       "team": {
         "format": "seite",
-        "bild": "assets/img/heizraum-v3-1200.jpg",
+        "bild": "assets/img/rohbau-steigzone-1200.jpg",
         "bildGross": "",
-        "alt": "Heizungsraum mit Wassererwärmer mit dem Schild von Adera Partner, Pufferspeicher, blauem Ausdehnungsgefäss und gedämmten Leitungen",
-        "fokus": "50% 60%",
+        "alt": "Senkrechte blaue Leitungen in der Armierung einer Steigzone im Rohbau",
+        "fokus": "50% 64%",
         "text": "Die Brüder Erolind und Tosum Zhaku haben die Firma im Januar 2022 gegründet."
       },
       "jobs": {
@@ -2354,8 +2354,8 @@ window.ADERA_CONTENT = {
           { "zeile": "Grundstücke und Häuser, auch mit Sanierungsbedarf." },
           { "zeile": "Was gebaut werden darf und ob es sich lohnt." },
           { "zeile": "Von der Wohnung bis zum ganzen Mehrfamilienhaus." },
-          { "zeile": "Wohnungen und Häuser, mit vollständigen Unterlagen." },
-          { "zeile": "Erstvermietung und bestehende Wohnungen.", "bild": "assets/img/klingnau-eingang-900.jpg", "alt": "Gedeckter Hauseingang in Klingnau mit anthrazitfarbener Haustüre und Stangengriff, davor ein Weg aus grauen Betonsteinen", "hinweis": "Visualisierung", "fokus": "48% 55%" },
+          { "zeile": "Wohnungen und Häuser, mit vollständigen Unterlagen.", "bild": "assets/img/wuerenlingen-wohnung-hell-900.jpg", "alt": "Wohnküche mit Kochinsel, hellen Fronten und Eichenparkett in einer neuen Wohnung in Würenlingen", "hinweis": "Foto", "fokus": "58% 62%" },
+          { "zeile": "Erstvermietung und bestehende Wohnungen.", "bild": "assets/img/wuerenlingen-wohnung-weiss-900.jpg", "alt": "Offene Küche mit weissen Fronten und Kochinsel, daneben der Wohnraum mit Eckfenster, in einer neuen Wohnung in Würenlingen", "hinweis": "Foto", "fokus": "46% 60%" },
           { "zeile": "Was Ihre Liegenschaft wert ist und warum.", "bild": "assets/img/wuerenlingen-glasfront-900.jpg", "alt": "Seitenfassade des Mehrfamilienhauses in Würenlingen mit dem verglasten Treppenhaus über alle Geschosse", "hinweis": "Foto", "fokus": "50% 40%" }
         ]
       },
