@@ -1043,7 +1043,7 @@
         })]);
     }
     var fl = obj(x, 'flug');
-    var flug = grp('Kamerafahrt am Anfang', 'Ganz oben läuft beim Scrollen ein Film über den ganzen Bildschirm, Titel und Buttons stehen auf dem ersten Bild. Die Filmbilder liegen in einem Ordner mit flug.json (gemacht mit werkzeuge/ki-medien.js).', [
+    var flug = grp('Kamerafahrt am Anfang', 'Ganz oben läuft beim Scrollen ein Film über den ganzen Bildschirm, Titel und Buttons stehen auf dem ersten Bild. Die Filmbilder liegen in einem Ordner mit flug.json (gemacht mit werkzeuge/ki-medien.js). Zurzeit nicht verwendbar: Die Filmbilder (Ordner assets/flug) kommen nicht auf den Server und sind nicht im Programm (Entscheid 13.12.2026). Einschalten nur zusammen mit Claude.', [
       sw(fl, 'aktiv', 'Seite mit der Kamerafahrt beginnen', { def: false }),
       txt(fl, 'pfad', 'Ordner mit den Filmbildern', { ph: k === 'haustechnik' ? 'assets/flug/bad' : 'assets/flug/haus', spell: false }),
       txt(fl, 'wort', 'Grosses Wort hinter dem Haus', { ph: 'z.B. ADERA', hint: 'Geht nur, wenn im Ordner der Ausschnitt dazu liegt (vorne-d.webp und vorne-m.webp). Leer lassen für kein Wort.' }),
