@@ -2323,7 +2323,7 @@ window.ADERA_CONTENT = {
         "titel": ""
       },
       "zeitraffer": {
-        "text": "Von der Baugrube bis zum fertigen Haus."
+        "text": "Dezember 2024 bis März 2026."
       },
       "angebot": {
         "titel": "",

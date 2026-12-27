@@ -56,3 +56,10 @@ Kurz beantworten genügt (ja, nein oder ein paar Wörter). Bis zur Antwort bleib
 35. Bis wann melden wir uns nach einer Anfrage (zum Beispiel innert 2 Arbeitstagen)? Das Feld im Band ist leer.
 36. Gibt es eigene Fotos für die Karten Ankauf und Bewertung? Sonst bleiben dort Zeichnungen.
 37. Baukamera Klingnau: Auf den Bildern von Juli, August und November 2025 sind weit weg kleine Arbeiter zu sehen, ohne erkennbare Gesichter. In Ordnung, oder entfernen?
+
+## Runde 39 Immobilien (27.12.2026)
+
+38. Othmarsingen: Gibt es eigene Fotos, die wir zeigen dürfen (Baustelle oder fertig)? Bis dahin steht bei den Referenzen nur der Ort mit «Projekt mit 8 Wohnungen · bewilligt und verkauft».
+39. Zeitraffer Klingnau: Solange 2025 das Gerüst steht, sind die Gerüsttafel und ein Schild verpixelt (zum Beispiel im Bild vom September). Gibt es die Originalbilder der Baukamera noch? Dann lassen sich die Tafeln sauber leeren, statt sie zu verpixeln.
+40. Klingnau: Gibt es Fotos der Gartenseite mit Rasen und Bepflanzung? Das grosse Foto bei den Referenzen zeigt die Gärten noch als Erde.
+41. Angebot «Vermietung»: Die Kachel zeigt den Eingang in Klingnau, der Eingang ist gerechnet («Visualisierung»). Gibt es ein eigenes Foto des fertigen Eingangs? Dann steht dort «Foto».

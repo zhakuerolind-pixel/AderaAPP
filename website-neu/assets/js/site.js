@@ -8128,7 +8128,7 @@
     if (ohne.length) html += '<div class="vbr__weitere wrap">' + ohne.map(function (t) {
       var fk = vbImNb(faktenText(t.g.fakten)), mehr = mehrProjekt(co, t.n);
       return '<article class="vbr__zeile" aria-labelledby="vbr-' + slugVon(t.n) + '"><h3 id="vbr-' + slugVon(t.n) + '">' + esc(t.n) + '</h3>' +
-        (fk || mehr ? '<div class="vbr__zeile-text">' + (fk ? '<p>' + esc(fk) + '</p>' : '') + mehr + '</div>' : '') + '</article>';
+        (fk || mehr ? '<div class="vbr__zeile-text">' + (fk ? '<p>' + fk.split(' · ').map(esc).join('<br>') + '</p>' : '') + mehr + '</div>' : '') + '</article>';   /* eine Angabe pro Zeile */
     }).join('') + '</div>';
     var titel = String(R.titel || '').trim() || String(P.titel || '').trim();
     return '<section data-vbim class="sec vbr" id="projekte" data-imr' + (titel ? ' aria-labelledby="vbr-titel"' : ' aria-label="Referenzen"') + '>' +

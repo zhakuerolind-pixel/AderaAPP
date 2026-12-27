@@ -277,7 +277,7 @@ body:has(#inhalt.vbim) .fs-fort { display: none; }
 #inhalt.vbim .vbr__zeile { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 36ch); align-items: end; gap: 22px clamp(32px, 5vw, 96px);
   padding: clamp(80px, 15vh, 180px) 0 clamp(72px, 13vh, 160px); }
 #inhalt.vbim .vbr__zeile + .vbr__zeile { border-top: 1px solid rgba(23, 28, 32, .14); }
-#inhalt.vbim .vbr__zeile h3 { font-size: clamp(56px, 8.4vw, 156px); font-weight: 300; line-height: .88; letter-spacing: -.055em; overflow-wrap: normal;
+#inhalt.vbim .vbr__zeile h3 { font-size: clamp(56px, 8.4vw, 124px); font-weight: 300; line-height: .88; letter-spacing: -.055em; overflow-wrap: normal;
   -webkit-hyphens: manual; hyphens: manual; }   /* Ortsnamen nie trennen */
 #inhalt.vbim .vbr__zeile-text { min-width: 0; padding-bottom: .4em; }
 #inhalt.vbim .vbr__zeile-text p { margin: 0; font: 450 clamp(15px, 1.1vw, 18px)/1.45 var(--font); color: var(--ink); }
