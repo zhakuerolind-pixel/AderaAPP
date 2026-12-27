@@ -314,7 +314,11 @@
         schritt(X, 1, 'Objekt', '', chips(X, p + '-art', 'objektart', V.frage || 'Was möchten Sie verkaufen?', arten, { pflicht: 'Bitte wählen Sie, was Sie verkaufen möchten.' }) +
           (zustand.length ? feld(X, p + '-zustand', 'zustand', 'Zustand', { liste: zustand, voll: true }) : '') +
           (zeit.length ? chips(X, p + '-zeit', 'zeitrahmen', 'Wann möchten Sie verkaufen?', zeit) : '')) +
-        schritt(X, 2, 'Lage und Grundstück', 'freiwillig',
+        /* Runde 39 Immobilien: Lage, Grundstück und Fotos sind freiwillig und stehen zugeklappt (mit Situationsplan offen),
+           damit das Formular kurz bleibt; die Felder werden auch zugeklappt mitgeschickt */
+        '<details class="ikf__mehr"' + (mitPlan ? ' open' : '') + '><summary class="ikf__titel ikf__mehr-zu"><span class="ikf__nr" aria-hidden="true">' + X.pad(2) + '</span>' +
+          'Lage, Grundstück und Fotos <small>freiwillig</small></summary>' +
+        schritt(X, 2, 'Lage und Grundstück', '',
           feld(X, p + '-plz', 'plz', 'PLZ', { modus: 'numeric', auto: 'off', max: 4 }) +
           feld(X, p + '-ort', 'ort', 'Gemeinde', { auto: 'off', max: 60 }) +
           feld(X, p + '-parzelle', 'parzelle', 'Parzellen-Nr.', { auto: 'off', max: 30 }) +
@@ -324,13 +328,14 @@
           '<dl class="ikp__kopf">' + kopf.map(function (k) { return '<div data-k="' + k[0] + '"><dt>' + k[1] + '</dt><dd>–</dd></div>'; }).join('') +
           '<div class="ikp__status"><dt>Status</dt><dd>' + X.schloss + 'Vertraulich</dd></div></dl>' +
           '<p class="ikp__hinweis">Zeichnung aus Ihren Angaben, nicht massstäblich genau.</p></figure>' +
-        schritt(X, 3, 'Fotos', 'freiwillig, bis ' + MAX_FOTOS,
+        schritt(X, 3, 'Fotos', 'bis ' + MAX_FOTOS,
           '<div class="ikf__fotos form__full"><input class="ikf__datei" id="' + p + '-fotos" type="file" accept="image/jpeg,image/png,image/webp,image/heic,image/heif" multiple aria-describedby="' + p + '-fotohinweis">' +
           '<label class="ikf__ablage" for="' + p + '-fotos"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 8.5h3l1.6-2.5h7.8l1.6 2.5h3v11h-17z"/><circle cx="12" cy="13.5" r="3.6"/></svg>' +
             '<b>Fotos auswählen</b><span class="ikf__ablage-pc"> oder hierher ziehen</span></label>' +
           '<p class="ikf__fotohinweis" id="' + p + '-fotohinweis">' + X.esc(V.fotosText || 'JPG, PNG, WebP oder HEIC. Der Browser verkleinert die Fotos und entfernt dabei Standort- und Kameradaten.') + '</p>' +
           '<ul class="ikf__bilder" aria-label="Ausgewählte Fotos"></ul><p class="ikf__fotomeldung" role="status"></p></div>') +
-        schritt(X, 4, 'Kontakt', '', kontaktFelder(X, p) + feld(X, p + '-nachricht', 'nachricht', 'Bemerkungen', { zeilen: 3, voll: true, klein: 'freiwillig' })) +
+        '</details>' +
+        schritt(X, 3, 'Kontakt', '', kontaktFelder(X, p) + feld(X, p + '-nachricht', 'nachricht', 'Bemerkungen', { zeilen: 3, voll: true, klein: 'freiwillig' })) +
         (V.vertraulich ? '<p class="ikf__vertraulich">' + X.schloss + X.esc(V.vertraulich) + '</p>' : '') +
         fuss(X, p, V.knopf || 'Angaben senden') + dankeKasten(X, p, 'Weitere Angaben senden') +
       '</form></div>';

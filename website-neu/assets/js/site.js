@@ -8046,6 +8046,8 @@
   function vbImTeil(V, k) { var x = V && V[k]; return x && typeof x === 'object' && !Array.isArray(x) ? x : {}; }
   function vbImFokus(f) { f = String(f || '').trim(); return /^-?\d{1,3}(\.\d+)?% -?\d{1,3}(\.\d+)?%$/.test(f) ? f : ''; }
   function vbImBasis(b) { return String(b || '').trim().replace(/(-(600|900|1200|1600|1920|2x))?\.(jpe?g|webp|avif|png)$/i, ''); }
+  /* Runde 39 Immobilien: Eckdaten ohne Umbruch zwischen Zahl und Einheit («ca. 800 m²», «8 Wohnungen») */
+  function vbImNb(s) { return String(s || '').replace(/\bca\. /g, 'ca.\u00a0').replace(/(\d[\d’'½]*) (?=m²|m2\b|Zimmer|Wohnung|Häuser|Haus\b|Monate|Jahre)/g, '$1\u00a0'); }
   function vbImStil(f, fh) { var s = (f ? '--vb-fokus:' + f + ';' : '') + (fh ? '--vb-fokus-handy:' + fh + ';' : ''); return s ? ' style="' + s + '"' : ''; }
   var VB_GROSS = /^(assets\/img\/.+)-1920\.webp$/;
   var VB_VOLL = '(max-width: 760px) and (orientation: portrait) 190vw, 100vw';
@@ -8108,7 +8110,7 @@
       t.idx.forEach(function (i) { if (haupt < 0 && vbImBasis(items[i].bild) === basis) haupt = i; });
       var hx = haupt >= 0 ? items[haupt] : {}, rest = t.idx.filter(function (i) { return i !== haupt; });
       var x = { bild: gross.bild, klein: B ? '' : gross.klein, alt: String((B && B.alt) || hx.alt || '').trim(), hinweis: String((B && B.hinweis) || hx.hinweis || '').trim() };
-      var id = 'vbr-' + slugVon(t.n), fakten = faktenText(t.g.fakten), bild = vbImBild(x, VB_VOLL, false);
+      var id = 'vbr-' + slugVon(t.n), fakten = vbImNb(faktenText(t.g.fakten)), bild = vbImBild(x, VB_VOLL, false);
       var foto = haupt >= 0 ? '<button type="button" class="vbr__foto" data-lb="' + haupt + '">' + bild + '<span class="sr">' + esc(t.n + ': Foto vergrössern') + '</span></button>'
         : '<div class="vbr__foto">' + bild + '</div>';
       /* Reihe: bis 5 Fotos nebeneinander, mehr in Reihen zu 3 oder 4 (ein weiteres Foto braucht keinen Code) */
@@ -8124,8 +8126,9 @@
     }).join('');
     var ohne = tafeln.filter(function (t) { return !t.idx.length; });
     if (ohne.length) html += '<div class="vbr__weitere wrap">' + ohne.map(function (t) {
-      var fk = faktenText(t.g.fakten);
-      return '<article class="vbr__zeile" aria-labelledby="vbr-' + slugVon(t.n) + '"><h3 id="vbr-' + slugVon(t.n) + '">' + esc(t.n) + '</h3>' + (fk ? '<p>' + esc(fk) + '</p>' : '') + mehrProjekt(co, t.n) + '</article>';
+      var fk = vbImNb(faktenText(t.g.fakten)), mehr = mehrProjekt(co, t.n);
+      return '<article class="vbr__zeile" aria-labelledby="vbr-' + slugVon(t.n) + '"><h3 id="vbr-' + slugVon(t.n) + '">' + esc(t.n) + '</h3>' +
+        (fk || mehr ? '<div class="vbr__zeile-text">' + (fk ? '<p>' + esc(fk) + '</p>' : '') + mehr + '</div>' : '') + '</article>';
     }).join('') + '</div>';
     var titel = String(R.titel || '').trim() || String(P.titel || '').trim();
     return '<section data-vbim class="sec vbr" id="projekte" data-imr' + (titel ? ' aria-labelledby="vbr-titel"' : ' aria-label="Referenzen"') + '>' +
