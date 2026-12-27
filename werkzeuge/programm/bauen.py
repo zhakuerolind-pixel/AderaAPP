@@ -172,6 +172,18 @@ def main():
     for h in seiten_html.values():
         for s in re.findall(r'<script src="([^"]+)"', h):
             noetig.add(s)
+    # Dateien aus den Stildateien (url(...), z.B. Schriften in @font-face), relativ zur Stildatei
+    for c in sorted(q for q in noetig if q.endswith('.css')):
+        for u in re.findall(r'url\(\s*["\']?([^"\')]+)["\']?\s*\)', open(os.path.join(repo, c), encoding='utf-8').read()):
+            if u.startswith(('data:', 'http:', 'https:', '#', '%23', '/')):
+                continue
+            q = os.path.normpath(os.path.join(os.path.dirname(c), u.split('#')[0].split('?')[0])).replace(os.sep, '/')
+            if ausgeschlossen(q, muster):
+                weg.add(q)
+            elif os.path.isfile(os.path.join(repo, q)):
+                noetig.add(q)
+            else:
+                fehlt.add(q)
 
     # --- Ziel neu füllen (den Ordner selbst behalten, falls ein Testserver darin läuft) ---
     os.makedirs(ziel, exist_ok=True)
