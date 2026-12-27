@@ -69,3 +69,4 @@ Kurz beantworten genügt (ja, nein oder ein paar Wörter). Bis zur Antwort bleib
 42. Zeitraffer Klingnau: Solange 2025 das Gerüst steht, sind die Gerüsttafel und ein Schild verpixelt (zum Beispiel im Bild vom September). Gibt es die Originalbilder der Baukamera noch? Dann lassen sich die Tafeln sauber leeren, statt sie zu verpixeln.
 43. Klingnau: Gibt es Fotos der Gartenseite mit Rasen und Bepflanzung? Das grosse Foto bei den Referenzen zeigt die Gärten noch als Erde.
 44. Angebot «Vermietung»: Die Kachel zeigt den Eingang in Klingnau, der Eingang ist gerechnet («Visualisierung»). Gibt es ein eigenes Foto des fertigen Eingangs? Dann steht dort «Foto».
+45. Rundgang Klingnau: Die Haustüre im Film ist gerechnet, wie das Bild des Eingangs. Geht sie bei den Häusern nach innen auf, mit den Bändern rechts, und kommt man von der Türe direkt in Küche und Wohnen? Die Dachterrasse im Film ist die eines Nachbarhauses derselben Reihe (gleicher Grundriss).
