@@ -23,8 +23,9 @@
 <link rel="icon" href="assets/icons/haustechnik/icon-192.png" type="image/png" sizes="192x192">
 <link rel="apple-touch-icon" href="assets/icons/haustechnik/apple-touch-icon.png">
 <link rel="manifest" href="assets/icons/haustechnik/site.webmanifest">
-<!-- Startbereich (Bodenaufbau): unterste Schicht vorladen, sie kommt beim Start zuerst und ist am PC und am Handy das grösste Bild (LCP ist der Text: PC der Titel, Handy der Lead). Gleiche srcset und sizes wie schichtBild() in site.js. Wird im Admin eine andere Rohdecke gewählt, diese Zeile anpassen. -->
-<link rel="preload" as="image" imagesrcset="assets/schichten/rohdecke-400.jpg 400w, assets/schichten/rohdecke-600.jpg 600w, assets/schichten/rohdecke-1000.jpg 1000w" imagesizes="(max-width: 760px) 41vw, (max-width: 1099px) 46vw, 22vw" fetchpriority="high">
+<!-- Startbereich (Runde 38, Fotoseite haustechnik.vollbild): Startfoto vorladen, am PC rohbau-decke-verteiler (600 bis 1600), am Handy hochkant rohbau-decke-rot-blau (600 bis 1200), gleiche srcset, sizes und media wie vbHtBild() in site.js. Wird im Admin ein anderes Startfoto gewählt, diese Zeilen anpassen. Ohne vollbild.aktiv (Startbereich Bodenaufbau wie Runde 37) statt dessen wieder die unterste Schicht vorladen: imagesrcset="assets/schichten/rohdecke-400.jpg 400w, assets/schichten/rohdecke-600.jpg 600w, assets/schichten/rohdecke-1000.jpg 1000w" imagesizes="(max-width: 760px) 41vw, (max-width: 1099px) 46vw, 22vw". -->
+<link rel="preload" as="image" type="image/avif" media="(min-width: 761px), (orientation: landscape)" imagesrcset="assets/img/rohbau-decke-verteiler-600.avif 600w, assets/img/rohbau-decke-verteiler-900.avif 900w, assets/img/rohbau-decke-verteiler-1200.avif 1200w, assets/img/rohbau-decke-verteiler-1600.avif 1600w" imagesizes="100vw" fetchpriority="high">
+<link rel="preload" as="image" type="image/avif" media="(max-width: 760px) and (orientation: portrait)" imagesrcset="assets/img/rohbau-decke-rot-blau-600.avif 600w, assets/img/rohbau-decke-rot-blau-900.avif 900w, assets/img/rohbau-decke-rot-blau-1200.avif 1200w" imagesizes="100vw" fetchpriority="high">
 <link rel="preload" href="assets/fonts/archivo.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="assets/fonts/geist-mono.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="assets/css/site.css">
@@ -35,6 +36,7 @@
 <link rel="stylesheet" href="assets/css/unterseiten.css">
 <link rel="stylesheet" href="assets/css/vergleich.css">
 <link rel="stylesheet" href="assets/css/rundgang.css">
+<link rel="stylesheet" href="assets/css/vollbild-haustechnik.css">
 <!-- Strukturierte Daten nur dieser Firma. site.js übernimmt Name, Adresse, Telefon, E-Mail, Leistungen und MWST aus content.js. -->
 <script type="application/ld+json" id="ld-json">
 {

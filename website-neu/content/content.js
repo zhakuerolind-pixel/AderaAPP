@@ -474,6 +474,50 @@ window.ADERA_CONTENT = {
       "knopf": "Offerte anfragen",
       "hinweis": "Modell: Beispiel, schematisch. Leitungsführung vereinfacht."
     },
+    "vollbild": {
+      "aktiv": true,
+      "start": {
+        "bild": "assets/img/rohbau-decke-verteiler-1200.jpg",
+        "bildGross": "assets/img/rohbau-decke-verteiler-1600.jpg",
+        "bildHandy": "assets/img/rohbau-decke-rot-blau-1200.jpg",
+        "alt": "Decke vor dem Betonieren: Armierung mit blauen Lüftungsleitungen und roten Leitungen",
+        "text": "Planung, Installation und Service aus Spreitenbach.",
+        "hinweis": "Foto",
+        "fokus": "50% 62%",
+        "fokusHandy": "50% 55%"
+      },
+      "boden": {
+        "aktiv": true,
+        "titel": "Was unter dem Belag liegt.",
+        "text": ""
+      },
+      "angebot": {
+        "zeilen": "Ersatz von Öl- und Gasheizungen, ganze Heizungen im Neubau.\nKomfortlüftungen für Wohnungen und Einfamilienhäuser.\nTrinkwasser- und Abwasserleitungen, WC, Lavabo und Dusche.\nSanitärarbeiten, auf Wunsch koordinieren wir den ganzen Umbau.\nAusführungspläne, Schemas und Kanalisationspläne.\nWartung, Störungen und Reparaturen.",
+        "ersatzBild": "assets/img/rohbau-decke-linien-900.jpg",
+        "ersatzAlt": "Blaue Leitungen in parallelen Bögen zwischen den Armierungseisen einer Decke"
+      },
+      "band": {
+        "bild": "assets/img/heizraum-v3-1200.jpg",
+        "alt": "Heizungsraum mit zwei Speichern, blauem Ausdehnungsgefäss und gedämmten Leitungen"
+      },
+      "flug": {
+        "text": "Dasselbe Bad in vier Phasen.",
+        "nurTitel": true
+      },
+      "team": {
+        "bild": "assets/img/rohbau-decke-fruehling-1200.jpg",
+        "bildGross": "assets/img/rohbau-decke-fruehling-1600.jpg",
+        "alt": "Decke vor dem Betonieren mit Armierung und vielen blauen Leitungen, dahinter eine Wiese mit blühenden Bäumen",
+        "text": "Die Brüder Erolind und Tosum Zhaku haben die Firma im Januar 2022 gegründet."
+      },
+      "jobs": {
+        "text": "Komm zuerst bei uns schnuppern."
+      },
+      "kontakt": {
+        "bild": "assets/img/bad-marmor-schwarz-v2-1200.jpg",
+        "alt": "Bad mit dunklen Wandplatten in Marmoroptik, Waschtisch mit langem Becken, schwarzem Wand-WC und Glasdusche"
+      }
+    },
     "zahlen": {
       "aktiv": true,
       "kicker": "Stand Dezember 2026",
