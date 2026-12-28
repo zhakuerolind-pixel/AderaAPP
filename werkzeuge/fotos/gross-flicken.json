@@ -1,0 +1,66 @@
+{
+  "assets/img/heizraum-v3": {
+    "notiz": "Die KI hat das ADERA-Schild und die Etiketten an den Leitungen neu gezeichnet. Diese Stellen kommen aus der Quelle.",
+    "stellen": [
+      {"was": "ADERA-Schild", "r": [0.565, 0.388, 0.7, 0.43], "scharf": 0.5},
+      {"was": "rotes Etikett", "r": [0.65, 0.302, 0.7, 0.333], "scharf": 0.5},
+      {"was": "rotes Etikett", "r": [0.835, 0.318, 0.885, 0.348], "scharf": 0.5},
+      {"was": "rotes Etikett", "r": [0.5, 0.305, 0.545, 0.332], "scharf": 0.5},
+      {"was": "rotes Etikett", "r": [0.218, 0.198, 0.28, 0.23], "scharf": 0.5},
+      {"was": "Thermometer", "r": [0.585, 0.493, 0.65, 0.53], "scharf": 0.5},
+      {"was": "Thermometer Pumpengruppe", "r": [0.475, 0.332, 0.528, 0.352], "scharf": 0.5},
+      {"was": "gelbes Etikett", "r": [0.3, 0.545, 0.37, 0.57], "scharf": 0.5}
+    ]
+  },
+  "assets/img/karte-service-technikraum": {
+    "notiz": "Erfundene Ziffern in der Anzeige, Scheinschrift auf Papieren und Geräteschild, Kästchenmuster auf den weissen Fronten.",
+    "stellen": [
+      {"was": "weisse Fronten ohne Kästchenmuster", "art": "glatt", "r": [0.59, 0.15, 1.0, 1.0], "sigma": 2.5, "kante": 5.0},
+      {"was": "Anzeige (nur das Glas)", "r": [0.839, 0.285, 0.874, 0.32], "scharf": 0.5, "weich": 0.6},
+      {"was": "Papiere in den Fenstern", "art": "hell", "r": [0.434, 0.424, 0.516, 0.509], "L": 0.5, "C": 25, "wachsen": 0.7, "weich": 0.5},
+      {"was": "Papiere oben", "art": "hell", "r": [0.429, 0.396, 0.51, 0.424], "L": 0.74, "C": 14, "wachsen": 0.7, "weich": 0.5},
+      {"was": "Etikett am Gerät", "r": [0.233, 0.826, 0.248, 0.842], "scharf": 0.5, "weich": 0.6},
+      {"was": "Zeichen am Gerät", "r": [0.236, 0.843, 0.256, 0.879], "scharf": 0.5, "weich": 0.6},
+      {"was": "Zeichen auf Papier oben", "r": [0.434, 0.403, 0.443, 0.42], "scharf": 0.3, "weich": 0.5}
+    ]
+  },
+  "assets/img/karte-sanitaer-wc": {
+    "notiz": "Helle Zeichen an der Ecke der Betätigungsplatte (möglicherweise ein Herstellerzeichen) zugespachtelt.",
+    "stellen": [
+      {"was": "Zeichen auf der Betätigungsplatte", "art": "tupfen", "r": [0.478, 0.05, 0.496, 0.064], "schwelle": 40, "dunkel": 35, "schliessen": 21, "rand": 2, "radius": 6, "weich": 0.2}
+    ]
+  },
+  "assets/img/rohbau-steigzone": {
+    "notiz": "Die KI hat aus Kreidestrichen Zeichnungen gemacht und das blaue Distanzrad verformt.",
+    "stellen": [
+      {"was": "Kreide auf dem Brett", "r": [0.8, 0.765, 0.86, 0.84], "scharf": 0.5},
+      {"was": "Kreide auf dem Brett", "r": [0.78, 0.875, 0.855, 0.965], "scharf": 0.5},
+      {"was": "blaues Distanzrad", "r": [0.43, 0.336, 0.456, 0.364], "scharf": 0.5}
+    ]
+  },
+  "assets/img/karte-heizung-waermepumpen": {
+    "notiz": "Geprüft, keine Stellen (der Putz ist auch im Original so).",
+    "stellen": []
+  },
+  "assets/img/karte-lueftung-gitter": {
+    "notiz": "Geprüft, keine Stellen.",
+    "stellen": []
+  },
+  "assets/img/karte-badumbau-eiche": {
+    "notiz": "Geprüft, keine Stellen (Maserung kräftiger, ein kleiner Riss durch einen Ast bei 0.9 / 0.81).",
+    "stellen": []
+  },
+  "assets/img/bad-marmor-schwarz-v2": {
+    "notiz": "Geprüft, keine Stellen.",
+    "stellen": []
+  },
+  "assets/img/wuerenlingen-wohnung-hell": {
+    "notiz": "Quelle ist der klassische Master 1600 (veröffentlichte Fassung mit Details aus dem eigenen Original, die entfernte Backofenschrift ausgenommen). Die KI hat Anzeigen und Symbole an den Backöfen neu gezeichnet und die Steckdosen verändert (nicht mehr T13).",
+    "stellen": [
+      {"was": "Bedienfeld oberer Backofen (Anzeige, Symbole)", "r": [0.764, 0.319, 0.811, 0.349], "scharf": 0.5, "weich": 0.8},
+      {"was": "Bedienleiste unterer Backofen (Knöpfe, Anzeige)", "r": [0.758, 0.423, 0.816, 0.449], "scharf": 0.5, "weich": 0.8},
+      {"was": "Steckdose T13 an der Kochinsel", "r": [0.606, 0.542, 0.627, 0.576], "scharf": 0.5, "weich": 0.8},
+      {"was": "Steckdose T13 an der Wand links", "r": [0.32, 0.435, 0.337, 0.458], "scharf": 0.5, "weich": 0.8}
+    ]
+  }
+}

@@ -82,6 +82,71 @@ function us_zustand(?array $neu = null): array
     return $z;
 }
 
+/** Runde 43: grosse Fassungen eines Fotos (wie grossBreiten() in site.js aus assets/js/groessen.js, die
+ *  werkzeuge/fotos/groessen.py aus denselben Dateien schreibt): «, <stamm>-1600.avif 1600w …» für jede Breite, zu der es
+ *  .jpg und .avif gibt. */
+function us_gross_set(string $stamm): string
+{
+    $s = '';
+    foreach ([1600, 2000, 2400, 3200] as $w) {
+        if (is_file(__DIR__ . '/' . $stamm . '-' . $w . '.jpg') && is_file(__DIR__ . '/' . $stamm . '-' . $w . '.avif')) {
+            $s .= ', ' . $stamm . '-' . $w . '.avif ' . $w . 'w';
+        }
+    }
+    return $s;
+}
+
+/** Runde 43: echte Breite einer Fassung, wenn sie schmaler ist als ihr Name (groessen.js «breite», wie echtBreite() in
+ *  site.js), sonst die Breite aus dem Namen. */
+function us_breite(string $stamm, int $w): int
+{
+    static $b = null;
+    if ($b === null) {
+        $b = [];
+        $t = @file_get_contents(__DIR__ . '/assets/js/groessen.js');
+        if (is_string($t) && preg_match('/=\s*(\{.*\})\s*;/s', $t, $m)) {
+            $d = json_decode($m[1], true);
+            if (is_array($d) && is_array($d['breite'] ?? null)) $b = $d['breite'];
+        }
+    }
+    $e = (int) ($b[$stamm . '-' . $w] ?? 0);
+    return $e > 0 ? $e : $w;
+}
+
+/** Runde 43: Stämme der Fotos, deren grosse Fassungen mit KI hochgerechnet sind (assets/js/groessen.js, Feld «ki»).
+ *  Für sie gilt wie in site.js (kiHinweise) der Hinweis «Visualisierung auf Basis eigener Fotos». */
+function us_ki_staemme(): array
+{
+    static $ki = null;
+    if ($ki === null) {
+        $ki = [];
+        $t = @file_get_contents(__DIR__ . '/assets/js/groessen.js');
+        if (is_string($t) && preg_match('/=\s*(\{.*\})\s*;/s', $t, $m)) {
+            $d = json_decode($m[1], true);
+            if (is_array($d) && is_array($d['ki'] ?? null)) {
+                $ki = array_fill_keys(array_map('strval', $d['ki']), true);
+            }
+        }
+    }
+    return $ki;
+}
+
+/** Runde 43: true, wenn ein Bild (Eintrag mit «bild» oder Pfad) eine Visualisierung ist: im Hinweis steht es, oder
+ *  der Hinweis ist leer oder «Foto» und das Foto ist mit KI hochgerechnet. */
+function us_ist_vis($x): bool
+{
+    $hw = is_array($x) ? us_t($x['hinweis'] ?? '') : '';
+    if (stripos($hw, 'visualisierung') !== false) {
+        return true;
+    }
+    if ($hw !== '' && strcasecmp($hw, 'Foto') !== 0) {
+        return false;
+    }
+    $b = is_array($x) ? us_t($x['bild'] ?? '') : us_t($x);
+    $st = (string) preg_replace('/(-\d{3,4})?\.(jpe?g|webp|avif|png)$/i', '', $b);
+    return $st !== '' && isset(us_ki_staemme()[$st]);
+}
+
 /** Notausgang: HTML-Datei (bei Unterseiten mit <base> und Adresse für site.js) bzw. die feste sitemap.xml. */
 function us_notfall(): void
 {
@@ -688,7 +753,7 @@ function us_text_seite(array $co, string $key, array $s, string $root): string
         $vis = false;
         $titel = [];
         foreach ($Ga as $x) {
-            $vis = $vis || stripos(us_t($x['hinweis'] ?? ''), 'visualisierung') !== false;
+            $vis = $vis || us_ist_vis($x);   // Runde 43: auch mit KI hochgerechnete Fotos
             if (us_t($x['titel'] ?? '') !== '') {
                 $titel[] = us_t($x['titel']);
             }
@@ -1125,7 +1190,7 @@ function us_text_projekt(array $co, array $s, string $root): string
         $alle = true;
         $titel = [];
         foreach ($Ga as $x) {
-            $v = stripos(us_t($x['hinweis'] ?? ''), 'visualisierung') !== false;
+            $v = us_ist_vis($x);   // Runde 43: auch mit KI hochgerechnete Fotos
             $vis = $vis || $v;
             $alle = $alle && $v;
             if (us_t($x['titel'] ?? '') !== '') {
@@ -1499,7 +1564,8 @@ if ($slug === '') {
         $groesse = us_typ($s) === 'referenz' || us_typ($s) === 'projekt' ? US_GR_REF : US_GR_KOPF;   // R35: Projekt mit dem Kopf der Referenz
         if (is_array($co['vollbild'] ?? null) && ($co['vollbild']['aktiv'] ?? false) === true) $groesse = US_GR_VB;   // R38: Fotokopf (vbKopf)
         if (preg_match('~^(assets/img/.+)-(600|900|1200)\.jpg$~', $bild, $m) && is_file(__DIR__ . '/' . $m[1] . '-1200.avif')) {
-            $set = $m[1] . '-600.avif 600w, ' . $m[1] . '-900.avif 900w, ' . $m[1] . '-1200.avif 1200w';
+            $set = $m[1] . '-600.avif ' . us_breite($m[1], 600) . 'w, ' . $m[1] . '-900.avif ' . us_breite($m[1], 900) . 'w, ' .
+                $m[1] . '-1200.avif ' . us_breite($m[1], 1200) . 'w' . us_gross_set($m[1]);
             $pre = '<link rel="preload" as="image" type="image/avif" imagesrcset="' . us_h($set) . '" imagesizes="' . us_h($groesse) . '" fetchpriority="high">';
         } elseif (preg_match('~^(assets/.+)\.(webp|jpe?g)$~', $bild, $m) && is_file(__DIR__ . '/' . $m[1] . '-600.' . $m[2])) {
             $set = $m[1] . '-600.' . $m[2] . ' 600w, ' . $bild . ' 1200w';

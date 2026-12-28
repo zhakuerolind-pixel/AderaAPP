@@ -112,6 +112,11 @@ def main():
     seiten_html = {}
     for quelle, _ in SEITEN:
         h = open(os.path.join(repo, quelle), encoding='utf-8').read()
+        # Runde 43: Im Programm keine grossen Fassungen (Grenze 512 Dateien): ohne groessen.js gilt in site.js die
+        # leere Liste, die Seiten nehmen nur -600/-900/-1200 und die Filme für Computer und Handy wie bisher
+        h = re.sub(r'<script src="assets/js/groessen\.js"( defer)?></script>\n?', '', h)
+        # Preloads mit grossen Standbildern (…-gross.webp): nur das normale Standbild (href) bleibt
+        h = re.sub(r' imagesrcset="[^"]*-gross\.webp[^"]*" imagesizes="[^"]*"', '', h)
         seiten_html[quelle] = h
         for wert in re.findall(r'(?:href|src|content)="([^"]+)"', h):
             if wert.startswith('assets/'):

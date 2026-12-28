@@ -488,7 +488,7 @@
     var bild = String(I.bild || '').trim();
     var profil = [['suche', 'Suche'], ['region', 'Region'], ['objekt', 'Objekt'], ['zimmer', 'Zimmer'], ['budget', 'Budget']];
     blatt.innerHTML = '<div class="iki">' +
-      '<figure class="iki__bild">' + (bild ? X.pic(bild, I.bildAlt || '', '(max-width: 900px) 92vw, 42vw') : '') +
+      '<figure class="iki__bild">' + (bild ? X.pic(bild, I.bildAlt || '', '(max-width: 560px) 138vw, (max-width: 900px) 104vw, 79vw') : '') +
         (I.bildtext ? '<figcaption class="iki__zeile">' + X.esc(I.bildtext) + '</figcaption>' : '') +
         '<div class="iki__profil" aria-hidden="true"><p class="iki__pk"><span>Suchprofil</span><span class="iki__datum">' + heute() + '</span></p><dl>' +
           profil.map(function (k) { return '<div data-k="' + k[0] + '"><dt>' + k[1] + '</dt><dd>–</dd></div>'; }).join('') + '</dl>' +

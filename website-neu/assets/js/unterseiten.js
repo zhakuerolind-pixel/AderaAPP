@@ -80,7 +80,9 @@
     else {
       var k = kleinPasst(src, klein), wk = 600, wg = 1200;
       if (k) { wk = breiteVon(k, 600); wg = breiteVon(src, 1200); } else k = kleinVon(T, src);
-      h = '<img src="' + T.esc(src) + '"' + (k ? ' srcset="' + T.esc(k) + ' ' + wk + 'w, ' + T.esc(src) + ' ' + wg + 'w" sizes="' + sizes + '"' : '') +
+      /* Runde 43: T.webpSet hängt die grossen Fassungen aus groessen.js an (fehlt sie, wie bisher) */
+      var set = k ? (T.webpSet ? T.webpSet(k, src, wk, wg) : T.esc(k) + ' ' + wk + 'w, ' + T.esc(src) + ' ' + wg + 'w') : '';
+      h = '<img src="' + T.esc(src) + '"' + (set ? ' srcset="' + set + '" sizes="' + sizes + '"' : '') +
         ' alt="' + T.esc(alt || '') + '" loading="' + (eager ? 'eager' : 'lazy') + '" decoding="async">';
     }
     return eager ? h.replace('<img ', '<img fetchpriority="high" ') : h;

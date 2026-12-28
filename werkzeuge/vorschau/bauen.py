@@ -45,6 +45,8 @@ console.log(JSON.stringify({ teile: out, ohneStory: ohne }));'''
 _D = json.loads(subprocess.check_output(['node', '-e', js, os.path.join(REPO, 'content', 'content.js')]))
 TEILE, OHNE_STORY = _D['teile'], _D['ohneStory']
 SITE = open(os.path.join(REPO, 'assets', 'js', 'site.js'), encoding='utf-8').read()
+_G = os.path.join(REPO, 'assets', 'js', 'groessen.js')   # Runde 43, werkzeuge/fotos/groessen.py
+GROESSEN = json.loads(re.search(r'=\s*(\{.*\})\s*;', open(_G, encoding='utf-8').read(), re.S).group(1)) if os.path.isfile(_G) else {}
 BANNER = ('<div style="background:#fff3b0;color:#5c4400;font:14px/1.4 Arial,sans-serif;padding:9px 16px;text-align:center">'
           '<b>Vorschau, noch nicht online.</b> Das Formular sendet hier nichts. Admin: <a href="admin/index.html" style="color:#5c4400">admin/</a></div>\n')
 
@@ -125,6 +127,18 @@ def bauen(key, firma, seite):
     # Grosse Fotos (Vollbild, vbImBild in site.js): zu assets/img/<name>-1920.webp gehören -600/-900/-1200.jpg im srcset
     for p in [q for q in noetig if re.match(r'^assets/img/.+-1920\.webp$', q)]:
         noetig |= {q for q in (p[:-10] + '-%s.jpg' % g for g in (600, 900, 1200)) if os.path.isfile(os.path.join(REPO, q))}
+    # Runde 43: grosse Fassungen aus assets/js/groessen.js (ohne AVIF, die Vorschau zeigt JPEG): Fotos, Filme, Standbilder
+    for p in list(noetig):
+        m = re.match(r'^(assets/img/.+)-(600|900|1200|1920)\.(jpg|webp)$', p)
+        if m and m.group(1) in GROESSEN.get('jpg', {}):
+            noetig |= {m.group(1) + '-%d.jpg' % w for w in GROESSEN['jpg'][m.group(1)]}
+        st = re.sub(r'(-\d{3,4})?\.webp$', '', p)
+        if p.endswith('.webp') and st in GROESSEN.get('webp', {}):
+            noetig |= {st + '-%d.webp' % w for w in GROESSEN['webp'][st]}
+        if p in GROESSEN.get('filme', {}):
+            noetig.add(GROESSEN['filme'][p])
+        if p in GROESSEN.get('standbilder', {}):
+            noetig.add(GROESSEN['standbilder'][p][1])
     h = open(os.path.join(REPO, seite), encoding='utf-8').read()
     for s in re.findall(r'<script src="([^"]+)"', h):
         noetig.add(s)

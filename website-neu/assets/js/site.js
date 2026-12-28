@@ -356,18 +356,78 @@
   /* ADERA-Zeichen (aus dem Logo), Farbe des Symbols = Firmenfarbe */
   var MARK = '<svg class="brand__mark" viewBox="0 0 346.22 67.73" aria-hidden="true"><path fill="currentColor" fill-rule="evenodd" d="M254.08,5.78l14.85,18.92c.82-.13,1.63-.31,2.42-.55.98-.29,1.93-.66,2.78-1.13.04-.02.07-.05.11-.07,1.29-.72,2.39-1.65,3.15-2.85.76-1.2,1.21-2.74,1.21-4.73s-.45-3.52-1.21-4.71c-.76-1.2-1.85-2.11-3.14-2.83-1.25-.7-2.67-1.18-4.12-1.5-1.79-.4-3.66-.55-5.32-.55h-10.74ZM76.74,48.41L96.71,1.85s.03-.08.05-.12c.16-.35.41-.67.7-.93.09-.09.19-.17.29-.24.31-.22.68-.38,1.06-.46.18-.04.37-.07.56-.07h.01c.58,0,1.15.19,1.6.5.44.3.82.74,1.05,1.27l19.99,46.61.02.05c.06.15.11.32.15.46.05.21.08.43.08.64,0,.79-.32,1.5-.83,2.02-.53.54-1.26.88-2.06.88-.58,0-1.16-.2-1.62-.52-.44-.3-.83-.75-1.05-1.26l-17.34-40.44-17.34,40.44c-.22.51-.6.96-1.05,1.26-.46.32-1.04.52-1.62.52-.8,0-1.53-.33-2.06-.88-.51-.52-.83-1.23-.83-2.02,0-.2.03-.43.08-.64.03-.11.07-.25.11-.37.02-.04.03-.09.05-.13ZM164,40.89c1.75-1.76,2.98-3.88,3.78-6.28.82-2.48,1.19-5.3,1.19-8.37s-.37-5.89-1.19-8.37c-.78-2.35-1.98-4.43-3.67-6.16-.04-.03-.08-.07-.12-.11-1.78-1.78-4.11-3.22-7.1-4.21-3.12-1.04-6.97-1.61-11.68-1.61h-6.66c-.78,0-1.48-.31-2-.8-.56-.53-.9-1.27-.9-2.07s.34-1.54.9-2.07c.52-.49,1.22-.8,2-.8h6.66c5.28,0,9.75.67,13.51,1.92,3.88,1.29,6.96,3.18,9.35,5.57,2.42,2.42,4.1,5.31,5.16,8.54,1.03,3.13,1.49,6.57,1.49,10.19s-.45,7.06-1.49,10.19c-1.07,3.23-2.74,6.11-5.16,8.54-2.39,2.39-5.47,4.28-9.35,5.57-3.75,1.25-8.23,1.92-13.51,1.92h-6.66c-.78,0-1.48-.31-2-.8-.56-.53-.9-1.27-.9-2.07s.34-1.54.9-2.07c.52-.49,1.22-.8,2-.8h6.66c4.71,0,8.56-.57,11.68-1.61,2.99-.99,5.32-2.43,7.1-4.21h0ZM192.99,46.7h33.32c.78,0,1.49.32,2.01.82.54.53.88,1.26.88,2.05s-.34,1.52-.88,2.05c-.52.51-1.23.82-2.01.82h-33.32c-.78,0-1.49-.32-2.01-.82-.54-.53-.88-1.26-.88-2.05s.34-1.52.88-2.05c.52-.5,1.23-.82,2.01-.82ZM245.29,49.55v-21.63c0-.79.33-1.51.84-2.03h0s0,0,0,0c.52-.52,1.24-.84,2.02-.84h13.71l-15.96-20.38c-.19-.24-.34-.51-.43-.77h0s0,0,0,0c-.12-.32-.19-.67-.19-.99,0-.63.21-1.22.57-1.7.08-.12.17-.23.28-.33.52-.52,1.24-.84,2.03-.84h16.65c1.99,0,4.28.19,6.59.7,1.94.43,3.88,1.09,5.63,2.06h0s.01,0,.01,0c2.19,1.22,4.1,2.93,5.43,5.22,1.17,2.02,1.86,4.46,1.86,7.35s-.69,5.33-1.86,7.37c-1.33,2.31-3.24,4.03-5.42,5.25h0s0,0,0,0c-1.29.72-2.66,1.26-4.06,1.66l-.06.02,14.48,18.19c.2.25.37.57.48.88.11.31.17.65.17.95,0,.78-.32,1.5-.84,2.03h-.01c-.53.54-1.25.86-2.03.86-.48,0-.94-.14-1.33-.34-.34-.18-.68-.46-.92-.76l-16.54-20.73h-.13c-.59.03-1.07.05-1.44.05h-13.78v18.76c0,.78-.31,1.48-.8,2-.53.56-1.27.9-2.07.9s-1.54-.34-2.07-.9c-.49-.52-.8-1.22-.8-2ZM190.95.9c.52-.53,1.23-.87,2.04-.87h33.32c.72,0,1.44.29,1.96.76.59.52.98,1.27.98,2.12s-.39,1.6-.98,2.12c-.52.46-1.24.76-1.96.76h-33.32c-.81,0-1.52-.33-2.04-.87-.51-.53-.82-1.24-.82-2.01s.31-1.48.82-2.01ZM190.95,24.2c.52-.53,1.23-.87,2.04-.87h29.98c.79,0,1.49.32,2.01.82.55.53.87,1.27.87,2.05s-.33,1.52-.87,2.05c-.52.5-1.22.82-2.01.82h-29.98c-.81,0-1.52-.33-2.04-.87-.51-.53-.82-1.25-.82-2.01s.31-1.48.82-2.01ZM35.2,59.15v-5.36h6.03v5.42h-6.03v-.07ZM26.52,67.66v-5.35h6.03v5.42h-6.03v-.07ZM35.2,67.66v-5.35h6.03v5.42h-6.03v-.07ZM26.52,59.15v-5.36h6.03v5.42h-6.03v-.07ZM319.86.56c.31-.22.68-.38,1.06-.46.18-.04.37-.07.56-.07h.01c.58,0,1.15.19,1.6.5.44.3.82.74,1.05,1.27l19.99,46.61.02.05c.06.15.11.32.15.46.05.21.08.43.08.64,0,.79-.32,1.5-.83,2.02-.53.54-1.26.88-2.06.88-.58,0-1.16-.2-1.62-.52-.44-.3-.83-.75-1.05-1.26l-17.34-40.44-17.34,40.44c-.22.51-.6.96-1.05,1.26-.46.32-1.04.52-1.62.52-.8,0-1.53-.33-2.06-.88-.51-.52-.83-1.23-.83-2.02,0-.21.03-.43.08-.64.02-.07.04-.16.07-.25.03-.08.06-.17.09-.25L318.82,1.85s.03-.08.05-.12c.22-.48.58-.89.99-1.17Z"/><polygon class="m-icon" points="0 67.73 0 0 67.66 0 67.66 52.4 39.57 24.32 43.37 20.53 62.3 39.46 62.3 5.36 5.36 5.36 5.36 58.71 33.93 30.14 66.7 62.91 346.22 62.91 346.22 67.73 63.94 67.73 33.9 37.69 3.5 67.73 0 67.73"/></svg>';
 
-  /* Bilder: aus «name-900.jpg» werden srcset und AVIF-Varianten */
+  /* Runde 43: grosse Fassungen für grosse Bildschirme. assets/js/groessen.js (werkzeuge/fotos/groessen.py) setzt
+     window.ADERA_GROESSEN: jpg (Stamm → Breiten über 1200, je als .jpg und .avif), webp (Stamm → Breiten über 1200 als
+     .webp neben <stamm>.webp), ki (Stämme, deren grosse Fassungen mit KI hochgerechnet sind: kiHinweise()), filme (Film →
+     grosse Fassung, grossFilm()) und standbilder (Standbild → [Breite, grosse Fassung, ihre Breite], standSet()). Ohne die
+     Datei (Programm «Adera Website bearbeiten», Grenze 512 Dateien) bleibt alles wie vorher. */
+  var GROSS = W.ADERA_GROESSEN && typeof W.ADERA_GROESSEN === 'object' ? W.ADERA_GROESSEN : {};
+  var KI_HINWEIS = 'Visualisierung auf Basis eigener Fotos';
+  function grossBreiten(stamm, art) {
+    var g = GROSS[art || 'jpg'], b = g && g[stamm];
+    return Array.isArray(b) ? b.filter(function (w) { return w > 1200; }) : [];
+  }
+  /* Stamm eines Fotos: ohne Breite und Endung (assets/img/x-900.jpg, assets/img/x-1920.webp, assets/bau/x-600.webp → …/x) */
+  function bildStamm(src) { return String(src || '').trim().split(/[?#]/)[0].replace(/(-\d{3,4})?\.(jpe?g|webp|avif|png)$/i, ''); }
+  function kiBild(src) { var k = GROSS.ki; return !!(src && Array.isArray(k) && k.indexOf(bildStamm(src)) >= 0); }
+  /* Breite für srcset: Ist eine Fassung schmaler als ihr Name (groessen.js «breite», z.B. Hochformat aus einer kleinen
+     Quelle), steht ihre echte Breite, damit der Browser bei Bedarf die nächste grosse Fassung nimmt */
+  function echtBreite(stamm, w) { var e = GROSS.breite && GROSS.breite[stamm + '-' + w]; return e > 0 ? e : w; }
+  /* WebP-Foto mit kleiner Fassung (k, Breite wk) und grosser (b, Breite wg), dazu die grossen Fassungen aus groessen.js */
+  function webpSet(k, b, wk, wg) {
+    var st = bildStamm(b), mehr = /\.webp$/i.test(b) ? grossBreiten(st, 'webp').filter(function (w) { return w > (wg || 1200); }) : [];
+    return (k ? esc(k) + ' ' + (wk || 600) + 'w, ' : '') + esc(b) + ' ' + (wg || 1200) + 'w' +
+      mehr.map(function (w) { return ', ' + esc(st) + '-' + w + '.webp ' + w + 'w'; }).join('');
+  }
+  /* srcset und sizes für ein Foto, das keine -600/-900/-1200.jpg hat (WebP mit kleiner Fassung k, Standbild), sonst '' */
+  function webpAttr(k, b, sizes) {
+    var set = k ? webpSet(k, b) : standSet(b) || (grossBreiten(bildStamm(b), 'webp').length ? webpSet('', b) : '');
+    return set ? ' srcset="' + set + '" sizes="' + sizes + '"' : '';
+  }
+  /* Standbild eines Films (WebP) mit grosser Fassung: srcset, sonst '' */
+  function standSet(src) {
+    var g = GROSS.standbilder && GROSS.standbilder[String(src || '').trim()];
+    return Array.isArray(g) && g.length === 3 ? esc(src) + ' ' + g[0] + 'w, ' + esc(g[1]) + ' ' + g[2] + 'w' : '';
+  }
+  /* Grosse Fassung eines Films: nur bei breitem Fenster (ab 1100 px, also nicht am Handy) und wenn Fensterbreite mal
+     Pixeldichte über 2100 Bildpunkte gibt (bei hohen Fenstern zählt die Höhe mal 16/9, der Film füllt die Fläche);
+     nicht bei Datensparen und langsamem Netz. */
+  function grossFilm(q) {
+    var g = GROSS.filme && GROSS.filme[q];
+    if (!g) return q;
+    var c = navigator.connection || {}, w = W.innerWidth || 0;
+    if (c.saveData || /(^|-)(2g|3g)$/.test(c.effectiveType || '') || w < 1100) return q;
+    return Math.max(w, (W.innerHeight || 0) * 16 / 9) * (W.devicePixelRatio || 1) > 2100 ? g : q;
+  }
+  /* Fotos mit KI hochgerechnet (GROSS.ki): Wo eines mit «Foto» oder ohne Hinweis steht, steht «Visualisierung auf Basis
+     eigener Fotos» (UWG). Läuft vor jedem Zeichnen über alle Inhalte (auch Unterseiten), ändert nur den Hinweis des
+     Objekts, das das Foto hat (bild, bild1, bildHandy, bildGross, klein, foto …). Im Admin bleibt das Feld, wie es ist. */
+  function kiHinweise(o, t) {
+    if (!o || typeof o !== 'object' || t > 14 || !Array.isArray(GROSS.ki) || !GROSS.ki.length) return;
+    if (Array.isArray(o)) { o.forEach(function (x) { kiHinweise(x, (t || 0) + 1); }); return; }
+    var hat = Object.keys(o).some(function (k) { return /^(bild|klein|foto)/.test(k) && typeof o[k] === 'string' && kiBild(o[k]); });
+    if (hat) { var h = String(o.hinweis == null ? '' : o.hinweis).trim(); if (!h || h === 'Foto') o.hinweis = KI_HINWEIS; }
+    Object.keys(o).forEach(function (k) { if (o[k] && typeof o[k] === 'object') kiHinweise(o[k], (t || 0) + 1); });
+  }
+
+  /* Bilder: aus «name-900.jpg» werden srcset und AVIF-Varianten (Runde 43: dazu die grossen Breiten aus groessen.js) */
   function pic(src, alt, sizes, eager, big) {
     if (!src) return '';
     var m = /^(assets\/img\/.+)-(600|900|1200)\.jpg$/.exec(src);
     var a = ' alt="' + esc(alt || '') + '" loading="' + (eager ? 'eager' : 'lazy') + '" decoding="async"';
     if (!m) return '<img src="' + esc(src) + '"' + a + '>';
-    var b = esc(m[1]);
-    var set = function (ext) { return [600, 900, 1200].map(function (w) { return b + '-' + w + '.' + ext + ' ' + w + 'w'; }).join(', '); };
+    var b = esc(m[1]), breiten = [600, 900, 1200].concat(grossBreiten(m[1]));
+    var set = function (ext) { return breiten.map(function (w) { return b + '-' + w + '.' + ext + ' ' + echtBreite(m[1], w) + 'w'; }).join(', '); };
     var img = '<img src="' + b + (big ? '-1200' : '-900') + '.jpg" srcset="' + set('jpg') + '" sizes="' + sizes + '"' + a + '>';
     return DEMO ? img : '<picture><source type="image/avif" srcset="' + set('avif') + '" sizes="' + sizes + '">' + img + '</picture>';
   }
   function bigSrc(src) { var m = /^(assets\/img\/.+)-(600|900|1200)\.jpg$/.exec(src || ''); return m ? m[1] + '-1200.jpg' : src; }
+  /* Grossansicht (Runde 43): srcset mit den grossen Fassungen, sonst '' */
+  function bigSet(src) {
+    var m = /^(assets\/img\/.+)-(600|900|1200)\.jpg$/.exec(src || ''), g = m ? grossBreiten(m[1]) : [];
+    if (!m) { var st = bildStamm(src); g = /\.webp$/i.test(src || '') ? grossBreiten(st, 'webp') : []; return g.length ? webpSet('', src, 0, 1200) : ''; }
+    return g.length ? [900, 1200].concat(g).map(function (w) { return esc(m[1]) + '-' + w + '.jpg ' + echtBreite(m[1], w) + 'w'; }).join(', ') : '';
+  }
   /* Fotos in Abschnitten direkt unter dem Start: Sie laden erst, wenn der Abschnitt in die Nähe kommt (bildNah). Sonst
      holt der Browser sie trotz «lazy» schon mit dem ersten Bild, und Lighthouse rechnet sie zum ersten Bild. */
   function spaet(html) { return String(html || '').replace(/ (srcset|src)="/g, ' data-$1="'); }
@@ -787,7 +847,8 @@
   function stufen(src, ext, breiten) {
     var m = /^(assets\/img\/.+)-(600|900|1200|1600)\.jpg$/.exec(src || '');
     if (!m) return '';
-    return breiten.map(function (w) { return esc(m[1]) + '-' + w + '.' + ext + ' ' + w + 'w'; }).join(', ');
+    var gr = Math.max.apply(null, breiten), mehr = gr >= 1200 ? grossBreiten(m[1]).filter(function (w) { return w > gr; }) : [];
+    return breiten.concat(mehr).map(function (w) { return esc(m[1]) + '-' + w + '.' + ext + ' ' + echtBreite(m[1], w) + 'w'; }).join(', ');
   }
   /* Trennstelle für zwei Zeilen: vor einem Mitlaut, auf den ein Selbstlaut folgt, möglichst in der Wortmitte
      (An-kauf, Neu-bau, Ver-kauf, Hei-zung, Sani-tär). ch, sch und ck bleiben zusammen. Unter 6 Buchstaben: keine. */
@@ -1302,7 +1363,8 @@
     function bildTag(src, srcHandy, cls) {
       if (!src && !srcHandy) return '';
       return '<picture class="' + cls + '">' + (srcHandy ? '<source media="' + RG_HANDY + '" data-srcset="' + esc(srcHandy) + '">' : '') +
-        '<img data-src="' + esc(src || srcHandy) + '" alt="" width="' + (hoch ? 1080 : 1920) + '" height="' + (hoch ? 1920 : 1080) + '" decoding="async"></picture>';
+        '<img data-src="' + esc(src || srcHandy) + '"' + (src && standSet(src) ? ' data-srcset="' + standSet(src) + '" sizes="100vw"' : '') +
+        ' alt="" width="' + (hoch ? 1080 : 1920) + '" height="' + (hoch ? 1920 : 1080) + '" decoding="async"></picture>';
     }
     var vonListe = S.map(function (s, i) {
       var b = parseFloat(String(s.bei == null ? '' : s.bei).replace(',', '.'));
@@ -1938,7 +2000,7 @@
     b = String(b || '').trim();
     if (!b) return null;
     var m = /^(assets\/img\/.+)-(600|900|1200)\.jpg$/.exec(b);
-    if (m) return { src: m[1] + '-1200.jpg', set: [600, 900, 1200].map(function (w) { return m[1] + '-' + w + '.jpg ' + w + 'w'; }).join(', ') };
+    if (m) return { src: m[1] + '-1200.jpg', set: [600, 900, 1200].map(function (w) { return m[1] + '-' + w + '.jpg ' + echtBreite(m[1], w) + 'w'; }).join(', ') };
     /* eigene Bilder in assets/vergleich: eine Grösse eingetragen, alle Grössen im srcset */
     var v = /^(assets\/vergleich\/.+)-\d{3,4}\.webp$/.exec(b);
     if (!v && (/\.[a-z0-9]{3,4}$/i.test(b) || b.indexOf('/_blob/') === 0)) return { src: b, set: '' };
@@ -3852,7 +3914,7 @@
     var ansicht = V.length ? '<figure class="gr__ansicht" id="gr-ansicht"><div class="gr__fenster">' + V.map(function (v, k) {
       var a = v.a, bild = String(a.bild).trim(), hoch = String(a.bildHoch || '').trim(), note = String(a.hinweis || '').trim() || 'Visualisierung';
       var gross = /-1200\.webp$/.test(bild) ? bild.replace(/-1200\.webp$/, '-2000.webp') : '';
-      return '<div class="gr__bild' + (k ? '' : ' is-an') + '" data-v="' + k + '"><picture>' + (hoch ? '<source media="(max-width: 560px)" srcset="' + esc(hoch) + '">' : '') +
+      return '<div class="gr__bild' + (k ? '' : ' is-an') + '" data-v="' + k + '"><picture>' + (hoch ? '<source media="(max-width: 560px)" srcset="' + (standSet(hoch) ? standSet(hoch) + '" sizes="100vw' : esc(hoch)) + '">' : '') +
         '<img src="' + esc(bild) + '"' + (gross ? ' srcset="' + esc(bild) + ' 1200w, ' + esc(gross) + ' 2000w" sizes="(max-width: 1000px) 100vw, 50vw"' : '') +
         ' alt="' + esc(a.alt || '') + '" loading="lazy" decoding="async"></picture><span class="gr__tag">' + esc(note) + '</span></div>';
     }).join('') + '</div><figcaption class="gr__unter"><span data-gr-name>' + esc(GR_RAUM[V[0].i].n) + '</span><span>' + esc(o.bildText || 'Beispielwohnung, Bilder mit KI erstellt') + '</span></figcaption></figure>' : '';
@@ -3969,7 +4031,7 @@
       if (b) {
         var k = kleinFassung(x);
         var img = /^assets\/img\/.+-(600|900|1200)\.jpg$/.test(b) ? pic(b, x.alt || '', sizes)
-          : '<img src="' + esc(b) + '"' + (k ? ' srcset="' + esc(k) + ' 600w, ' + esc(b) + ' 1200w" sizes="' + sizes + '"' : '') + ' alt="' + esc(x.alt || '') + '" loading="lazy" decoding="async">';
+          : '<img src="' + esc(b) + '"' + webpAttr(k, b, sizes) + ' alt="' + esc(x.alt || '') + '" loading="lazy" decoding="async">';
         media = '<figure class="ika__bild"' + (/^-?\d{1,3}(\.\d+)?% -?\d{1,3}(\.\d+)?%$/.test(f) ? ' style="--fokus:' + f + '"' : '') + '>' + img +
           (t ? '<figcaption>' + esc(t) + '</figcaption>' : '') + '<span class="ika__tag">' + esc(note || 'Foto') + '</span></figure>';
       } else {
@@ -4564,7 +4626,7 @@
         var note = String(x.hinweis || '').trim(), d = String(x.datum || '').trim(), dm = datumMaschine(d), k = kleinFassung(x), gr = gross(i);
         var sz = rhythmus ? (gr ? '(max-width: 699px) 88vw, (max-width: 1279px) 50vw, 620px' : '(max-width: 699px) 88vw, (max-width: 1279px) 25vw, 300px')
           : '(max-width: 699px) 80vw, (max-width: 1099px) 31vw, ' + (drei ? '400px' : '300px');
-        var img = '<img src="' + esc(x.bild) + '"' + (k ? ' srcset="' + esc(k) + ' 600w, ' + esc(x.bild) + ' 1200w" sizes="' + sz + '"' : '') +
+        var img = '<img src="' + esc(x.bild) + '"' + (k ? ' srcset="' + webpSet(k, x.bild) + '" sizes="' + sz + '"' : '') +
           ' alt="' + esc(x.alt || '') + '" loading="lazy" decoding="async">';
         /* Reihenfolge für Screenreader: Titel, Datum, Text, Foto. Zu sehen ist das Foto oben (site.css). */
         return '<li class="bauschritt' + (gr ? ' bauschritt--gross' : '') + '"><span class="bauschritt__nr" aria-hidden="true">' + pad(i + 1) + '</span>' +
@@ -4623,7 +4685,7 @@
     if (/^assets\/img\/.+-(600|900|1200)\.jpg$/.test(b)) img = pic(b, alt, sizes, false, true);
     else {
       var k = kleinFassung(x);
-      img = '<img src="' + esc(b) + '"' + (k ? ' srcset="' + esc(k) + ' 600w, ' + esc(b) + ' 1200w" sizes="' + sizes + '"' : '') + ' alt="' + esc(alt) + '" loading="lazy" decoding="async">';
+      img = '<img src="' + esc(b) + '"' + webpAttr(k, b, sizes) + ' alt="' + esc(alt) + '" loading="lazy" decoding="async">';
     }
     return '<figure class="value__bild"' + (/^-?\d{1,3}(\.\d+)?% -?\d{1,3}(\.\d+)?%$/.test(f) ? ' style="--fokus:' + f + '"' : '') + '>' + img +
       (t ? '<figcaption>' + esc(t) + '</figcaption>' : '') + '</figure>';
@@ -5177,7 +5239,7 @@
     if (stufen(basis, 'jpg', [600])) {
       if (!DEMO) q += '<source type="image/avif" srcset="' + stufen(basis, 'avif', br) + '" sizes="' + sizes + '">';
       img = '<img src="' + esc(vbHtStamm(basis)) + '-1200.jpg" srcset="' + stufen(basis, 'jpg', br) + '" sizes="' + sizes + '"' + a + '>';
-    } else img = '<img src="' + esc(src) + '"' + a + '>';
+    } else img = '<img src="' + esc(src) + '"' + (standSet(src) ? ' srcset="' + standSet(src) + '" sizes="' + sizes + '"' : '') + a + '>';
     return '<picture>' + q + img + '</picture>';
   }
   function vbFokusStil(o) {
@@ -5213,7 +5275,7 @@
     var mq = W.matchMedia ? W.matchMedia(VB_HANDY) : null, schleife = box.hasAttribute('data-vb-schleife');
     var io = 'IntersectionObserver' in W, nah = !io, sichtbar = !io, geladen = D.readyState === 'complete', aus = false, v = null;
     var warten = false;
-    function quelle() { return mq && mq.matches ? hoch : quer; }
+    function quelle() { return mq && mq.matches ? hoch : grossFilm(quer); }
     function aufgeben() { aus = true; filmWeg(v); v = null; }
     function intro() {
       var R = D.documentElement;
@@ -5447,7 +5509,7 @@
         '<li><img src="assets/img/vignette-lehrbetrieb.svg" alt="" width="54" height="54"><span>Lehrbetrieb</span></li></ul>' : '';
       return '<section class="vb-team vb-team--seite" id="unternehmen" aria-labelledby="vb-team-t" data-ruhig data-vb-nah><div class="wrap vb-team__innen">' +
         '<div class="vb-team__text"><h2 id="vb-team-t">' + esc(T.titel) + '</h2>' + (text ? '<p>' + esc(text) + '</p>' : '') + zeichen + '</div>' +
-        '<figure class="vb-team__foto">' + vbHtBild(bild, B.alt, '(max-width: 760px) 100vw, 44vw', { gross: B.bildGross, stil: vbFokusStil(B) }) +
+        '<figure class="vb-team__foto">' + vbHtBild(bild, B.alt, '(max-width: 760px) 100vw, min(44vw, 720px)', { gross: B.bildGross, stil: vbFokusStil(B) }) +
           '<span class="vb-tag">' + esc(vbHinweis(B)) + '</span></figure></div></section>';
     }
     var logos = co.logos ? '<p class="vb-team__logos"><img src="assets/img/logo-suissetec.svg" alt="Mitglied bei suissetec" width="200" height="30">' +   /* Seitenverhältnis wie das SVG (6.67 : 1) */
@@ -8243,24 +8305,29 @@
   }
   function vbImStil(f, fh) { var s = (f ? '--vb-fokus:' + f + ';' : '') + (fh ? '--vb-fokus-handy:' + fh + ';' : ''); return s ? ' style="' + s + '"' : ''; }
   var VB_GROSS = /^(assets\/img\/.+)-1920\.webp$/;
-  var VB_VOLL = '(max-width: 760px) and (orientation: portrait) 190vw, 100vw';
+  /* Runde 43: am Handy hoch ist die Bühne bis 150vw hoch, ein Foto 3:2 oder 16:9 also 225 bis 267vw breit */
+  var VB_VOLL = '(max-width: 760px) and (orientation: portrait) 250vw, 100vw';
   function vbImBild(x, sizes, eager) {
     var b = String(x.bild || '').trim();
     if (!b) return '';
     var a = ' alt="' + esc(x.alt || '') + '" loading="' + (eager ? 'eager' : 'lazy') + '" decoding="async"', m = VB_GROSS.exec(b);
     if (m) {
-      var basis = esc(m[1]);
-      return '<img src="' + basis + '-1200.jpg" srcset="' + [600, 900, 1200].map(function (w) { return basis + '-' + w + '.jpg ' + w + 'w'; }).join(', ') +
-        ', ' + esc(b) + ' 1920w" sizes="' + sizes + '"' + a + '>';
+      /* Runde 43: dazu die grossen Fassungen (groessen.js), als AVIF ausser in der Vorschau ohne Server (DEMO) */
+      var basis = esc(m[1]), mehr = grossBreiten(m[1]), ueber = mehr.filter(function (w) { return w > 1920; });
+      var img = '<img src="' + basis + '-1200.jpg" srcset="' + [600, 900, 1200].map(function (w) { return basis + '-' + w + '.jpg ' + w + 'w'; }).join(', ') +
+        ', ' + esc(b) + ' 1920w' + ueber.map(function (w) { return ', ' + basis + '-' + w + '.jpg ' + w + 'w'; }).join('') + '" sizes="' + sizes + '"' + a + '>';
+      return !ueber.length || DEMO ? img : '<picture><source type="image/avif" srcset="' + [600, 900, 1200].concat(mehr).map(function (w) {
+        return basis + '-' + w + '.avif ' + w + 'w'; }).join(', ') + '" sizes="' + sizes + '">' + img + '</picture>';
     }
     if (/^assets\/img\/.+-(600|900|1200)\.jpg$/.test(b)) return pic(b, x.alt || '', sizes, eager, true);
     var k = kleinFassung(x);
-    return '<img src="' + esc(b) + '"' + (k ? ' srcset="' + esc(k) + ' 600w, ' + esc(b) + ' 1200w" sizes="' + sizes + '"' : '') + a + '>';
+    return '<img src="' + esc(b) + '"' + webpAttr(k, b, sizes) + a + '>';
   }
   /* Runde 39: Standbild unter dem Film (vbFilmDaten): erstes Bild des Films, am Handy hochkant das des Handy-Films */
   function vbImStill(F, alt) {
+    var ss = standSet(F.bild);
     return '<picture>' + (F.bildHandy ? '<source media="' + VB_HANDY + '" srcset="' + esc(F.bildHandy) + '">' : '') +
-      '<img src="' + esc(F.bild) + '" alt="' + esc(alt || '') + '" loading="lazy" decoding="async"></picture>';
+      '<img src="' + esc(F.bild) + '"' + (ss ? ' srcset="' + ss + '" sizes="100vw"' : '') + ' alt="' + esc(alt || '') + '" loading="lazy" decoding="async"></picture>';
   }
   /* Start: der Abendfilm wie bisher (immoStart), mit einer kurzen Zeile statt des Textes */
   function vbImStart(co, V) {
@@ -8376,7 +8443,8 @@
         : x.thema ? '<a class="vba__link" href="#formular" data-thema="' + esc(x.thema) + '">' : '<div class="vba__link">';
       var zu = /^<a/.test(auf) ? '</a>' : '</div>';
       return '<li class="vba__kachel">' + auf + '<span class="vba__bild"' + (f ? ' style="--vb-fokus:' + f + '"' : '') + '>' +
-        (b.bild ? vbImBild(b, '(max-width: 760px) 100vw, ' + Math.ceil(100 / spalten) + 'vw', false) : '') + '</span>' +
+        /* Runde 43: Kachel 5:4 (am Handy 4:3, quer 3:2), ein Foto 3:2 füllt sie mit object-fit cover etwa 1.2-mal so breit */
+        (b.bild ? vbImBild(b, '(max-width: 760px) and (orientation: landscape) 50vw, (max-width: 760px) 113vw, (max-width: 1100px) 57vw, ' + Math.ceil(120 / spalten) + 'vw', false) : '') + '</span>' +
         (b.bild ? '<span class="vb-tag">' + esc(String(b.hinweis || '').trim() || 'Foto') + '</span>' : '') +
         '<span class="vba__text"><h3 class="vba__titel">' + esc(x.titel) + '</h3>' + (zeile ? '<span class="vba__zeile">' + esc(zeile) + '</span>' : '') + '</span>' + zu + '</li>';
     }).join('');
@@ -8392,7 +8460,7 @@
     if (z && KK.text) html = html.replace('<p class="lead">' + esc(KK.text) + '</p>', function () { return '<p class="lead">' + esc(z) + '</p>'; });
     html = html.replace(/(<div class="sec-head"><div>)<p class="kicker">[\s\S]*?<\/p>/, '$1');
     var f = vbImFokus(K.fokus), kh = String(K.hinweis || '').trim() || 'Foto';   /* ein langer Hinweis passt am PC nicht in den Rand */
-    var bild = b ? '<div class="vbk__bild" aria-hidden="true"' + (f ? ' style="--vb-fokus:' + f + '"' : '') + '><div class="vbk__halt">' + vbImBild({ bild: b, alt: '' }, '100vw', false) +
+    var bild = b ? '<div class="vbk__bild" aria-hidden="true"' + (f ? ' style="--vb-fokus:' + f + '"' : '') + '><div class="vbk__halt">' + vbImBild({ bild: b, alt: '' }, '(max-aspect-ratio: 3/2) 150vh, 100vw', false) +
       '<span class="vb-tag' + (kh.length > 8 ? ' vb-tag--lang' : '') + '">' + esc(kh) + '</span></div></div>' : '';
     return html.replace(/^<section class="sec sec--soft ik"([^>]*)>/, function (m, a) { return '<section data-vbim class="sec sec--soft ik vbk' + (b ? ' vbk--bild' : '') + '"' + a + '>' + bild; });
   }
@@ -8517,7 +8585,7 @@
     var quellen = '', img;
     if (mitFilm) {
       if (sbh) quellen = '<source media="' + IMS_HANDY + '" srcset="' + esc(sbh) + '">';
-      img = '<img src="' + esc(sb0) + '"';
+      img = '<img src="' + esc(sb0) + '"' + (standSet(sb0) ? ' srcset="' + standSet(sb0) + '" sizes="100vw"' : '');
     } else {
       if (hb) quellen = '<source media="' + IMS_HANDY + '" srcset="' + (stufen(hb, 'jpg', [600]) ? stufen(hb, 'jpg', [600, 900, 1200]) + '" sizes="100vw' : esc(hb)) + '">';
       img = jpg ? '<img src="' + esc(b.replace(/-(600|900|1600)\.jpg$/, '-1200.jpg')) + '" srcset="' + stufen(b, 'jpg', [600, 900, 1200]) + '" sizes="100vw"'
@@ -8564,7 +8632,7 @@
     var bildTag = function (x, sizes, gross) {
       var alt = x.alt && x.alt !== x.titel ? x.alt : '', b = String(x.bild).trim(), k = kleinFassung(x);
       if (/^assets\/img\/.+-(600|900|1200)\.jpg$/.test(b)) return pic(b, alt, sizes, false, gross);
-      return '<img src="' + esc(b) + '"' + (k ? ' srcset="' + esc(k) + ' 600w, ' + esc(b) + ' 1200w" sizes="' + sizes + '"' : '') + ' alt="' + esc(alt) + '" loading="lazy" decoding="async">';
+      return '<img src="' + esc(b) + '"' + webpAttr(k, b, sizes) + ' alt="' + esc(alt) + '" loading="lazy" decoding="async">';
     };
     var klein = function (i, n) {
       var x = items[i], t = ohneOrt(x.titel, n);
@@ -8706,7 +8774,7 @@
       if (b) {
         var k = kleinFassung(x);
         media = spaet(/^assets\/img\/.+-(600|900|1200)\.jpg$/.test(b) ? pic(b, '', sizes) :
-          '<img src="' + esc(b) + '"' + (k ? ' srcset="' + esc(k) + ' 600w, ' + esc(b) + ' 1200w" sizes="' + sizes + '"' : '') + ' alt="" loading="lazy" decoding="async">') +
+          '<img src="' + esc(b) + '"' + webpAttr(k, b, sizes) + ' alt="" loading="lazy" decoding="async">') +
           '<span class="ima__tag">' + esc(String(x.hinweis || '').trim() || 'Foto') + '</span>' + (x.bildtext ? '<span class="ima__unter">' + esc(x.bildtext) + '</span>' : '');
       } else {
         media = '<div class="ima__plan">' + karteSvg(KARTE_ZEICHNUNG.indexOf(z) >= 0 ? z : 'parzelle') + '</div><span class="ima__tag">Zeichnung, Beispiel</span>';
@@ -9395,7 +9463,7 @@
         if (sImg) on(sImg, 'load', function () { if (!sec.classList.contains('rg--film')) scheinMalen(sImg); });
       }
       bildNah(sec, '150% 0px');
-      function quelle() { return mqHoch && mqHoch.matches && hochSrc ? hochSrc : (quer || hochSrc); }
+      function quelle() { return mqHoch && mqHoch.matches && hochSrc ? hochSrc : grossFilm(quer || hochSrc); }
       function ruhig() { return kaputt || !filmeErlaubt() || PREVIEW || W.innerHeight < 420; }
       function fortschritt() {
         var r = bahn.getBoundingClientRect(), total = r.height - W.innerHeight;
@@ -9812,6 +9880,8 @@
       var n = LB._items.length;
       LB._i = (k + n) % n;
       var it = LB._items[LB._i], img = LB.querySelector('img');
+      var bs = bigSet(it.bild);   /* Runde 43: grosse Fassungen, wenn es sie gibt */
+      if (bs) { img.sizes = '100vw'; img.srcset = bs; } else img.removeAttribute('srcset');
       img.src = bigSrc(it.bild);
       img.alt = it.alt || it.titel || '';
       /* Titel als Faktenzeile, der Hinweis («Foto», «Visualisierung») als eigenes Schild dahinter */
@@ -10076,8 +10146,9 @@
       /* erst nach dem Laden der Seite: sonst teilt sich der Film die Leitung mit dem Startbild (Handy: Bild viel später) */
       var geladen = D.readyState === 'complete';
       function istHoch() { return !!(mqHoch && mqHoch.matches); }
-      function quelle() { return istHoch() ? hoch : quer; }
-      function poster() { return istHoch() && bildHoch ? bildHoch : bild; }
+      function quelle() { return istHoch() ? hoch : grossFilm(quer); }
+      /* Runde 43: als Poster das Bild, das der Browser aus dem srcset gewählt hat (sonst lädt er das Standbild ein zweites Mal) */
+      function poster() { return istHoch() && bildHoch ? bildHoch : (!fig.getAttribute('data-poster') && img && img.currentSrc) || bild; }
       function hinweis(film) {
         if (!tag || !tag.hasAttribute('data-text-film')) return;
         var t = tag.getAttribute(film ? 'data-text-film' : 'data-text-bild') || '';
@@ -11044,7 +11115,7 @@
     var vbUs = key === 'haustechnik' && vbHtAn(co);
     var html = U.seite({
       C: C, key: key, co: co, slug: SEITE, PREVIEW: PREVIEW, DEMO: DEMO, REDUCED: REDUCED, LIVE: LIVE,
-      esc: esc, icon: icon, pic: pic, bigSrc: bigSrc, pad: pad, list: list, kicker: kicker, telHref: telHref, mailHref: mailHref, telIntl: telIntl,
+      esc: esc, icon: icon, pic: pic, bigSrc: bigSrc, bigSet: bigSet, webpSet: webpSet, pad: pad, list: list, kicker: kicker, telHref: telHref, mailHref: mailHref, telIntl: telIntl,
       header: header, themen: themen,
       /* nach dem Zusammenführen: Kontakt und Fuss wie auf der Firmenseite */
       contact: function (k, c) {
@@ -11117,6 +11188,7 @@
     teardown();
     var app = D.getElementById('app');
     if (!app || !C.haustechnik) return;
+    kiHinweise(C, 0);   /* Runde 43: KI-hochgerechnete Fotos mit «Visualisierung auf Basis eigener Fotos» */
     var key = PAGE === 'haustechnik' || PAGE === 'immobilien' ? PAGE : null;
     var co = key ? C[key] : null;
     var recht = PAGE === 'impressum' || PAGE === 'datenschutz', lf = recht && FIRMA ? C[FIRMA].firma : null;

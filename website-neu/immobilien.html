@@ -24,7 +24,7 @@
 <link rel="apple-touch-icon" href="assets/icons/immobilien/apple-touch-icon.png">
 <link rel="manifest" href="assets/icons/immobilien/site.webmanifest">
 <!-- Startbild vorladen (hero.einblick: filmbild und filmbildHandy mit Bewegung, sonst bild und bildGross, am Handy hoch bildHandy). Wird im Admin ein anderes Bild gewählt, diese vier Zeilen anpassen. -->
-<link rel="preload" as="image" href="assets/wuerenlingen/04-abend-dunkel-pc.webp" fetchpriority="high" media="(prefers-reduced-motion: no-preference) and (min-width: 761px), (prefers-reduced-motion: no-preference) and (orientation: landscape)">
+<link rel="preload" as="image" href="assets/wuerenlingen/04-abend-dunkel-pc.webp" imagesrcset="assets/wuerenlingen/04-abend-dunkel-pc.webp 1920w, assets/wuerenlingen/04-abend-dunkel-pc-gross.webp 2880w" imagesizes="100vw" fetchpriority="high" media="(prefers-reduced-motion: no-preference) and (min-width: 761px), (prefers-reduced-motion: no-preference) and (orientation: landscape)">
 <link rel="preload" as="image" href="assets/wuerenlingen/04-abend-dunkel-handy.webp" fetchpriority="high" media="(prefers-reduced-motion: no-preference) and (max-width: 760px) and (orientation: portrait)">
 <link rel="preload" as="image" href="assets/wuerenlingen/04-abend-ecke.webp" imagesrcset="assets/wuerenlingen/04-abend-ecke.webp 1600w, assets/wuerenlingen/04-abend-ecke-2x.webp 3200w" imagesizes="100vw" fetchpriority="high" media="(prefers-reduced-motion: reduce) and (min-width: 761px), (prefers-reduced-motion: reduce) and (orientation: landscape)">
 <link rel="preload" as="image" href="assets/wuerenlingen/04-abend-ecke-handy.webp" fetchpriority="high" media="(prefers-reduced-motion: reduce) and (max-width: 760px) and (orientation: portrait)">
@@ -73,8 +73,9 @@
 </head>
 <body data-page="immobilien">
 <div id="app"><noscript><div class="wrap" style="padding:40px 20px"><p><b>Adera Immobilien AG</b>, Industriestrasse 107, 8957 Spreitenbach. Projektentwicklung, Verkauf, Vermietung und Bewertung. Telefon 056 402 10 00, info@aderaimmobilien.ch.</p></div></noscript></div>
-<!-- content.js sind nur Daten. site.js und feinschliff.js mit defer: in dieser Reihenfolge, wenn die Seite gelesen ist. iso.js, scene-*.js und tropfen.js lädt site.js nur, wenn der Inhalt sie braucht. -->
+<!-- content.js sind nur Daten. groessen.js (grosse Fassungen der Fotos und Filme, werkzeuge/fotos/groessen.py), site.js und feinschliff.js mit defer: in dieser Reihenfolge, wenn die Seite gelesen ist. iso.js, scene-*.js und tropfen.js lädt site.js nur, wenn der Inhalt sie braucht. -->
 <script src="content/content.js"></script>
+<script src="assets/js/groessen.js" defer></script>
 <script src="assets/js/site.js" defer></script>
 <script src="assets/js/feinschliff.js" defer></script>
 </body>
