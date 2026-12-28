@@ -28,7 +28,7 @@ Zwei Firmen, nie vermischen:
 
 ## Vorschauen (Claude-Artefakte, privat)
 - «Adera Partner GmbH – Vorschau» (index.html = haustechnik.html) und «Adera Immobilien AG – Vorschau» (index.html = immobilien.html). Mit `list_artifacts` finden.
-- Höchstens 512 Dateien pro Artefakt und 256 Pfade pro Aufruf, pro Aufruf höchstens 64 MiB und pro Datei 32 MiB (Filme auf mehrere Aufrufe verteilen). Nur geänderte Dateien hochladen, der Rest bleibt.
+- Höchstens 512 Dateien pro Artefakt und 256 Pfade pro Aufruf, pro Aufruf höchstens 64 MiB und pro Datei 32 MiB (Filme auf mehrere Aufrufe verteilen), pro Version höchstens 256 MiB. Darum fehlen in der Vorschau Haustechnik die grossen Filme der Flüge Planung und Lüftung (`OHNE_GROSS` in `werkzeuge/vorschau/bauen.py`, ihre groessen.js nennt sie nicht); `bauen.py` warnt ab 250 MiB. Nur geänderte Dateien hochladen, der Rest bleibt.
 - Filme (MP4) und Filmbilder zählen zur Dateigrenze.
 - Dateien mit mehreren Hardlinks werden abgelehnt: kopieren, nicht verlinken.
 - Zum Teilen mit Leuten ausserhalb (16.12.2026): In beiden Vorschauen sind `favicon.ico` und das Firmenprofil-PDF entfernt, und `content/content.js` der Vorschau hat `firma.profilPdf` leer, weil Dateien, die claude.ai nicht prüfen kann, das Teilen nach aussen sperren. Beim nächsten Hochladen beides wieder weglassen. Teilen kann nur der Inhaber (Menü «Teilen» auf claude.ai). Ist eine Vorschau geteilt, bleibt der Link auf der geteilten Version, bis der Inhaber sie im Menü «Teilen» weiterschiebt, und jedes Hochladen braucht `shared_live`. Das Programm «Adera Website bearbeiten» nie teilen.

@@ -46,6 +46,10 @@ _D = json.loads(subprocess.check_output(['node', '-e', js, os.path.join(REPO, 'c
 TEILE, OHNE_STORY = _D['teile'], _D['ohneStory']
 SITE = open(os.path.join(REPO, 'assets', 'js', 'site.js'), encoding='utf-8').read()
 _G = os.path.join(REPO, 'assets', 'js', 'groessen.js')   # Runde 43, werkzeuge/fotos/groessen.py
+# Eine Version eines Artefakts darf höchstens 256 MiB haben. Die Vorschau Haustechnik hätte mit allen grossen Filmen
+# 258 MiB, darum fehlen dort die grossen Fassungen der Flüge, die nur auf Unterseiten stehen (Planung, Lüftung); ihre
+# groessen.js nennt sie nicht. Auf der Website sind sie dabei.
+OHNE_GROSS = {'h': {'assets/rundgang/plan.mp4', 'assets/rundgang/lueftung.mp4'}, 'i': set()}
 GROESSEN = json.loads(re.search(r'=\s*(\{.*\})\s*;', open(_G, encoding='utf-8').read(), re.S).group(1)) if os.path.isfile(_G) else {}
 BANNER = ('<div style="background:#fff3b0;color:#5c4400;font:14px/1.4 Arial,sans-serif;padding:9px 16px;text-align:center">'
           '<b>Vorschau, noch nicht online.</b> Das Formular sendet hier nichts. Admin: <a href="admin/index.html" style="color:#5c4400">admin/</a></div>\n')
@@ -135,7 +139,7 @@ def bauen(key, firma, seite):
         st = re.sub(r'(-\d{3,4})?\.webp$', '', p)
         if p.endswith('.webp') and st in GROESSEN.get('webp', {}):
             noetig |= {st + '-%d.webp' % w for w in GROESSEN['webp'][st]}
-        if p in GROESSEN.get('filme', {}):
+        if p in GROESSEN.get('filme', {}) and p not in OHNE_GROSS.get(key, ()):
             noetig.add(GROESSEN['filme'][p])
         if p in GROESSEN.get('standbilder', {}):
             noetig.add(GROESSEN['standbilder'][p][1])
@@ -177,13 +181,21 @@ def bauen(key, firma, seite):
     for name, als in ((seite, 'index.html'), (seite, seite), ('domains/%s/impressum.html' % dom, 'impressum.html'),
                       ('domains/%s/datenschutz.html' % dom, 'datenschutz.html')):
         open(os.path.join(ziel, als), 'w', encoding='utf-8').write(vorschau_html(name))
+    gz = os.path.join(ziel, 'assets', 'js', 'groessen.js')
+    if OHNE_GROSS.get(key) and os.path.isfile(gz):
+        d = dict(GROESSEN, filme={k: v for k, v in GROESSEN.get('filme', {}).items() if k not in OHNE_GROSS[key]})
+        open(gz, 'w', encoding='utf-8').write('/* Vorschau: ohne die grossen Fassungen von ' + ', '.join(sorted(OHNE_GROSS[key])) +
+                                         ' (höchstens 256 MiB pro Artefakt) */\nwindow.ADERA_GROESSEN = ' + json.dumps(d, ensure_ascii=False) + ';\n')
     liste = []
     for w, _, ds in os.walk(ziel):
         for d in ds:
             v = os.path.join(w, d); p = os.path.relpath(v, ziel).replace(os.sep, '/')
             liste.append({'as': p, 'path': v, 'sha256': hashlib.sha256(open(v, 'rb').read()).hexdigest(), 'size': os.path.getsize(v)})
     liste.sort(key=lambda x: x['as'])
-    print(key, len(liste), 'Dateien', round(sum(x['size'] for x in liste) / 1e6, 1), 'MB', 'fehlt:', sorted(fehlt))
+    summe = sum(x['size'] for x in liste)
+    print(key, len(liste), 'Dateien', round(summe / 1e6, 1), 'MB', 'fehlt:', sorted(fehlt))
+    if summe > 250 * 2**20:
+        print('  ACHTUNG:', round(summe / 2**20, 1), 'MiB, ein Artefakt darf höchstens 256 MiB haben (OHNE_GROSS erweitern)')
     return liste
 
 
